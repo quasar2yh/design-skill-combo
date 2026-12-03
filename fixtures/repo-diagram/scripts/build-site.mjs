@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+// Aggregate every docs/results/<prompt>/<run>/meta.json into docs/results/index.json for the gallery.
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { RESULTS_DIR, ROOT, listPrompts, loadConfig, loadPrompt } from "./lib.mjs";
+
+const config = loadConfig();
+const runs = [];
+for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
+  const pdir = join(RESULTS_DIR, prompt);
+  if (prompt.endsWith(".json")) continue;
+  for (const id of readdirSync(pdir)) {
+    const f = join(pdir, id, "meta.json");
+    if (!existsSync(f)) continue;
+    const m = JSON.parse(readFileSync(f, "utf8"));
+    runs.push({ ...m, base: `results/${prompt}/${id}/` });
+  }
+}
+
+const used = new Set(runs.map((r) => r.prompt));
+const prompts = listPrompts()
+  .filter((p) => used.has(p))
+  .map((id) => {
+    const text = loadPrompt(id);
+    const notesFile = join(ROOT, "notes", `${id}.md`);
+    const notes = existsSync(notesFile) ? readFileSync(notesFile, "utf8").trim() : null;
+    return { id, title: text.split("\n")[0], text, notes };
+  });
+
+let repoUrl = config.site?.repoUrl ?? null;
+const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+if (!repoUrl && pkg.repository) repoUrl = String(pkg.repository.url ?? pkg.repository).replace(/^git\+/, "").replace(/\.git$/, "");
+
+const index = {
+  generatedAt: new Date().toISOString(),
+  repoUrl,
+  prompts,
+  variants: Object.fromEntries(Object.entries(config.variants).map(([k, v]) => [k, { label: v.label, invoke: v.invoke ?? null, plugins: v.plugins }])),
+  skills: Object.fromEntries(Object.entries(config.skills).map(([k, s]) => [k, { repo: s.repo, commit: s.commit, license: s.license }])),
+  models: config.models,
+  efforts: config.efforts,
+  runs: runs.sort((a, b) => a.id.localeCompare(b.id)),
+};
+writeFileSync(join(RESULTS_DIR, "index.json"), JSON.stringify(index, null, 1));
+console.log(`docs/results/index.json: ${runs.length} runs across ${prompts.length} prompts`);

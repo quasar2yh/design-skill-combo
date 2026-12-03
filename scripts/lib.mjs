@@ -74,3 +74,21 @@ export const list = (v) => (v === undefined || v === true ? undefined : String(v
 export function runId({ prompt, variant, model, effort, rep }) {
   return [prompt, variant, model, effort].join("__") + (rep > 1 ? `__r${rep}` : "");
 }
+
+/**
+ * Choose the deliverable to show first: the HTML the model named in its final reply, then files that are not
+ * a skill's QA by-products (visual checks, previews), then index.html, then the newest.
+ */
+export function pickPrimary(files, response = "") {
+  const html = files.filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path));
+  if (!html.length) return null;
+  const said = response.replace(/\\/g, "/");
+  const aux = /(visual-check|preview|review-\d|[./-]check\.html|snapshot)/i;
+  const score = (f) => {
+    const base = f.original.split("/").pop();
+    return (said.includes(f.original) ? 8 : said.includes(base) ? 4 : 0) + (aux.test(f.original) ? 0 : 2) + (/^index\.html?$/i.test(base) ? 1 : 0);
+  };
+  return html
+    .map((f, i) => ({ f, s: score(f), t: f.mtimeMs ?? -i }))
+    .sort((a, b) => b.s - a.s || b.t - a.t)[0].f.path;
+}

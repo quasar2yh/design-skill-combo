@@ -54,6 +54,8 @@ header.top .links{margin-left:auto;font-size:13px;display:flex;gap:14px}
 .tag{font-size:12px;padding:1px 8px;border-radius:5px;background:#f0f0ec;color:var(--ink-2);white-space:nowrap}
 .tag.model{background:#eef1f8;color:#2d3c63}
 .tag.skill{background:var(--accent-soft);color:#1d45ad;font-family:var(--mono);font-size:11.5px}
+.tag.pass{background:#e6f4ec;color:#1f7a4d}.tag.miss{background:#fbeceb;color:#b3261e}
+.checks{margin:0;padding-left:0;list-style:none;font-size:13px}.checks li.ok{color:var(--ok)}.checks li.no{color:var(--bad)}
 .tag.none{background:#f6efe6;color:#8a5a1d}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:12px;color:var(--ink-3)}
 .metrics b{display:block;font-size:14px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
@@ -163,13 +165,20 @@ const variantLabel = (v) => DATA.variants[v]?.label || v;
 const fmtTime = (ms) => ms == null ? "–" : ms < 60000 ? `${Math.round(ms / 1000)}s` : `${(ms / 60000).toFixed(1)}m`;
 const fmtCost = (c) => c == null ? "–" : `$${c.toFixed(c < 0.1 ? 3 : 2)}`;
 const fmtK = (n) => n == null ? "–" : n >= 1000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : String(n);
-const statusLabel = (r) => r.status === "ok" ? "성공" : r.rateLimited ? "사용 한도" : r.status === "timeout" ? "시간 초과" : "실패";
+const statusLabel = (r) => r.status === "ok" ? "성공" : r.status === "limit" || r.rateLimited ? "사용 한도" : r.status === "timeout" ? "시간 초과" : "실패";
 const htmlFiles = (r) => (r.files || []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path));
 const shotFor = (r, file) => (r.shots || []).find((s) => s.file === file && s.thumb) || (r.shots || []).find((s) => s.thumb);
 const VARIANT_ORDER = () => Object.keys(DATA.variants);
 const EFFORT_ORDER = () => DATA.efforts;
 const MODEL_ORDER = () => Object.keys(DATA.models);
 
+function checkTag(r) {
+  const c = r.checks;
+  if (!c) return null;
+  const all = c.passed === c.total;
+  const miss = c.items.filter((i) => !i.ok).map((i) => i.label).join(", ");
+  return h("span", { class: "tag " + (all ? "pass" : "miss"), title: all ? "프롬프트 요구 항목이 모두 결과물 텍스트에 있음" : "빠진 항목: " + miss }, `요구 항목 ${c.passed}/${c.total}`);
+}
 function skillTags(r) {
   const out = [];
   if (r.invoke) out.push(h("span", { class: "tag skill", title: "슬래시 명령으로 강제 호출" }, "/" + r.invoke));
@@ -244,7 +253,7 @@ function card(r) {
     h("div", { class: "body" },
       h("h3", {}, variantLabel(r.variant)),
       h("div", { class: "tags" }, h("span", { class: "tag model" }, modelName(r)), h("span", { class: "tag" }, "effort " + r.effort), r.rep > 1 ? h("span", { class: "tag" }, "반복 " + r.rep) : null),
-      h("div", { class: "tags" }, skillTags(r)),
+      h("div", { class: "tags" }, skillTags(r), checkTag(r)),
       h("div", { class: "metrics" },
         h("div", {}, h("b", {}, fmtTime(r.durationMs ?? r.wallMs)), "소요"),
         h("div", {}, h("b", {}, fmtCost(r.costUsd)), "비용(API 환산)"),
@@ -363,6 +372,7 @@ function renderTable(v) {
     { k: "turns", t: "턴", num: true, get: (r) => r.numTurns, show: (r) => r.numTurns ?? "–" },
     { k: "out", t: "출력 토큰", num: true, get: (r) => r.usage?.output, show: (r) => fmtK(r.usage?.output) },
     { k: "tools", t: "도구 호출", num: true, get: (r) => Object.values(r.toolCounts || {}).reduce((a, b) => a + b, 0), show: (r) => Object.values(r.toolCounts || {}).reduce((a, b) => a + b, 0) },
+    { k: "checks", t: "요구 항목", get: (r) => r.checks ? r.checks.passed / r.checks.total : null, show: (r) => checkTag(r) || "–" },
     { k: "html", t: "HTML 수", num: true, get: (r) => htmlFiles(r).length, show: (r) => htmlFiles(r).length },
   ];
   const col = cols.find((c) => c.k === tableSort.key) || cols[0];
@@ -476,6 +486,9 @@ async function openDetail(id) {
       h("dt", {}, "모델 ID"), h("dd", {}, r.modelResolved || r.modelId),
       h("dt", {}, "Claude Code"), h("dd", {}, r.claudeVersion),
       h("dt", {}, "실행 시각"), h("dd", {}, new Date(r.startedAt).toLocaleString("ko-KR"))),
+    r.checks ? h("h4", {}, `요구 항목 검사 ${r.checks.passed}/${r.checks.total}`) : null,
+    r.checks ? h("ul", { class: "checks" }, r.checks.items.map((i) => h("li", { class: i.ok ? "ok" : "no" }, (i.ok ? "✓ " : "✗ ") + i.label))) : null,
+    r.checks ? h("p", { class: "note" }, "결과물 텍스트에 해당 내용이 있는지만 봅니다 (그림이 맞게 그려졌는지는 직접 확인). " + (r.checks.overflowX > 4 ? `1440px 화면에서 가로로 ${r.checks.overflowX}px 넘칩니다. ` : "") + (r.checks.jsErrors?.length ? `JS 오류 ${r.checks.jsErrors.length}건.` : "")) : null,
     h("h4", {}, "로드된 스킬"),
     h("p", { class: "note", style: "margin:0" }, (r.skillsAvailable || []).length ? r.skillsAvailable.join(", ") : "없음 (모델만)"),
     r.plugins?.length ? h("p", { class: "note" }, r.plugins.map((p) => h("span", {}, h("a", { href: `${p.repo}/tree/${p.commit}`, target: "_blank", rel: "noopener" }, `${p.id}@${p.commit.slice(0, 7)}`), " "))) : null,
@@ -516,7 +529,7 @@ function miniMarkdown(src) {
     return `<p>${lines.map(inline).join("<br>")}</p>`;
   }).join("");
 }
-const PROMPT_NAMES = { wireframe: "와이어프레임 시안 3개", diagram: "복잡한 아키텍처 다이어그램" };
+const PROMPT_NAMES = { wireframe: "와이어프레임 시안 3개", diagram: "복잡한 아키텍처 다이어그램", prototype: "인터랙티브 프로토타입" };
 for (const b of $("#viewSeg").children) b.addEventListener("click", () => { S.view = b.dataset.view; render(); });
 
 fetch("results/index.json").then((r) => r.json()).then((d) => {

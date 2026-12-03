@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>모음(Moeum) 시안 B · 동네 지도형</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:#d6d6d6;color:#222;font-size:13px;line-height:1.45}
+.wrap{display:flex;gap:28px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:28px 16px}
+.side{width:280px;background:#fff;border:1px solid #999;border-radius:8px;padding:18px}
+.side h1{font-size:17px;margin-bottom:2px}
+.side .lead{color:#555;font-size:12px;margin-bottom:12px}
+.nav{display:block;width:100%;text-align:left;padding:9px 12px;margin-bottom:8px;border:1px solid #888;background:#fff;border-radius:6px;cursor:pointer;font:inherit;color:#222}
+.nav.on{background:#333;color:#fff;border-color:#333}
+.nav small{display:block;font-size:11px;opacity:.8;margin-top:2px}
+.box{margin-top:12px;padding:10px 12px;background:#f3f3f3;border:1px dashed #888;border-radius:6px;font-size:12px;line-height:1.55}
+.box b{display:block;margin-bottom:3px}
+.phone{width:390px;height:844px;background:#fff;border:2px solid #333;border-radius:36px;overflow:hidden;display:flex;flex-direction:column}
+.status{height:36px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:700}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex}
+.body{flex:1;overflow-y:auto;padding:4px 16px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 8px;min-height:46px;gap:8px}
+.t{font-size:16px;font-weight:700}
+.loc{font-size:18px;font-weight:700}
+.meta{color:#777;font-size:11px}
+.ic{min-width:32px;height:32px;padding:0 6px;border:1px solid #888;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;background:#fff;cursor:pointer}
+.ph{background:repeating-linear-gradient(45deg,#e6e6e6 0 6px,#f5f5f5 6px 12px);border:1px solid #aaa;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#666;font-size:11px}
+.seg2{display:flex;border:1px solid #888;border-radius:16px;overflow:hidden;font-size:12px}
+.seg2 span{padding:5px 12px;cursor:pointer;background:#fff}
+.seg2 span.on{background:#333;color:#fff}
+.map{position:relative;height:230px;border:1px solid #999;border-radius:8px;background:#ededed;overflow:hidden;margin:4px 0 10px}
+.map.sm{height:130px}
+.road{position:absolute;background:#fff;border:1px solid #cfcfcf}
+.pin{position:absolute;background:#fff;border:1px solid #333;border-radius:12px;padding:3px 7px;font-size:11px;white-space:nowrap;transform:translate(-50%,-50%);cursor:pointer}
+.pin.on{background:#333;color:#fff}
+.me{position:absolute;font-size:11px;font-weight:700;transform:translate(-50%,-50%);background:rgba(255,255,255,.9);padding:1px 4px;border-radius:3px}
+.maplbl{position:absolute;left:8px;bottom:6px;font-size:10px;color:#666;background:rgba(255,255,255,.85);padding:1px 4px;border-radius:3px}
+.stat{font-size:11.5px;color:#444;background:#f3f3f3;border-radius:6px;padding:8px 10px;margin:6px 0 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chip{flex-shrink:0;padding:5px 11px;border:1px solid #999;border-radius:16px;font-size:12px;background:#fff}
+.chip.on{background:#333;color:#fff;border-color:#333}
+.li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #e3e3e3;cursor:pointer}
+.li .ph{width:76px;height:76px;flex-shrink:0}
+.li .ri{flex:1;min-width:0}
+.li .ri b{font-size:13px}
+.li .p{font-weight:700;font-size:12.5px;margin:2px 0}
+.li .p span{font-weight:400;color:#666;font-size:11.5px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 7px}
+.sec b{font-size:14px}
+.sec span{font-size:11px;color:#666}
+.kv{border:1px solid #999;border-radius:8px;overflow:hidden;font-size:12.5px}
+.kv div{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-bottom:1px solid #e2e2e2}
+.kv div:last-child{border-bottom:0}
+.kv b{text-align:right}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.trust div{border:1px solid #999;border-radius:8px;padding:8px 4px}
+.trust b{display:block;font-size:15px}
+.owner{display:flex;gap:10px;align-items:center;border:1px solid #bbb;border-radius:8px;padding:10px;margin-top:8px}
+.av{width:38px;height:38px;border-radius:50%;background:#ccc;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.rev{padding:7px 0;border-bottom:1px solid #e5e5e5;font-size:12.5px}
+.cta{flex-shrink:0;border-top:1px solid #999;padding:10px 16px 14px;display:flex;gap:8px;background:#fff}
+.cta .btn{flex:1}
+.btn{background:#333;color:#fff;border:1px solid #333;border-radius:8px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;text-align:center}
+.btn.g{background:#fff;color:#333}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:6px}
+.progress{display:flex;gap:4px;padding:0 16px 8px}
+.progress i{flex:1;height:4px;background:#ccc;border-radius:2px}
+.progress i.on{background:#333}
+.days{display:flex;gap:6px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none}
+.dc{flex-shrink:0;width:46px;height:60px;border:1px solid #999;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;background:#fff;cursor:pointer}
+.dc small{font-size:10px;font-weight:400;color:#777}
+.dc.r{background:#e2e2e2}
+.dc.on{background:#333;color:#fff;border-color:#333}
+.dc.on small{color:#ddd}
+.dc.x{color:#aaa;background:repeating-linear-gradient(45deg,#fff 0 3px,#eee 3px 6px);cursor:not-allowed}
+.picked{display:flex;justify-content:space-between;border:1px solid #999;border-radius:8px;padding:10px;margin-top:10px;text-align:center}
+.picked b{display:block;font-size:12.5px}
+.radio{display:flex;gap:10px;align-items:flex-start;border:1px solid #bbb;border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer}
+.radio i{width:16px;height:16px;border:2px solid #555;border-radius:50%;flex-shrink:0;margin-top:2px}
+.radio.on{border:2px solid #333}
+.radio.on i{background:#333;box-shadow:inset 0 0 0 3px #fff}
+.pricebox{border:1px solid #999;border-radius:8px;padding:10px 12px;background:#fafafa}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e2e2e2;font-size:12.5px}
+.row:last-child{border-bottom:0}
+.row.total{border-top:2px solid #333;margin-top:4px;padding-top:8px;font-size:13.5px;border-bottom:0}
+.row b{text-align:right;white-space:nowrap}
+.note{font-size:11px;color:#666;background:#f3f3f3;border-radius:6px;padding:8px;margin-top:8px}
+.area{border:1px solid #999;border-radius:6px;padding:10px;color:#888;min-height:50px;font-size:12px;margin-top:8px}
+.utabs{display:flex;border-bottom:1px solid #999}
+.utabs button{flex:1;padding:10px 0;background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:600;color:#777;cursor:pointer}
+.utabs button.on{color:#111;border-bottom-color:#111}
+.next{border:2px solid #333;border-radius:10px;padding:12px;background:#f5f5f5;margin:10px 0 14px}
+.next b{display:block;font-size:13.5px;margin:3px 0}
+.next .actions{display:flex;gap:6px;margin-top:8px}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:#aaa}
+.tli{position:relative;margin-bottom:12px}
+.tli::before{content:"";position:absolute;left:-20px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #777}
+.tli.on::before{background:#333;border-color:#333}
+.tlc{border:1px solid #bbb;border-radius:8px;padding:10px;background:#fff}
+.tlc .rowx{display:flex;gap:10px}
+.tlc .ph{width:60px;height:60px;flex-shrink:0}
+.prog{display:flex;gap:3px;margin:6px 0 4px}
+.prog i{flex:1;height:5px;background:#ddd;border-radius:3px}
+.prog i.on{background:#333}
+.pill{display:inline-block;font-size:10.5px;border:1px solid #333;border-radius:10px;padding:0 7px;margin-top:2px}
+.mapwrap{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<aside class="side">
+  <h1>시안 B · 동네 지도형</h1>
+  <div class="lead">위치가 먼저: 지도·근처 목록 → 직거래 장소 → 단계별 요청 → 타임라인</div>
+  <button class="nav on" data-go="1">1. 홈 (동네 지도)<small>지도 / 목록 토글 + 근처 물건 리스트</small></button>
+  <button class="nav" data-go="2">2. 물건 상세<small>직거래 장소 제안, 이웃 신뢰 지표 중심</small></button>
+  <button class="nav" data-go="3">3. 대여 요청 (3단계)<small>날짜 → 장소 → 금액, 하단 고정 합계</small></button>
+  <button class="nav" data-go="4">4. 내 대여<small>다음 할 일 강조 + 세로 타임라인</small></button>
+  <div class="box"><b>핵심 의도</b>대여는 '근처 이웃과 직접 만나는 일'이라는 점을 앞세웁니다. 지도에서 가까운 물건을 찾고, 만날 장소를 정하고, 다음 만남 일정을 중심으로 현황을 보여줍니다.</div>
+  <div class="box"><b>가정</b>390×844 모바일 기준. 서비스 수수료 10%, 보증금 반납 확인 후 영업일 3일 이내 환불. 달력은 2026년 12월, 12·13일 예약 불가.</div>
+</aside>
+
+<div class="phone">
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+
+  <!-- 1. 홈 -->
+  <section class="screen on" id="s1">
+    <div class="body">
+      <div class="top">
+        <div>
+          <div class="loc">역삼동 <span class="meta">반경 1km ▾</span></div>
+          <div class="meta">지금 근처 이웃 물건 24개</div>
+        </div>
+        <div class="seg2"><span class="on" id="vm">지도</span><span id="vl">목록만</span></div>
+      </div>
+      <div class="map" id="mapbox">
+        <i class="road" style="left:0;right:0;top:48%;height:8px"></i>
+        <i class="road" style="top:0;bottom:0;left:58%;width:8px"></i>
+        <i class="road" style="top:0;bottom:0;left:18%;width:5px"></i>
+        <span class="pin" style="left:20%;top:24%">드릴 1.2만</span>
+        <span class="pin" style="left:70%;top:18%">유모차 8천</span>
+        <span class="pin on" style="left:38%;top:62%">텐트 1.5만</span>
+        <span class="pin" style="left:74%;top:70%">랜턴 3천</span>
+        <span class="pin" style="left:14%;top:80%">사다리 1만</span>
+        <span class="me" style="left:46%;top:40%">● 내 위치</span>
+        <span class="maplbl">지도 영역 (와이어프레임)</span>
+      </div>
+      <div class="chips">
+        <span class="chip on">오늘 가능</span><span class="chip">주말</span><span class="chip">공구</span><span class="chip">캠핑</span><span class="chip">육아</span><span class="chip">보증금 낮은순</span>
+      </div>
+      <div class="li" data-go="2">
+        <div class="ph">사진</div>
+        <div class="ri">
+          <b>18V 충전 드릴 세트</b>
+          <div class="p">1일 12,000원 <span>· 보증금 5만원</span></div>
+          <div class="meta">픽업 역삼공원 정문 · 0.3km</div>
+          <div class="meta">이서준 ★4.9 · 응답 10분 내</div>
+        </div>
+      </div>
+      <div class="li" data-go="2">
+        <div class="ph">사진</div>
+        <div class="ri">
+          <b>4인용 돔 텐트</b>
+          <div class="p">1일 15,000원 <span>· 보증금 10만원</span></div>
+          <div class="meta">픽업 ○○편의점 앞 · 0.8km</div>
+          <div class="meta">한지훈 ★4.8 · 응답 25분 내</div>
+        </div>
+      </div>
+      <div class="li" data-go="2">
+        <div class="ph">사진</div>
+        <div class="ri">
+          <b>접이식 유모차</b>
+          <div class="p">1일 8,000원 <span>· 보증금 3만원</span></div>
+          <div class="meta">픽업 역삼초 후문 · 0.5km</div>
+          <div class="meta">최민정 ★5.0 · 응답 5분 내</div>
+        </div>
+      </div>
+      <div class="li" data-go="2">
+        <div class="ph">사진</div>
+        <div class="ri">
+          <b>캠핑 랜턴 2개 세트</b>
+          <div class="p">1일 3,000원 <span>· 보증금 1만원</span></div>
+          <div class="meta">픽업 테헤란로 카페 앞 · 1.1km</div>
+          <div class="meta">박도윤 ★4.7 · 응답 1시간 내</div>
+        </div>
+      </div>
+      <div class="stat">이번 달 역삼동 이웃 대여 47건 · 평균 반납 기간 1.1일 · 지연 반납 2건</div>
+    </div>
+    <nav class="tabbar" style="height:66px;flex-shrink:0;border-top:1px solid #999;display:flex;justify-content:space-around;align-items:center;font-size:11px;color:#777;padding-bottom:6px">
+      <span style="color:#111;font-weight:700;text-align:center">홈</span>
+      <span data-go="4" style="text-align:center;cursor:pointer">내 대여</span>
+      <span style="width:46px;height:46px;border:1px solid #333;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#333">+</span>
+      <span style="text-align:center">채팅</span>
+      <span style="text-align:center">마이</span>
+    </nav>
+  </section>
+
+  <!-- 2. 상세 -->
+  <section class="screen" id="s2">
+    <div class="body">
+      <div class="top">
+        <span class="ic" data-go="1">← 뒤로</span><span class="meta">물건 상세</span><span class="ic">⋯</span>
+      </div>
+      <div class="ph" style="height:170px">상품 사진 (4장)</div>
+      <div style="font-size:17px;font-weight:700;margin-top:10px">18V 충전 드릴 (배터리 2개)</div>
+      <div class="meta">역삼1동 · 0.3km · 등록 3주 전</div>
+
+      <div class="sec"><b>대여 조건</b></div>
+      <div class="kv">
+        <div><span>1일 대여료</span><b>12,000원</b></div>
+        <div><span>보증금</span><b>50,000원 (반납 후 환불)</b></div>
+        <div><span>대여 기간</span><b>1일 ~ 14일</b></div>
+        <div><span>상태</span><b>A급 (사용 2회)</b></div>
+        <div><span>수령 방식</span><b>직거래 (아래에서 장소 선택)</b></div>
+      </div>
+
+      <div class="sec"><b>직거래 장소 제안</b><span>이웃과 정하기</span></div>
+      <div class="map sm">
+        <i class="road" style="left:0;right:0;top:55%;height:6px"></i>
+        <i class="road" style="top:0;bottom:0;left:50%;width:6px"></i>
+        <span class="pin on" style="left:30%;top:38%">A 역삼공원 정문 (추천)</span>
+        <span class="pin" style="left:72%;top:70%">B ○○편의점 앞</span>
+        <span class="me" style="left:22%;top:20%">● 이서준 집 근처</span>
+      </div>
+
+      <div class="sec"><b>빌려주는 이웃 신뢰</b></div>
+      <div class="trust">
+        <div><span class="meta">응답 시간</span><b>10분</b></div>
+        <div><span class="meta">반납 완료</span><b>42회</b></div>
+        <div><span class="meta">지연 반납</span><b>0회</b></div>
+      </div>
+      <div class="owner">
+        <div class="av">이</div>
+        <div><b>이서준 · 역삼1동 거주 2년</b><div class="meta">동네 인증 ✓ · ★4.9 (후기 38)</div></div>
+      </div>
+
+      <div class="sec"><b>설명</b></div>
+      <div style="font-size:12.5px;color:#444">집 선반 설치나 가구 조립할 때 쓰기 좋아요. 사용 후 배터리 충전 상태 그대로 반납 부탁드려요.</div>
+
+      <div class="sec"><b>후기</b><span>38개 ›</span></div>
+      <div class="rev">"배터리 상태 좋고 설명도 친절했어요." <span class="meta">★5 · 12.01</span></div>
+      <div class="rev">"약속 시간에 정확히 와주셨어요." <span class="meta">★5 · 11.18</span></div>
+    </div>
+    <div class="cta">
+      <div class="btn g" style="flex:1">채팅으로 문의</div>
+      <div class="btn" data-go="3" style="flex:1;cursor:pointer">대여 요청 ›</div>
+    </div>
+  </section>
+
+  <!-- 3. 대여 요청 (3단계) -->
+  <section class="screen" id="s3">
+    <div class="body" style="padding-top:0">
+      <div class="top">
+        <span class="ic" id="backBtn">← 이전</span>
+        <span class="t">대여 요청</span>
+        <span class="meta" id="stepno">1 / 3</span>
+      </div>
+      <div class="progress"><i class="on"></i><i></i><i></i></div>
+
+      <div id="st1">
+        <div class="sec" style="margin-top:4px"><b>1단계 · 언제 빌릴까요?</b></div>
+        <div class="meta">시작일 → 반납일 순서로 한 번씩 눌러 주세요</div>
+        <div class="days" id="days"></div>
+        <div class="legend meta">✕ 예약됨 · 파란 바 대신 회색 칸이 대여 기간</div>
+        <div class="picked">
+          <div><span class="meta">수령</span><b id="pd1">-</b></div>
+          <div><span class="meta">반납</span><b id="pd2">-</b></div>
+          <div><span class="meta">기간</span><b id="pd3">-</b></div>
+        </div>
+      </div>
+
+      <div id="st2" style="display:none">
+        <div class="sec" style="margin-top:4px"><b>2단계 · 어디서 주고받을까요?</b></div>
+        <div class="radio on"><i></i><div><b>역삼공원 정문 앞</b><div class="meta">이웃 추천 · 도보 2분 · 낮 시간 권장</div></div></div>
+        <div class="radio"><i></i><div><b>○○편의점 앞 (역삼역 3번 출구)</b><div class="meta">24시간 · 야간 수령 가능</div></div></div>
+        <div class="radio"><i></i><div><b>직접 정하기</b><div class="meta">채팅에서 장소를 협의합니다</div></div></div>
+        <div class="ph" style="height:110px;margin-top:8px">선택 장소 지도 미리보기</div>
+      </div>
+
+      <div id="st3" style="display:none">
+        <div class="sec" style="margin-top:4px"><b>3단계 · 금액 확인</b></div>
+        <div class="pricebox">
+          <div class="row"><span>대여료 12,000원 × <span class="dd">3</span>일</span><b class="rent">36,000원</b></div>
+          <div class="row"><span>서비스 수수료 10%</span><b class="fee">3,600원</b></div>
+          <div class="row"><span>보증금 (환불 대상)</span><b class="dep">50,000원</b></div>
+          <div class="row total"><span>결제 예정 합계</span><b class="tot">89,600원</b></div>
+        </div>
+        <div class="note">보증금은 반납 확인 후 영업일 3일 이내 환불됩니다. 연체 시 보증금에서 차감될 수 있어요.</div>
+        <div class="sec"><b>이웃에게 한마디</b><span>선택</span></div>
+        <div class="area">예) 토요일 오전 10시에 역삼공원에서 뵐게요.</div>
+      </div>
+    </div>
+    <div class="cta" style="align-items:center">
+      <div style="flex:1"><div class="meta">예상 총액 (보증금 포함)</div><b class="tot" style="font-size:16px">89,600원</b></div>
+      <div class="btn" id="nextBtn" style="min-width:120px">다음 ›</div>
+    </div>
+  </section>
+
+  <!-- 4. 내 대여 -->
+  <section class="screen" id="s4">
+    <div class="body" style="padding-top:0">
+      <div class="top"><span class="t">내 대여</span><span class="ic">알림</span></div>
+      <div class="utabs">
+        <button class="on" data-tab="b">빌린 물건 3</button>
+        <button data-tab="l">빌려준 물건 2</button>
+      </div>
+
+      <div id="tab-b" style="padding-top:10px">
+        <div class="next">
+          <span class="meta">다음 할 일 · D-2</span>
+          <b>12.05(토) 오전 10시 · 역삼공원 정문 앞에서 드릴 수령</b>
+          <div class="meta">이서준 님과 채팅으로 시간 확인 완료</div>
+          <div class="actions"><span class="btn sm g">장소 보기</span><span class="btn sm">채팅하기</span></div>
+        </div>
+        <div class="tl">
+          <div class="tli on"><div class="meta" style="margin-bottom:4px">12.05 (토) 수령 예정</div>
+            <div class="tlc"><div class="rowx"><div class="ph">사진</div>
+              <div><b style="font-size:13px">18V 충전 드릴 세트</b><div class="meta">12.05 ~ 12.07 · 3일 · 이서준</div>
+                <div class="prog"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+                <div class="meta">승인 완료 · 수령 전 (2 / 6)</div></div></div></div>
+          </div>
+          <div class="tli"><div class="meta" style="margin-bottom:4px">12.20 (일) 수령 예정</div>
+            <div class="tlc"><div class="rowx"><div class="ph">사진</div>
+              <div><b style="font-size:13px">4인용 돔 텐트</b><div class="meta">12.20 ~ 12.21 · 2일 · 한지훈</div>
+                <div class="prog"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="meta"><span class="pill">승인 대기 (1 / 6)</span></div></div></div></div>
+          </div>
+          <div class="tli"><div class="meta" style="margin-bottom:4px">11.25 (수) 반납 완료</div>
+            <div class="tlc"><div class="rowx"><div class="ph">사진</div>
+              <div><b style="font-size:13px">접이식 유모차</b><div class="meta">11.22 ~ 11.25 · 최민정</div>
+                <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+                <div class="meta">완료 · 보증금 환불됨</div>
+                <div style="margin-top:6px"><span class="btn sm g">후기 남기기</span></div></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-l" style="display:none;padding-top:10px">
+        <div class="next">
+          <span class="meta">요청 대기 1건</span>
+          <b>박민지 님이 캠핑 랜턴 세트를 요청했어요</b>
+          <div class="meta">12.06 ~ 12.08 · 3일 · 예상 정산 8,100원</div>
+          <div class="actions"><span class="btn sm">승인</span><span class="btn sm g">거절</span></div>
+        </div>
+        <div class="tl">
+          <div class="tli"><div class="meta" style="margin-bottom:4px">12.06 (토) 대여 예정</div>
+            <div class="tlc"><div class="rowx"><div class="ph">사진</div>
+              <div><b style="font-size:13px">캠핑 랜턴 2개 세트</b><div class="meta">박민지 · 보증금 1만원 보관 예정</div>
+                <div class="prog"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="meta"><span class="pill">요청 대기 (1 / 6)</span></div></div></div></div>
+          </div>
+          <div class="tli on"><div class="meta" style="margin-bottom:4px">12.02 (수) 반납 완료</div>
+            <div class="tlc"><div class="rowx"><div class="ph">사진</div>
+              <div><b style="font-size:13px">고압 세척기</b><div class="meta">윤도현 · 12.01 ~ 12.02</div>
+                <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+                <div class="meta">반납 확인 완료 · 보증금 환불 진행 중 (5 / 6)</div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="tabbar" style="height:66px;flex-shrink:0;border-top:1px solid #999;display:flex;justify-content:space-around;align-items:center;font-size:11px;color:#777;padding-bottom:6px">
+      <span data-go="1" style="text-align:center;cursor:pointer">홈</span>
+      <span style="color:#111;font-weight:700;text-align:center">내 대여</span>
+      <span style="width:46px;height:46px;border:1px solid #333;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#333">+</span>
+      <span style="text-align:center">채팅</span>
+      <span style="text-align:center">마이</span>
+    </nav>
+  </section>
+</div>
+
+</div>
+
+<script>
+const WK = ['일','월','화','수','목','금','토'];
+const BOOKED = [12, 13];
+let S = 5, E = 7;
+let step = 1;
+const p2 = n => String(n).padStart(2, '0');
+const won = n => n.toLocaleString('ko-KR') + '원';
+const fmt = d => `12.${p2(d)} (${WK[new Date(2026, 11, d).getDay()]})`;
+
+function go(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's' + n));
+  if (n === 3) { step = 1; renderStep(); }
+}
+document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => go(Number(el.dataset.go))));
+
+// 지도 / 목록 토글
+document.getElementById('vm').onclick = () => { document.getElementById('mapbox').style.display = 'block'; document.getElementById('vm').classList.add('on'); document.getElementById('vl').classList.remove('on'); };
+document.getElementById('vl').onclick = () => { document.getElementById('mapbox').style.display = 'none'; document.getElementById('vl').classList.add('on'); document.getElementById('vm').classList.remove('on'); };
+
+// 날짜 칩
+function pickDay(d) {
+  if (!S || E) { S = d; E = null; }
+  else if (d >= S) { E = d; }
+  else { S = d; }
+  render();
+}
+function dayChips() {
+  let h = '';
+  for (let d = 5; d <= 20; d++) {
+    const dis = BOOKED.includes(d);
+    let c = 'dc';
+    if (dis) c += ' x';
+    else if (S && E && d > S && d < E) c += ' r';
+    if (d === S || d === E) c += ' on';
+    h += `<div class="${c}"${dis ? '' : ` onclick="pickDay(${d})"`}><small>${WK[new Date(2026, 11, d).getDay()]}</small>${d}</div>`;
+  }
+  document.getElementById('days').innerHTML = h;
+}
+
+function render() {
+  dayChips();
+  const ee = E || S;
+  const days = ee - S + 1;
+  const rent = 12000 * days, fee = Math.round(rent * 0.1), dep = 50000, tot = rent + fee + dep;
+  document.getElementById('pd1').textContent = fmt(S);
+  document.getElementById('pd2').textContent = E ? fmt(E) : '선택 필요';
+  document.getElementById('pd3').textContent = days + '일';
+  document.querySelectorAll('.dd').forEach(x => x.textContent = days);
+  document.querySelectorAll('.rent').forEach(x => x.textContent = won(rent));
+  document.querySelectorAll('.fee').forEach(x => x.textContent = won(fee));
+  document.querySelectorAll('.dep').forEach(x => x.textContent = won(dep));
+  document.querySelectorAll('.tot').forEach(x => x.textContent = won(tot));
+}
+
+// 3단계 진행
+function renderStep() {
+  [1, 2, 3].forEach(i => document.getElementById('st' + i).style.display = i === step ? 'block' : 'none');
+  document.getElementById('stepno').textContent = step + ' / 3';
+  document.querySelectorAll('.progress i').forEach((el, i) => el.classList.toggle('on', i < step));
+  document.getElementById('nextBtn').textContent = step < 3 ? '다음 ›' : '요청 보내기';
+  document.getElementById('backBtn').textContent = step > 1 ? '← 이전' : '← 뒤로';
+}
+document.getElementById('nextBtn').onclick = () => { if (step < 3) { step++; renderStep(); } else { go(4); } };
+document.getElementById('backBtn').onclick = () => { if (step > 1) { step--; renderStep(); } else { go(2); } };
+
+// 라디오 선택
+document.querySelectorAll('.radio').forEach(r => r.addEventListener('click', () => {
+  document.querySelectorAll('.radio').forEach(x => x.classList.remove('on'));
+  r.classList.add('on');
+}));
+
+// 내 대여 탭
+document.querySelectorAll('.utabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.utabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('tab-b').style.display = b.dataset.tab === 'b' ? 'block' : 'none';
+  document.getElementById('tab-l').style.display = b.dataset.tab === 'l' ? 'block' : 'none';
+}));
+
+render();
+renderStep();
+</script>
+</body>
+</html>

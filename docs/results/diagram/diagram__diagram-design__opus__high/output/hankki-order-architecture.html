@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>한끼배달 주문 처리 시스템 아키텍처</title>
+  <title>한끼배달 · 주문 처리 시스템 아키텍처</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,10 +25,13 @@
       background: var(--color-paper);
       color: var(--color-ink);
       min-height: 100vh;
+      display: flex;
+      justify-content: center;
       padding: 3rem 2rem;
     }
 
-    .frame { max-width: 1600px; margin: 0 auto; }
+    body { word-break: keep-all; }
+    .frame { max-width: 1440px; width: 100%; min-width: 0; }
     .diagram-container { width: 100%; overflow-x: auto; }
 
     .eyebrow {
@@ -50,15 +53,22 @@
       color: var(--color-ink);
       margin-bottom: 0.5rem;
     }
-    .subtitle { color: var(--color-muted); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 64rem; line-height: 1.6; }
 
-    svg { width: 100%; min-width: 1600px; display: block; }
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+      max-width: 60rem;
+      line-height: 1.6;
+    }
 
-    .panels {
+    svg { width: 100%; min-width: 1440px; display: block; }
+
+    .cards {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 0.8fr;
+      grid-template-columns: 1.35fr 1fr 0.8fr;
       gap: 1rem;
-      margin-top: 1.75rem;
+      margin-top: 1.5rem;
     }
     .card {
       background: #ffffff;
@@ -67,44 +77,42 @@
       padding: 1.25rem;
     }
     .card .eyebrow { margin-bottom: 0.6rem; }
-    .card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-    .dot.ink { background: var(--color-ink); }
-    .dot.accent { background: var(--color-accent); }
-    .dot.link { background: var(--color-link); }
+    .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .card-header h3 { font-size: 0.95rem; font-weight: 600; }
+    .card-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .card-dot.ink { background: var(--color-ink); }
+    .card-dot.coral { background: var(--color-accent); }
+    .card-dot.soft { background: var(--color-soft); }
 
-    ol.steps { list-style: none; columns: 2; column-gap: 1.5rem; }
-    ol.steps li { display: flex; gap: 0.6rem; break-inside: avoid; margin-bottom: 0.6rem; font-size: 0.85rem; line-height: 1.45; }
-    ol.steps li div { display: flex; flex-direction: column; }
-    ol.steps li strong { font-weight: 600; }
-    ol.steps li span:not(.num) { color: var(--color-muted); }
+    ol.steps { list-style: none; display: grid; gap: 0.45rem; }
+    ol.steps li { display: grid; grid-template-columns: 1.9rem 1fr; align-items: start; font-size: 0.84rem; line-height: 1.5; }
     .num {
-      flex: 0 0 auto; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.3rem; height: 1.3rem; border-radius: 50%;
       background: var(--color-ink); color: var(--color-paper);
-      font-family: var(--font-mono); font-size: 0.62rem; font-weight: 600;
-      display: inline-flex; align-items: center; justify-content: center; margin-top: 0.1rem;
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600;
+      margin-top: 0.05rem;
     }
-    .num.f { background: var(--color-accent); }
-    code { font-family: var(--font-mono); font-size: 0.78rem; color: var(--color-ink); background: rgba(45,49,66,0.05); padding: 0 0.25rem; border-radius: 3px; }
-
-    .fail p { font-size: 0.85rem; line-height: 1.55; color: var(--color-muted); margin-bottom: 0.9rem; }
-    .fail p strong { color: var(--color-accent); font-weight: 600; }
-    .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-size: 0.8rem; margin-bottom: 0.4rem; }
-    .chain b { font-weight: 600; }
-
-    ul.notes { list-style: none; font-size: 0.82rem; line-height: 1.55; color: var(--color-muted); }
-    ul.notes li { margin-bottom: 0.6rem; padding-left: 0.9rem; position: relative; }
-    ul.notes li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 5px; height: 1px; background: var(--color-soft); }
+    .num.fail { background: var(--color-accent); }
+    code {
+      font-family: var(--font-mono); font-size: 0.78rem;
+      background: rgba(45,49,66,0.05); border: 1px solid var(--color-rule);
+      border-radius: 3px; padding: 0 0.25rem;
+    }
+    code.fail { color: var(--color-accent); background: rgba(191,69,32,0.08); border-color: rgba(191,69,32,0.25); }
+    .card p, .card li.plain { font-size: 0.84rem; line-height: 1.6; color: var(--color-ink); }
+    .card ul.plain { list-style: none; display: grid; gap: 0.5rem; }
+    .muted { color: var(--color-muted); }
 
     footer {
-      margin-top: 1.5rem; padding-top: 0.9rem; border-top: 1px solid var(--color-rule);
-      font-family: var(--font-sans); font-size: 0.75rem; color: var(--color-muted);
+      margin-top: 1.5rem; padding-top: 0.75rem;
+      border-top: 1px solid var(--color-rule);
+      font-family: var(--font-mono); font-size: 0.66rem; color: var(--color-muted);
+      letter-spacing: 0.04em;
     }
 
-    @media (max-width: 1100px) {
-      .panels { grid-template-columns: 1fr; }
-      ol.steps { columns: 1; }
-    }
+    @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+
     @media print {
       .diagram-container { overflow-x: visible; }
       svg { min-width: 0; }
@@ -113,467 +121,401 @@
 </head>
 <body>
   <div class="frame">
-    <p class="eyebrow">Architecture · Hankki Delivery · Order lifecycle</p>
-    <h1>한끼배달 — 주문 한 건이 처리되는 전체 시스템 아키텍처</h1>
-    <p class="subtitle">검은 번호 ①→⑯을 따라가면 주문 생성부터 정산까지의 정상 흐름이고, 주황 F1·F2는 실패 시 되돌리는 보상 경로다. 파란 실선은 동기 호출(HTTP/gRPC), 회색 점선은 Kafka 이벤트, 버스 안의 각 줄은 토픽 하나다.</p>
+    <p class="eyebrow">Architecture · 한끼배달 Platform</p>
+    <h1>한끼배달 — 주문 한 건이 배달 완료까지 흐르는 길</h1>
+    <p class="subtitle">퍼블릭 영역의 세 클라이언트가 API Gateway를 거쳐 내부 VPC의 마이크로서비스를 호출하고, 서비스끼리는 Kafka 토픽으로 이어집니다. 번호(1–14)를 따라가면 정상 흐름, 주황색 F1·F2는 실패 시 보상 경로입니다.</p>
 
     <div class="diagram-container">
-      <svg viewBox="0 0 1600 1008" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hankki-order-architecture-title hankki-order-architecture-desc">
-        <title id="hankki-order-architecture-title">한끼배달 주문 처리 시스템 아키텍처</title>
-        <desc id="hankki-order-architecture-desc">고객 앱의 주문이 API Gateway와 인증을 거쳐 주문·결제·가게·배차·위치·알림·정산 서비스와 Kafka 토픽을 따라 배달 완료와 정산까지 이어지는 16단계 정상 흐름, 그리고 결제 실패 시 주문 취소와 라이더 미배정 타임아웃 시 환불로 이어지는 두 보상 경로를 보여주는 아키텍처 다이어그램.</desc>
-        <defs>
-          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
-          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
-          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
-        </defs>
-
-        <rect width="100%" height="100%" fill="#f5f5f5"/>
-
-        <!-- Zones (painted first) -->
-        <rect x="40" y="40" width="184" height="872" rx="8" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
-        <text x="56" y="58" fill="#5a6580" font-size="8" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" letter-spacing="0.14em">ZONE 1 · PUBLIC</text>
-        <text x="56" y="74" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">퍼블릭 영역</text>
-        <rect x="248" y="40" width="1040" height="872" rx="8" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="6,4"/>
-        <text x="264" y="58" fill="#5a6580" font-size="8" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" letter-spacing="0.14em">ZONE 2 · PRIVATE 10.0.0.0/16</text>
-        <text x="264" y="74" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">내부 VPC</text>
-        <rect x="1376" y="40" width="184" height="872" rx="8" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
-        <text x="1392" y="58" fill="#5a6580" font-size="8" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" letter-spacing="0.14em">ZONE 3 · THIRD PARTY</text>
-        <text x="1392" y="74" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">외부 시스템</text>
-        <!-- ===== Connectors (drawn before nodes) ===== -->
-        <!-- 1 customer app -> gateway -->
-        <path d="M 208,360 H 352" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 2 gateway -> auth -->
-        <path d="M 408,192 V 152" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 3 gateway -> order -->
-        <path d="M 464,360 H 576" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 14 gateway -> order (delivered) -->
-        <path d="M 464,408 H 576" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 9 tablet -> gateway -->
-        <path d="M 208,584 H 352" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 9 gateway -> store -->
-        <path d="M 464,584 H 576" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 13 rider app -> gateway (gps) -->
-        <path d="M 208,824 H 352" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 14 rider app -> gateway (delivered) -->
-        <path d="M 208,848 H 352" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 13 gateway -> location -->
-        <path d="M 464,824 H 1112" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 13 location -> redis -->
-        <path d="M 1188,792 V 752" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 11 dispatch -> redis -->
-        <path d="M 1140,624 V 688" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 11 dispatch -> map api -->
-        <path d="M 1264,552 H 1392" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 6 payment -> pg -->
-        <path d="M 1264,360 H 1392" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 8 notify -> push provider -->
-        <path d="M 1008,120 H 1392" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 12 notify -> sms -->
-        <path d="M 1008,140 H 1328 Q 1336,140 1336,148 V 200 Q 1336,208 1344,208 H 1392" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 16 settlement -> warehouse -->
-        <path d="M 652,192 V 152" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <!-- 4 order publishes order.created -->
-        <path d="M 728,344 H 832" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <!-- 5 payment consumes order.created -->
-        <path d="M 1008,344 H 1112" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <!-- 7 payment publishes payment.approved -->
-        <path d="M 1112,384 H 1008" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <!-- 8/12 notify consumes approved + assigned -->
-        <path d="M 920,224 V 152" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <!-- 10 store publishes order.accepted -->
-        <path d="M 728,584 H 832" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <!-- 11 dispatch consumes order.accepted -->
-        <path d="M 1008,584 H 1112" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <!-- 12 dispatch publishes rider.assigned -->
-        <path d="M 1112,544 H 1008" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <!-- 15 order publishes delivery.completed -->
-        <path d="M 704,312 V 300 Q 704,292 712,292 H 832" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <!-- 16 settlement consumes delivery.completed -->
-        <path d="M 832,276 H 660 Q 652,276 652,268 V 256" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <!-- F1 payment publishes payment.failed -->
-        <path d="M 1112,424 H 1008" fill="none" stroke="#bf4520" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
-        <!-- F1 order consumes payment.failed -> cancel -->
-        <path d="M 832,424 H 728" fill="none" stroke="#bf4520" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
-        <!-- F2 dispatch retry loop x3 -->
-        <path d="M 1240,624 V 644 Q 1240,652 1232,652 H 1208 Q 1200,652 1200,644 V 624" fill="none" stroke="#bf4520" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
-        <!-- F2 dispatch publishes dispatch.timeout -->
-        <path d="M 1232,512 V 500 Q 1232,492 1224,492 H 1008" fill="none" stroke="#bf4520" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
-        <!-- F2 payment consumes dispatch.timeout -->
-        <path d="M 1008,476 H 1132 Q 1140,476 1140,468 V 456" fill="none" stroke="#bf4520" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
-        <!-- F2 payment -> pg refund -->
-        <path d="M 1264,408 H 1392" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
-        <!-- ===== Arrow labels (masks before nodes) ===== -->
-        <rect x="258" y="336" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="268" cy="344" r="7" fill="#2d3142"/>
-        <text x="268" y="347" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">1</text>
-        <text x="279" y="348.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">주문 요청</text>
-        <rect x="416" y="164" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="426" cy="172" r="7" fill="#2d3142"/>
-        <text x="426" y="175" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">2</text>
-        <text x="437" y="176.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">토큰 검증</text>
-        <rect x="478" y="336" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="488" cy="344" r="7" fill="#2d3142"/>
-        <text x="488" y="347" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">3</text>
-        <text x="499" y="348.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">주문 생성</text>
-        <rect x="478" y="384" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="488" cy="392" r="7" fill="#2d3142"/>
-        <text x="488" y="395" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">14</text>
-        <text x="499" y="396.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">배달 완료</text>
-        <rect x="258" y="560" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="268" cy="568" r="7" fill="#2d3142"/>
-        <text x="268" y="571" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">9</text>
-        <text x="279" y="572.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">주문 수락</text>
-        <rect x="478" y="560" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="488" cy="568" r="7" fill="#2d3142"/>
-        <text x="488" y="571" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">9</text>
-        <text x="499" y="572.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">수락 전달</text>
-        <rect x="254" y="800" width="92" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="264" cy="808" r="7" fill="#2d3142"/>
-        <text x="264" y="811" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">13</text>
-        <text x="275" y="812.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실시간 GPS</text>
-        <rect x="258" y="856" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="268" cy="864" r="7" fill="#2d3142"/>
-        <text x="268" y="867" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">14</text>
-        <text x="279" y="868.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">배달 완료</text>
-        <rect x="472" y="800" width="96" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="482" cy="808" r="7" fill="#2d3142"/>
-        <text x="482" y="811" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">13</text>
-        <text x="493" y="812.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">위치 스트림</text>
-        <rect x="1196" y="764" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1206" cy="772" r="7" fill="#2d3142"/>
-        <text x="1206" y="775" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">13</text>
-        <text x="1217" y="776.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">위치 저장</text>
-        <rect x="1036" y="648" width="96" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1046" cy="656" r="7" fill="#2d3142"/>
-        <text x="1046" y="659" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">11</text>
-        <text x="1057" y="660.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">근처 라이더</text>
-        <rect x="1292" y="528" width="80" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1302" cy="536" r="7" fill="#2d3142"/>
-        <text x="1302" y="539" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">11</text>
-        <text x="1313" y="540.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">ETA 계산</text>
-        <rect x="1290" y="336" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1300" cy="344" r="7" fill="#2d3142"/>
-        <text x="1300" y="347" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">6</text>
-        <text x="1311" y="348.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">결제 승인</text>
-        <rect x="1306" y="416" width="52" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1316" cy="424" r="7" fill="#bf4520"/>
-        <text x="1316" y="427" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">F2</text>
-        <text x="1327" y="428.5" fill="#bf4520" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">환불</text>
-        <rect x="1018" y="96" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1028" cy="104" r="7" fill="#2d3142"/>
-        <text x="1028" y="107" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">8</text>
-        <text x="1039" y="108.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">주문 푸시</text>
-        <rect x="1036" y="148" width="48" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1046" cy="156" r="7" fill="#2d3142"/>
-        <text x="1046" y="159" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">12</text>
-        <text x="1057" y="160.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">SMS</text>
-        <rect x="928" y="180" width="68" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="938" cy="188" r="7" fill="#2d3142"/>
-        <text x="938" y="191" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">8</text>
-        <circle cx="955" cy="188" r="7" fill="#2d3142"/>
-        <text x="955" y="191" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">12</text>
-        <text x="966" y="192.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">구독</text>
-        <rect x="660" y="164" width="52" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="670" cy="172" r="7" fill="#2d3142"/>
-        <text x="670" y="175" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">16</text>
-        <text x="681" y="176.5" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">적재</text>
-        <rect x="796" y="320" width="20" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="806" cy="328" r="7" fill="#2d3142"/>
-        <text x="806" y="331" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">4</text>
-        <rect x="1050" y="320" width="20" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1060" cy="328" r="7" fill="#2d3142"/>
-        <text x="1060" y="331" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">5</text>
-        <rect x="1050" y="360" width="20" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1060" cy="368" r="7" fill="#2d3142"/>
-        <text x="1060" y="371" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">7</text>
-        <rect x="1018" y="400" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1028" cy="408" r="7" fill="#bf4520"/>
-        <text x="1028" y="411" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">F1</text>
-        <text x="1039" y="412.5" fill="#bf4520" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">결제 실패</text>
-        <rect x="738" y="400" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="748" cy="408" r="7" fill="#bf4520"/>
-        <text x="748" y="411" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">F1</text>
-        <text x="759" y="412.5" fill="#bf4520" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">주문 취소</text>
-        <rect x="770" y="560" width="20" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="780" cy="568" r="7" fill="#2d3142"/>
-        <text x="780" y="571" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">10</text>
-        <rect x="1050" y="592" width="20" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1060" cy="600" r="7" fill="#2d3142"/>
-        <text x="1060" y="603" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">11</text>
-        <rect x="1050" y="552" width="20" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1060" cy="560" r="7" fill="#2d3142"/>
-        <text x="1060" y="563" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">12</text>
-        <rect x="1022" y="500" width="76" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1032" cy="508" r="7" fill="#bf4520"/>
-        <text x="1032" y="511" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">F2</text>
-        <text x="1043" y="512.5" fill="#bf4520" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">타임아웃</text>
-        <rect x="1018" y="452" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1028" cy="460" r="7" fill="#bf4520"/>
-        <text x="1028" y="463" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">F2</text>
-        <text x="1039" y="464.5" fill="#bf4520" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">환불 요청</text>
-        <rect x="1176" y="660" width="84" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="1186" cy="668" r="7" fill="#bf4520"/>
-        <text x="1186" y="671" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">F2</text>
-        <text x="1197" y="672.5" fill="#bf4520" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">재시도 ×3</text>
-        <rect x="760" y="300" width="20" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="770" cy="308" r="7" fill="#2d3142"/>
-        <text x="770" y="311" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">15</text>
-        <rect x="770" y="252" width="20" height="16" rx="2" fill="#f5f5f5"/>
-        <circle cx="780" cy="260" r="7" fill="#2d3142"/>
-        <text x="780" y="263" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">16</text>
-        <!-- ===== Nodes ===== -->
-        <!-- Node: 고객 앱 -->
-        <rect x="56" y="328" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="56" y="328" width="152" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
-        <rect x="64" y="334" width="28" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.45)" stroke-width="0.8"/>
-        <text x="78" y="343" fill="#5a6580" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
-        <text x="132" y="366" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">고객 앱</text>
-        <text x="132" y="382" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">iOS · Android</text>
-        <!-- Node: 사장님 태블릿 -->
-        <rect x="56" y="552" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="56" y="552" width="152" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
-        <rect x="64" y="558" width="28" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.45)" stroke-width="0.8"/>
-        <text x="78" y="567" fill="#5a6580" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
-        <text x="132" y="590" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">사장님 태블릿</text>
-        <text x="132" y="606" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">store tablet</text>
-        <!-- Node: 라이더 앱 -->
-        <rect x="56" y="792" width="152" height="80" rx="6" fill="#f5f5f5"/>
-        <rect x="56" y="792" width="152" height="80" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
-        <rect x="64" y="798" width="28" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.45)" stroke-width="0.8"/>
-        <text x="78" y="807" fill="#5a6580" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
-        <text x="132" y="834" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">라이더 앱</text>
-        <text x="132" y="850" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">GPS every 3s</text>
-        <!-- Node: 인증 서비스 -->
-        <rect x="352" y="88" width="112" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="352" y="88" width="112" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <rect x="360" y="94" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-        <text x="374" y="103" fill="#2d3142" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
-        <text x="408" y="126" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">인증 서비스</text>
-        <text x="408" y="142" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">JWT · OAuth2</text>
-        <!-- Node: API Gateway -->
-        <rect x="352" y="192" width="112" height="696" rx="6" fill="#f5f5f5"/>
-        <rect x="352" y="192" width="112" height="696" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <rect x="360" y="198" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-        <text x="376" y="207" fill="#2d3142" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EDGE</text>
-        <text x="408" y="482" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">API Gateway</text>
-        <text x="408" y="498" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">TLS · rate limit</text>
-        <!-- Node: 데이터 웨어하우스 -->
-        <rect x="576" y="88" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="576" y="88" width="152" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
-        <rect x="584" y="94" width="20" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
-        <text x="594" y="103" fill="#4f5d75" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DW</text>
-        <text x="652" y="126" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">데이터 웨어하우스</text>
-        <text x="652" y="142" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">settlement · BI</text>
-        <!-- Node: 정산 서비스 -->
-        <rect x="576" y="192" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="576" y="192" width="152" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <rect x="584" y="198" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-        <text x="598" y="207" fill="#2d3142" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
-        <path d="M 708,200 V 208 A 6,2.4 0 0 0 720,208 V 200" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <ellipse cx="714" cy="200" rx="6" ry="2.4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <text x="652" y="230" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">정산 서비스</text>
-        <text x="652" y="246" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">settle_db</text>
-        <!-- Node: 주문 서비스 -->
-        <rect x="576" y="312" width="152" height="144" rx="6" fill="#f5f5f5"/>
-        <rect x="576" y="312" width="152" height="144" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <rect x="584" y="318" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-        <text x="598" y="327" fill="#2d3142" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
-        <path d="M 708,320 V 328 A 6,2.4 0 0 0 720,328 V 320" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <ellipse cx="714" cy="320" rx="6" ry="2.4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <text x="652" y="390" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">주문 서비스</text>
-        <text x="652" y="406" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">order_db</text>
-        <!-- Node: 가게/메뉴 서비스 -->
-        <rect x="576" y="552" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="576" y="552" width="152" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <rect x="584" y="558" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-        <text x="598" y="567" fill="#2d3142" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
-        <path d="M 708,560 V 568 A 6,2.4 0 0 0 720,568 V 560" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <ellipse cx="714" cy="560" rx="6" ry="2.4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <text x="652" y="590" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">가게/메뉴 서비스</text>
-        <text x="652" y="606" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">store_db</text>
-        <!-- Node: 알림 서비스 -->
-        <rect x="832" y="88" width="176" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="832" y="88" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <rect x="840" y="94" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-        <text x="854" y="103" fill="#2d3142" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
-        <path d="M 988,96 V 104 A 6,2.4 0 0 0 1000,104 V 96" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <ellipse cx="994" cy="96" rx="6" ry="2.4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <text x="920" y="126" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">알림 서비스</text>
-        <text x="920" y="142" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">push · SMS · notify_db</text>
-        <!-- Node: Kafka event bus with topic rows -->
-        <rect x="832" y="224" width="176" height="388" rx="6" fill="#f5f5f5"/>
-        <rect x="832" y="224" width="176" height="388" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1.2"/>
-        <rect x="840" y="230" width="40" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
-        <text x="860" y="239" fill="#4f5d75" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">KAFKA</text>
-        <text x="920" y="260" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">이벤트 버스</text>
-        <rect x="844" y="270" width="152" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
-        <text x="852" y="287" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace">delivery.completed</text>
-        <rect x="844" y="330" width="152" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
-        <text x="852" y="347" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace">order.created</text>
-        <rect x="844" y="370" width="152" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
-        <text x="852" y="387" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace">payment.approved</text>
-        <text x="988" y="388.5" fill="#5a6580" font-size="10" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">→ 알림</text>
-        <rect x="844" y="410" width="152" height="28" rx="4" fill="rgba(191,69,32,0.08)" stroke="rgba(191,69,32,0.60)" stroke-width="0.8"/>
-        <text x="852" y="427" fill="#bf4520" font-size="9" font-weight="500" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace">payment.failed</text>
-        <rect x="844" y="470" width="152" height="28" rx="4" fill="rgba(191,69,32,0.08)" stroke="rgba(191,69,32,0.60)" stroke-width="0.8"/>
-        <text x="852" y="487" fill="#bf4520" font-size="9" font-weight="500" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace">dispatch.timeout</text>
-        <rect x="844" y="530" width="152" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
-        <text x="852" y="547" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace">rider.assigned</text>
-        <text x="988" y="548.5" fill="#5a6580" font-size="10" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">→ 알림</text>
-        <rect x="844" y="570" width="152" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
-        <text x="852" y="587" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace">order.accepted</text>
-        <!-- Node: 결제 서비스 -->
-        <rect x="1112" y="312" width="152" height="144" rx="6" fill="#f5f5f5"/>
-        <rect x="1112" y="312" width="152" height="144" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <rect x="1120" y="318" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-        <text x="1134" y="327" fill="#2d3142" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
-        <path d="M 1244,320 V 328 A 6,2.4 0 0 0 1256,328 V 320" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <ellipse cx="1250" cy="320" rx="6" ry="2.4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <text x="1188" y="390" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">결제 서비스</text>
-        <text x="1188" y="406" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">payment_db</text>
-        <!-- Node: 배차 서비스 -->
-        <rect x="1112" y="512" width="152" height="112" rx="6" fill="#f5f5f5"/>
-        <rect x="1112" y="512" width="152" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <rect x="1120" y="518" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-        <text x="1134" y="527" fill="#2d3142" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
-        <path d="M 1244,520 V 528 A 6,2.4 0 0 0 1256,528 V 520" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <ellipse cx="1250" cy="520" rx="6" ry="2.4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <text x="1188" y="570" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">배차 서비스</text>
-        <text x="1188" y="586" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">dispatch_db</text>
-        <!-- Node: Redis (실시간 위치) -->
-        <rect x="1112" y="688" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="1112" y="688" width="152" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
-        <rect x="1120" y="694" width="36" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
-        <text x="1138" y="703" fill="#4f5d75" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CACHE</text>
-        <text x="1188" y="726" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Redis (실시간 위치)</text>
-        <text x="1188" y="742" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">GEO index · TTL 30s</text>
-        <!-- Node: 위치 추적 서비스 -->
-        <rect x="1112" y="792" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="1112" y="792" width="152" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <rect x="1120" y="798" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-        <text x="1134" y="807" fill="#2d3142" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
-        <text x="1188" y="830" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">위치 추적 서비스</text>
-        <text x="1188" y="846" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">GPS ingest</text>
-        <!-- Node: 푸시 (FCM·APNs) -->
-        <rect x="1392" y="88" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="1392" y="88" width="152" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
-        <rect x="1400" y="94" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.25)" stroke-width="0.8"/>
-        <text x="1414" y="103" fill="#5a6580" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
-        <text x="1468" y="126" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">푸시 (FCM·APNs)</text>
-        <text x="1468" y="142" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">mobile push</text>
-        <!-- Node: SMS 사업자 -->
-        <rect x="1392" y="176" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="1392" y="176" width="152" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
-        <rect x="1400" y="182" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.25)" stroke-width="0.8"/>
-        <text x="1414" y="191" fill="#5a6580" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
-        <text x="1468" y="214" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">SMS 사업자</text>
-        <text x="1468" y="230" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">SMS / LMS API</text>
-        <!-- Node: PG사 -->
-        <rect x="1392" y="336" width="152" height="96" rx="6" fill="#f5f5f5"/>
-        <rect x="1392" y="336" width="152" height="96" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
-        <rect x="1400" y="342" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.25)" stroke-width="0.8"/>
-        <text x="1414" y="351" fill="#5a6580" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
-        <text x="1468" y="390" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">PG사</text>
-        <text x="1468" y="406" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">approve · refund</text>
-        <!-- Node: 지도 API -->
-        <rect x="1392" y="520" width="152" height="64" rx="6" fill="#f5f5f5"/>
-        <rect x="1392" y="520" width="152" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
-        <rect x="1400" y="526" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.25)" stroke-width="0.8"/>
-        <text x="1414" y="535" fill="#5a6580" font-size="7" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
-        <text x="1468" y="558" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">지도 API</text>
-        <text x="1468" y="574" fill="#4f5d75" font-size="9" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">route · ETA</text>
-        <!-- Editorial callout -->
-        <text x="56" y="120" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif" text-anchor="start">세 앱 모두 단 하나의</text>
-        <text x="56" y="138" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif" text-anchor="start">입구, API Gateway로만</text>
-        <text x="56" y="156" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif" text-anchor="start">들어온다</text>
-        <path d="M 132,180 Q 132,236 344,260" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
-        <circle cx="348" cy="260" r="2" fill="#2d3142"/>
-        <!-- Editorial callout -->
-        <text x="600" y="700" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif" text-anchor="start">서비스끼리 직접 부르지 않는다.</text>
-        <text x="600" y="718" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif" text-anchor="start">상태 변화는 전부 이벤트로 흐른다.</text>
-        <path d="M 760,684 Q 880,672 896,616" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
-        <circle cx="896" cy="614" r="2" fill="#2d3142"/>
-        <!-- Legend strip -->
-        <line x1="40" y1="928" x2="1560" y2="928" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
-        <text x="40" y="956" fill="#4f5d75" font-size="8" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
-        <path d="M 128,952 H 164" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-        <text x="172" y="956" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">동기 호출 (HTTP · gRPC)</text>
-        <path d="M 368,952 H 404" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <text x="412" y="956" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">비동기 이벤트 (Kafka 발행·구독)</text>
-        <path d="M 652,952 H 688" fill="none" stroke="#bf4520" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
-        <text x="696" y="956" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실패·보상 이벤트</text>
-        <path d="M 836,952 H 872" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
-        <text x="880" y="956" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실패·보상 동기 호출</text>
-        <circle cx="1048" cy="952" r="7" fill="#2d3142"/>
-        <text x="1048" y="955" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">1</text>
-        <text x="1062" y="956" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">정상 흐름 순서 (①→⑯)</text>
-        <circle cx="1242" cy="952" r="7" fill="#bf4520"/>
-        <text x="1242" y="955" fill="#f5f5f5" font-size="8" font-weight="600" font-family="'Geist Mono', 'Noto Sans Mono CJK KR', ui-monospace, monospace" text-anchor="middle">F</text>
-        <text x="1256" y="956" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실패 경로 F1 · F2</text>
-        <rect x="128" y="976" width="16" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
-        <text x="152" y="986" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">클라이언트 앱</text>
-        <rect x="272" y="976" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <text x="296" y="986" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">서비스</text>
-        <rect x="372" y="976" width="16" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
-        <text x="396" y="986" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">저장소 · 이벤트 버스</text>
-        <rect x="564" y="976" width="16" height="12" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
-        <text x="588" y="986" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">외부 시스템</text>
-        <path d="M 698,978 V 986 A 6,2.4 0 0 0 710,986 V 978" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <ellipse cx="704" cy="978" rx="6" ry="2.4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.9"/>
-        <text x="720" y="986" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">서비스 전용 PostgreSQL (DB per service)</text>
-        <rect x="1032" y="975" width="28" height="14" rx="3" fill="#ffffff" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
-        <text x="1068" y="986" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">Kafka 토픽</text>
-        <rect x="1176" y="975" width="28" height="14" rx="3" fill="rgba(191,69,32,0.08)" stroke="rgba(191,69,32,0.60)" stroke-width="0.8"/>
-        <text x="1212" y="986" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실패 토픽</text>
-      </svg>
+<svg viewBox="0 0 1440 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hankki-order-architecture-title hankki-order-architecture-desc">
+<title id="hankki-order-architecture-title">한끼배달 주문 처리 시스템 아키텍처</title>
+<desc id="hankki-order-architecture-desc">음식 배달 플랫폼 한끼배달에서 고객 주문이 API Gateway와 주문·결제·가게·배차·위치·알림·정산 마이크로서비스, Kafka 이벤트 토픽, 외부 PG사·지도 API·SMS 사업자를 거쳐 배달 완료와 정산까지 처리되는 14단계 정상 흐름과, 결제 실패 시 주문 취소 및 라이더 미배정 시 환불로 이어지는 두 가지 보상 경로를 보여준다.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+<marker id="arrow-link-start" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="40" y="40" width="1360" height="112" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.18)" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="50" y="44" width="172" height="16" rx="2" fill="#f5f5f5"/>
+<text x="56" y="56" fill="#5a6580" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">퍼블릭 영역</tspan><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em">  PUBLIC INTERNET</tspan></text>
+<rect x="40" y="176" width="1360" height="572" rx="8" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+<rect x="50" y="180" width="116" height="16" rx="2" fill="#f5f5f5"/>
+<text x="56" y="192" fill="#5a6580" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">내부 VPC</tspan><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em">  PRIVATE</tspan></text>
+<rect x="40" y="772" width="1360" height="104" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.18)" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="50" y="776" width="80" height="16" rx="2" fill="#f5f5f5"/>
+<text x="56" y="788" fill="#5a6580" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">외부 시스템</tspan></text>
+<rect x="64" y="496" width="928" height="76" rx="8" fill="rgba(45,49,66,0.045)" stroke="#4f5d75" stroke-width="1"/>
+<text x="520" y="563" fill="#2d3142" text-anchor="middle"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="600">Kafka 이벤트 버스</tspan><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#4f5d75">  ASYNC TOPICS</tspan></text>
+<path d="M 180,128 V 208" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 452,128 V 208" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-start="url(#arrow-link-start)" marker-end="url(#arrow-link)"/>
+<path d="M 704,128 V 208" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 1120,236 H 1216" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 180,264 V 336" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 452,264 V 336" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-start="url(#arrow-link-start)" marker-end="url(#arrow-link)"/>
+<path d="M 704,264 V 336" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 1056,264 V 336" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 280,368 H 352" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 920,368 H 1000" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 1200,376 H 1292 Q 1300,376 1300,384 V 804" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 152,724 V 804" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 952,724 V 804" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 1100,416 V 644" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M 688,676 H 624" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M 136,416 V 512" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 136,536 V 644" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 328,644 V 536" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 392,512 V 416" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 496,416 V 512" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 592,512 V 416" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 776,416 V 512" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 776,536 V 644" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 896,416 V 512" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 896,536 V 644" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 232,644 V 536" fill="none" stroke="#bf4520" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<path d="M 232,512 V 416" fill="none" stroke="#bf4520" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<path d="M 864,336 V 324 Q 864,316 872,316 H 888 Q 896,316 896,324 V 336" fill="none" stroke="#bf4520" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<path d="M 648,416 V 512" fill="none" stroke="#bf4520" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<path d="M 648,536 V 592 Q 648,600 640,600 H 396 Q 388,600 388,608 V 644" fill="none" stroke="#bf4520" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<path d="M 344,724 V 804" fill="none" stroke="#bf4520" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<rect x="80" y="72" width="200" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="80" y="72" width="200" height="56" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<rect x="88" y="80" width="40" height="12" rx="2" fill="none" stroke="#5a6580" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="108.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+<text x="180.0" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">고객 앱</text>
+<text x="180.0" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">iOS · Android</text>
+<rect x="352" y="72" width="200" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="352" y="72" width="200" height="56" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<rect x="360" y="80" width="40" height="12" rx="2" fill="none" stroke="#5a6580" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="380.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+<text x="452.0" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">가게 사장님 태블릿</text>
+<text x="452.0" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">owner POS · WSS session</text>
+<rect x="604" y="72" width="200" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="604" y="72" width="200" height="56" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<rect x="612" y="80" width="40" height="12" rx="2" fill="none" stroke="#5a6580" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="632.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+<text x="704.0" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">라이더 앱</text>
+<text x="704.0" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GPS every 5s</text>
+<rect x="80" y="208" width="1040" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="80" y="208" width="1040" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<rect x="88" y="216" width="36" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="106.0" y="225" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTRY</text>
+<text x="600.0" y="242" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">API Gateway</text>
+<text x="600.0" y="256" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TLS termination · routing · rate limit · WebSocket</text>
+<rect x="1216" y="208" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="1216" y="208" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="1224" y="216" width="36" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="1242.0" y="225" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTRY</text>
+<text x="1296.0" y="242" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">인증 서비스</text>
+<text x="1296.0" y="256" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">JWT · OAuth 2.0</text>
+<rect x="80" y="336" width="200" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="80" y="336" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<path d="M 80.5,392 H 279.5 V 410 Q 279.5,415.5 274,415.5 H 86 Q 80.5,415.5 80.5,410 Z" fill="rgba(45,49,66,0.05)"/>
+<line x1="80" y1="392" x2="280" y2="392" stroke="rgba(79,93,117,0.45)" stroke-width="0.8"/>
+<g fill="none" stroke="#4f5d75" stroke-width="0.8"><ellipse cx="113.41000000000001" cy="400.5" rx="4" ry="1.5"/><path d="M 109.41000000000001,400.5 V 407.5 Q 113.41000000000001,410 117.41000000000001,407.5 V 400.5"/></g>
+<text x="186.0" y="408" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PostgreSQL · order_db</text>
+<rect x="88" y="344" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="102.0" y="353" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="180.0" y="370" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">주문 서비스</text>
+<text x="180.0" y="384" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">order-svc</text>
+<rect x="352" y="336" width="200" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="352" y="336" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<path d="M 352.5,392 H 551.5 V 410 Q 551.5,415.5 546,415.5 H 358 Q 352.5,415.5 352.5,410 Z" fill="rgba(45,49,66,0.05)"/>
+<line x1="352" y1="392" x2="552" y2="392" stroke="rgba(79,93,117,0.45)" stroke-width="0.8"/>
+<g fill="none" stroke="#4f5d75" stroke-width="0.8"><ellipse cx="385.41" cy="400.5" rx="4" ry="1.5"/><path d="M 381.41,400.5 V 407.5 Q 385.41,410 389.41,407.5 V 400.5"/></g>
+<text x="458.0" y="408" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PostgreSQL · store_db</text>
+<rect x="360" y="344" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="374.0" y="353" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="452.0" y="370" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">가게/메뉴 서비스</text>
+<text x="452.0" y="384" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">store-svc</text>
+<rect x="584" y="336" width="336" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="584" y="336" width="336" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<path d="M 584.5,392 H 919.5 V 410 Q 919.5,415.5 914,415.5 H 590 Q 584.5,415.5 584.5,410 Z" fill="rgba(45,49,66,0.05)"/>
+<line x1="584" y1="392" x2="920" y2="392" stroke="rgba(79,93,117,0.45)" stroke-width="0.8"/>
+<g fill="none" stroke="#4f5d75" stroke-width="0.8"><ellipse cx="677.04" cy="400.5" rx="4" ry="1.5"/><path d="M 673.04,400.5 V 407.5 Q 677.04,410 681.04,407.5 V 400.5"/></g>
+<text x="758.0" y="408" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PostgreSQL · dispatch_db</text>
+<rect x="592" y="344" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="606.0" y="353" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="752.0" y="370" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">배차 서비스</text>
+<text x="752.0" y="384" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">dispatch-svc · rider matching</text>
+<rect x="1000" y="336" width="200" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="1000" y="336" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="1008" y="344" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="1022.0" y="353" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="1100.0" y="378.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">위치 추적 서비스</text>
+<text x="1100.0" y="392.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tracking-svc · gRPC</text>
+<rect x="88" y="512" width="96" height="24" rx="4" fill="#f5f5f5"/>
+<rect x="88" y="512" width="96" height="24" rx="4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.8"/>
+<text x="136.0" y="527" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">order.created</text>
+<rect x="196" y="512" width="96" height="24" rx="4" fill="#f5f5f5"/>
+<rect x="196" y="512" width="96" height="24" rx="4" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="244.0" y="527" fill="#bf4520" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">payment.failed</text>
+<rect x="304" y="512" width="112" height="24" rx="4" fill="#f5f5f5"/>
+<rect x="304" y="512" width="112" height="24" rx="4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.8"/>
+<text x="360.0" y="527" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">payment.approved</text>
+<rect x="476" y="512" width="128" height="24" rx="4" fill="#f5f5f5"/>
+<rect x="476" y="512" width="128" height="24" rx="4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.8"/>
+<text x="540.0" y="527" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">order.accepted</text>
+<rect x="616" y="512" width="112" height="24" rx="4" fill="#f5f5f5"/>
+<rect x="616" y="512" width="112" height="24" rx="4" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="672.0" y="527" fill="#bf4520" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">dispatch.timeout</text>
+<rect x="740" y="512" width="120" height="24" rx="4" fill="#f5f5f5"/>
+<rect x="740" y="512" width="120" height="24" rx="4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.8"/>
+<text x="800.0" y="527" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">delivery.completed</text>
+<rect x="872" y="512" width="104" height="24" rx="4" fill="#f5f5f5"/>
+<rect x="872" y="512" width="104" height="24" rx="4" fill="#ffffff" stroke="#4f5d75" stroke-width="0.8"/>
+<text x="924.0" y="527" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">rider.assigned</text>
+<rect x="80" y="644" width="320" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="80" y="644" width="320" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<path d="M 80.5,700 H 399.5 V 718 Q 399.5,723.5 394,723.5 H 86 Q 80.5,723.5 80.5,718 Z" fill="rgba(45,49,66,0.05)"/>
+<line x1="80" y1="700" x2="400" y2="700" stroke="rgba(79,93,117,0.45)" stroke-width="0.8"/>
+<g fill="none" stroke="#4f5d75" stroke-width="0.8"><ellipse cx="167.83" cy="708.5" rx="4" ry="1.5"/><path d="M 163.83,708.5 V 715.5 Q 167.83,718 171.83,715.5 V 708.5"/></g>
+<text x="246.0" y="716" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PostgreSQL · payment_db</text>
+<rect x="88" y="652" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="102.0" y="661" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="240.0" y="678" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">결제 서비스</text>
+<text x="240.0" y="692" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">payment-svc · PG adapter</text>
+<rect x="448" y="644" width="176" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="644" width="176" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="456" y="652" width="20" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="466.0" y="661" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DW</text>
+<text x="536.0" y="678.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">데이터 웨어하우스</text>
+<text x="536.0" y="692.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">settlement · analytics</text>
+<rect x="688" y="644" width="160" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="688" y="644" width="160" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<path d="M 688.5,700 H 847.5 V 718 Q 847.5,723.5 842,723.5 H 694 Q 688.5,723.5 688.5,718 Z" fill="rgba(45,49,66,0.05)"/>
+<line x1="688" y1="700" x2="848" y2="700" stroke="rgba(79,93,117,0.45)" stroke-width="0.8"/>
+<g fill="none" stroke="#4f5d75" stroke-width="0.8"><ellipse cx="698.62" cy="708.5" rx="4" ry="1.5"/><path d="M 694.62,708.5 V 715.5 Q 698.62,718 702.62,715.5 V 708.5"/></g>
+<text x="774.0" y="716" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PostgreSQL · settle_db</text>
+<rect x="696" y="652" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="710.0" y="661" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="768.0" y="678" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">정산 서비스</text>
+<text x="768.0" y="692" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">settlement-svc</text>
+<rect x="872" y="644" width="160" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="872" y="644" width="160" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<path d="M 872.5,700 H 1031.5 V 718 Q 1031.5,723.5 1026,723.5 H 878 Q 872.5,723.5 872.5,718 Z" fill="rgba(45,49,66,0.05)"/>
+<line x1="872" y1="700" x2="1032" y2="700" stroke="rgba(79,93,117,0.45)" stroke-width="0.8"/>
+<g fill="none" stroke="#4f5d75" stroke-width="0.8"><ellipse cx="882.62" cy="708.5" rx="4" ry="1.5"/><path d="M 878.62,708.5 V 715.5 Q 882.62,718 886.62,715.5 V 708.5"/></g>
+<text x="958.0" y="716" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PostgreSQL · notify_db</text>
+<rect x="880" y="652" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="894.0" y="661" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="952.0" y="678" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">알림 서비스</text>
+<text x="952.0" y="692" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">push · FCM / APNs</text>
+<rect x="1064" y="644" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="1064" y="644" width="160" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="1072" y="652" width="36" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="1090.0" y="661" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CACHE</text>
+<text x="1144.0" y="678.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Redis</text>
+<text x="1144.0" y="692.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">rider geo · TTL 30s</text>
+<rect x="96" y="804" width="288" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="96" y="804" width="288" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="104" y="812" width="28" height="12" rx="2" fill="none" stroke="#5a6580" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="118.0" y="821" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="240.0" y="838" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">PG사</text>
+<text x="240.0" y="852" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">card approve · cancel</text>
+<rect x="872" y="804" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="872" y="804" width="160" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="880" y="812" width="28" height="12" rx="2" fill="none" stroke="#5a6580" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="894.0" y="821" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="952.0" y="838" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">SMS 사업자</text>
+<text x="952.0" y="852" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SMS gateway</text>
+<rect x="1224" y="804" width="152" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="1224" y="804" width="152" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="1232" y="812" width="28" height="12" rx="2" fill="none" stroke="#5a6580" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="1246.0" y="821" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="1300.0" y="838" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">지도 API</text>
+<text x="1300.0" y="852" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">geocode · ETA</text>
+<circle cx="198" cy="164" r="10" fill="#f5f5f5"/>
+<circle cx="198" cy="164" r="9" fill="#2d3142"/>
+<text x="198" y="167" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+<rect x="212" y="156" width="96" height="16" rx="2" fill="#f5f5f5"/>
+<text x="215" y="168" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">주문 요청</tspan><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em"> HTTPS</tspan></text>
+<circle cx="470" cy="164" r="10" fill="#f5f5f5"/>
+<circle cx="470" cy="164" r="9" fill="#2d3142"/>
+<text x="470" y="167" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">8</text>
+<rect x="484" y="156" width="116" height="16" rx="2" fill="#f5f5f5"/>
+<text x="487" y="168" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">주문 접수·수락</tspan><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em"> WSS</tspan></text>
+<circle cx="722" cy="164" r="10" fill="#f5f5f5"/>
+<circle cx="722" cy="164" r="9" fill="#2d3142"/>
+<text x="722" y="167" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">12</text>
+<rect x="736" y="156" width="128" height="16" rx="2" fill="#f5f5f5"/>
+<text x="739" y="168" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">위치·배달 완료</tspan><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em"> HTTPS</tspan></text>
+<circle cx="1134" cy="219" r="10" fill="#f5f5f5"/>
+<circle cx="1134" cy="219" r="9" fill="#2d3142"/>
+<text x="1134" y="222" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2</text>
+<rect x="1147" y="211" width="60" height="16" rx="2" fill="#f5f5f5"/>
+<text x="1149" y="223" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">토큰 검증</tspan></text>
+<circle cx="198" cy="300" r="10" fill="#f5f5f5"/>
+<circle cx="198" cy="300" r="9" fill="#2d3142"/>
+<text x="198" y="303" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3</text>
+<rect x="212" y="292" width="92" height="16" rx="2" fill="#f5f5f5"/>
+<text x="215" y="304" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">주문 생성</tspan><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em"> gRPC</tspan></text>
+<circle cx="470" cy="300" r="10" fill="#f5f5f5"/>
+<circle cx="470" cy="300" r="9" fill="#2d3142"/>
+<text x="470" y="303" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">8</text>
+<rect x="484" y="292" width="28" height="16" rx="2" fill="#f5f5f5"/>
+<text x="487" y="304" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em">gRPC</tspan></text>
+<circle cx="722" cy="300" r="10" fill="#f5f5f5"/>
+<circle cx="722" cy="300" r="9" fill="#2d3142"/>
+<text x="722" y="303" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">12</text>
+<rect x="736" y="292" width="92" height="16" rx="2" fill="#f5f5f5"/>
+<text x="739" y="304" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">완료 보고</tspan><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em"> gRPC</tspan></text>
+<rect x="1064" y="292" width="88" height="16" rx="2" fill="#f5f5f5"/>
+<text x="1067" y="304" fill="#4f5d75" xml:space="preserve"><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em">GPS</tspan><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500"> 상시 수신</tspan></text>
+<circle cx="846" cy="318" r="10" fill="#f5f5f5"/>
+<circle cx="846" cy="318" r="9" fill="#bf4520"/>
+<text x="846" y="321" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">F2</text>
+<rect x="906" y="308" width="64" height="16" rx="2" fill="#f5f5f5"/>
+<text x="908" y="320" fill="#bf4520" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">재시도 ×3</tspan></text>
+<circle cx="316" cy="351" r="10" fill="#f5f5f5"/>
+<circle cx="316" cy="351" r="9" fill="#2d3142"/>
+<text x="316" y="354" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4</text>
+<rect x="300" y="376" width="32" height="12" rx="2" fill="#f5f5f5"/>
+<text x="316" y="385" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">gRPC</text>
+<circle cx="960" cy="351" r="10" fill="#f5f5f5"/>
+<circle cx="960" cy="351" r="9" fill="#2d3142"/>
+<text x="960" y="354" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">10</text>
+<rect x="944" y="376" width="32" height="12" rx="2" fill="#f5f5f5"/>
+<text x="960" y="385" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">gRPC</text>
+<circle cx="154" cy="456" r="10" fill="#f5f5f5"/>
+<circle cx="154" cy="456" r="9" fill="#2d3142"/>
+<text x="154" y="459" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">5</text>
+<circle cx="250" cy="456" r="10" fill="#f5f5f5"/>
+<circle cx="250" cy="456" r="9" fill="#bf4520"/>
+<text x="250" y="459" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">F1</text>
+<rect x="264" y="448" width="100" height="16" rx="2" fill="#f5f5f5"/>
+<text x="267" y="460" fill="#bf4520" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">보상: 주문 취소</tspan></text>
+<circle cx="514" cy="456" r="10" fill="#f5f5f5"/>
+<circle cx="514" cy="456" r="9" fill="#2d3142"/>
+<text x="514" y="459" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">9</text>
+<circle cx="666" cy="456" r="10" fill="#f5f5f5"/>
+<circle cx="666" cy="456" r="9" fill="#bf4520"/>
+<text x="666" y="459" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">F2</text>
+<rect x="680" y="448" width="56" height="16" rx="2" fill="#f5f5f5"/>
+<text x="683" y="460" fill="#bf4520" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">타임아웃</tspan></text>
+<circle cx="794" cy="456" r="10" fill="#f5f5f5"/>
+<circle cx="794" cy="456" r="9" fill="#2d3142"/>
+<text x="794" y="459" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">13</text>
+<circle cx="914" cy="456" r="10" fill="#f5f5f5"/>
+<circle cx="914" cy="456" r="9" fill="#2d3142"/>
+<text x="914" y="459" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">11</text>
+<rect x="1108" y="448" width="88" height="16" rx="2" fill="#f5f5f5"/>
+<text x="1111" y="460" fill="#4f5d75" xml:space="preserve"><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em">GEO</tspan><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500"> 조회·갱신</tspan></text>
+<circle cx="250" cy="616" r="10" fill="#f5f5f5"/>
+<circle cx="250" cy="616" r="9" fill="#bf4520"/>
+<text x="250" y="619" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">F1</text>
+<circle cx="346" cy="616" r="10" fill="#f5f5f5"/>
+<circle cx="346" cy="616" r="9" fill="#2d3142"/>
+<text x="346" y="619" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">7</text>
+<circle cx="424" cy="583" r="10" fill="#f5f5f5"/>
+<circle cx="424" cy="583" r="9" fill="#bf4520"/>
+<text x="424" y="586" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">F2</text>
+<rect x="437" y="575" width="60" height="16" rx="2" fill="#f5f5f5"/>
+<text x="439" y="587" fill="#bf4520" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">환불 요청</tspan></text>
+<circle cx="656" cy="659" r="10" fill="#f5f5f5"/>
+<circle cx="656" cy="659" r="9" fill="#2d3142"/>
+<text x="656" y="662" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">14</text>
+<circle cx="170" cy="760" r="10" fill="#f5f5f5"/>
+<circle cx="170" cy="760" r="9" fill="#2d3142"/>
+<text x="170" y="763" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">6</text>
+<rect x="184" y="752" width="96" height="16" rx="2" fill="#f5f5f5"/>
+<text x="187" y="764" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">결제 승인</tspan><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em"> HTTPS</tspan></text>
+<circle cx="362" cy="760" r="10" fill="#f5f5f5"/>
+<circle cx="362" cy="760" r="9" fill="#bf4520"/>
+<text x="362" y="763" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">F2</text>
+<rect x="376" y="752" width="32" height="16" rx="2" fill="#f5f5f5"/>
+<text x="379" y="764" fill="#bf4520" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">환불</tspan></text>
+<circle cx="970" cy="760" r="10" fill="#f5f5f5"/>
+<circle cx="970" cy="760" r="9" fill="#2d3142"/>
+<text x="970" y="763" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">11</text>
+<rect x="984" y="752" width="60" height="16" rx="2" fill="#f5f5f5"/>
+<text x="987" y="764" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500">SMS 발송</tspan></text>
+<circle cx="1318" cy="760" r="10" fill="#f5f5f5"/>
+<circle cx="1318" cy="760" r="9" fill="#2d3142"/>
+<text x="1318" y="763" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">10</text>
+<rect x="1332" y="752" width="24" height="16" rx="2" fill="#f5f5f5"/>
+<text x="1335" y="764" fill="#2d3142" xml:space="preserve"><tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em">ETA</tspan></text>
+<line x1="40" y1="904" x2="1400" y2="904" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="928" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<line x1="120" y1="924" x2="152" y2="924" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="160" y="928" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">동기 호출 · HTTP / gRPC</text>
+<line x1="348.0" y1="924" x2="380.0" y2="924" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="388.0" y="928" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">비동기 이벤트 · Kafka 발행/구독</text>
+<line x1="619.2" y1="924" x2="651.2" y2="924" stroke="#4f5d75" stroke-width="1.0" marker-end="url(#arrow)"/>
+<text x="659.2" y="928" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">저장소 읽기·쓰기</text>
+<line x1="789.6" y1="924" x2="821.6" y2="924" stroke="#bf4520" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<text x="829.6" y="928" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실패·보상 (동기 호출)</text>
+<line x1="993.6" y1="924" x2="1025.6" y2="924" stroke="#bf4520" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<text x="1033.6" y="928" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실패·보상 (이벤트)</text>
+<circle cx="1187.3999999999999" cy="924" r="10" fill="#f5f5f5"/>
+<circle cx="1187.3999999999999" cy="924" r="9" fill="#2d3142"/>
+<text x="1187.3999999999999" y="927" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+<text x="1202.3999999999999" y="928" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">정상 흐름 순서</text>
+<circle cx="1321.8" cy="924" r="10" fill="#f5f5f5"/>
+<circle cx="1321.8" cy="924" r="9" fill="#bf4520"/>
+<text x="1321.8" y="927" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">F1</text>
+<text x="1336.8" y="928" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실패 경로</text>
+<rect x="120" y="950" width="20" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<text x="148" y="960" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">클라이언트</text>
+<rect x="240.0" y="950" width="20" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="268.0" y="960" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">마이크로서비스</text>
+<rect x="384.0" y="950" width="20" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="412.0" y="960" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">데이터 저장소 / 서비스별 PostgreSQL 구획</text>
+<rect x="703.1999999999998" y="950" width="20" height="12" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="731.1999999999998" y="960" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">외부 시스템</text>
+<rect x="830.3999999999999" y="950" width="20" height="12" rx="2" fill="#ffffff" stroke="#4f5d75" stroke-width="0.8"/>
+<text x="858.3999999999999" y="960" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">Kafka 토픽</text>
+<rect x="957.5999999999999" y="950" width="20" height="12" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="985.5999999999999" y="960" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">실패·보상 토픽</text>
+<rect x="1104.0" y="950" width="28" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+<text x="1140.0" y="960" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">신뢰 경계 (실선 = VPC, 점선 = 퍼블릭·외부)</text>
+</svg>
     </div>
 
-    <div class="panels">
-      <section class="card">
-        <p class="eyebrow">Happy path · 1 → 16</p>
-        <h3><span class="dot ink"></span>주문 생성 → 배달 완료 → 정산, 16단계</h3>
+    <div class="cards">
+      <div class="card">
+        <p class="eyebrow">Happy path · 1 → 14</p>
+        <div class="card-header"><span class="card-dot ink"></span><h3>정상 흐름</h3></div>
         <ol class="steps">
-          <li><span class="num">1</span><div><strong>고객 앱 → API Gateway</strong><span>주문 요청 <code>POST /orders</code> (HTTPS)</span></div></li>
-          <li><span class="num">2</span><div><strong>Gateway → 인증 서비스</strong><span>JWT 토큰 검증 (gRPC)</span></div></li>
-          <li><span class="num">3</span><div><strong>Gateway → 주문 서비스</strong><span>주문 생성, 상태 <code>CREATED</code> (gRPC)</span></div></li>
-          <li><span class="num">4</span><div><strong>주문 → Kafka</strong><span><code>order.created</code> 발행</span></div></li>
-          <li><span class="num">5</span><div><strong>Kafka → 결제 서비스</strong><span><code>order.created</code> 구독</span></div></li>
-          <li><span class="num">6</span><div><strong>결제 → PG사</strong><span>결제 승인 요청 (HTTPS)</span></div></li>
-          <li><span class="num">7</span><div><strong>결제 → Kafka</strong><span><code>payment.approved</code> 발행</span></div></li>
-          <li><span class="num">8</span><div><strong>Kafka → 알림 → FCM</strong><span>사장님 태블릿에 신규 주문 푸시</span></div></li>
-          <li><span class="num">9</span><div><strong>태블릿 → Gateway → 가게/메뉴</strong><span>사장님이 주문 수락 (HTTPS → gRPC)</span></div></li>
-          <li><span class="num">10</span><div><strong>가게/메뉴 → Kafka</strong><span><code>order.accepted</code> 발행</span></div></li>
-          <li><span class="num">11</span><div><strong>Kafka → 배차 서비스</strong><span>구독 후 Redis에서 근처 라이더 조회, 지도 API로 ETA 계산</span></div></li>
-          <li><span class="num">12</span><div><strong>배차 → Kafka → 알림</strong><span><code>rider.assigned</code> 발행 → 라이더·고객 푸시, SMS</span></div></li>
-          <li><span class="num">13</span><div><strong>라이더 앱 → Gateway → 위치 추적 → Redis</strong><span>3초마다 GPS 전송, 실시간 위치 저장</span></div></li>
-          <li><span class="num">14</span><div><strong>라이더 앱 → Gateway → 주문</strong><span>배달 완료 보고, 상태 <code>DELIVERED</code></span></div></li>
-          <li><span class="num">15</span><div><strong>주문 → Kafka</strong><span><code>delivery.completed</code> 발행</span></div></li>
-          <li><span class="num">16</span><div><strong>Kafka → 정산 → 데이터 웨어하우스</strong><span>정산 처리 후 분석용 적재</span></div></li>
+          <li><span class="num">1</span><span>고객 앱 → API Gateway: 주문 요청 (HTTPS)</span></li>
+          <li><span class="num">2</span><span>Gateway → 인증 서비스: JWT 토큰 검증</span></li>
+          <li><span class="num">3</span><span>Gateway → 주문 서비스: 주문 생성 (<code>PENDING_PAYMENT</code>)</span></li>
+          <li><span class="num">4</span><span>주문 → 가게/메뉴: 메뉴·가격·영업 여부 확인 (gRPC)</span></li>
+          <li><span class="num">5</span><span>주문 서비스가 <code>order.created</code> 발행 → 결제 서비스 구독</span></li>
+          <li><span class="num">6</span><span>결제 → PG사: 결제 승인 요청 (HTTPS)</span></li>
+          <li><span class="num">7</span><span>승인 성공 → <code>payment.approved</code> 발행 → 가게/메뉴 서비스 구독</span></li>
+          <li><span class="num">8</span><span>가게/메뉴 → Gateway(WebSocket) → 사장님 태블릿에 신규 주문 표시, 사장님이 수락</span></li>
+          <li><span class="num">9</span><span><code>order.accepted</code> 발행 → 배차 서비스 구독</span></li>
+          <li><span class="num">10</span><span>배차 → 위치 추적: 주변 라이더 조회 (Redis GEO) + 지도 API로 ETA 계산 → 라이더 매칭</span></li>
+          <li><span class="num">11</span><span><code>rider.assigned</code> 발행 → 알림 서비스가 고객·라이더 푸시, SMS 사업자로 문자 발송</span></li>
+          <li><span class="num">12</span><span>라이더 앱 → Gateway → 배차: 픽업·배달 완료 보고 (GPS는 위치 추적 서비스로 상시 전송)</span></li>
+          <li><span class="num">13</span><span><code>delivery.completed</code> 발행 → 정산 서비스 구독</span></li>
+          <li><span class="num">14</span><span>정산 → 데이터 웨어하우스 적재 (정산·분석)</span></li>
         </ol>
-      </section>
+      </div>
 
-      <section class="card fail">
-        <p class="eyebrow">Failure paths · Saga compensation</p>
-        <h3><span class="dot accent"></span>실패하면 이미 끝난 단계를 되돌린다</h3>
-        <div class="chain"><span class="num f">F1</span><b>결제 실패</b></div>
-        <p>PG 승인이 거절되면 결제 서비스가 <code>payment.failed</code>를 발행한다. 주문 서비스가 이를 구독해 <strong>주문을 취소</strong>(상태 <code>CANCELLED</code>)하는 보상 트랜잭션을 실행하고, 고객에게 취소 알림이 나간다. 가게와 배차는 시작되지 않는다.</p>
-        <div class="chain"><span class="num f">F2</span><b>라이더 미배정</b></div>
-        <p>배차 서비스가 반경을 넓혀 가며 매칭을 <strong>최대 3회 재시도</strong>한다(30초 간격). 그래도 배정되지 않으면 <code>dispatch.timeout</code>을 발행하고, 결제 서비스가 구독해 PG사에 <strong>환불</strong>을 요청한다. 주문은 취소 처리되고 고객에게 환불 안내가 간다.</p>
-      </section>
+      <div class="card">
+        <p class="eyebrow">Failure paths · saga</p>
+        <div class="card-header"><span class="card-dot coral"></span><h3>실패 · 보상 경로</h3></div>
+        <ol class="steps">
+          <li><span class="num fail">F1</span><span><strong>결제 실패.</strong> 6단계에서 PG 승인이 거절되면 결제 서비스가 <code class="fail">payment.failed</code> 발행 → 주문 서비스가 구독해 <strong>보상 트랜잭션</strong>으로 주문을 <code>CANCELLED</code> 처리. 가게·라이더 단계는 시작되지 않음.</span></li>
+          <li><span class="num fail">F2</span><span><strong>라이더 미배정.</strong> 10단계 매칭이 실패하면 배차 서비스가 지수 백오프로 최대 3회 재시도. 그래도 미배정이면 <code class="fail">dispatch.timeout</code> 발행 → 결제 서비스가 구독해 PG사에 결제 취소(환불) 요청 → 주문 취소 및 고객 알림.</span></li>
+        </ol>
+      </div>
 
-      <section class="card">
+      <div class="card">
         <p class="eyebrow">Reading notes</p>
-        <h3><span class="dot link"></span>읽는 법과 가정</h3>
-        <ul class="notes">
-          <li>오른쪽 위 원통 아이콘이 있는 서비스는 자기 전용 PostgreSQL을 가진다(<code>order_db</code>, <code>payment_db</code> 등). 다른 서비스의 DB를 직접 읽지 않는다.</li>
-          <li>Redis는 위치 추적이 쓰고, 배차가 반경 조회(GEO)로 읽는다.</li>
-          <li>앱 푸시는 FCM·APNs를 거친다. 요청한 외부 시스템 세 곳(PG사, 지도 API, SMS 사업자)에 푸시 제공자를 하나 더했다.</li>
-          <li>버스의 “→ 알림” 표시는 알림 서비스가 구독하는 토픽이다.</li>
+        <div class="card-header"><span class="card-dot soft"></span><h3>읽는 법 · 가정</h3></div>
+        <ul class="plain">
+          <li class="plain"><strong>파란 실선</strong>은 동기 호출(HTTP/gRPC), <strong>회색 점선</strong>은 Kafka 비동기 이벤트, <strong>주황</strong>은 실패·보상 경로입니다.</li>
+          <li class="plain">서비스 상자 아래 칸은 각 서비스 전용 <strong>PostgreSQL</strong>입니다 (Database per Service).</li>
+          <li class="plain muted"><code class="fail">payment.failed</code>, <code class="fail">dispatch.timeout</code> 토픽은 실패 경로 표현을 위해 추가한 가상의 토픽입니다.</li>
+          <li class="plain muted">알림 서비스는 상태 토픽 전반을 구독하지만, 그림에는 대표로 <code>rider.assigned</code> 하나만 그렸습니다.</li>
         </ul>
-      </section>
+      </div>
     </div>
 
-    <footer>한끼배달 (가상 서비스) · Architecture · 3 zones · 19 components · 31 connectors</footer>
+    <footer>한끼배달 (가상) · order lifecycle architecture · sync = HTTP/gRPC · async = Kafka</footer>
   </div>
 </body>
 </html>

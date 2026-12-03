@@ -11,37 +11,43 @@
 <!-- RESULTS:START -->
 ### 실행 결과 요약
 
-실행 18회 · 성공 7회 · Claude Code 2.1.334. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
+실행 16회 · 성공 16회 · Claude Code 2.1.334. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
 
 #### diagram — 가상의 음식 배달 플랫폼 "한끼배달"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|
-| [baseline](docs/results/diagram/diagram__baseline__opus__low/meta.json) | Opus 5.5 | low | 사용 한도 | – | 0.0분 | $0.00 | 1 | 0.0k | 0 |
-| [baseline](docs/results/diagram/diagram__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 18.0분 | $3.35 | 13 | 109.8k | 1 |
-| [baseline](docs/results/diagram/diagram__baseline__opus__xhigh/meta.json) | Opus 5.5 | xhigh | 사용 한도 | – | 0.0분 | $0.00 | 1 | 0.0k | 0 |
-| [baseline](docs/results/diagram/diagram__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 사용 한도 | – | 0.0분 | $0.00 | 1 | 0.0k | 0 |
-| [baseline](docs/results/diagram/diagram__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 사용 한도 | – | 0.0분 | $0.00 | 1 | 0.0k | 0 |
-| [auto](docs/results/diagram/diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:diagram-design` | 15.1분 | $3.31 | 18 | 88.8k | 1 |
-| [effective-html-diagram](docs/results/diagram/diagram__effective-html-diagram__opus__high/meta.json) | Opus 5.5 | high | 사용 한도 | `/plannotator-effective-html:html-diagram` | 0.0분 | $0.00 | 1 | 0.0k | 0 |
-| [archify](docs/results/diagram/diagram__archify__opus__high/meta.json) | Opus 5.5 | high | 사용 한도 | `/archify:archify` | 22.0분 | $3.38 | 42 | 76.8k | 1 |
-| [diagram-design](docs/results/diagram/diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 사용 한도 | `/diagram-design:diagram-design` | 18.9분 | $3.99 | 18 | 110.0k | 1 |
-| [visual-explainer](docs/results/diagram/diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 16.6분 | $2.91 | 14 | 89.2k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/diagram/diagram__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 9/10 | 3.8분 | $0.77 | 2 | 25.8k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 18.0분 | $3.35 | 13 | 109.8k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 10/10 | 5.2분 | $0.63 | 13 | 37.2k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 9/10 | 7.1분 | $0.16 | 5 | 98.5k | 1 |
+| [auto](docs/results/diagram/diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:diagram-design` | 10/10 | 15.1분 | $3.31 | 18 | 88.8k | 1 |
+| [effective-html-diagram](docs/results/diagram/diagram__effective-html-diagram__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-diagram` | 9/10 | 17.5분 | $3.65 | 17 | 109.8k | 1 |
+| [archify](docs/results/diagram/diagram__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 10/10 | 15.5분 | $2.94 | 27 | 75.6k | 3 |
+| [diagram-design](docs/results/diagram/diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 10/10 | 12.8분 | $2.99 | 22 | 73.2k | 1 |
+| [visual-explainer](docs/results/diagram/diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 9/10 | 16.6분 | $2.91 | 14 | 89.2k | 1 |
 
 #### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|
-| [baseline](docs/results/wireframe/wireframe__baseline__opus__low/meta.json) | Opus 5.5 | low | 사용 한도 | – | 0.0분 | $0.00 | 1 | 0.0k | 0 |
-| [baseline](docs/results/wireframe/wireframe__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 12.5분 | $2.39 | 22 | 65.3k | 1 |
-| [baseline](docs/results/wireframe/wireframe__baseline__opus__xhigh/meta.json) | Opus 5.5 | xhigh | 사용 한도 | – | 0.0분 | $0.00 | 1 | 0.0k | 0 |
-| [baseline](docs/results/wireframe/wireframe__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 사용 한도 | – | 0.0분 | $0.00 | 1 | 0.0k | 0 |
-| [baseline](docs/results/wireframe/wireframe__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 사용 한도 | – | 0.0분 | $0.00 | 1 | 0.0k | 0 |
-| [auto](docs/results/wireframe/wireframe__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 11.0분 | $2.33 | 30 | 61.7k | 1 |
-| [effective-html-wireframe](docs/results/wireframe/wireframe__effective-html-wireframe__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-wireframe` | 11.4분 | $2.41 | 25 | 70.3k | 1 |
-| [taste-skill](docs/results/wireframe/wireframe__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 13.3분 | $2.46 | 18 | 71.2k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/wireframe/wireframe__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 9/9 | 1.8분 | $0.40 | 2 | 12.8k | 1 |
+| [baseline](docs/results/wireframe/wireframe__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 9/9 | 12.5분 | $2.39 | 22 | 65.3k | 1 |
+| [baseline](docs/results/wireframe/wireframe__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 9/9 | 6.3분 | $0.90 | 22 | 50.0k | 1 |
+| [baseline](docs/results/wireframe/wireframe__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 8/9 | 5.3분 | $0.07 | 7 | 81.4k | 3 |
+| [auto](docs/results/wireframe/wireframe__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 9/9 | 11.0분 | $2.33 | 30 | 61.7k | 1 |
+| [effective-html-wireframe](docs/results/wireframe/wireframe__effective-html-wireframe__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-wireframe` | 9/9 | 11.4분 | $2.41 | 25 | 70.3k | 1 |
+| [taste-skill](docs/results/wireframe/wireframe__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 9/9 | 13.3분 | $2.46 | 18 | 71.2k | 1 |
 
 <!-- RESULTS:END -->
+
+### 현재까지 관찰 (조건별 1회 실행 기준)
+
+아직 반복 실행 전이라 추천이 아니라 관찰입니다. 프롬프트별 자세한 메모는 [notes/](notes/)와 갤러리의 프롬프트 설명에 있습니다.
+
+- **다이어그램**: 대부분 요구 항목을 다 채웠습니다. 차이는 배치와 잘림에서 납니다. archify는 겹침이 거의 없지만 글자가 작습니다. diagram-design은 정돈되어 보이지만 1440px에서 오른쪽 열이 잘립니다. `auto`도 같은 스킬을 골랐습니다. effective-html-diagram은 Kafka 토픽 레인과 흐름 재생기처럼 해석을 돕는 장치가 가장 많습니다.
+- **와이어프레임**: Opus·Sonnet은 스킬과 상관없이 거의 같은 세 시안 축을 골랐습니다. 스킬은 표현 방식을 바꿨습니다. effective-html-wireframe은 시안 전환과 가정 메모를 붙였고, taste-skill은 저충실도를 지켰습니다.
+- **비용 대비**: 모델만 쓴 Sonnet `high`(다이어그램 5.2분 · $0.63)와 Opus `low`(와이어프레임 1.8분 · $0.40)가 Opus `high` 스킬 실행(12–18분 · $2.3–3.7)보다 훨씬 싸면서 요구 항목은 거의 다 채웠습니다. Haiku는 다이어그램 $0.16로 겹침이 적은 배치를 냈지만, 와이어프레임에서는 시안 비교 섹션을 빠뜨렸습니다.
 
 ## 비교 대상
 
@@ -63,10 +69,29 @@
 | `auto` | 플러그인 5개 모두 | 프롬프트 그대로 → 모델이 스킬을 고름 | 다 설치해 두면 모델은 무엇을 고르고, 결과는? |
 | `<스킬 이름>` | 해당 플러그인 하나 | `/플러그인:스킬 <프롬프트>`로 강제 호출 | 그 스킬을 쓰면 결과가 어떻게 달라지나? |
 
-### 프롬프트 2종
+### 프롬프트
+
+실행한 프롬프트:
 
 - [`prompts/wireframe.md`](prompts/wireframe.md) — 가상의 동네 물건 대여 서비스 "모음"의 모바일 와이어프레임 **시안 3개** (화면 4개씩, 시안 간 비교 포함)
 - [`prompts/diagram.md`](prompts/diagram.md) — 가상의 음식 배달 플랫폼 "한끼배달"의 주문 처리 **복잡한 아키텍처 다이어그램** (클라이언트 3, 서비스 7, Kafka 토픽 5, 저장소, 실패 경로, 경계, 범례)
+- [`prompts/prototype.md`](prompts/prototype.md) — "모음"의 대여 요청 흐름 **인터랙티브 프로토타입** (4단계, 날짜에 따른 금액 재계산, 예약 불가일, 입력 검증). `--preset prototype`으로 실행합니다.
+
+스킬 기능별로 준비해 둔 후보 프롬프트 (`--preset features`, 24회, 아직 실행 전):
+
+| 프롬프트 | 확인하려는 것 | 주로 볼 변형 |
+|---|---|---|
+| [`landing`](prompts/landing.md) | taste-skill 본래 용도(웹사이트)에서의 차이 | taste-skill · effective-html |
+| [`explainer`](prompts/explainer.md) | 규칙·개념을 한 페이지로 설명하는 능력 | visual-explainer · archify · effective-html |
+| [`mermaid-redraw`](prompts/mermaid-redraw.md) | 기존 Mermaid를 빠짐없이 다시 그리는지 (노드 22 · 간선 27, [정답](fixtures/README.md)) | diagram-design:import-mermaid · archify · visual-explainer |
+| [`repo-diagram`](prompts/repo-diagram.md) | 코드를 읽고 근거 있는 구조도를 그리는지 | archify · visual-explainer |
+| [`data-chart`](prompts/data-chart.md) | 숫자를 틀리지 않고 차트로 옮기는지 | diagram-design · visual-explainer · effective-html |
+
+입력 파일이 필요한 프롬프트는 [`fixtures/<프롬프트>/`](fixtures/)의 파일이 실행 폴더에 복사되고, 바꾸지 않은 입력 파일은 결과에서 뺍니다.
+
+### 요구 항목 검사
+
+[`checks/<프롬프트>.json`](checks/)에 프롬프트가 요구한 항목을 정규식으로 적어 두면, `npm run shots`(또는 `npm run check`)가 스크린샷 뒤에 브라우저로 결과 HTML을 열어 렌더된 글자에서 항목을 찾고 가로 넘침과 JS 오류를 기록합니다. 숨겨진 탭의 글자도 읽고, 결과가 여러 파일이면 모두 읽습니다. 결과는 `meta.json`의 `checks`, 표의 "요구 항목" 열, 갤러리 카드에 나옵니다. 글자가 있는지만 보므로 빠진 것은 잡지만 잘못 그린 것은 못 잡습니다.
 
 ### 기본 매트릭스 (`--preset standard`, 18회 실행)
 
@@ -112,14 +137,14 @@ npm run setup          # 스킬 5종을 고정 커밋으로 받아 .cache/plugin
 ### 실행
 
 ```bash
-# 기본 매트릭스 18회 (Opus 위주라 시간과 사용량이 꽤 듭니다)
+# 기본 매트릭스 18회 (Opus 위주라 시간과 사용량이 꽤 듭니다). 프로토타입은 --preset prototype, 기능별 후보는 --preset features
 npm run bench -- --preset standard
 
 # 원하는 조합만
 npm run bench -- --prompt diagram --variants baseline,archify,diagram-design --models opus,sonnet --efforts high
 
 # 내 프롬프트로 (prompts/<id>.md 로 저장된 뒤 실행)
-npm run bench -- --id landing --text "가상의 커피 구독 서비스 랜딩 페이지를 HTML로 만들어줘" --variants baseline,auto,taste-skill
+npm run bench -- --id coffee-landing --text "가상의 커피 구독 서비스 랜딩 페이지를 HTML로 만들어줘" --variants baseline,auto,taste-skill
 
 # 같은 조건을 3번 반복해 편차 보기
 npm run bench -- --prompt wireframe --variants baseline --repeat 3
@@ -127,7 +152,7 @@ npm run bench -- --prompt wireframe --variants baseline --repeat 3
 # 무엇이 돌지 미리 보기
 npm run bench -- --preset standard --dry-run
 
-npm run shots          # 결과 HTML 스크린샷
+npm run shots          # 결과 HTML 스크린샷 + 요구 항목 검사
 npm run site           # docs/results/index.json 생성
 npm run serve          # http://localhost:4173 에서 갤러리 보기
 ```
@@ -180,7 +205,7 @@ docs/
 ## 한계
 
 - **실행 1회씩**입니다. LLM 출력은 매번 달라서 한 번의 결과로 우열을 단정하기 어렵습니다. 결론을 내리려면 `--repeat`로 반복하세요.
-- "좋은 결과"는 사람이 판단할 몫이라 자동 점수는 매기지 않습니다. 갤러리의 **블라인드 평가**로 이름을 가리고 비교한 뒤, 투표를 GitHub 이슈로 공유할 수 있습니다.
+- "좋은 결과"는 사람이 판단할 몫이라 종합 점수는 매기지 않습니다. 자동으로 보는 것은 요구 항목이 글자로 있는지뿐입니다. 갤러리의 **블라인드 평가**로 이름을 가리고 비교한 뒤, 투표를 GitHub 이슈로 공유할 수 있습니다.
 - 스킬은 사용자가 `claude plugin install`로 설치했을 때와 같은 상태로 씁니다 (추가 `npm install` 없음). 스킬이 선택적으로 쓰는 도구(예: Playwright)가 없으면 스킬이 스스로 대체 경로를 택합니다.
 - 일부 산출물은 CDN 폰트·라이브러리를 불러오므로 오프라인에서는 모양이 다를 수 있습니다.
 - Fable 5.2는 기본 매트릭스에서 뺐습니다 (돌린 계정에서 추가 사용 크레딧이 필요). 크레딧이 있다면 `--models fable`로 돌릴 수 있습니다.

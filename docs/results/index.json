@@ -1,18 +1,18 @@
 {
- "generatedAt": "2026-12-03T07:20:59.505Z",
+ "generatedAt": "2026-12-03T09:11:47.948Z",
  "repoUrl": "https://github.com/quasar2yh/design-skill-combo",
  "prompts": [
   {
    "id": "diagram",
    "title": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.",
    "text": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.\n\n포함할 요소:\n- 클라이언트 3종: 고객 앱, 가게 사장님 태블릿, 라이더 앱\n- 진입 계층: API Gateway, 인증 서비스\n- 마이크로서비스: 주문, 결제(외부 PG 연동), 가게/메뉴, 배차(라이더 매칭), 위치 추적, 알림(푸시/SMS), 정산\n- 비동기 이벤트 버스(Kafka)와 주요 토픽: order.created, payment.approved, order.accepted, rider.assigned, delivery.completed\n- 데이터 저장소: 서비스별 PostgreSQL, 실시간 라이더 위치용 Redis, 정산·분석용 데이터 웨어하우스\n- 실패 경로: 결제 실패 시 보상 트랜잭션(주문 취소), 라이더 미배정 시 재시도 후 타임아웃되면 고객 환불\n- 경계: 외부 시스템(PG사, 지도 API, SMS 사업자) / 내부 VPC / 퍼블릭 영역\n\n요구사항:\n- 주문 생성부터 배달 완료까지의 정상 흐름을 번호 순서대로 따라갈 수 있어야 해.\n- 실패 경로는 정상 흐름과 시각적으로 확실히 구분되어야 해.\n- 동기 호출(HTTP/gRPC)과 비동기 이벤트(Kafka)를 선 모양이나 색으로 구분하고 범례를 넣어줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
-   "notes": null
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03). Opus `xhigh`는 아직 실행 중입니다.\n\n- **요구 항목**: archify · auto · diagram-design · 모델만(Opus·Sonnet `high`)이 10/10입니다. effective-html-diagram · visual-explainer · Haiku는 선 종류 설명은 있지만 \"범례\"라는 제목이 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있지만, 1440px 화면에서 오른쪽 외부 시스템 열과 범례가 SVG 안에서 잘립니다.\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 가장 오래 걸렸습니다 (17.5분 · $3.65).\n- **visual-explainer**: 그림의 오른쪽이 잘리고 아래에 빈 공간이 큽니다.\n- **모델만 (Opus `high`)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다.\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다.\n\n요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
   },
   {
    "id": "wireframe",
    "title": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.",
    "text": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.\n\n모음은 같은 동네 이웃끼리 전동드릴·캠핑 장비·유아차처럼 가끔 쓰는 물건을 빌려주고 빌리는 P2P 대여 서비스야. 빌리는 사람은 하루 단위 대여료와 보증금을 내고, 빌려주는 사람은 물건을 등록해 수익을 얻어. 직거래로 물건을 주고받고, 반납 후 서로 후기를 남겨.\n\n요구사항:\n- 세 시안은 정보 구조나 레이아웃 접근이 서로 뚜렷하게 달라야 해.\n- 시안마다 다음 4개 화면을 포함해줘: ① 홈/탐색 ② 물건 상세 ③ 대여 요청(날짜 선택, 대여료·보증금 계산) ④ 내 대여 현황(빌린 것/빌려준 것, 진행 상태)\n- 저충실도 와이어프레임으로: 그레이스케일 위주, 실제 이미지 대신 플레이스홀더, 그럴듯한 한국어 실제 콘텐츠 사용 (Lorem ipsum 금지).\n- 각 시안의 핵심 의도, 장단점, 어떤 사용자에게 맞는지 짧게 비교해줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
-   "notes": null
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03). Opus `xhigh`는 아직 실행 중입니다.\n\n- **요구 항목**: Haiku(8/9, 시안 비교 섹션 없음)를 빼면 모두 9/9입니다. 가로 넘침과 JS 오류는 모든 결과에서 0입니다.\n- **시안의 축**: Opus와 Sonnet은 스킬과 상관없이 대부분 같은 세 축을 골랐습니다. 목록·카탈로그형, 지도형, 요청·대화형입니다. Haiku만 마켓형, 지도형, 대시보드·일정형을 냈습니다. 스킬은 무엇을 그릴지보다 어떻게 보여줄지를 바꿨습니다.\n- **effective-html-wireframe** (auto도 `html` 라우터를 거쳐 비슷한 결과): 시안 전환이 되는 인터랙티브 와이어프레임에 가정과 판단 근거 메모를 붙입니다. 탭으로 시안을 나누므로 스크린샷에는 첫 시안만 보입니다.\n- **taste-skill**: 웹사이트용 스킬인데도 저충실도를 지키고 에디토리얼 스타일 헤더를 얹었습니다.\n- **모델·effort**: Opus `low`는 1.8분 · $0.40로 9/9를 채웠습니다. 같은 모델 `high`(12.5분 · $2.39)와 비교해 볼 만합니다. Sonnet `high`는 6.3분 · $0.90입니다. Haiku는 시안을 파일 3개로 나눴습니다.\n\n탭이나 시안 전환이 있는 결과는 정적 스크린샷 대신 실시간 비교 화면으로 보세요."
   }
  ],
  "variants": {
@@ -80,6 +80,20 @@
    "plugins": [
     "visual-explainer"
    ]
+  },
+  "effective-html": {
+   "label": "effective-html · html (라우터)",
+   "invoke": "plannotator-effective-html:html",
+   "plugins": [
+    "effective-html"
+   ]
+  },
+  "diagram-design-import-mermaid": {
+   "label": "diagram-design · import-mermaid",
+   "invoke": "diagram-design:import-mermaid",
+   "plugins": [
+    "diagram-design"
+   ]
   }
  },
  "skills": {
@@ -141,114 +155,258 @@
     }
    ],
    "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T06:47:31.521Z",
+   "startedAt": "2026-12-03T08:41:22.329Z",
    "skillsAvailable": [
     "archify:archify"
    ],
    "skillCalls": [],
    "toolCounts": {
-    "Read": 11,
-    "Bash": 28,
-    "Grep": 1,
-    "Write": 1
+    "Read": 7,
+    "Bash": 13,
+    "Grep": 2,
+    "Write": 1,
+    "Edit": 1
    },
    "subagents": 0,
-   "rateLimited": true,
+   "rateLimited": false,
    "modelResolved": "claude-opus-5-5",
    "pluginsLoaded": [
     "archify@3.3.4"
    ],
-   "finishedAt": "2026-12-03T07:09:40.117Z",
-   "wallMs": 1328596,
-   "exitCode": 1,
-   "durationMs": 1322780,
-   "durationApiMs": 763548,
-   "numTurns": 42,
-   "costUsd": 3.3814936,
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.86
+   },
+   "finishedAt": "2026-12-03T08:56:58.756Z",
+   "wallMs": 936414,
+   "exitCode": 0,
+   "durationMs": 931649,
+   "durationApiMs": 740454,
+   "numTurns": 27,
+   "costUsd": 2.9352362,
    "usage": {
-    "input": 78,
-    "output": 76751,
-    "cacheRead": 3620288,
-    "cacheWrite": 140263
+    "input": 44,
+    "output": 75574,
+    "cacheRead": 1633781,
+    "cacheWrite": 137103
    },
    "modelUsage": {
     "claude-opus-5-5": {
-     "inputTokens": 78,
-     "outputTokens": 76751,
-     "cacheReadInputTokens": 3620288,
-     "cacheCreationInputTokens": 140263,
+     "inputTokens": 44,
+     "outputTokens": 75574,
+     "cacheReadInputTokens": 1633781,
+     "cacheCreationInputTokens": 137103,
      "webSearchRequests": 0,
-     "costUSD": 3.3814936,
+     "costUSD": 2.9352362,
      "contextWindow": 1000000,
      "maxOutputTokens": 128000,
-     "thinkingTokens": 56691,
+     "thinkingTokens": 58915,
      "cacheCreationEphemeral5mInputTokens": 0,
-     "cacheCreationEphemeral1hInputTokens": 140263,
+     "cacheCreationEphemeral1hInputTokens": 137103,
      "canonicalModel": "claude-opus-5-5",
      "provider": "firstParty",
      "costBasis": "list"
     }
    },
    "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
+   "status": "ok",
    "files": [
     {
-     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/candidate.json",
-     "original": ".archify/architecture-hankki-order-flow-20261203-155032/candidate.json",
-     "bytes": 17712
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/candidate.auto.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/candidate.auto.json",
+     "bytes": 12395
     },
     {
-     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.browser-check.json",
-     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.browser-check.json",
-     "bytes": 2298
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/candidate.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/candidate.json",
+     "bytes": 18050
     },
     {
-     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.delivery.json",
-     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.delivery.json",
-     "bytes": 761
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.browser-check.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/hankki-order.browser-check.json",
+     "bytes": 22319
     },
     {
-     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.finalize-summary.json",
-     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.finalize-summary.json",
-     "bytes": 2589
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.delivery.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/hankki-order.delivery.json",
+     "bytes": 746
     },
     {
-     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.finalize.json",
-     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.finalize.json",
-     "bytes": 21895
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.finalize-summary.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/hankki-order.finalize-summary.json",
+     "bytes": 10474
     },
     {
-     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.html",
-     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.html",
-     "bytes": 1008741
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.finalize.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/hankki-order.finalize.json",
+     "bytes": 50310
     },
     {
-     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.browser-check.json",
-     "original": ".archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.browser-check.json",
-     "bytes": 2472
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.html",
+     "original": ".archify/architecture-hankki-order-20261203-174327/hankki-order.html",
+     "bytes": 1021870
     },
     {
-     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.finalize-summary.json",
-     "original": ".archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.finalize-summary.json",
-     "bytes": 2619
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/review-2/hankki-order.browser-check.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/review-2/hankki-order.browser-check.json",
+     "bytes": 22620
     },
     {
-     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.finalize.json",
-     "original": ".archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.finalize.json",
-     "bytes": 22289
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/review-2/hankki-order.finalize-summary.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/review-2/hankki-order.finalize-summary.json",
+     "bytes": 10424
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/review-2/hankki-order.finalize.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/review-2/hankki-order.finalize.json",
+     "bytes": 49408
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.1440x900.dark.png",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.1440x900.dark.png",
+     "bytes": 201546
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.1440x900.light.png",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.1440x900.light.png",
+     "bytes": 183730
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.2048x1320.dark.png",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.2048x1320.dark.png",
+     "bytes": 274668
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.2048x1320.light.png",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.2048x1320.light.png",
+     "bytes": 249102
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.html",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.html",
+     "bytes": 23682
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.json",
+     "bytes": 30387
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.1440x900.dark.png",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.1440x900.dark.png",
+     "bytes": 189867
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.1440x900.light.png",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.1440x900.light.png",
+     "bytes": 174688
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.2048x1320.dark.png",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.2048x1320.dark.png",
+     "bytes": 276264
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.2048x1320.light.png",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.2048x1320.light.png",
+     "bytes": 251670
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.html",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.html",
+     "bytes": 23682
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.json",
+     "original": ".archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.json",
+     "bytes": 30609
     }
    ],
-   "primary": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.html",
+   "primary": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.html",
    "shots": [
     {
-     "file": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.html",
+     "file": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.html",
      "thumb": "shots/0.jpg",
      "full": "shots/0.full.jpg",
-     "height": 1883,
+     "height": 1095,
+     "errors": []
+    },
+    {
+     "file": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.html",
+     "thumb": "shots/1.jpg",
+     "full": "shots/1.full.jpg",
+     "height": 1876,
+     "errors": []
+    },
+    {
+     "file": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check/hankki-order.visual-check.html",
+     "thumb": "shots/2.jpg",
+     "full": "shots/2.full.jpg",
+     "height": 1095,
      "errors": []
     }
    ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.html",
+    "files": 1,
+    "passed": 10,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/diagram/diagram__archify__opus__high/"
   },
   {
@@ -373,6 +531,67 @@
      "errors": []
     }
    ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-order-architecture.html",
+    "files": 1,
+    "passed": 10,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/diagram/diagram__auto__opus__high/"
   },
   {
@@ -387,34 +606,136 @@
    "rep": 1,
    "plugins": [],
    "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T07:09:43.391Z",
+   "startedAt": "2026-12-03T09:00:35.831Z",
    "skillsAvailable": [],
    "skillCalls": [],
-   "toolCounts": {},
+   "toolCounts": {
+    "Write": 1,
+    "Edit": 2,
+    "Bash": 1
+   },
    "subagents": 0,
-   "rateLimited": true,
+   "rateLimited": false,
    "modelResolved": "claude-haiku-5-5",
    "pluginsLoaded": [],
-   "finishedAt": "2026-12-03T07:09:50.525Z",
-   "wallMs": 7134,
-   "exitCode": 1,
-   "durationMs": 2047,
-   "durationApiMs": 0,
-   "numTurns": 1,
-   "costUsd": 0,
-   "usage": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.89
    },
-   "modelUsage": {},
+   "finishedAt": "2026-12-03T09:07:42.889Z",
+   "wallMs": 427058,
+   "exitCode": 0,
+   "durationMs": 424675,
+   "durationApiMs": 416575,
+   "numTurns": 5,
+   "costUsd": 0.15924148,
+   "usage": {
+    "input": 6,
+    "output": 98496,
+    "cacheRead": 148684,
+    "cacheWrite": 104187
+   },
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 6,
+     "outputTokens": 98496,
+     "cacheReadInputTokens": 148684,
+     "cacheCreationInputTokens": 104187,
+     "webSearchRequests": 0,
+     "costUSD": 0.15924148,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 81390,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 104187,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
    "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
-   "files": [],
-   "primary": null,
-   "shots": [],
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-architecture.html",
+     "original": "hankki-architecture.html",
+     "bytes": 30534
+    }
+   ],
+   "primary": "output/hankki-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2641,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-architecture.html",
+    "files": 1,
+    "passed": 9,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": false,
+      "missing": [
+       "범례|legend"
+      ]
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/diagram/diagram__baseline__haiku__high/"
   },
   {
@@ -492,6 +813,67 @@
      "errors": []
     }
    ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-order-architecture.html",
+    "files": 1,
+    "passed": 10,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/diagram/diagram__baseline__opus__high/"
   },
   {
@@ -506,77 +888,135 @@
    "rep": 1,
    "plugins": [],
    "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T07:09:50.735Z",
+   "startedAt": "2026-12-03T09:04:23.308Z",
    "skillsAvailable": [],
    "skillCalls": [],
-   "toolCounts": {},
+   "toolCounts": {
+    "Write": 1
+   },
    "subagents": 0,
-   "rateLimited": true,
+   "rateLimited": false,
    "modelResolved": "claude-opus-5-5",
    "pluginsLoaded": [],
-   "finishedAt": "2026-12-03T07:09:54.534Z",
-   "wallMs": 3799,
-   "exitCode": 1,
-   "durationMs": 1192,
-   "durationApiMs": 0,
-   "numTurns": 1,
-   "costUsd": 0,
-   "usage": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.89
    },
-   "modelUsage": {},
+   "finishedAt": "2026-12-03T09:08:14.068Z",
+   "wallMs": 230760,
+   "exitCode": 0,
+   "durationMs": 227670,
+   "durationApiMs": 226654,
+   "numTurns": 2,
+   "costUsd": 0.7656244000000001,
+   "usage": {
+    "input": 4,
+    "output": 25803,
+    "cacheRead": 31822,
+    "cacheWrite": 30398
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 4,
+     "outputTokens": 25803,
+     "cacheReadInputTokens": 31822,
+     "cacheCreationInputTokens": 30398,
+     "webSearchRequests": 0,
+     "costUSD": 0.7656244000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 10854,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 30398,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
    "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
-   "files": [],
-   "primary": null,
-   "shots": [],
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-architecture.html",
+     "original": "hankki-architecture.html",
+     "bytes": 27946
+    }
+   ],
+   "primary": "output/hankki-architecture.html",
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-architecture.html",
+    "files": 1,
+    "passed": 9,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": false,
+      "missing": [
+       "PostgreSQL|Postgres"
+      ]
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
+   "shots": [
+    {
+     "file": "output/hankki-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1627,
+     "errors": []
+    }
+   ],
    "base": "results/diagram/diagram__baseline__opus__low/"
-  },
-  {
-   "id": "diagram__baseline__opus__xhigh",
-   "prompt": "diagram",
-   "variant": "baseline",
-   "variantLabel": "모델만 (스킬 없음)",
-   "invoke": null,
-   "model": "opus",
-   "modelId": "claude-opus-5-5",
-   "effort": "xhigh",
-   "rep": 1,
-   "plugins": [],
-   "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T07:09:52.959Z",
-   "skillsAvailable": [],
-   "skillCalls": [],
-   "toolCounts": {},
-   "subagents": 0,
-   "rateLimited": true,
-   "modelResolved": "claude-opus-5-5",
-   "pluginsLoaded": [],
-   "finishedAt": "2026-12-03T07:09:57.194Z",
-   "wallMs": 4235,
-   "exitCode": 1,
-   "durationMs": 850,
-   "durationApiMs": 0,
-   "numTurns": 1,
-   "costUsd": 0,
-   "usage": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
-   },
-   "modelUsage": {},
-   "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
-   "files": [],
-   "primary": null,
-   "shots": [],
-   "base": "results/diagram/diagram__baseline__opus__xhigh/"
   },
   {
    "id": "diagram__baseline__sonnet__high",
@@ -590,34 +1030,133 @@
    "rep": 1,
    "plugins": [],
    "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T07:09:40.646Z",
+   "startedAt": "2026-12-03T08:59:01.835Z",
    "skillsAvailable": [],
    "skillCalls": [],
-   "toolCounts": {},
+   "toolCounts": {
+    "Bash": 3,
+    "Write": 1,
+    "Read": 4
+   },
    "subagents": 0,
-   "rateLimited": true,
+   "rateLimited": false,
    "modelResolved": "claude-sonnet-5-5",
    "pluginsLoaded": [],
-   "finishedAt": "2026-12-03T07:09:46.562Z",
-   "wallMs": 5916,
-   "exitCode": 1,
-   "durationMs": 1345,
-   "durationApiMs": 0,
-   "numTurns": 1,
-   "costUsd": 0,
-   "usage": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.88
    },
-   "modelUsage": {},
+   "finishedAt": "2026-12-03T09:04:18.568Z",
+   "wallMs": 316733,
+   "exitCode": 0,
+   "durationMs": 314380,
+   "durationApiMs": 249918,
+   "numTurns": 13,
+   "costUsd": 0.6327911,
+   "usage": {
+    "input": 14,
+    "output": 37188,
+    "cacheRead": 284991,
+    "cacheWrite": 58096
+   },
+   "modelUsage": {
+    "claude-sonnet-5-5": {
+     "inputTokens": 14,
+     "outputTokens": 37188,
+     "cacheReadInputTokens": 284991,
+     "cacheCreationInputTokens": 58096,
+     "webSearchRequests": 0,
+     "costUSD": 0.6327911,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 17207,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 58096,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
    "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
-   "files": [],
-   "primary": null,
-   "shots": [],
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-architecture.html",
+     "original": "hankki-architecture.html",
+     "bytes": 30743
+    }
+   ],
+   "primary": "output/hankki-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2063,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-architecture.html",
+    "files": 1,
+    "passed": 10,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/diagram/diagram__baseline__sonnet__high/"
   },
   {
@@ -638,61 +1177,65 @@
     }
    ],
    "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T06:50:50.284Z",
+   "startedAt": "2026-12-03T08:41:22.608Z",
    "skillsAvailable": [
     "diagram-design:diagram-design"
    ],
    "skillCalls": [],
    "toolCounts": {
-    "Bash": 7,
-    "Read": 9,
-    "Write": 1
+    "Bash": 8,
+    "Read": 10,
+    "Write": 2,
+    "Edit": 1
    },
    "subagents": 0,
-   "rateLimited": true,
+   "rateLimited": false,
    "modelResolved": "claude-opus-5-5",
    "pluginsLoaded": [
     "diagram-design@2.6.192"
    ],
-   "finishedAt": "2026-12-03T07:09:49.608Z",
-   "wallMs": 1139324,
-   "exitCode": 1,
-   "durationMs": 1136205,
-   "durationApiMs": 1036570,
-   "numTurns": 18,
-   "costUsd": 3.9864664,
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.85
+   },
+   "finishedAt": "2026-12-03T08:54:15.415Z",
+   "wallMs": 772807,
+   "exitCode": 0,
+   "durationMs": 765763,
+   "durationApiMs": 689596,
+   "numTurns": 22,
+   "costUsd": 2.9942518,
    "usage": {
-    "input": 24,
-    "output": 109991,
-    "cacheRead": 1359392,
-    "cacheWrite": 189334
+    "input": 32,
+    "output": 73164,
+    "cacheRead": 1835059,
+    "cacheWrite": 145479
    },
    "modelUsage": {
     "claude-opus-5-5": {
-     "inputTokens": 24,
-     "outputTokens": 109991,
-     "cacheReadInputTokens": 1359392,
-     "cacheCreationInputTokens": 189334,
+     "inputTokens": 32,
+     "outputTokens": 73164,
+     "cacheReadInputTokens": 1835059,
+     "cacheCreationInputTokens": 145479,
      "webSearchRequests": 0,
-     "costUSD": 3.9864664,
+     "costUSD": 2.9942518,
      "contextWindow": 1000000,
      "maxOutputTokens": 128000,
-     "thinkingTokens": 91988,
+     "thinkingTokens": 54386,
      "cacheCreationEphemeral5mInputTokens": 0,
-     "cacheCreationEphemeral1hInputTokens": 189334,
+     "cacheCreationEphemeral1hInputTokens": 145479,
      "canonicalModel": "claude-opus-5-5",
      "provider": "firstParty",
      "costBasis": "list"
     }
    },
    "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
+   "status": "ok",
    "files": [
     {
      "path": "output/hankki-order-architecture.html",
      "original": "hankki-order-architecture.html",
-     "bytes": 61881
+     "bytes": 53873
     }
    ],
    "primary": "output/hankki-order-architecture.html",
@@ -701,10 +1244,71 @@
      "file": "output/hankki-order-architecture.html",
      "thumb": "shots/0.jpg",
      "full": "shots/0.full.jpg",
-     "height": 1860,
+     "height": 1811,
      "errors": []
     }
    ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-order-architecture.html",
+    "files": 1,
+    "passed": 10,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/diagram/diagram__diagram-design__opus__high/"
   },
   {
@@ -725,7 +1329,7 @@
     }
    ],
    "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T07:09:23.699Z",
+   "startedAt": "2026-12-03T08:41:23.516Z",
    "skillsAvailable": [
     "plannotator-effective-html:big-pics-little-words",
     "plannotator-effective-html:design-artifact",
@@ -737,33 +1341,135 @@
     "plannotator-effective-html:one-pager"
    ],
    "skillCalls": [],
-   "toolCounts": {},
+   "toolCounts": {
+    "Read": 7,
+    "PowerShell": 8,
+    "Write": 1
+   },
    "subagents": 0,
-   "rateLimited": true,
+   "rateLimited": false,
    "modelResolved": "claude-opus-5-5",
    "pluginsLoaded": [
     "plannotator-effective-html@?"
    ],
-   "finishedAt": "2026-12-03T07:09:33.799Z",
-   "wallMs": 10100,
-   "exitCode": 1,
-   "durationMs": 955,
-   "durationApiMs": 0,
-   "numTurns": 1,
-   "costUsd": 0,
-   "usage": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.87
    },
-   "modelUsage": {},
+   "finishedAt": "2026-12-03T08:59:01.726Z",
+   "wallMs": 1058210,
+   "exitCode": 0,
+   "durationMs": 1052509,
+   "durationApiMs": 982970,
+   "numTurns": 17,
+   "costUsd": 3.65058,
+   "usage": {
+    "input": 30,
+    "output": 109816,
+    "cacheRead": 1686300,
+    "cacheWrite": 139610
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 30,
+     "outputTokens": 109816,
+     "cacheReadInputTokens": 1686300,
+     "cacheCreationInputTokens": 139610,
+     "webSearchRequests": 0,
+     "costUSD": 3.65058,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 75308,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 139610,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
    "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
-   "files": [],
-   "primary": null,
-   "shots": [],
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-order-architecture.html",
+     "original": "hankki-order-architecture.html",
+     "bytes": 57171
+    }
+   ],
+   "primary": "output/hankki-order-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-order-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2522,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-order-architecture.html",
+    "files": 1,
+    "passed": 9,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": false,
+      "missing": [
+       "범례|legend"
+      ]
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/diagram/diagram__effective-html-diagram__opus__high/"
   },
   {
@@ -866,6 +1572,70 @@
      "errors": []
     }
    ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-order-architecture.html",
+    "files": 1,
+    "passed": 9,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": false,
+      "missing": [
+       "범례|legend"
+      ]
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/diagram/diagram__visual-explainer__opus__high/"
   },
   {
@@ -991,6 +1761,62 @@
      "errors": []
     }
    ],
+   "checks": {
+    "hash": "5382d9f03e",
+    "file": "output/moeum-wireframes.html",
+    "files": 1,
+    "passed": 9,
+    "total": 9,
+    "items": [
+     {
+      "id": "variants",
+      "label": "시안 3개",
+      "ok": true
+     },
+     {
+      "id": "home",
+      "label": "① 홈/탐색 × 3",
+      "ok": true
+     },
+     {
+      "id": "detail",
+      "label": "② 물건 상세 × 3",
+      "ok": true
+     },
+     {
+      "id": "request",
+      "label": "③ 대여 요청 × 3",
+      "ok": true
+     },
+     {
+      "id": "status",
+      "label": "④ 내 대여 현황 × 3",
+      "ok": true
+     },
+     {
+      "id": "pricing",
+      "label": "대여료·보증금 계산",
+      "ok": true
+     },
+     {
+      "id": "roles",
+      "label": "빌린 것 / 빌려준 것",
+      "ok": true
+     },
+     {
+      "id": "compare",
+      "label": "시안 비교 (의도·장단점·대상)",
+      "ok": true
+     },
+     {
+      "id": "no-lorem",
+      "label": "Lorem ipsum 없음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/wireframe/wireframe__auto__opus__high/"
   },
   {
@@ -1005,34 +1831,161 @@
    "rep": 1,
    "plugins": [],
    "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T07:09:40.081Z",
+   "startedAt": "2026-12-03T08:57:11.105Z",
    "skillsAvailable": [],
    "skillCalls": [],
-   "toolCounts": {},
+   "toolCounts": {
+    "Write": 4,
+    "Edit": 1,
+    "Bash": 1
+   },
    "subagents": 0,
-   "rateLimited": true,
+   "rateLimited": false,
    "modelResolved": "claude-haiku-5-5",
    "pluginsLoaded": [],
-   "finishedAt": "2026-12-03T07:09:43.058Z",
-   "wallMs": 2977,
-   "exitCode": 1,
-   "durationMs": 694,
-   "durationApiMs": 0,
-   "numTurns": 1,
-   "costUsd": 0,
-   "usage": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.88
    },
-   "modelUsage": {},
+   "finishedAt": "2026-12-03T09:02:34.641Z",
+   "wallMs": 323536,
+   "exitCode": 0,
+   "durationMs": 319965,
+   "durationApiMs": 310250,
+   "numTurns": 7,
+   "costUsd": 0.06932031000000001,
+   "usage": {
+    "input": 8,
+    "output": 81369,
+    "cacheRead": 225117,
+    "cacheWrite": 87285
+   },
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 8,
+     "outputTokens": 81369,
+     "cacheReadInputTokens": 225117,
+     "cacheCreationInputTokens": 87285,
+     "webSearchRequests": 0,
+     "costUSD": 0.06932031000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 44803,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 87285,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
    "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
-   "files": [],
-   "primary": null,
-   "shots": [],
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/comparison.md",
+     "original": "comparison.md",
+     "bytes": 6530
+    },
+    {
+     "path": "output/moeum-a-market.html",
+     "original": "moeum-a-market.html",
+     "bytes": 20396
+    },
+    {
+     "path": "output/moeum-b-local.html",
+     "original": "moeum-b-local.html",
+     "bytes": 27411
+    },
+    {
+     "path": "output/moeum-c-dashboard.html",
+     "original": "moeum-c-dashboard.html",
+     "bytes": 22634
+    }
+   ],
+   "primary": "output/moeum-a-market.html",
+   "shots": [
+    {
+     "file": "output/moeum-c-dashboard.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 900,
+     "errors": []
+    },
+    {
+     "file": "output/moeum-a-market.html",
+     "thumb": "shots/1.jpg",
+     "full": "shots/1.full.jpg",
+     "height": 900,
+     "errors": []
+    },
+    {
+     "file": "output/moeum-b-local.html",
+     "thumb": "shots/2.jpg",
+     "full": "shots/2.full.jpg",
+     "height": 900,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "5382d9f03e",
+    "file": "output/moeum-a-market.html",
+    "files": 3,
+    "passed": 8,
+    "total": 9,
+    "items": [
+     {
+      "id": "variants",
+      "label": "시안 3개",
+      "ok": true
+     },
+     {
+      "id": "home",
+      "label": "① 홈/탐색 × 3",
+      "ok": true
+     },
+     {
+      "id": "detail",
+      "label": "② 물건 상세 × 3",
+      "ok": true
+     },
+     {
+      "id": "request",
+      "label": "③ 대여 요청 × 3",
+      "ok": true
+     },
+     {
+      "id": "status",
+      "label": "④ 내 대여 현황 × 3",
+      "ok": true
+     },
+     {
+      "id": "pricing",
+      "label": "대여료·보증금 계산",
+      "ok": true
+     },
+     {
+      "id": "roles",
+      "label": "빌린 것 / 빌려준 것",
+      "ok": true
+     },
+     {
+      "id": "compare",
+      "label": "시안 비교 (의도·장단점·대상)",
+      "ok": false,
+      "missing": [
+       "장점",
+       "단점"
+      ]
+     },
+     {
+      "id": "no-lorem",
+      "label": "Lorem ipsum 없음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/wireframe/wireframe__baseline__haiku__high/"
   },
   {
@@ -1111,6 +2064,62 @@
      "errors": []
     }
    ],
+   "checks": {
+    "hash": "5382d9f03e",
+    "file": "output/index.html",
+    "files": 1,
+    "passed": 9,
+    "total": 9,
+    "items": [
+     {
+      "id": "variants",
+      "label": "시안 3개",
+      "ok": true
+     },
+     {
+      "id": "home",
+      "label": "① 홈/탐색 × 3",
+      "ok": true
+     },
+     {
+      "id": "detail",
+      "label": "② 물건 상세 × 3",
+      "ok": true
+     },
+     {
+      "id": "request",
+      "label": "③ 대여 요청 × 3",
+      "ok": true
+     },
+     {
+      "id": "status",
+      "label": "④ 내 대여 현황 × 3",
+      "ok": true
+     },
+     {
+      "id": "pricing",
+      "label": "대여료·보증금 계산",
+      "ok": true
+     },
+     {
+      "id": "roles",
+      "label": "빌린 것 / 빌려준 것",
+      "ok": true
+     },
+     {
+      "id": "compare",
+      "label": "시안 비교 (의도·장단점·대상)",
+      "ok": true
+     },
+     {
+      "id": "no-lorem",
+      "label": "Lorem ipsum 없음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/wireframe/wireframe__baseline__opus__high/"
   },
   {
@@ -1125,77 +2134,127 @@
    "rep": 1,
    "plugins": [],
    "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T07:09:47.652Z",
+   "startedAt": "2026-12-03T09:02:34.795Z",
    "skillsAvailable": [],
    "skillCalls": [],
-   "toolCounts": {},
+   "toolCounts": {
+    "Write": 1
+   },
    "subagents": 0,
-   "rateLimited": true,
+   "rateLimited": false,
    "modelResolved": "claude-opus-5-5",
    "pluginsLoaded": [],
-   "finishedAt": "2026-12-03T07:09:52.896Z",
-   "wallMs": 5244,
-   "exitCode": 1,
-   "durationMs": 1386,
-   "durationApiMs": 0,
-   "numTurns": 1,
-   "costUsd": 0,
-   "usage": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.88
    },
-   "modelUsage": {},
+   "finishedAt": "2026-12-03T09:04:23.101Z",
+   "wallMs": 108306,
+   "exitCode": 0,
+   "durationMs": 105697,
+   "durationApiMs": 104662,
+   "numTurns": 2,
+   "costUsd": 0.40263820000000006,
+   "usage": {
+    "input": 4,
+    "output": 12840,
+    "cacheRead": 31711,
+    "cacheWrite": 17435
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 4,
+     "outputTokens": 12840,
+     "cacheReadInputTokens": 31711,
+     "cacheCreationInputTokens": 17435,
+     "webSearchRequests": 0,
+     "costUSD": 0.40263820000000006,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 174,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 17435,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
    "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
-   "files": [],
-   "primary": null,
-   "shots": [],
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/moeum-wireframes.html",
+     "original": "moeum-wireframes.html",
+     "bytes": 25820
+    }
+   ],
+   "primary": "output/moeum-wireframes.html",
+   "shots": [
+    {
+     "file": "output/moeum-wireframes.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2894,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "5382d9f03e",
+    "file": "output/moeum-wireframes.html",
+    "files": 1,
+    "passed": 9,
+    "total": 9,
+    "items": [
+     {
+      "id": "variants",
+      "label": "시안 3개",
+      "ok": true
+     },
+     {
+      "id": "home",
+      "label": "① 홈/탐색 × 3",
+      "ok": true
+     },
+     {
+      "id": "detail",
+      "label": "② 물건 상세 × 3",
+      "ok": true
+     },
+     {
+      "id": "request",
+      "label": "③ 대여 요청 × 3",
+      "ok": true
+     },
+     {
+      "id": "status",
+      "label": "④ 내 대여 현황 × 3",
+      "ok": true
+     },
+     {
+      "id": "pricing",
+      "label": "대여료·보증금 계산",
+      "ok": true
+     },
+     {
+      "id": "roles",
+      "label": "빌린 것 / 빌려준 것",
+      "ok": true
+     },
+     {
+      "id": "compare",
+      "label": "시안 비교 (의도·장단점·대상)",
+      "ok": true
+     },
+     {
+      "id": "no-lorem",
+      "label": "Lorem ipsum 없음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/wireframe/wireframe__baseline__opus__low/"
-  },
-  {
-   "id": "wireframe__baseline__opus__xhigh",
-   "prompt": "wireframe",
-   "variant": "baseline",
-   "variantLabel": "모델만 (스킬 없음)",
-   "invoke": null,
-   "model": "opus",
-   "modelId": "claude-opus-5-5",
-   "effort": "xhigh",
-   "rep": 1,
-   "plugins": [],
-   "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T07:09:50.477Z",
-   "skillsAvailable": [],
-   "skillCalls": [],
-   "toolCounts": {},
-   "subagents": 0,
-   "rateLimited": true,
-   "modelResolved": "claude-opus-5-5",
-   "pluginsLoaded": [],
-   "finishedAt": "2026-12-03T07:09:54.789Z",
-   "wallMs": 4312,
-   "exitCode": 1,
-   "durationMs": 1325,
-   "durationApiMs": 0,
-   "numTurns": 1,
-   "costUsd": 0,
-   "usage": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
-   },
-   "modelUsage": {},
-   "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
-   "files": [],
-   "primary": null,
-   "shots": [],
-   "base": "results/wireframe/wireframe__baseline__opus__xhigh/"
   },
   {
    "id": "wireframe__baseline__sonnet__high",
@@ -1209,34 +2268,131 @@
    "rep": 1,
    "plugins": [],
    "claudeVersion": "2.1.334",
-   "startedAt": "2026-12-03T07:09:33.972Z",
+   "startedAt": "2026-12-03T08:54:15.559Z",
    "skillsAvailable": [],
    "skillCalls": [],
-   "toolCounts": {},
+   "toolCounts": {
+    "Write": 2,
+    "Bash": 1,
+    "Edit": 7,
+    "Glob": 1,
+    "PowerShell": 3,
+    "Read": 7
+   },
    "subagents": 0,
-   "rateLimited": true,
+   "rateLimited": false,
    "modelResolved": "claude-sonnet-5-5",
    "pluginsLoaded": [],
-   "finishedAt": "2026-12-03T07:09:38.436Z",
-   "wallMs": 4464,
-   "exitCode": 1,
-   "durationMs": 1108,
-   "durationApiMs": 0,
-   "numTurns": 1,
-   "costUsd": 0,
-   "usage": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.87
    },
-   "modelUsage": {},
+   "finishedAt": "2026-12-03T09:00:35.412Z",
+   "wallMs": 379853,
+   "exitCode": 0,
+   "durationMs": 377105,
+   "durationApiMs": 295518,
+   "numTurns": 22,
+   "costUsd": 0.8986722,
+   "usage": {
+    "input": 20,
+    "output": 49989,
+    "cacheRead": 577742,
+    "cacheWrite": 85242
+   },
+   "modelUsage": {
+    "claude-sonnet-5-5": {
+     "inputTokens": 20,
+     "outputTokens": 49989,
+     "cacheReadInputTokens": 577742,
+     "cacheCreationInputTokens": 85242,
+     "webSearchRequests": 0,
+     "costUSD": 0.8986722,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 7766,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 85242,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
    "resultSubtype": "success",
-   "status": "error",
-   "error": "result: success. exit code 1",
-   "files": [],
-   "primary": null,
-   "shots": [],
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/moeum-wireframes.html",
+     "original": "moeum-wireframes.html",
+     "bytes": 79746
+    }
+   ],
+   "primary": "output/moeum-wireframes.html",
+   "checks": {
+    "hash": "5382d9f03e",
+    "file": "output/moeum-wireframes.html",
+    "files": 1,
+    "passed": 9,
+    "total": 9,
+    "items": [
+     {
+      "id": "variants",
+      "label": "시안 3개",
+      "ok": true
+     },
+     {
+      "id": "home",
+      "label": "① 홈/탐색 × 3",
+      "ok": true
+     },
+     {
+      "id": "detail",
+      "label": "② 물건 상세 × 3",
+      "ok": true
+     },
+     {
+      "id": "request",
+      "label": "③ 대여 요청 × 3",
+      "ok": true
+     },
+     {
+      "id": "status",
+      "label": "④ 내 대여 현황 × 3",
+      "ok": true
+     },
+     {
+      "id": "pricing",
+      "label": "대여료·보증금 계산",
+      "ok": true
+     },
+     {
+      "id": "roles",
+      "label": "빌린 것 / 빌려준 것",
+      "ok": true
+     },
+     {
+      "id": "compare",
+      "label": "시안 비교 (의도·장단점·대상)",
+      "ok": true
+     },
+     {
+      "id": "no-lorem",
+      "label": "Lorem ipsum 없음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
+   "shots": [
+    {
+     "file": "output/moeum-wireframes.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 6835,
+     "errors": []
+    }
+   ],
    "base": "results/wireframe/wireframe__baseline__sonnet__high/"
   },
   {
@@ -1332,6 +2488,62 @@
      "errors": []
     }
    ],
+   "checks": {
+    "hash": "5382d9f03e",
+    "file": "output/moeum-wireframes.html",
+    "files": 1,
+    "passed": 9,
+    "total": 9,
+    "items": [
+     {
+      "id": "variants",
+      "label": "시안 3개",
+      "ok": true
+     },
+     {
+      "id": "home",
+      "label": "① 홈/탐색 × 3",
+      "ok": true
+     },
+     {
+      "id": "detail",
+      "label": "② 물건 상세 × 3",
+      "ok": true
+     },
+     {
+      "id": "request",
+      "label": "③ 대여 요청 × 3",
+      "ok": true
+     },
+     {
+      "id": "status",
+      "label": "④ 내 대여 현황 × 3",
+      "ok": true
+     },
+     {
+      "id": "pricing",
+      "label": "대여료·보증금 계산",
+      "ok": true
+     },
+     {
+      "id": "roles",
+      "label": "빌린 것 / 빌려준 것",
+      "ok": true
+     },
+     {
+      "id": "compare",
+      "label": "시안 비교 (의도·장단점·대상)",
+      "ok": true
+     },
+     {
+      "id": "no-lorem",
+      "label": "Lorem ipsum 없음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/wireframe/wireframe__effective-html-wireframe__opus__high/"
   },
   {
@@ -1419,6 +2631,62 @@
      "errors": []
     }
    ],
+   "checks": {
+    "hash": "5382d9f03e",
+    "file": "output/index.html",
+    "files": 1,
+    "passed": 9,
+    "total": 9,
+    "items": [
+     {
+      "id": "variants",
+      "label": "시안 3개",
+      "ok": true
+     },
+     {
+      "id": "home",
+      "label": "① 홈/탐색 × 3",
+      "ok": true
+     },
+     {
+      "id": "detail",
+      "label": "② 물건 상세 × 3",
+      "ok": true
+     },
+     {
+      "id": "request",
+      "label": "③ 대여 요청 × 3",
+      "ok": true
+     },
+     {
+      "id": "status",
+      "label": "④ 내 대여 현황 × 3",
+      "ok": true
+     },
+     {
+      "id": "pricing",
+      "label": "대여료·보증금 계산",
+      "ok": true
+     },
+     {
+      "id": "roles",
+      "label": "빌린 것 / 빌려준 것",
+      "ok": true
+     },
+     {
+      "id": "compare",
+      "label": "시안 비교 (의도·장단점·대상)",
+      "ok": true
+     },
+     {
+      "id": "no-lorem",
+      "label": "Lorem ipsum 없음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
    "base": "results/wireframe/wireframe__taste-skill__opus__high/"
   }
  ]

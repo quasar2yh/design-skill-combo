@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "한끼배달 · 주문 1건 처리 시스템 아키텍처",
+    "locale": "ko",
+    "output": ".archify/architecture-hankki-order-20261203-174327/hankki-order.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": { "label": "클라이언트 앱" },
+        "cloud": { "label": "진입 계층 (API Gateway)" },
+        "security": { "label": "인증" },
+        "backend": { "label": "마이크로서비스" },
+        "messagebus": { "label": "Kafka 토픽" },
+        "database": { "label": "데이터 저장소" },
+        "external": { "label": "외부 시스템" }
+      }
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "custApp", "type": "frontend", "label": "고객 앱", "sublabel": "iOS / Android" },
+    { "id": "ownerTab", "type": "frontend", "label": "사장님 태블릿", "sublabel": "주문 접수 앱" },
+    { "id": "riderApp", "type": "frontend", "label": "라이더 앱", "sublabel": "배차 · GPS 전송" },
+
+    { "id": "gateway", "type": "cloud", "label": "API Gateway", "sublabel": "HTTPS 종단 · 라우팅", "tag": "rate limit" },
+    { "id": "authSvc", "type": "security", "label": "인증 서비스", "sublabel": "JWT 발급 · 검증" },
+
+    { "id": "orderSvc", "type": "backend", "label": "주문 서비스", "sublabel": "주문 상태 · Saga 조정", "explanation": "주문 상태 머신(PENDING → PAID → ACCEPTED → DELIVERING → COMPLETED / CANCELLED)을 소유합니다. 결제 실패나 배차 타임아웃 이벤트를 받으면 보상 트랜잭션으로 주문을 취소합니다." },
+    { "id": "storeSvc", "type": "backend", "label": "가게/메뉴 서비스", "sublabel": "영업 상태 · 메뉴 · 가격" },
+    { "id": "paySvc", "type": "backend", "label": "결제 서비스", "sublabel": "PG 승인 · 취소", "explanation": "order.created를 구독해 PG 승인을 요청합니다. 승인되면 payment.approved, 거절되면 payment.failed를 발행합니다. dispatch.timeout을 받으면 PG 승인 취소로 고객에게 환불합니다." },
+    { "id": "dispatchSvc", "type": "backend", "label": "배차 서비스", "sublabel": "라이더 매칭", "tag": "재시도 3회 · 10분 타임아웃", "explanation": "order.accepted를 받으면 주변 라이더를 조회해 배차 제안을 보냅니다. 수락이 없으면 반경을 넓혀 최대 3회 재시도하고, 10분 안에 배정되지 않으면 dispatch.timeout을 발행합니다." },
+    { "id": "locSvc", "type": "backend", "label": "위치 추적 서비스", "sublabel": "실시간 라이더 좌표" },
+    { "id": "notifySvc", "type": "backend", "label": "알림 서비스", "sublabel": "푸시 · SMS 대체 발송" },
+    { "id": "settleSvc", "type": "backend", "label": "정산 서비스", "sublabel": "가게 · 라이더 정산" },
+
+    { "id": "tOrderCreated", "type": "messagebus", "label": "order.created", "sublabel": "Kafka topic" },
+    { "id": "tPayApproved", "type": "messagebus", "label": "payment.approved", "sublabel": "Kafka topic" },
+    { "id": "tOrderAccepted", "type": "messagebus", "label": "order.accepted", "sublabel": "Kafka topic" },
+    { "id": "tRiderAssigned", "type": "messagebus", "label": "rider.assigned", "sublabel": "Kafka topic" },
+    { "id": "tDeliveryDone", "type": "messagebus", "label": "delivery.completed", "sublabel": "Kafka topic" },
+    { "id": "tPayFailed", "type": "messagebus", "label": "payment.failed", "sublabel": "실패 토픽" },
+    { "id": "tDispatchTimeout", "type": "messagebus", "label": "dispatch.timeout", "sublabel": "실패 토픽" },
+
+    { "id": "orderDb", "type": "database", "label": "주문 DB", "sublabel": "PostgreSQL" },
+    { "id": "storeDb", "type": "database", "label": "가게/메뉴 DB", "sublabel": "PostgreSQL" },
+    { "id": "payDb", "type": "database", "label": "결제 DB", "sublabel": "PostgreSQL" },
+    { "id": "dispatchDb", "type": "database", "label": "배차 DB", "sublabel": "PostgreSQL" },
+    { "id": "settleDb", "type": "database", "label": "정산 DB", "sublabel": "PostgreSQL" },
+    { "id": "redisGeo", "type": "database", "label": "Redis", "sublabel": "라이더 위치 GEO · TTL" },
+    { "id": "dw", "type": "database", "label": "데이터 웨어하우스", "sublabel": "정산 · 분석" },
+
+    { "id": "pgCo", "type": "external", "label": "PG사", "sublabel": "카드 승인 · 취소 API" },
+    { "id": "mapApi", "type": "external", "label": "지도 API", "sublabel": "거리 · ETA 계산" },
+    { "id": "smsCo", "type": "external", "label": "SMS 사업자", "sublabel": "문자 발송" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "퍼블릭 영역 · 인터넷 클라이언트", "wraps": ["custApp", "ownerTab", "riderApp"] },
+    { "kind": "region", "label": "한끼배달 내부 VPC", "wraps": ["gateway", "authSvc", "orderSvc", "storeSvc", "paySvc", "dispatchSvc", "locSvc", "notifySvc", "settleSvc", "tOrderCreated", "tPayApproved", "tOrderAccepted", "tRiderAssigned", "tDeliveryDone", "tPayFailed", "tDispatchTimeout", "orderDb", "storeDb", "payDb", "dispatchDb", "settleDb", "redisGeo", "dw"] },
+    { "kind": "security-group", "label": "Kafka 이벤트 버스", "wraps": ["tOrderCreated", "tPayApproved", "tOrderAccepted", "tRiderAssigned", "tDeliveryDone", "tPayFailed", "tDispatchTimeout"] },
+    { "kind": "region", "label": "외부 시스템", "wraps": ["pgCo", "mapApi", "smsCo"] }
+  ],
+  "connections": [
+    { "id": "s01", "from": "custApp", "to": "gateway", "label": "1 주문 요청 HTTPS", "variant": "emphasis" },
+    { "id": "s02", "from": "gateway", "to": "authSvc", "label": "2 JWT 검증 gRPC", "variant": "emphasis" },
+    { "id": "s03", "from": "gateway", "to": "orderSvc", "label": "3 주문 생성 · 11 수락 gRPC", "variant": "emphasis" },
+    { "id": "s04", "from": "orderSvc", "to": "storeSvc", "label": "4 메뉴·가격 검증 gRPC", "variant": "emphasis" },
+    { "id": "s05", "from": "orderSvc", "to": "tOrderCreated", "label": "5 발행", "variant": "dashed" },
+    { "id": "s06", "from": "tOrderCreated", "to": "paySvc", "label": "6 구독", "variant": "dashed" },
+    { "id": "s07", "from": "paySvc", "to": "pgCo", "label": "7 결제 승인 HTTPS", "variant": "emphasis" },
+    { "id": "s08", "from": "paySvc", "to": "tPayApproved", "label": "8 발행", "variant": "dashed" },
+    { "id": "s09a", "from": "tPayApproved", "to": "orderSvc", "label": "9 결제완료 반영", "variant": "dashed" },
+    { "id": "s09b", "from": "tPayApproved", "to": "notifySvc", "label": "9 신규 주문 알림", "variant": "dashed" },
+    { "id": "s10", "from": "notifySvc", "to": "ownerTab", "label": "10 신규 주문 푸시", "variant": "emphasis" },
+    { "id": "s11", "from": "ownerTab", "to": "gateway", "label": "11 주문 수락 HTTPS", "variant": "emphasis" },
+    { "id": "s12", "from": "orderSvc", "to": "tOrderAccepted", "label": "12 발행", "variant": "dashed" },
+    { "id": "s13", "from": "tOrderAccepted", "to": "dispatchSvc", "label": "13 배차 시작", "variant": "dashed" },
+    { "id": "s14", "from": "dispatchSvc", "to": "locSvc", "label": "14 주변 라이더 조회 gRPC", "variant": "emphasis" },
+    { "id": "s15", "from": "dispatchSvc", "to": "mapApi", "label": "15 거리·ETA HTTPS", "variant": "emphasis" },
+    { "id": "s16", "from": "dispatchSvc", "to": "notifySvc", "label": "16 배차 제안 gRPC", "variant": "emphasis" },
+    { "id": "s17", "from": "notifySvc", "to": "riderApp", "label": "17 배차 제안 푸시", "variant": "emphasis" },
+    { "id": "s18", "from": "riderApp", "to": "gateway", "label": "18 수락 · 20 GPS · 21 완료", "variant": "emphasis" },
+    { "id": "s18b", "from": "gateway", "to": "dispatchSvc", "label": "18 배차 수락 · 21 완료 gRPC", "variant": "emphasis" },
+    { "id": "s19", "from": "dispatchSvc", "to": "tRiderAssigned", "label": "19 발행", "variant": "dashed" },
+    { "id": "s19a", "from": "tRiderAssigned", "to": "orderSvc", "label": "19 배달중 반영", "variant": "dashed" },
+    { "id": "s19b", "from": "tRiderAssigned", "to": "notifySvc", "label": "19 라이더 배정 알림", "variant": "dashed" },
+    { "id": "s20", "from": "gateway", "to": "locSvc", "label": "20 GPS 업로드 gRPC", "variant": "emphasis" },
+    { "id": "s22", "from": "dispatchSvc", "to": "tDeliveryDone", "label": "22 발행", "variant": "dashed" },
+    { "id": "s23a", "from": "tDeliveryDone", "to": "orderSvc", "label": "23 주문 완료", "variant": "dashed" },
+    { "id": "s23b", "from": "tDeliveryDone", "to": "settleSvc", "label": "23 정산 대상 적재", "variant": "dashed" },
+    { "id": "s23c", "from": "tDeliveryDone", "to": "notifySvc", "label": "23 완료 알림", "variant": "dashed" },
+    { "id": "s24", "from": "notifySvc", "to": "custApp", "label": "19 배정 · 24 완료 푸시", "variant": "emphasis" },
+    { "id": "s25", "from": "settleSvc", "to": "dw", "label": "25 정산·분석 배치 적재" },
+
+    { "id": "dbOrder", "from": "orderSvc", "to": "orderDb", "label": "상태 저장" },
+    { "id": "dbStore", "from": "storeSvc", "to": "storeDb", "label": "메뉴 조회" },
+    { "id": "dbPay", "from": "paySvc", "to": "payDb", "label": "결제 기록" },
+    { "id": "dbDispatch", "from": "dispatchSvc", "to": "dispatchDb", "label": "배차 이력" },
+    { "id": "dbSettle", "from": "settleSvc", "to": "settleDb", "label": "정산 원장" },
+    { "id": "geo", "from": "locSvc", "to": "redisGeo", "label": "GEO 갱신·검색" },
+    { "id": "smsFallback", "from": "notifySvc", "to": "smsCo", "label": "푸시 실패 시 SMS" },
+
+    { "id": "f1", "from": "pgCo", "to": "paySvc", "label": "F1 승인 거절", "variant": "security" },
+    { "id": "f2", "from": "paySvc", "to": "tPayFailed", "label": "F2 발행", "variant": "security" },
+    { "id": "f3", "from": "tPayFailed", "to": "orderSvc", "label": "F3 보상: 주문 취소", "variant": "security" },
+    { "id": "f4", "from": "tPayFailed", "to": "notifySvc", "label": "F4 결제 실패 안내", "variant": "security" },
+    { "id": "r1", "from": "dispatchSvc", "to": "tDispatchTimeout", "label": "R1 재시도 3회 후 타임아웃", "variant": "security" },
+    { "id": "r2", "from": "tDispatchTimeout", "to": "orderSvc", "label": "R2 주문 취소", "variant": "security" },
+    { "id": "r3", "from": "tDispatchTimeout", "to": "paySvc", "label": "R3 환불 요청", "variant": "security" },
+    { "id": "r4", "from": "paySvc", "to": "pgCo", "label": "R4 승인 취소(환불)", "variant": "security" },
+    { "id": "r5", "from": "tDispatchTimeout", "to": "notifySvc", "label": "R5 환불 안내", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "범례 · 선 종류", "items": [
+      "굵은 실선 = 동기 호출 (HTTP/HTTPS · gRPC), 정상 흐름",
+      "점선 = 비동기 이벤트 (Kafka 토픽 발행/구독)",
+      "붉은 선 + F·R 번호 = 실패·보상 경로",
+      "가는 회색 실선 = 저장소 읽기/쓰기 · 배치 적재 · SMS 대체"
+    ] },
+    { "dot": "emerald", "title": "정상 흐름 (번호 순서)", "items": [
+      "1–4 고객 주문 → Gateway → 인증 → 주문 생성 · 메뉴/가격 검증",
+      "5–9 order.created → 결제 → PG 승인 → payment.approved",
+      "10–13 사장님 태블릿 푸시 → 주문 수락 → order.accepted → 배차",
+      "14–19 주변 라이더 조회 · ETA → 배차 제안 → 수락 → rider.assigned",
+      "20–23 GPS 업로드(Redis) → 배달 완료 → delivery.completed",
+      "24–25 고객 완료 푸시 · 정산 → 데이터 웨어하우스 적재"
+    ] },
+    { "dot": "rose", "title": "실패 경로", "items": [
+      "F1–F4 결제 실패: PG 거절 → payment.failed → 주문 취소(보상 트랜잭션) → 고객 안내",
+      "R1–R5 라이더 미배정: 배차 재시도 3회 → 10분 타임아웃 → dispatch.timeout → 주문 취소 · PG 승인 취소(환불) · 고객 안내"
+    ] },
+    { "dot": "slate", "title": "경계", "items": [
+      "퍼블릭 영역: 고객 · 사장님 · 라이더 앱은 API Gateway(HTTPS)로만 진입",
+      "내부 VPC: 마이크로서비스 · Kafka · 서비스별 PostgreSQL · Redis · DW",
+      "외부 시스템: PG사 · 지도 API · SMS 사업자는 VPC 밖으로 나가는 호출만 허용"
+    ] }
+  ]
+}

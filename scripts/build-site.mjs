@@ -2,7 +2,7 @@
 // Aggregate every docs/results/<prompt>/<run>/meta.json into docs/results/index.json for the gallery.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { RESULTS_DIR, ROOT, listPrompts, loadConfig, loadPrompt } from "./lib.mjs";
+import { RESULTS_DIR, ROOT, listPrompts, loadConfig, loadPrompt, pickPrimary } from "./lib.mjs";
 
 const config = loadConfig();
 const runs = [];
@@ -13,6 +13,13 @@ for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
     const f = join(pdir, id, "meta.json");
     if (!existsSync(f)) continue;
     const m = JSON.parse(readFileSync(f, "utf8"));
+    const resp = join(pdir, id, "response.md");
+    const primary = pickPrimary(m.files ?? [], existsSync(resp) ? readFileSync(resp, "utf8") : "");
+    if (primary !== m.primary) {
+      console.log(`  primary ${id}: ${m.primary} → ${primary}`);
+      m.primary = primary;
+      writeFileSync(f, JSON.stringify(m, null, 2));
+    }
     runs.push({ ...m, base: `results/${prompt}/${id}/` });
   }
 }

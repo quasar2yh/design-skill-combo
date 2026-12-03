@@ -10,12 +10,13 @@
 // and its transcript, metrics and generated files are copied to docs/results/<prompt>/<run-id>/.
 import { spawn, spawnSync } from "node:child_process";
 import {
-  copyFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
+  copyFileSync, cpSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
 } from "node:fs";
+import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import {
-  PLUGIN_DIR, RESULTS_DIR, ROOT, WORK_DIR, claudeVersion, findClaude, list, listPrompts, loadConfig, loadPrompt, parseArgs, runId,
+  PLUGIN_DIR, RESULTS_DIR, ROOT, WORK_DIR, claudeVersion, pickPrimary, findClaude, list, listPrompts, loadConfig, loadPrompt, parseArgs, runId,
 } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
@@ -129,9 +130,21 @@ function walk(dir, base = dir, acc = []) {
 // GitHub Pages does not reliably serve dot-folders such as .archify/, so rename them.
 const publicPath = (rel) => rel.split(sep).map((seg) => (seg.startsWith(".") ? `dot-${seg.slice(1)}` : seg)).join("/");
 
-function collectOutputs(work, outDir) {
+const sha = (file) => createHash("sha1").update(readFileSync(file)).digest("hex");
+
+// Inputs a prompt needs (a Mermaid file, a small repo) live in fixtures/<prompt-id>/ and are copied into the
+// empty workspace before the run. Returns their hashes so unchanged inputs are not reported as outputs.
+function seedFixture(prompt, work) {
+  const dir = join(ROOT, "fixtures", prompt);
+  if (!existsSync(dir)) return new Map();
+  cpSync(dir, work, { recursive: true });
+  return new Map(walk(work).map((rel) => [rel, sha(join(work, rel))]));
+}
+
+function collectOutputs(work, outDir, inputs = new Map()) {
   const files = [];
   for (const rel of walk(work)) {
+    if (inputs.has(rel) && inputs.get(rel) === sha(join(work, rel))) continue;
     const src = join(work, rel);
     const st = statSync(src);
     if (st.size > MAX_FILE) { files.push({ path: null, original: rel.split(sep).join("/"), bytes: st.size, skipped: "too large" }); continue; }
@@ -144,13 +157,6 @@ function collectOutputs(work, outDir) {
     files.push({ path: `output/${pub}`, original: rel.split(sep).join("/"), bytes: st.size, mtimeMs: st.mtimeMs });
   }
   return files;
-}
-
-function pickPrimary(files) {
-  const html = files.filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path));
-  if (!html.length) return null;
-  const score = (f) => (/(^|\/)index\.html?$/i.test(f.original) ? 1e15 : 0) + f.mtimeMs;
-  return html.sort((a, b) => score(b) - score(a))[0].path;
 }
 
 // Keep the transcript readable and publishable: drop signatures and machine-specific init fields, cap tool output.
@@ -186,7 +192,7 @@ function cleanEvent(ev) {
 function buildArgs(cell, promptText, settingsFile) {
   const v = config.variants[cell.variant];
   const r = config.run;
-  const text = v.invoke ? `/${v.invoke} ${promptText}` : promptText;
+  const text = v.invoke ? [`/${v.invoke}`, v.invokeArgs, promptText].filter(Boolean).join(" ") : promptText;
   const a = [
     "-p", text,
     "--model", config.models[cell.model],
@@ -220,6 +226,7 @@ async function runCell(cell) {
   rmSync(work, { recursive: true, force: true });
   rmSync(resDir, { recursive: true, force: true });
   mkdirSync(work, { recursive: true });
+  const inputs = seedFixture(cell.prompt, work);
   mkdirSync(resDir, { recursive: true });
 
   const settingsFile = join(WORK_DIR, `${cell.id}.settings.json`);
@@ -257,7 +264,14 @@ async function runCell(cell) {
         if (c.name === "Task" || c.name === "Agent") m.subagents++;
       }
     }
-    if (ev.type === "rate_limit_event" && ev.rate_limit_info?.status && ev.rate_limit_info.status !== "allowed") m.rateLimited = true;
+    if (ev.type === "rate_limit_event") {
+      const info = ev.rate_limit_info ?? {};
+      if (info.status === "allowed_warning") m.limitWarning = { type: info.rateLimitType, utilization: info.utilization };
+      if (info.status === "rejected") {
+        m.rateLimited = true;
+        m.limit = { type: info.rateLimitType, resetsAt: info.resetsAt ? new Date(info.resetsAt * 1000).toISOString() : null };
+      }
+    }
     if (ev.type === "result") result = ev;
   };
 
@@ -293,11 +307,12 @@ async function runCell(cell) {
     m.resultSubtype = result.subtype;
     writeFileSync(join(resDir, "response.md"), scrub(String(result.result ?? "")));
   }
-  m.status = timedOut ? "timeout" : result && !result.is_error && result.subtype === "success" ? "ok" : "error";
+  m.status = timedOut ? "timeout" : result && !result.is_error && result.subtype === "success" && code === 0 ? "ok" : m.limit ? "limit" : "error";
   if (m.status !== "ok") m.error = scrub((result?.subtype ? `result: ${result.subtype}. ` : "") + (stderr.trim().slice(-2000) || `exit code ${code}`));
 
-  m.files = collectOutputs(work, join(resDir, "output"));
-  m.primary = pickPrimary(m.files);
+  if (inputs.size) m.fixture = [...inputs.keys()].map((r) => r.split(sep).join("/"));
+  m.files = collectOutputs(work, join(resDir, "output"), inputs);
+  m.primary = pickPrimary(m.files, String(result?.result ?? ""));
   for (const f of m.files) delete f.mtimeMs;
 
   const cleaned = readFileSync(rawFile, "utf8").split("\n").filter(Boolean).map((l) => {
@@ -314,8 +329,9 @@ const fmtMin = (ms) => `${(ms / 60000).toFixed(1)}m`;
 let next = 0;
 let done = 0;
 const summary = [];
+let limitHit = null; // once the account's usage limit rejects a run, every later run would fail too
 async function worker() {
-  while (next < todo.length) {
+  while (next < todo.length && !limitHit) {
     const cell = todo[next++];
     console.log(`▶ start  ${cell.id}`);
     let m;
@@ -326,10 +342,16 @@ async function worker() {
     const skills = m.skillCalls?.length ? ` skills=[${m.skillCalls.join(", ")}]` : "";
     console.log(`${m.status === "ok" ? "✔" : "✘"} ${m.status.padEnd(7)} ${cell.id}  ${m.wallMs ? fmtMin(m.wallMs) : ""} $${(m.costUsd ?? 0).toFixed(2)} files=${m.files?.length ?? 0}${skills}  (${done}/${todo.length})`);
     if (m.status !== "ok") console.log(`    ${String(m.error).split("\n").slice(-3).join("\n    ")}`);
+    if (m.status === "limit" && !limitHit) {
+      limitHit = m.limit;
+      const at = m.limit?.resetsAt ? new Date(m.limit.resetsAt).toLocaleString() : "unknown";
+      console.log(`\n⏸ Usage limit (${m.limit?.type ?? "?"}) reached, resets ${at}. Not starting the remaining runs; rerun the same command after the reset.`);
+    }
   }
 }
 await Promise.all(Array.from({ length: Math.min(opts.concurrency, todo.length) }, worker));
 
 const ok = summary.filter((m) => m.status === "ok").length;
-console.log(`\nDone: ${ok}/${summary.length} ok. Next: npm run shots && npm run site`);
+const notStarted = todo.length - summary.length;
+console.log(`\nDone: ${ok}/${summary.length} ok${notStarted ? `, ${notStarted} not started (usage limit)` : ""}. Next: npm run shots && npm run site`);
 process.exit(ok === summary.length ? 0 : 1);
