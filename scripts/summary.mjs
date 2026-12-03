@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// Write a per-prompt metrics table from docs/results/index.json into README.md between the RESULTS markers.
+//   node scripts/summary.mjs           update README.md
+//   node scripts/summary.mjs --print   print the markdown instead
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { RESULTS_DIR, ROOT, parseArgs } from "./lib.mjs";
+
+const args = parseArgs(process.argv.slice(2));
+const idx = JSON.parse(readFileSync(join(RESULTS_DIR, "index.json"), "utf8"));
+const NAMES = { opus: "Opus", sonnet: "Sonnet", haiku: "Haiku", fable: "Fable" };
+const model = (r) => { const m = /claude-(\w+)-(\d+)-(\d+)/.exec(r.modelId || ""); return m ? `${NAMES[m[1]] ?? m[1]} ${m[2]}.${m[3]}` : r.model; };
+const t = (ms) => (ms == null ? "–" : `${(ms / 60000).toFixed(1)}분`);
+const usd = (c) => (c == null ? "–" : `$${c.toFixed(2)}`);
+const k = (n) => (n == null ? "–" : `${(n / 1000).toFixed(1)}k`);
+const vOrder = Object.keys(idx.variants);
+const mOrder = Object.keys(idx.models);
+
+function skillCell(r) {
+  const parts = [];
+  if (r.invoke) parts.push(`\`/${r.invoke}\``);
+  const auto = [...new Set(r.skillCalls ?? [])].filter((s) => !r.invoke || !s.endsWith(r.invoke.split(":").pop()));
+  if (auto.length) parts.push(auto.map((s) => `↳ \`${s}\``).join(" "));
+  return parts.join(" ") || (r.variant === "auto" ? "선택 안 함" : "–");
+}
+
+let md = `### 실행 결과 요약\n\n실행 ${idx.runs.length}회 · 성공 ${idx.runs.filter((r) => r.status === "ok").length}회 · Claude Code ${[...new Set(idx.runs.map((r) => r.claudeVersion))].join(", ")}. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.\n`;
+for (const p of idx.prompts) {
+  const rs = idx.runs.filter((r) => r.prompt === p.id).sort((a, b) =>
+    vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant) || mOrder.indexOf(a.model) - mOrder.indexOf(b.model) || idx.efforts.indexOf(a.effort) - idx.efforts.indexOf(b.effort));
+  md += `\n#### ${p.id} — ${p.title}\n\n| 변형 | 모델 | effort | 상태 | 사용 스킬 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |\n|---|---|---|---|---|---:|---:|---:|---:|---:|\n`;
+  for (const r of rs) {
+    const html = (r.files ?? []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path)).length;
+    const status = r.status === "ok" ? "성공" : r.rateLimited ? "사용 한도" : r.status;
+    md += `| [${r.variant}](docs/${r.base}meta.json) | ${model(r)} | ${r.effort} | ${status} | ${skillCell(r)} | ${t(r.durationMs ?? r.wallMs)} | ${usd(r.costUsd)} | ${r.numTurns ?? "–"} | ${k(r.usage?.output)} | ${html} |\n`;
+  }
+}
+
+if (args.print) { console.log(md); process.exit(0); }
+const readme = join(ROOT, "README.md");
+const src = readFileSync(readme, "utf8");
+const out = src.replace(/<!-- RESULTS:START -->[\s\S]*<!-- RESULTS:END -->/, `<!-- RESULTS:START -->\n${md}\n<!-- RESULTS:END -->`);
+writeFileSync(readme, out);
+console.log("README.md results table updated");

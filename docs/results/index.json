@@ -1,0 +1,1425 @@
+{
+ "generatedAt": "2026-12-03T07:20:59.505Z",
+ "repoUrl": "https://github.com/quasar2yh/design-skill-combo",
+ "prompts": [
+  {
+   "id": "diagram",
+   "title": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.",
+   "text": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.\n\n포함할 요소:\n- 클라이언트 3종: 고객 앱, 가게 사장님 태블릿, 라이더 앱\n- 진입 계층: API Gateway, 인증 서비스\n- 마이크로서비스: 주문, 결제(외부 PG 연동), 가게/메뉴, 배차(라이더 매칭), 위치 추적, 알림(푸시/SMS), 정산\n- 비동기 이벤트 버스(Kafka)와 주요 토픽: order.created, payment.approved, order.accepted, rider.assigned, delivery.completed\n- 데이터 저장소: 서비스별 PostgreSQL, 실시간 라이더 위치용 Redis, 정산·분석용 데이터 웨어하우스\n- 실패 경로: 결제 실패 시 보상 트랜잭션(주문 취소), 라이더 미배정 시 재시도 후 타임아웃되면 고객 환불\n- 경계: 외부 시스템(PG사, 지도 API, SMS 사업자) / 내부 VPC / 퍼블릭 영역\n\n요구사항:\n- 주문 생성부터 배달 완료까지의 정상 흐름을 번호 순서대로 따라갈 수 있어야 해.\n- 실패 경로는 정상 흐름과 시각적으로 확실히 구분되어야 해.\n- 동기 호출(HTTP/gRPC)과 비동기 이벤트(Kafka)를 선 모양이나 색으로 구분하고 범례를 넣어줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
+   "notes": null
+  },
+  {
+   "id": "wireframe",
+   "title": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.",
+   "text": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.\n\n모음은 같은 동네 이웃끼리 전동드릴·캠핑 장비·유아차처럼 가끔 쓰는 물건을 빌려주고 빌리는 P2P 대여 서비스야. 빌리는 사람은 하루 단위 대여료와 보증금을 내고, 빌려주는 사람은 물건을 등록해 수익을 얻어. 직거래로 물건을 주고받고, 반납 후 서로 후기를 남겨.\n\n요구사항:\n- 세 시안은 정보 구조나 레이아웃 접근이 서로 뚜렷하게 달라야 해.\n- 시안마다 다음 4개 화면을 포함해줘: ① 홈/탐색 ② 물건 상세 ③ 대여 요청(날짜 선택, 대여료·보증금 계산) ④ 내 대여 현황(빌린 것/빌려준 것, 진행 상태)\n- 저충실도 와이어프레임으로: 그레이스케일 위주, 실제 이미지 대신 플레이스홀더, 그럴듯한 한국어 실제 콘텐츠 사용 (Lorem ipsum 금지).\n- 각 시안의 핵심 의도, 장단점, 어떤 사용자에게 맞는지 짧게 비교해줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
+   "notes": null
+  }
+ ],
+ "variants": {
+  "baseline": {
+   "label": "모델만 (스킬 없음)",
+   "invoke": null,
+   "plugins": []
+  },
+  "auto": {
+   "label": "5개 스킬 모두 설치 · 모델이 선택",
+   "invoke": null,
+   "plugins": [
+    "effective-html",
+    "archify",
+    "diagram-design",
+    "visual-explainer",
+    "taste-skill"
+   ]
+  },
+  "effective-html-wireframe": {
+   "label": "effective-html · html-wireframe",
+   "invoke": "plannotator-effective-html:html-wireframe",
+   "plugins": [
+    "effective-html"
+   ]
+  },
+  "effective-html-prototype": {
+   "label": "effective-html · html-prototype",
+   "invoke": "plannotator-effective-html:html-prototype",
+   "plugins": [
+    "effective-html"
+   ]
+  },
+  "effective-html-diagram": {
+   "label": "effective-html · html-diagram",
+   "invoke": "plannotator-effective-html:html-diagram",
+   "plugins": [
+    "effective-html"
+   ]
+  },
+  "taste-skill": {
+   "label": "taste-skill · design-taste-frontend",
+   "invoke": "taste-skill:taste-skill",
+   "plugins": [
+    "taste-skill"
+   ]
+  },
+  "archify": {
+   "label": "archify",
+   "invoke": "archify:archify",
+   "plugins": [
+    "archify"
+   ]
+  },
+  "diagram-design": {
+   "label": "diagram-design",
+   "invoke": "diagram-design:diagram-design",
+   "plugins": [
+    "diagram-design"
+   ]
+  },
+  "visual-explainer": {
+   "label": "visual-explainer",
+   "invoke": "visual-explainer:visual-explainer",
+   "plugins": [
+    "visual-explainer"
+   ]
+  }
+ },
+ "skills": {
+  "effective-html": {
+   "repo": "https://github.com/plannotator/effective-html",
+   "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a",
+   "license": "MIT"
+  },
+  "archify": {
+   "repo": "https://github.com/tt-a1i/archify",
+   "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b",
+   "license": "Apache-2.0"
+  },
+  "diagram-design": {
+   "repo": "https://github.com/cathrynlavery/diagram-design",
+   "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
+   "license": "MIT"
+  },
+  "visual-explainer": {
+   "repo": "https://github.com/nicobailon/visual-explainer",
+   "commit": "916b21212eac7ed002d00ef5dd12695099775521",
+   "license": "MIT"
+  },
+  "taste-skill": {
+   "repo": "https://github.com/Leonxlnx/taste-skill",
+   "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+   "license": "MIT"
+  }
+ },
+ "models": {
+  "opus": "claude-opus-5-5",
+  "sonnet": "claude-sonnet-5-5",
+  "haiku": "claude-haiku-5-5",
+  "fable": "claude-fable-5-2"
+ },
+ "efforts": [
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max"
+ ],
+ "runs": [
+  {
+   "id": "diagram__archify__opus__high",
+   "prompt": "diagram",
+   "variant": "archify",
+   "variantLabel": "archify",
+   "invoke": "archify:archify",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "archify",
+     "repo": "https://github.com/tt-a1i/archify",
+     "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b"
+    }
+   ],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T06:47:31.521Z",
+   "skillsAvailable": [
+    "archify:archify"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Read": 11,
+    "Bash": 28,
+    "Grep": 1,
+    "Write": 1
+   },
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "archify@3.3.4"
+   ],
+   "finishedAt": "2026-12-03T07:09:40.117Z",
+   "wallMs": 1328596,
+   "exitCode": 1,
+   "durationMs": 1322780,
+   "durationApiMs": 763548,
+   "numTurns": 42,
+   "costUsd": 3.3814936,
+   "usage": {
+    "input": 78,
+    "output": 76751,
+    "cacheRead": 3620288,
+    "cacheWrite": 140263
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 78,
+     "outputTokens": 76751,
+     "cacheReadInputTokens": 3620288,
+     "cacheCreationInputTokens": 140263,
+     "webSearchRequests": 0,
+     "costUSD": 3.3814936,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 56691,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 140263,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [
+    {
+     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/candidate.json",
+     "original": ".archify/architecture-hankki-order-flow-20261203-155032/candidate.json",
+     "bytes": 17712
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.browser-check.json",
+     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.browser-check.json",
+     "bytes": 2298
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.delivery.json",
+     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.delivery.json",
+     "bytes": 761
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.finalize-summary.json",
+     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.finalize-summary.json",
+     "bytes": 2589
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.finalize.json",
+     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.finalize.json",
+     "bytes": 21895
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.html",
+     "original": ".archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.html",
+     "bytes": 1008741
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.browser-check.json",
+     "original": ".archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.browser-check.json",
+     "bytes": 2472
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.finalize-summary.json",
+     "original": ".archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.finalize-summary.json",
+     "bytes": 2619
+    },
+    {
+     "path": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.finalize.json",
+     "original": ".archify/architecture-hankki-order-flow-20261203-155032/review-2/hankki-order-flow.finalize.json",
+     "bytes": 22289
+    }
+   ],
+   "primary": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.html",
+   "shots": [
+    {
+     "file": "output/dot-archify/architecture-hankki-order-flow-20261203-155032/hankki-order-flow.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1883,
+     "errors": []
+    }
+   ],
+   "base": "results/diagram/diagram__archify__opus__high/"
+  },
+  {
+   "id": "diagram__auto__opus__high",
+   "prompt": "diagram",
+   "variant": "auto",
+   "variantLabel": "5개 스킬 모두 설치 · 모델이 선택",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "effective-html",
+     "repo": "https://github.com/plannotator/effective-html",
+     "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a"
+    },
+    {
+     "id": "archify",
+     "repo": "https://github.com/tt-a1i/archify",
+     "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b"
+    },
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    },
+    {
+     "id": "visual-explainer",
+     "repo": "https://github.com/nicobailon/visual-explainer",
+     "commit": "916b21212eac7ed002d00ef5dd12695099775521"
+    },
+    {
+     "id": "taste-skill",
+     "repo": "https://github.com/Leonxlnx/taste-skill",
+     "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+    }
+   ],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T06:35:40.941Z",
+   "skillsAvailable": [
+    "plannotator-effective-html:big-pics-little-words",
+    "plannotator-effective-html:design-artifact",
+    "plannotator-effective-html:html",
+    "plannotator-effective-html:html-diagram",
+    "plannotator-effective-html:html-plan",
+    "plannotator-effective-html:html-prototype",
+    "plannotator-effective-html:html-wireframe",
+    "plannotator-effective-html:one-pager",
+    "archify:archify",
+    "diagram-design:diagram-design",
+    "visual-explainer:visual-explainer",
+    "taste-skill:taste-skill"
+   ],
+   "skillCalls": [
+    "diagram-design:diagram-design"
+   ],
+   "toolCounts": {
+    "Skill": 1,
+    "Read": 7,
+    "Bash": 6,
+    "Write": 1
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "plannotator-effective-html@?",
+    "archify@3.3.4",
+    "diagram-design@2.6.192",
+    "visual-explainer@0.16.0",
+    "taste-skill@?"
+   ],
+   "finishedAt": "2026-12-03T06:50:50.067Z",
+   "wallMs": 909126,
+   "exitCode": 0,
+   "durationMs": 907683,
+   "durationApiMs": 831356,
+   "numTurns": 18,
+   "costUsd": 3.3058752,
+   "usage": {
+    "input": 24,
+    "output": 88779,
+    "cacheRead": 1399276,
+    "cacheWrite": 156293
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 88779,
+     "cacheReadInputTokens": 1399276,
+     "cacheCreationInputTokens": 156293,
+     "webSearchRequests": 0,
+     "costUSD": 3.3058752,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 67130,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 156293,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-order-architecture.html",
+     "original": "hankki-order-architecture.html",
+     "bytes": 62871
+    }
+   ],
+   "primary": "output/hankki-order-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-order-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2044,
+     "errors": []
+    }
+   ],
+   "base": "results/diagram/diagram__auto__opus__high/"
+  },
+  {
+   "id": "diagram__baseline__haiku__high",
+   "prompt": "diagram",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "haiku",
+   "modelId": "claude-haiku-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T07:09:43.391Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {},
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-haiku-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T07:09:50.525Z",
+   "wallMs": 7134,
+   "exitCode": 1,
+   "durationMs": 2047,
+   "durationApiMs": 0,
+   "numTurns": 1,
+   "costUsd": 0,
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "modelUsage": {},
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [],
+   "primary": null,
+   "shots": [],
+   "base": "results/diagram/diagram__baseline__haiku__high/"
+  },
+  {
+   "id": "diagram__baseline__opus__high",
+   "prompt": "diagram",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T06:34:40.996Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 3,
+    "Write": 1,
+    "Read": 3,
+    "Edit": 2
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T06:52:42.067Z",
+   "wallMs": 1081071,
+   "exitCode": 0,
+   "durationMs": 1079061,
+   "durationApiMs": 989481,
+   "numTurns": 13,
+   "costUsd": 3.347839,
+   "usage": {
+    "input": 14,
+    "output": 109784,
+    "cacheRead": 648675,
+    "cacheWrite": 127796
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 14,
+     "outputTokens": 109784,
+     "cacheReadInputTokens": 648675,
+     "cacheCreationInputTokens": 127796,
+     "webSearchRequests": 0,
+     "costUSD": 3.347839,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 83903,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 127796,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-order-architecture.html",
+     "original": "hankki-order-architecture.html",
+     "bytes": 43325
+    }
+   ],
+   "primary": "output/hankki-order-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-order-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1999,
+     "errors": []
+    }
+   ],
+   "base": "results/diagram/diagram__baseline__opus__high/"
+  },
+  {
+   "id": "diagram__baseline__opus__low",
+   "prompt": "diagram",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "low",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T07:09:50.735Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {},
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T07:09:54.534Z",
+   "wallMs": 3799,
+   "exitCode": 1,
+   "durationMs": 1192,
+   "durationApiMs": 0,
+   "numTurns": 1,
+   "costUsd": 0,
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "modelUsage": {},
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [],
+   "primary": null,
+   "shots": [],
+   "base": "results/diagram/diagram__baseline__opus__low/"
+  },
+  {
+   "id": "diagram__baseline__opus__xhigh",
+   "prompt": "diagram",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "xhigh",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T07:09:52.959Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {},
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T07:09:57.194Z",
+   "wallMs": 4235,
+   "exitCode": 1,
+   "durationMs": 850,
+   "durationApiMs": 0,
+   "numTurns": 1,
+   "costUsd": 0,
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "modelUsage": {},
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [],
+   "primary": null,
+   "shots": [],
+   "base": "results/diagram/diagram__baseline__opus__xhigh/"
+  },
+  {
+   "id": "diagram__baseline__sonnet__high",
+   "prompt": "diagram",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "sonnet",
+   "modelId": "claude-sonnet-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T07:09:40.646Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {},
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-sonnet-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T07:09:46.562Z",
+   "wallMs": 5916,
+   "exitCode": 1,
+   "durationMs": 1345,
+   "durationApiMs": 0,
+   "numTurns": 1,
+   "costUsd": 0,
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "modelUsage": {},
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [],
+   "primary": null,
+   "shots": [],
+   "base": "results/diagram/diagram__baseline__sonnet__high/"
+  },
+  {
+   "id": "diagram__diagram-design__opus__high",
+   "prompt": "diagram",
+   "variant": "diagram-design",
+   "variantLabel": "diagram-design",
+   "invoke": "diagram-design:diagram-design",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    }
+   ],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T06:50:50.284Z",
+   "skillsAvailable": [
+    "diagram-design:diagram-design"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 7,
+    "Read": 9,
+    "Write": 1
+   },
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "diagram-design@2.6.192"
+   ],
+   "finishedAt": "2026-12-03T07:09:49.608Z",
+   "wallMs": 1139324,
+   "exitCode": 1,
+   "durationMs": 1136205,
+   "durationApiMs": 1036570,
+   "numTurns": 18,
+   "costUsd": 3.9864664,
+   "usage": {
+    "input": 24,
+    "output": 109991,
+    "cacheRead": 1359392,
+    "cacheWrite": 189334
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 109991,
+     "cacheReadInputTokens": 1359392,
+     "cacheCreationInputTokens": 189334,
+     "webSearchRequests": 0,
+     "costUSD": 3.9864664,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 91988,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 189334,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [
+    {
+     "path": "output/hankki-order-architecture.html",
+     "original": "hankki-order-architecture.html",
+     "bytes": 61881
+    }
+   ],
+   "primary": "output/hankki-order-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-order-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1860,
+     "errors": []
+    }
+   ],
+   "base": "results/diagram/diagram__diagram-design__opus__high/"
+  },
+  {
+   "id": "diagram__effective-html-diagram__opus__high",
+   "prompt": "diagram",
+   "variant": "effective-html-diagram",
+   "variantLabel": "effective-html · html-diagram",
+   "invoke": "plannotator-effective-html:html-diagram",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "effective-html",
+     "repo": "https://github.com/plannotator/effective-html",
+     "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a"
+    }
+   ],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T07:09:23.699Z",
+   "skillsAvailable": [
+    "plannotator-effective-html:big-pics-little-words",
+    "plannotator-effective-html:design-artifact",
+    "plannotator-effective-html:html",
+    "plannotator-effective-html:html-diagram",
+    "plannotator-effective-html:html-plan",
+    "plannotator-effective-html:html-prototype",
+    "plannotator-effective-html:html-wireframe",
+    "plannotator-effective-html:one-pager"
+   ],
+   "skillCalls": [],
+   "toolCounts": {},
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "plannotator-effective-html@?"
+   ],
+   "finishedAt": "2026-12-03T07:09:33.799Z",
+   "wallMs": 10100,
+   "exitCode": 1,
+   "durationMs": 955,
+   "durationApiMs": 0,
+   "numTurns": 1,
+   "costUsd": 0,
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "modelUsage": {},
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [],
+   "primary": null,
+   "shots": [],
+   "base": "results/diagram/diagram__effective-html-diagram__opus__high/"
+  },
+  {
+   "id": "diagram__visual-explainer__opus__high",
+   "prompt": "diagram",
+   "variant": "visual-explainer",
+   "variantLabel": "visual-explainer",
+   "invoke": "visual-explainer:visual-explainer",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "visual-explainer",
+     "repo": "https://github.com/nicobailon/visual-explainer",
+     "commit": "916b21212eac7ed002d00ef5dd12695099775521"
+    }
+   ],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T06:52:42.734Z",
+   "skillsAvailable": [
+    "visual-explainer:visual-explainer"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Read": 7,
+    "Write": 1,
+    "Bash": 4,
+    "Grep": 1
+   },
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "visual-explainer@0.16.0"
+   ],
+   "finishedAt": "2026-12-03T07:09:23.211Z",
+   "wallMs": 1000477,
+   "exitCode": 0,
+   "durationMs": 993479,
+   "durationApiMs": 818327,
+   "numTurns": 14,
+   "costUsd": 2.9134542,
+   "usage": {
+    "input": 22,
+    "output": 89233,
+    "cacheRead": 959411,
+    "cacheWrite": 117103
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 22,
+     "outputTokens": 89233,
+     "cacheReadInputTokens": 959411,
+     "cacheCreationInputTokens": 117103,
+     "webSearchRequests": 0,
+     "costUSD": 2.9134542,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 69464,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 117103,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-order-architecture.html",
+     "original": "hankki-order-architecture.html",
+     "bytes": 84131
+    },
+    {
+     "path": "output/hankki-order-architecture.sheet-2.png",
+     "original": "hankki-order-architecture.sheet-2.png",
+     "bytes": 260952
+    },
+    {
+     "path": "output/hankki-order-architecture.sheet.png",
+     "original": "hankki-order-architecture.sheet.png",
+     "bytes": 264450
+    },
+    {
+     "path": "output/hankki-order-architecture.src.html",
+     "original": "hankki-order-architecture.src.html",
+     "bytes": 29630
+    }
+   ],
+   "primary": "output/hankki-order-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-order-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 3035,
+     "errors": []
+    }
+   ],
+   "base": "results/diagram/diagram__visual-explainer__opus__high/"
+  },
+  {
+   "id": "wireframe__auto__opus__high",
+   "prompt": "wireframe",
+   "variant": "auto",
+   "variantLabel": "5개 스킬 모두 설치 · 모델이 선택",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "effective-html",
+     "repo": "https://github.com/plannotator/effective-html",
+     "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a"
+    },
+    {
+     "id": "archify",
+     "repo": "https://github.com/tt-a1i/archify",
+     "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b"
+    },
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    },
+    {
+     "id": "visual-explainer",
+     "repo": "https://github.com/nicobailon/visual-explainer",
+     "commit": "916b21212eac7ed002d00ef5dd12695099775521"
+    },
+    {
+     "id": "taste-skill",
+     "repo": "https://github.com/Leonxlnx/taste-skill",
+     "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+    }
+   ],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T06:23:10.496Z",
+   "skillsAvailable": [
+    "plannotator-effective-html:big-pics-little-words",
+    "plannotator-effective-html:design-artifact",
+    "plannotator-effective-html:html",
+    "plannotator-effective-html:html-diagram",
+    "plannotator-effective-html:html-plan",
+    "plannotator-effective-html:html-prototype",
+    "plannotator-effective-html:html-wireframe",
+    "plannotator-effective-html:one-pager",
+    "archify:archify",
+    "diagram-design:diagram-design",
+    "visual-explainer:visual-explainer",
+    "taste-skill:taste-skill"
+   ],
+   "skillCalls": [
+    "plannotator-effective-html:html"
+   ],
+   "toolCounts": {
+    "Skill": 1,
+    "Read": 7,
+    "Write": 1,
+    "Edit": 9,
+    "PowerShell": 8
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "plannotator-effective-html@?",
+    "archify@3.3.4",
+    "diagram-design@2.6.192",
+    "visual-explainer@0.16.0",
+    "taste-skill@?"
+   ],
+   "finishedAt": "2026-12-03T06:34:10.402Z",
+   "wallMs": 659906,
+   "exitCode": 0,
+   "durationMs": 658529,
+   "durationApiMs": 528848,
+   "numTurns": 30,
+   "costUsd": 2.332718,
+   "usage": {
+    "input": 38,
+    "output": 61740,
+    "cacheRead": 1372790,
+    "cacheWrite": 102901
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 38,
+     "outputTokens": 61740,
+     "cacheReadInputTokens": 1372790,
+     "cacheCreationInputTokens": 102901,
+     "webSearchRequests": 0,
+     "costUSD": 2.332718,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 16256,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 102901,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/moeum-wireframes.html",
+     "original": "moeum-wireframes.html",
+     "bytes": 83188
+    }
+   ],
+   "primary": "output/moeum-wireframes.html",
+   "shots": [
+    {
+     "file": "output/moeum-wireframes.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2058,
+     "errors": []
+    }
+   ],
+   "base": "results/wireframe/wireframe__auto__opus__high/"
+  },
+  {
+   "id": "wireframe__baseline__haiku__high",
+   "prompt": "wireframe",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "haiku",
+   "modelId": "claude-haiku-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T07:09:40.081Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {},
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-haiku-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T07:09:43.058Z",
+   "wallMs": 2977,
+   "exitCode": 1,
+   "durationMs": 694,
+   "durationApiMs": 0,
+   "numTurns": 1,
+   "costUsd": 0,
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "modelUsage": {},
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [],
+   "primary": null,
+   "shots": [],
+   "base": "results/wireframe/wireframe__baseline__haiku__high/"
+  },
+  {
+   "id": "wireframe__baseline__opus__high",
+   "prompt": "wireframe",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T06:23:10.341Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "Write": 1,
+    "Edit": 4,
+    "PowerShell": 7,
+    "Bash": 2,
+    "Read": 7
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T06:35:40.800Z",
+   "wallMs": 750455,
+   "exitCode": 0,
+   "durationMs": 749105,
+   "durationApiMs": 545884,
+   "numTurns": 22,
+   "costUsd": 2.3866844,
+   "usage": {
+    "input": 34,
+    "output": 65346,
+    "cacheRead": 1268422,
+    "cacheWrite": 103243
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 34,
+     "outputTokens": 65346,
+     "cacheReadInputTokens": 1268422,
+     "cacheCreationInputTokens": 103243,
+     "webSearchRequests": 0,
+     "costUSD": 2.3866844,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 22432,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 103243,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/index.html",
+     "original": "index.html",
+     "bytes": 82044
+    }
+   ],
+   "primary": "output/index.html",
+   "shots": [
+    {
+     "file": "output/index.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 5014,
+     "errors": []
+    }
+   ],
+   "base": "results/wireframe/wireframe__baseline__opus__high/"
+  },
+  {
+   "id": "wireframe__baseline__opus__low",
+   "prompt": "wireframe",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "low",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T07:09:47.652Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {},
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T07:09:52.896Z",
+   "wallMs": 5244,
+   "exitCode": 1,
+   "durationMs": 1386,
+   "durationApiMs": 0,
+   "numTurns": 1,
+   "costUsd": 0,
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "modelUsage": {},
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [],
+   "primary": null,
+   "shots": [],
+   "base": "results/wireframe/wireframe__baseline__opus__low/"
+  },
+  {
+   "id": "wireframe__baseline__opus__xhigh",
+   "prompt": "wireframe",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "xhigh",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T07:09:50.477Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {},
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T07:09:54.789Z",
+   "wallMs": 4312,
+   "exitCode": 1,
+   "durationMs": 1325,
+   "durationApiMs": 0,
+   "numTurns": 1,
+   "costUsd": 0,
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "modelUsage": {},
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [],
+   "primary": null,
+   "shots": [],
+   "base": "results/wireframe/wireframe__baseline__opus__xhigh/"
+  },
+  {
+   "id": "wireframe__baseline__sonnet__high",
+   "prompt": "wireframe",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "sonnet",
+   "modelId": "claude-sonnet-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T07:09:33.972Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {},
+   "subagents": 0,
+   "rateLimited": true,
+   "modelResolved": "claude-sonnet-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-03T07:09:38.436Z",
+   "wallMs": 4464,
+   "exitCode": 1,
+   "durationMs": 1108,
+   "durationApiMs": 0,
+   "numTurns": 1,
+   "costUsd": 0,
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "modelUsage": {},
+   "resultSubtype": "success",
+   "status": "error",
+   "error": "result: success. exit code 1",
+   "files": [],
+   "primary": null,
+   "shots": [],
+   "base": "results/wireframe/wireframe__baseline__sonnet__high/"
+  },
+  {
+   "id": "wireframe__effective-html-wireframe__opus__high",
+   "prompt": "wireframe",
+   "variant": "effective-html-wireframe",
+   "variantLabel": "effective-html · html-wireframe",
+   "invoke": "plannotator-effective-html:html-wireframe",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "effective-html",
+     "repo": "https://github.com/plannotator/effective-html",
+     "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a"
+    }
+   ],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T06:23:10.662Z",
+   "skillsAvailable": [
+    "plannotator-effective-html:big-pics-little-words",
+    "plannotator-effective-html:design-artifact",
+    "plannotator-effective-html:html",
+    "plannotator-effective-html:html-diagram",
+    "plannotator-effective-html:html-plan",
+    "plannotator-effective-html:html-prototype",
+    "plannotator-effective-html:html-wireframe",
+    "plannotator-effective-html:one-pager"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Read": 10,
+    "Glob": 1,
+    "Write": 2,
+    "Edit": 5,
+    "PowerShell": 5
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "plannotator-effective-html@?"
+   ],
+   "finishedAt": "2026-12-03T06:34:37.851Z",
+   "wallMs": 687189,
+   "exitCode": 0,
+   "durationMs": 685610,
+   "durationApiMs": 590601,
+   "numTurns": 25,
+   "costUsd": 2.4118945999999997,
+   "usage": {
+    "input": 32,
+    "output": 70326,
+    "cacheRead": 1306153,
+    "cacheWrite": 93002
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 32,
+     "outputTokens": 70326,
+     "cacheReadInputTokens": 1306153,
+     "cacheCreationInputTokens": 93002,
+     "webSearchRequests": 0,
+     "costUSD": 2.4118945999999997,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 22601,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 93002,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/moeum-wireframes.html",
+     "original": "moeum-wireframes.html",
+     "bytes": 94682
+    }
+   ],
+   "primary": "output/moeum-wireframes.html",
+   "shots": [
+    {
+     "file": "output/moeum-wireframes.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2418,
+     "errors": []
+    }
+   ],
+   "base": "results/wireframe/wireframe__effective-html-wireframe__opus__high/"
+  },
+  {
+   "id": "wireframe__taste-skill__opus__high",
+   "prompt": "wireframe",
+   "variant": "taste-skill",
+   "variantLabel": "taste-skill · design-taste-frontend",
+   "invoke": "taste-skill:taste-skill",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "taste-skill",
+     "repo": "https://github.com/Leonxlnx/taste-skill",
+     "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+    }
+   ],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T06:34:10.568Z",
+   "skillsAvailable": [
+    "taste-skill:taste-skill"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 6,
+    "Write": 1,
+    "Read": 9,
+    "Edit": 1
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "taste-skill@?"
+   ],
+   "finishedAt": "2026-12-03T06:47:31.344Z",
+   "wallMs": 800776,
+   "exitCode": 0,
+   "durationMs": 799297,
+   "durationApiMs": 605893,
+   "numTurns": 18,
+   "costUsd": 2.4634354,
+   "usage": {
+    "input": 24,
+    "output": 71187,
+    "cacheRead": 1034837,
+    "cacheWrite": 104079
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 71187,
+     "cacheReadInputTokens": 1034837,
+     "cacheCreationInputTokens": 104079,
+     "webSearchRequests": 0,
+     "costUSD": 2.4634354,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 22918,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 104079,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/index.html",
+     "original": "index.html",
+     "bytes": 101256
+    }
+   ],
+   "primary": "output/index.html",
+   "shots": [
+    {
+     "file": "output/index.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 5597,
+     "errors": []
+    }
+   ],
+   "base": "results/wireframe/wireframe__taste-skill__opus__high/"
+  }
+ ]
+}

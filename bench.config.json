@@ -1,0 +1,122 @@
+{
+  "$comment": "Skill sources are pinned to a commit so every run is reproducible. Run `npm run setup` after changing a commit.",
+  "skills": {
+    "effective-html": {
+      "repo": "https://github.com/plannotator/effective-html",
+      "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a",
+      "pluginDir": ".",
+      "pluginName": "plannotator-effective-html",
+      "license": "MIT"
+    },
+    "archify": {
+      "repo": "https://github.com/tt-a1i/archify",
+      "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b",
+      "wrap": { "name": "archify", "version": "3.3.4", "skills": ["archify"] },
+      "pluginName": "archify",
+      "license": "Apache-2.0"
+    },
+    "diagram-design": {
+      "repo": "https://github.com/cathrynlavery/diagram-design",
+      "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
+      "pluginDir": ".",
+      "pluginName": "diagram-design",
+      "license": "MIT"
+    },
+    "visual-explainer": {
+      "repo": "https://github.com/nicobailon/visual-explainer",
+      "commit": "916b21212eac7ed002d00ef5dd12695099775521",
+      "pluginDir": "plugins/visual-explainer",
+      "pluginName": "visual-explainer",
+      "license": "MIT"
+    },
+    "taste-skill": {
+      "repo": "https://github.com/Leonxlnx/taste-skill",
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "pluginDir": ".",
+      "pluginName": "taste-skill",
+      "license": "MIT"
+    }
+  },
+
+  "variants": {
+    "baseline": {
+      "label": "모델만 (스킬 없음)",
+      "plugins": []
+    },
+    "auto": {
+      "label": "5개 스킬 모두 설치 · 모델이 선택",
+      "plugins": ["effective-html", "archify", "diagram-design", "visual-explainer", "taste-skill"]
+    },
+    "effective-html-wireframe": {
+      "label": "effective-html · html-wireframe",
+      "plugins": ["effective-html"],
+      "invoke": "plannotator-effective-html:html-wireframe"
+    },
+    "effective-html-prototype": {
+      "label": "effective-html · html-prototype",
+      "plugins": ["effective-html"],
+      "invoke": "plannotator-effective-html:html-prototype"
+    },
+    "effective-html-diagram": {
+      "label": "effective-html · html-diagram",
+      "plugins": ["effective-html"],
+      "invoke": "plannotator-effective-html:html-diagram"
+    },
+    "taste-skill": {
+      "label": "taste-skill · design-taste-frontend",
+      "plugins": ["taste-skill"],
+      "invoke": "taste-skill:taste-skill"
+    },
+    "archify": {
+      "label": "archify",
+      "plugins": ["archify"],
+      "invoke": "archify:archify"
+    },
+    "diagram-design": {
+      "label": "diagram-design",
+      "plugins": ["diagram-design"],
+      "invoke": "diagram-design:diagram-design"
+    },
+    "visual-explainer": {
+      "label": "visual-explainer",
+      "plugins": ["visual-explainer"],
+      "invoke": "visual-explainer:visual-explainer"
+    }
+  },
+
+  "models": {
+    "opus": "claude-opus-5-5",
+    "sonnet": "claude-sonnet-5-5",
+    "haiku": "claude-haiku-5-5",
+    "fable": "claude-fable-5-2"
+  },
+
+  "efforts": ["low", "medium", "high", "xhigh", "max"],
+
+  "presets": {
+    "skills": [
+      { "prompt": "wireframe", "variants": ["baseline", "auto", "effective-html-wireframe", "taste-skill"], "models": ["opus"], "efforts": ["high"] },
+      { "prompt": "diagram", "variants": ["baseline", "auto", "archify", "diagram-design", "visual-explainer", "effective-html-diagram"], "models": ["opus"], "efforts": ["high"] }
+    ],
+    "models": [
+      { "prompt": ["wireframe", "diagram"], "variants": ["baseline"], "models": ["sonnet", "haiku"], "efforts": ["high"] }
+    ],
+    "effort": [
+      { "prompt": ["wireframe", "diagram"], "variants": ["baseline"], "models": ["opus"], "efforts": ["low", "xhigh"] }
+    ],
+    "standard": ["skills", "models", "effort"]
+  },
+
+  "run": {
+    "timeoutMinutes": 40,
+    "maxBudgetUsd": 25,
+    "concurrency": 3,
+    "appendSystemPrompt": "This is a non-interactive benchmark run: nobody will answer questions, so make reasonable assumptions and finish the whole task in one go. Reply in the language of the user's request. Save every deliverable file inside the current working directory (subfolders are fine). Do not open a browser window or the OS file viewer, do not start servers that keep running after you finish, and do not publish or upload anything.",
+    "allowedTools": ["Bash", "PowerShell", "Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "Skill", "Task", "TodoWrite", "WebSearch", "NotebookEdit"],
+    "disallowedTools": ["Artifact", "ArtifactComments", "ArtifactData", "DesignSync", "RemoteTrigger", "CronCreate", "CronDelete", "PushNotification", "ScheduleWakeup", "SendMessage", "EnterWorktree", "ExitWorktree"],
+    "settings": {
+      "disableBundledSkills": true,
+      "skillOverrides": { "design": "off", "doctor": "off", "plugin-authoring": "off" }
+    }
+  }
+}

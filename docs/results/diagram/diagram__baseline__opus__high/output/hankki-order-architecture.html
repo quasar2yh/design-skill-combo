@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달 · 주문 처리 시스템 아키텍처</title>
+<style>
+  :root{
+    --ink:#1b2b4b; --muted:#5c6b80; --line:#d9dee7;
+    --sync:#1971c2; --async:#e8590c; --fail:#e03131; --db:#868e96; --push:#7048e8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    background:#eef1f6; color:var(--ink);
+  }
+  header{padding:22px 28px 10px}
+  header h1{margin:0;font-size:24px;letter-spacing:-.3px}
+  header p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+
+  .toolbar{
+    position:sticky;top:0;z-index:20;
+    background:rgba(238,241,246,.94);backdrop-filter:blur(6px);
+    padding:10px 28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    border-bottom:1px solid var(--line);
+  }
+  .btn{
+    border:1px solid #c5cdd9;background:#fff;border-radius:8px;padding:6px 12px;
+    font:inherit;font-size:13px;cursor:pointer;color:var(--ink);
+    transition:background .15s,border-color .15s;
+  }
+  .btn:hover{border-color:#8a99b0}
+  .btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn.fail.active{background:var(--fail);border-color:var(--fail)}
+  .sep{width:1px;height:24px;background:#c5cdd9;margin:0 4px}
+  .spacer{flex:1}
+  .caption{
+    flex:1 1 100%;min-height:42px;background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:8px 14px;font-size:14px;display:flex;align-items:center;gap:10px;line-height:1.45;
+  }
+  .caption .ct{font-weight:700}
+  .caption .cd{color:#3b4a60}
+
+  .bd{display:inline-flex;align-items:center;justify-content:center;flex:none;
+      min-width:22px;height:22px;padding:0 6px;border-radius:11px;font-size:12px;font-weight:700;color:#fff;background:var(--ink)}
+  .bd.f{background:var(--fail);border-radius:6px}
+
+  .wrap{padding:14px 28px 8px}
+  .canvas{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(20,40,80,.08);overflow:auto}
+  #dg{display:block;width:100%;min-width:1400px;height:auto}
+
+  /* ---------- SVG 텍스트 ---------- */
+  #dg text{font-family:inherit}
+  #dg .nt{font-size:14.5px;font-weight:700;fill:var(--ink)}
+  #dg .ns{font-size:11px;fill:var(--muted)}
+  #dg .nn{font-size:10.5px;fill:#495057}
+  #dg .nm{font-size:10.5px;font-family:Consolas,"JetBrains Mono",monospace;fill:#1971c2;font-weight:600}
+  #dg .nm.x{fill:var(--fail)}
+  #dg .zl{font-size:14px;font-weight:800;fill:#34425a}
+  #dg .zs{font-size:11px;fill:#6b7a90}
+  #dg .ch{font-size:11px;font-weight:700;fill:#8090a8;letter-spacing:.5px}
+  #dg .ttl{font-size:26px;font-weight:800;fill:var(--ink);letter-spacing:-.5px}
+  #dg .sttl{font-size:13px;fill:var(--muted)}
+  #dg .lt{font-size:11px;fill:#2b3648;paint-order:stroke;stroke:#f3f8fe;stroke-width:3.5px;stroke-linejoin:round}
+  #dg .lbl.fail .lt{fill:#c92a2a;font-weight:600}
+  #dg .lbl.push .lt{fill:#5f3dc4;font-weight:600;stroke:#fff}
+  #dg .mono{font-family:Consolas,"JetBrains Mono",monospace;font-size:10.5px;font-weight:600}
+  #dg .bt{font-size:10px;font-weight:800;fill:#fff}
+  #dg .kt{font-size:16px;font-weight:800;fill:#d9480f}
+  #dg .tp{font-family:Consolas,"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;fill:#a8400b}
+  #dg .chip.failc .tp{fill:#c92a2a}
+  #dg .tc{font-size:10px;fill:#6b7a90}
+  #dg .lg{font-size:11.5px;fill:#2b3648}
+  #dg .lgn{font-size:10.5px;fill:#6b7a90}
+  #dg .gwt{font-size:21px;font-weight:800;fill:#1864ab;letter-spacing:1px}
+  #dg .gws{font-size:11px;fill:#3b6ea5}
+
+  /* ---------- 강조/흐림 ---------- */
+  #dg .edge,#dg .lbl,#dg .node,#dg .chip{transition:opacity .25s}
+  #dg .edge,#dg .lbl{cursor:pointer}
+  #dg.focus .edge:not(.on){opacity:.07}
+  #dg.focus .lbl:not(.on){opacity:.1}
+  #dg.focus .node:not(.on){opacity:.28}
+  #dg.focus .chip:not(.on){opacity:.25}
+  #dg.focus .edge.on .main{stroke-width:3.2}
+  #dg.focus .edge.on .glow{stroke-width:14}
+  #dg.focus .node.on .box{stroke-width:2.6}
+  #dg.focus .edge.on.t-async .main{animation:dash .7s linear infinite}
+  #dg.focus .edge.on.t-push .main{animation:dash 1.4s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-26}}
+
+  /* ---------- 단계 목록 ---------- */
+  .steps{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;padding:10px 28px 36px}
+  .col{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(20,40,80,.06)}
+  .col h3{margin:0 0 10px;font-size:15px}
+  .col.f1 h3,.col.f2 h3{color:#c92a2a}
+  .col.normal ol{columns:2;column-gap:22px}
+  .col ol{list-style:none;margin:0;padding:0}
+  .col li{
+    break-inside:avoid;display:flex;gap:10px;align-items:flex-start;
+    padding:7px 8px;border-radius:9px;cursor:pointer;margin-bottom:2px;
+  }
+  .col li:hover{background:#f1f5fb}
+  .col li.cur{background:#e7f0ff;outline:1.5px solid #74a7ff}
+  .col.f1 li.cur,.col.f2 li.cur{background:#fff0f0;outline-color:#ff8787}
+  .col li b{display:block;font-size:13px}
+  .col li span.d{display:block;font-size:12px;color:#5c6b80;line-height:1.45;margin-top:2px}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:1px}
+  .tag.sync{color:#1971c2;background:#e7f5ff}
+  .tag.async{color:#d9480f;background:#fff4e6}
+  .tag.batch{color:#495057;background:#f1f3f5}
+  .tag.loop{color:#c92a2a;background:#fff0f0}
+  code{font-family:Consolas,"JetBrains Mono",monospace;font-size:.92em;background:#f4f1ec;padding:0 4px;border-radius:4px}
+
+  #tip{
+    position:fixed;z-index:50;pointer-events:none;display:none;max-width:360px;
+    background:#1b2b4b;color:#fff;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.5;
+    box-shadow:0 6px 24px rgba(0,0,0,.25);
+  }
+  #tip div{display:flex;gap:8px;align-items:flex-start;margin:3px 0}
+  #tip .bd{background:#fff;color:var(--ink)}
+  #tip .bd.f{background:#ff8787;color:#fff}
+  .hint{font-size:12px;color:var(--muted)}
+  @media (max-width:1100px){ .steps{grid-template-columns:1fr} .col.normal ol{columns:1} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>한끼배달 · 주문 1건의 처리 흐름 — 전체 시스템 아키텍처</h1>
+  <p>고객이 주문을 넣는 순간(①)부터 배달 완료·정산(⑳)까지, 그리고 두 가지 실패 경로(F1 결제 실패 · F2 라이더 미배정)를 하나의 그림에 담았습니다.
+     파란 실선은 동기 호출, 주황 점선은 Kafka 비동기 이벤트, <b style="color:#e03131">빨간 선은 실패·보상 경로</b>입니다.</p>
+</header>
+
+<div class="toolbar">
+  <button class="btn mode active" data-mode="all">전체 보기</button>
+  <button class="btn mode" data-mode="normal">정상 흐름 ①–⑳</button>
+  <button class="btn mode fail" data-mode="f1">F1 결제 실패 → 보상</button>
+  <button class="btn mode fail" data-mode="f2">F2 라이더 미배정 → 환불</button>
+  <span class="sep"></span>
+  <button class="btn" id="prev" title="이전 단계 (←)">◀ 이전</button>
+  <button class="btn" id="play">▶ 흐름 재생</button>
+  <button class="btn" id="next" title="다음 단계 (→)">다음 ▶</button>
+  <span class="spacer"></span>
+  <span class="hint">배지·선 클릭 = 단계 고정 · Esc = 해제</span>
+  <button class="btn" id="zoom">원본 크기</button>
+  <div class="caption" id="caption"></div>
+</div>
+
+<div class="wrap">
+  <div class="canvas" id="canvas">
+    <svg id="dg" viewBox="0 0 2000 1340" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="한끼배달 주문 처리 시스템 아키텍처 다이어그램"></svg>
+  </div>
+</div>
+
+<section class="steps">
+  <div class="col normal"><h3>정상 흐름 — 주문 생성부터 배달 완료·정산까지</h3><ol id="list-normal"></ol></div>
+  <div class="col f1"><h3>F1 · 결제 실패 → 보상 트랜잭션(주문 취소)</h3><ol id="list-f1"></ol></div>
+  <div class="col f2"><h3>F2 · 라이더 미배정 → 재시도 → 타임아웃 → 환불</h3><ol id="list-f2"></ol></div>
+</section>
+
+<div id="tip"></div>
+
+<script>
+/* =====================================================================
+   1) 단계 정의 (캡션 · 목록 · 툴팁 공용)
+   ===================================================================== */
+const STEPS = {
+  '1': {k:'sync',  t:'고객 앱 → API Gateway', d:'주문 요청 (HTTPS POST /orders) — 장바구니·배달 주소·결제수단, Idempotency-Key 포함'},
+  '2': {k:'sync',  t:'API Gateway → 인증 서비스', d:'JWT 액세스 토큰 검증 · 사용자 식별 (gRPC)'},
+  '3': {k:'sync',  t:'API Gateway → 주문 서비스', d:'CreateOrder 라우팅 (gRPC)'},
+  '4': {k:'sync',  t:'주문 → 가게/메뉴 서비스', d:'메뉴·옵션·가격 유효성과 가게 영업 여부 검증 (gRPC)'},
+  '5': {k:'async', t:'주문 서비스 → 주문 DB · Kafka', d:'주문을 PENDING으로 저장하고 같은 트랜잭션의 Outbox로 <code>order.created</code> 발행 (고객에겐 202 응답)'},
+  '6': {k:'async', t:'Kafka → 결제 서비스', d:'<code>order.created</code> 구독 → 결제 처리 시작'},
+  '7': {k:'sync',  t:'결제 서비스 → PG사', d:'결제 승인 요청 (HTTPS · 멱등키), 결과를 결제 DB에 기록'},
+  '8': {k:'async', t:'결제 서비스 → Kafka', d:'<code>payment.approved</code> 발행'},
+  '9': {k:'async', t:'Kafka → 주문 · 알림 → 사장님 태블릿', d:'주문 상태 PAID 전이 / 알림 서비스가 사장님 태블릿에 “신규 주문” 푸시'},
+  '10':{k:'sync',  t:'사장님 태블릿 → API Gateway → 가게/메뉴', d:'주문 접수 + 예상 조리시간 입력'},
+  '11':{k:'async', t:'가게/메뉴 서비스 → Kafka', d:'<code>order.accepted</code> 발행'},
+  '12':{k:'async', t:'Kafka → 배차 · 주문', d:'배차 서비스가 <code>order.accepted</code> 구독해 매칭 시작 / 주문 상태 ACCEPTED'},
+  '13':{k:'sync',  t:'배차 → 위치 추적 → Redis · 지도 API', d:'반경 내 가용 라이더 조회(Redis GEO) 후 지도 API로 경로·ETA 계산해 후보 점수화'},
+  '14':{k:'async', t:'배차 → Kafka → 알림 → 라이더 앱', d:'<code>dispatch.offered</code> 발행 → 후보 라이더에게 배차 요청 푸시'},
+  '15':{k:'sync',  t:'라이더 앱 → API Gateway → 배차', d:'배차 수락 (분산 락으로 중복 배정 방지)'},
+  '16':{k:'async', t:'배차 → Kafka → 주문 · 알림', d:'<code>rider.assigned</code> 발행 → 주문 ASSIGNED, 고객에게 “라이더 배정” 푸시'},
+  '17':{k:'sync',  t:'라이더 앱 ↔ 위치 추적 ↔ 고객 앱', d:'라이더 GPS 3초 주기 전송 → Redis(TTL) 저장, 고객 앱은 WebSocket으로 실시간 위치·ETA 수신'},
+  '18':{k:'sync',  t:'라이더 앱 → API Gateway → 배차', d:'배달 완료 처리 (사진·위치 인증)'},
+  '19':{k:'async', t:'배차 → Kafka → 주문 · 알림 · 정산', d:'<code>delivery.completed</code> 발행 → 주문 DELIVERED, 고객 완료 푸시, 정산 대상 집계'},
+  '20':{k:'batch', t:'정산 → 정산 DB → 데이터 웨어하우스', d:'가게 수수료·라이더 배달료 정산 저장, 일 배치 ETL·CDC로 DW 적재 (매출·운영 분석)'},
+
+  'F1-1':{k:'sync',  t:'PG사 → 결제 서비스', d:'승인 거절(한도 초과·잔액 부족) 또는 응답 타임아웃 → 결제 DB에 FAILED 기록'},
+  'F1-2':{k:'async', t:'결제 서비스 → Kafka', d:'<code>payment.failed</code> 발행'},
+  'F1-3':{k:'async', t:'Kafka → 주문 서비스 (보상 트랜잭션)', d:'<code>payment.failed</code> 구독 → 주문 CANCELLED 전이, 쿠폰·포인트 사용 원복 (Saga 보상)'},
+  'F1-4':{k:'async', t:'Kafka → 알림 → 고객', d:'고객에게 “결제 실패로 주문 취소” 푸시 + SMS 안내'},
+
+  'F2-1':{k:'loop',  t:'배차 서비스 재시도', d:'후보 라이더 미수락 시 반경 1→2→3km 확대, 2분 간격 최대 5회 재시도 (회차마다 ⑭ 재발행)'},
+  'F2-2':{k:'async', t:'배차 → Kafka', d:'10분 내 미배정 → <code>dispatch.timeout</code> 발행'},
+  'F2-3':{k:'sync',  t:'Kafka → 결제 → PG사', d:'<code>dispatch.timeout</code> 구독 → PG사에 결제 취소(전액 환불) 요청'},
+  'F2-4':{k:'async', t:'결제 서비스 → Kafka', d:'환불 완료 후 <code>payment.refunded</code> 발행'},
+  'F2-5':{k:'async', t:'Kafka → 주문 · 알림 · 정산', d:'주문 CANCELLED, 고객·사장님에게 환불 안내 푸시+SMS, 정산 대상에서 제외'},
+};
+const KIND_LABEL = {sync:'동기', async:'비동기', batch:'배치', loop:'재시도'};
+const NORMAL = Array.from({length:20}, (_, i) => String(i + 1));
+const F1 = ['F1-1','F1-2','F1-3','F1-4'];
+const F2 = ['F2-1','F2-2','F2-3','F2-4','F2-5'];
+const MODES = {
+  all:    {steps:[...NORMAL, ...F1, ...F2], set:null,
+           cap:'<span class="ct">전체 아키텍처</span><span class="cd">— 위 버튼으로 경로별로 보거나, 다이어그램의 단계 배지를 클릭하거나, ▶ 흐름 재생으로 순서대로 따라가 보세요.</span>'},
+  normal: {steps:NORMAL, set:new Set(NORMAL),
+           cap:'<span class="ct">정상 흐름</span><span class="cd">— 주문 생성 ①–⑤ → 결제 ⑥–⑧ → 가게 접수 ⑨–⑪ → 배차 ⑫–⑯ → 실시간 추적 ⑰ → 배달 완료 ⑱–⑲ → 정산 ⑳</span>'},
+  f1:     {steps:F1, set:new Set(F1),
+           cap:'<span class="bd f">F1</span><span class="ct">결제 실패</span><span class="cd">— PG 승인 거절 시 <code>payment.failed</code> 이벤트를 구독한 주문 서비스가 주문을 취소하는 Saga 보상 트랜잭션</span>'},
+  f2:     {steps:F2, set:new Set(F2),
+           cap:'<span class="bd f">F2</span><span class="ct">라이더 미배정</span><span class="cd">— 반경 확대 재시도 후 10분 타임아웃 → PG 결제 취소(환불) → 주문 취소 · 고객/사장님 안내</span>'},
+};
+
+/* =====================================================================
+   2) 노드 정의 (좌표는 viewBox 2000×1340 기준)
+   ===================================================================== */
+const N = {
+  // 퍼블릭 영역 — 클라이언트
+  cust:   {k:'client', x:48,  y:240, w:145, h:160, ic:'📱', t:'고객 앱',      sub:'iOS · Android', notes:['메뉴 탐색 · 주문','결제 · 배달 추적']},
+  owner:  {k:'client', x:48,  y:470, w:145, h:130, ic:'🧾', t:'사장님 태블릿', sub:'가게 POS 앱',   notes:['신규 주문 알림','접수 · 조리시간']},
+  rider:  {k:'client', x:48,  y:690, w:145, h:270, ic:'🛵', t:'라이더 앱',    sub:'Android · iOS', notes:['배차 요청 수신','배차 수락','GPS 3초 주기 전송','배달 완료 인증']},
+  // 진입 계층
+  auth:   {k:'svc', x:282, y:122, w:136, h:78, ic:'🔐', t:'인증 서비스', sub:'OAuth2 · JWT · 회원DB'},
+  gw:     {k:'gw',  x:290, y:240, w:120, h:940},
+  // 마이크로서비스 (좌측 열)
+  order:  {k:'svc', x:500, y:240, w:210, h:160, ic:'🧾', t:'주문 서비스', sub:'주문 상태 머신 · Saga 참여', state:true},
+  store:  {k:'svc', x:500, y:470, w:210, h:130, ic:'🏪', t:'가게/메뉴 서비스', sub:'메뉴 · 가격 · 영업상태', notes:['메뉴·가격 검증 API','사장님 주문 접수']},
+  dispatch:{k:'svc',x:500, y:680, w:210, h:160, ic:'🧭', t:'배차 서비스', sub:'라이더 매칭', notes:['점수: 거리 · ETA · 수락률','반경 확대 재시도','10분 타임아웃 감시']},
+  tracking:{k:'svc',x:500, y:1000,w:210, h:150, ic:'📍', t:'위치 추적 서비스', sub:'실시간 라이더 위치', notes:['GPS 수집 (3초 주기)','WebSocket 브로드캐스트','ETA 재계산']},
+  // 마이크로서비스 (우측 열)
+  payment:{k:'svc', x:1290, y:240, w:190, h:180, ic:'💳', t:'결제 서비스', sub:'외부 PG 연동', notes:['멱등키 기반 승인','승인 · 취소 · 환불','Outbox 이벤트 발행']},
+  notify: {k:'svc', x:1290, y:500, w:190, h:180, ic:'🔔', t:'알림 서비스', sub:'푸시 · SMS', notes:['템플릿 · 수신 동의','푸시 실패 시 SMS 대체','발송 이력 저장']},
+  settle: {k:'svc', x:1290, y:760, w:190, h:130, ic:'💰', t:'정산 서비스', sub:'가게 · 라이더 정산', notes:['수수료 · 배달료 계산','환불 건 정산 제외']},
+  // 데이터 저장소
+  orderDb:   {k:'db', x:765,  y:268,  w:110, h:44, t:'주문 DB',    sub:'PostgreSQL'},
+  storeDb:   {k:'db', x:765,  y:512,  w:110, h:44, t:'가게·메뉴 DB', sub:'PostgreSQL'},
+  dispatchDb:{k:'db', x:765,  y:714,  w:110, h:44, t:'배차 DB',    sub:'PostgreSQL'},
+  redis:     {k:'redis', x:765, y:1036, w:110, h:56, t:'Redis', sub:'GEO 인덱스 · TTL 30s'},
+  payDb:     {k:'db', x:1525, y:294,  w:110, h:44, t:'결제 DB',    sub:'PostgreSQL'},
+  notiDb:    {k:'db', x:1525, y:565,  w:110, h:44, t:'알림 이력 DB', sub:'PostgreSQL'},
+  settleDb:  {k:'db', x:1525, y:799,  w:110, h:44, t:'정산 DB',    sub:'PostgreSQL'},
+  dw:        {k:'dw', x:1290, y:960,  w:345, h:150},
+  // 이벤트 버스
+  bus:       {k:'bus', x:930, y:240, w:180, h:660},
+  // 외부 시스템
+  pg:   {k:'ext', x:1740, y:235,  w:210, h:190, ic:'🏦', t:'PG사', sub:'카드 · 간편결제', notes:['승인 / 취소 API','결과 웹훅']},
+  fcm:  {k:'ext', x:1740, y:490,  w:210, h:70,  ic:'📨', t:'푸시 게이트웨이', sub:'FCM · APNs'},
+  sms:  {k:'ext', x:1740, y:620,  w:210, h:70,  ic:'✉️', t:'SMS 사업자', sub:'문자 발송 대행'},
+  map:  {k:'ext', x:1740, y:1225, w:210, h:75,  ic:'🗺️', t:'지도 API', sub:'경로 · ETA · 지오코딩'},
+};
+
+/* Kafka 토픽 (버스 안의 카탈로그) */
+const TOPICS = [
+  {n:'order.created',      c:'주문 → 결제',            s:['5','6']},
+  {n:'payment.approved',   c:'결제 → 주문 · 알림',       s:['8','9']},
+  {n:'order.accepted',     c:'가게 → 배차 · 주문',       s:['11','12']},
+  {n:'dispatch.offered',   c:'배차 → 알림(라이더)',      s:['14','F2-1']},
+  {n:'rider.assigned',     c:'배차 → 주문 · 알림',       s:['16']},
+  {n:'delivery.completed', c:'배차 → 주문·알림·정산',    s:['19']},
+  {n:'payment.failed',     c:'결제 → 주문 · 알림', fail:1, s:['F1-2','F1-3','F1-4']},
+  {n:'dispatch.timeout',   c:'배차 → 결제',        fail:1, s:['F2-2','F2-3']},
+  {n:'payment.refunded',   c:'결제 → 주문·알림·정산', fail:1, s:['F2-4','F2-5']},
+];
+
+/* =====================================================================
+   3) 연결선 정의
+   t: sync | async | db | batch | push | loop,  f: 실패 경로 여부
+   s: 관련 단계,  n: 관련 노드,  lb: 라벨 [{x,y,st,tx}]  (`백틱` = 토픽명 고정폭)
+   ===================================================================== */
+const PUSH_ALL = ['9','14','16','19','F1-4','F2-5'];
+const E = [
+  // ── 정상 흐름 ──────────────────────────────────────────────
+  {t:'sync', p:[[193,270],[290,270]], s:['1'], n:['cust','gw'], lb:[{x:198,y:262,st:'1',tx:'주문 요청'}]},
+  {t:'sync', p:[[350,240],[350,200]], s:['2'], n:['gw','auth'], lb:[{x:358,y:226,st:'2',tx:'토큰 검증'}]},
+  {t:'sync', p:[[410,290],[500,290]], s:['3'], n:['gw','order'], lb:[{x:414,y:282,st:'3',tx:'주문 생성'}]},
+  {t:'sync', p:[[540,400],[540,470]], s:['4'], n:['order','store'], lb:[{x:550,y:440,st:'4',tx:'메뉴·가격·영업 검증'}]},
+  {t:'db',   p:[[710,290],[765,290]], s:['5','9','12','16','19','F1-3','F2-5'], n:['order','orderDb']},
+  {t:'async',p:[[710,256],[930,256]], s:['5'], n:['order','bus'], lb:[{x:716,y:249,st:'5',tx:'`order.created`'}]},
+  {t:'async',p:[[1110,256],[1290,256]], s:['6'], n:['bus','payment'], lb:[{x:1116,y:249,st:'6',tx:'`order.created`'}]},
+  {t:'sync', p:[[1480,262],[1740,262]], s:['7'], n:['payment','pg'], lb:[{x:1490,y:254,st:'7',tx:'결제 승인 요청 (HTTPS)'}]},
+  {t:'db',   p:[[1480,316],[1525,316]], s:['7','F1-1','F2-3'], n:['payment','payDb']},
+  {t:'async',p:[[1290,300],[1110,300]], s:['8'], n:['payment','bus'], lb:[{x:1116,y:293,st:'8',tx:'`payment.approved`'}]},
+  {t:'async',p:[[930,322],[710,322]], s:['9','12','16','19'], n:['bus','order'], lb:[
+      {x:716,y:337,st:'9', tx:'`payment.approved` → PAID'},
+      {x:716,y:351,st:'12',tx:'`order.accepted` → ACCEPTED'},
+      {x:716,y:365,st:'16',tx:'`rider.assigned` → ASSIGNED'},
+      {x:716,y:379,st:'19',tx:'`delivery.completed` → DELIVERED'}]},
+  {t:'async',p:[[1110,520],[1290,520]], s:['9','14','16','19'], n:['bus','notify'], lb:[
+      {x:1116,y:535,st:'9', tx:'`payment.approved`'},
+      {x:1116,y:550,st:'14',tx:'`dispatch.offered`'},
+      {x:1116,y:565,st:'16',tx:'`rider.assigned`'},
+      {x:1116,y:580,st:'19',tx:'`delivery.completed`'}]},
+  {t:'sync', p:[[1480,522],[1740,522]], s:PUSH_ALL, n:['notify','fcm'], lb:[{x:1490,y:514,tx:'푸시 발송 요청 (HTTPS)'}]},
+  {t:'db',   p:[[1480,587],[1525,587]], s:PUSH_ALL, n:['notify','notiDb']},
+  {t:'push', p:[[1950,525],[1970,525],[1970,40],[28,40],[28,725]], noArrow:true, s:PUSH_ALL, n:['fcm'],
+      lb:[{x:1000,y:32,anchor:'middle',tx:'푸시 전달 경로 · FCM / APNs → 고객 · 사장님 · 라이더 단말'}]},
+  {t:'push', p:[[28,300],[48,300]], s:['16','19','F1-4','F2-5'], n:['cust']},
+  {t:'push', p:[[28,535],[48,535]], s:['9','F2-5'], n:['owner']},
+  {t:'push', p:[[28,725],[48,725]], s:['14'], n:['rider']},
+  {t:'sync', p:[[193,520],[290,520]], s:['10'], n:['owner','gw'], lb:[{x:198,y:512,st:'10',tx:'주문 접수'}]},
+  {t:'sync', p:[[410,520],[500,520]], s:['10'], n:['gw','store'], lb:[{x:414,y:512,st:'10',tx:'접수 처리'}]},
+  {t:'db',   p:[[710,534],[765,534]], s:['4','10'], n:['store','storeDb']},
+  {t:'async',p:[[710,490],[930,490]], s:['11'], n:['store','bus'], lb:[{x:716,y:483,st:'11',tx:'`order.accepted`'}]},
+  {t:'async',p:[[930,776],[710,776]], s:['12'], n:['bus','dispatch'], lb:[{x:716,y:791,st:'12',tx:'`order.accepted`'}]},
+  {t:'sync', p:[[540,840],[540,1000]], s:['13'], n:['dispatch','tracking'], lb:[{x:550,y:962,st:'13',tx:'가용 라이더 조회 (gRPC)'}]},
+  {t:'db',   p:[[710,1064],[765,1064]], s:['13','17'], n:['tracking','redis']},
+  {t:'sync', p:[[660,1150],[660,1262],[1740,1262]], s:['13'], n:['tracking','map'], lb:[{x:1290,y:1254,st:'13',tx:'경로 · ETA 계산 (HTTPS)'}]},
+  {t:'async',p:[[710,700],[930,700]], s:['14','16','19'], n:['dispatch','bus'], lb:[
+      {x:716,y:664,st:'14',tx:'`dispatch.offered`'},
+      {x:716,y:678,st:'16',tx:'`rider.assigned`'},
+      {x:716,y:692,st:'19',tx:'`delivery.completed`'}]},
+  {t:'db',   p:[[710,736],[765,736]], s:['13','15','18','F2-1'], n:['dispatch','dispatchDb']},
+  {t:'sync', p:[[193,740],[290,740]], s:['15'], n:['rider','gw'], lb:[{x:198,y:732,st:'15',tx:'배차 수락'}]},
+  {t:'sync', p:[[410,740],[500,740]], s:['15'], n:['gw','dispatch'], lb:[{x:414,y:732,st:'15',tx:'수락 처리'}]},
+  {t:'sync', p:[[193,790],[290,790]], s:['18'], n:['rider','gw'], lb:[{x:198,y:782,st:'18',tx:'배달 완료'}]},
+  {t:'sync', p:[[410,790],[500,790]], s:['18'], n:['gw','dispatch'], lb:[{x:414,y:782,st:'18',tx:'완료 처리'}]},
+  {t:'sync', p:[[193,910],[290,910]], s:['17'], n:['rider','gw'], lb:[{x:198,y:902,st:'17',tx:'GPS 3초'}]},
+  {t:'sync', p:[[410,1040],[500,1040]], s:['17'], n:['gw','tracking'], lb:[{x:414,y:1032,st:'17',tx:'위치 저장'}]},
+  {t:'sync', both:true, p:[[193,350],[290,350]], s:['17'], n:['cust','gw'], lb:[{x:198,y:342,st:'17',tx:'위치 구독'}]},
+  {t:'sync', both:true, p:[[410,1110],[500,1110]], s:['17'], n:['gw','tracking'], lb:[{x:414,y:1102,st:'17',tx:'실시간 WS'}]},
+  {t:'async',p:[[1110,780],[1290,780]], s:['19'], n:['bus','settle'], lb:[{x:1116,y:795,st:'19',tx:'`delivery.completed`'}]},
+  {t:'db',   p:[[1480,821],[1525,821]], s:['19','20','F2-5'], n:['settle','settleDb']},
+  {t:'batch',p:[[1385,890],[1385,960]], s:['20'], n:['settle','dw'], lb:[{x:1396,y:930,st:'20',tx:'일 배치 ETL · CDC'}]},
+
+  // ── 실패 경로 F1: 결제 실패 → 보상 트랜잭션 ─────────────────
+  {t:'sync', f:1, p:[[1740,384],[1480,384]], s:['F1-1'], n:['pg','payment'], lb:[{x:1490,y:377,st:'F1-1',tx:'승인 거절 · 타임아웃'}]},
+  {t:'async',f:1, p:[[1290,350],[1110,350]], s:['F1-2','F2-4'], n:['payment','bus'], lb:[
+      {x:1116,y:328,st:'F1-2',tx:'`payment.failed`'},
+      {x:1116,y:343,st:'F2-4',tx:'`payment.refunded`'}]},
+  {t:'async',f:1, p:[[930,394],[710,394]], s:['F1-3','F2-5'], n:['bus','order'], lb:[
+      {x:716,y:409,st:'F1-3',tx:'`payment.failed` → 보상 취소'},
+      {x:716,y:423,st:'F2-5',tx:'`payment.refunded` → 취소'}]},
+  {t:'async',f:1, p:[[1110,612],[1290,612]], s:['F1-4','F2-5'], n:['bus','notify'], lb:[
+      {x:1116,y:627,st:'F1-4',tx:'`payment.failed`'},
+      {x:1116,y:642,st:'F2-5',tx:'`payment.refunded`'}]},
+  {t:'sync', f:1, p:[[1480,655],[1740,655]], s:['F1-4','F2-5'], n:['notify','sms'], lb:[{x:1490,y:647,tx:'SMS 안내 (결제 실패 · 환불)'}]},
+
+  // ── 실패 경로 F2: 라이더 미배정 → 재시도 → 타임아웃 → 환불 ────
+  {t:'loop', f:1, d:'M620,840 C620,914 690,914 690,841', s:['F2-1'], n:['dispatch'], lb:[
+      {x:700,y:878,st:'F2-1',tx:'재시도 2분×5회 (반경 1→3km)'},
+      {x:700,y:895,tx:'⏱ 10분 내 미배정 → 타임아웃'}]},
+  {t:'async',f:1, p:[[710,818],[930,818]], s:['F2-2'], n:['dispatch','bus'], lb:[{x:716,y:833,st:'F2-2',tx:'`dispatch.timeout`'}]},
+  {t:'async',f:1, p:[[1110,400],[1290,400]], s:['F2-3'], n:['bus','payment'], lb:[{x:1116,y:393,st:'F2-3',tx:'`dispatch.timeout`'}]},
+  {t:'sync', f:1, p:[[1480,408],[1740,408]], s:['F2-3'], n:['payment','pg'], lb:[{x:1490,y:424,st:'F2-3',tx:'결제 취소 · 환불 요청'}]},
+  {t:'async',f:1, p:[[1110,850],[1290,850]], s:['F2-5'], n:['bus','settle'], lb:[{x:1116,y:865,st:'F2-5',tx:'`payment.refunded`'}]},
+];
+
+/* =====================================================================
+   4) SVG 렌더링
+   ===================================================================== */
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('dg');
+function el(tag, attrs = {}, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] !== undefined && attrs[k] !== '') e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs = {}){
+  const t = el('text', Object.assign({x, y}, attrs), parent);
+  t.textContent = s; return t;
+}
+const COLOR = {sync:'#1971c2', async:'#e8590c', db:'#868e96', batch:'#868e96', push:'#7048e8', fail:'#e03131'};
+const DASH  = {sync:'', async:'8 5', db:'', batch:'10 3 2 3', push:'1 5.5', loop:''};
+const WIDTH = {sync:2, async:2, db:1.4, batch:1.8, push:2.6, loop:2.2};
+
+/* defs: 화살촉 · 그림자 */
+const defs = el('defs', {}, svg);
+for (const [k, c] of Object.entries(COLOR)){
+  const sz = k === 'db' ? 7 : 9;
+  const m = el('marker', {id:'m-'+k, viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:sz, markerHeight:sz,
+                          orient:'auto-start-reverse', markerUnits:'userSpaceOnUse'}, defs);
+  el('path', {d:'M0,0 L10,5 L0,10 z', fill:c}, m);
+}
+const sh = el('filter', {id:'sh', x:'-10%', y:'-10%', width:'120%', height:'130%'}, defs);
+el('feDropShadow', {dx:0, dy:1.5, stdDeviation:2, 'flood-color':'#1b2b4b', 'flood-opacity':.12}, sh);
+
+const Lz = el('g', {id:'zones'}, svg);
+const Ln = el('g', {id:'nodes'}, svg);
+const Lc = el('g', {id:'chips'}, svg);
+const Le = el('g', {id:'edges'}, svg);
+const Ll = el('g', {id:'labels'}, svg);
+const Lg = el('g', {id:'legend'}, svg);
+
+/* ---------- 경계 영역 ---------- */
+function zone(x, y, w, h, fill, stroke, dash, label, sub, twoLine){
+  el('rect', {x, y, width:w, height:h, rx:18, fill, stroke, 'stroke-width':2, 'stroke-dasharray':dash}, Lz);
+  const t = txt(Lz, x + 22, y + 27, label, {class:'zl'});
+  if (twoLine) txt(Lz, x + 22, y + 44, sub, {class:'zs'});
+  else { const s = el('tspan', {class:'zs', dx:10}, t); s.textContent = sub; }
+}
+zone(20,   60, 215,  1260, '#f6f7f9', '#adb5bd', '7 5', '🌐 퍼블릭 영역', 'Internet · 사용자 단말', true);
+zone(255,  60, 1435, 1260, '#f3f8fe', '#4dabf7', '',    '🔒 내부 VPC', 'Private Subnet · 10.0.0.0/16 · 서비스 간 mTLS');
+zone(1715, 60, 270,  1260, '#fffaeb', '#f0b429', '7 5', '🏢 외부 시스템', '3rd-party · 인터넷 경유', true);
+el('rect', {x:270, y:98, width:160, height:1107, rx:12, fill:'#e8f2fd', stroke:'#91c3f5', 'stroke-dasharray':'4 4', 'stroke-width':1.5}, Lz);
+txt(Lz, 282, 115, '진입 계층 (Edge)', {class:'ch', style:'fill:#1971c2'});
+
+/* 다이어그램 제목 · 열 머리글 */
+txt(Lz, 500, 142, '한끼배달 — 주문 1건 처리 아키텍처', {class:'ttl'});
+txt(Lz, 500, 170, '주문 생성 → 결제 → 가게 접수 → 배차 → 실시간 추적 → 배달 완료 → 정산   ·   이벤트 기반 Saga(코레오그래피)로 실패 시 보상', {class:'sttl'});
+[[500,'마이크로서비스'],[765,'데이터 저장소'],[930,'이벤트 버스'],[1290,'마이크로서비스'],[1525,'데이터 저장소']]
+  .forEach(([x, s]) => txt(Lz, x, 222, s, {class:'ch'}));
+
+/* ---------- 노드 ---------- */
+const nodeEls = {};
+function cyl(g, x, y, w, h, ry, fill, stroke){
+  el('path', {d:`M${x},${y+ry} V${y+h-ry} A${w/2},${ry} 0 0 0 ${x+w},${y+h-ry} V${y+ry}`,
+              fill, stroke, 'stroke-width':1.5, class:'box', filter:'url(#sh)'}, g);
+  el('ellipse', {cx:x+w/2, cy:y+ry, rx:w/2, ry, fill, stroke, 'stroke-width':1.5}, g);
+}
+for (const [id, n] of Object.entries(N)){
+  const g = el('g', {class:'node k-'+n.k, 'data-id':id}, Ln);
+  nodeEls[id] = g;
+  const cx = n.x + n.w / 2;
+
+  if (n.k === 'svc' || n.k === 'ext' || n.k === 'client'){
+    const st = {svc:['#ffffff','#74c0fc'], ext:['#fffdf5','#e0b341'], client:['#ffffff','#9aa5b4']}[n.k];
+    el('rect', {x:n.x, y:n.y, width:n.w, height:n.h, rx:n.k === 'client' ? 16 : 10,
+                fill:st[0], stroke:st[1], 'stroke-width':1.6, filter:'url(#sh)', class:'box'}, g);
+    if (n.k === 'svc') el('rect', {x:n.x + 1, y:n.y + 12, width:4, height:n.h - 24, rx:2, fill:'#1c7ed6'}, g);
+    if (n.k === 'ext') el('rect', {x:n.x + 1, y:n.y + 12, width:4, height:n.h - 24, rx:2, fill:'#f0b429'}, g);
+    txt(g, n.x + 14, n.y + 27, `${n.ic} ${n.t}`, {class:'nt'});
+    if (n.sub) txt(g, n.x + 14, n.y + 45, n.sub, {class:'ns'});
+    let yy = n.y + 67;
+    (n.notes || []).forEach(s => { txt(g, n.x + 14, yy, '· ' + s, {class:'nn'}); yy += 15; });
+    if (n.state){
+      txt(g, n.x + 14, n.y + 68,  'PENDING → PAID → ACCEPTED', {class:'nm'});
+      txt(g, n.x + 14, n.y + 84,  '  → ASSIGNED → DELIVERED',  {class:'nm'});
+      txt(g, n.x + 14, n.y + 102, '↳ CANCELLED (보상 · 환불)',  {class:'nm x'});
+      txt(g, n.x + 14, n.y + 124, '· 멱등키로 중복 주문 차단', {class:'nn'});
+      txt(g, n.x + 14, n.y + 139, '· Transactional Outbox', {class:'nn'});
+    }
+  }
+  else if (n.k === 'gw'){
+    el('rect', {x:n.x, y:n.y, width:n.w, height:n.h, rx:12, fill:'#dbeafe', stroke:'#1c7ed6', 'stroke-width':2, filter:'url(#sh)', class:'box'}, g);
+    const cy = n.y + n.h / 2;
+    const tg = el('g', {transform:`rotate(-90 ${cx} ${cy})`}, g);
+    txt(tg, cx, cy - 6,  '🚪 API Gateway', {class:'gwt', 'text-anchor':'middle'});
+    txt(tg, cx, cy + 16, 'TLS 종료 · 인증 위임 · Rate Limit · 라우팅 · WebSocket 프록시', {class:'gws', 'text-anchor':'middle'});
+    txt(tg, cx, cy + 34, 'HTTPS (퍼블릭) → gRPC (내부)', {class:'gws', 'text-anchor':'middle'});
+  }
+  else if (n.k === 'db' || n.k === 'redis'){
+    const [f, s] = n.k === 'db' ? ['#eef3f8', '#6c87a6'] : ['#e6fcf5', '#12b886'];
+    cyl(g, n.x, n.y, n.w, n.h, 6, f, s);
+    const ty = n.k === 'db' ? n.y + 27 : n.y + 31;
+    txt(g, cx, ty,      (n.k === 'redis' ? '⚡ ' : '🗄 ') + n.t, {class:'nn', 'text-anchor':'middle', style:'font-weight:700;fill:#1b2b4b'});
+    txt(g, cx, ty + 13, n.sub, {class:'ns', 'text-anchor':'middle', style:'font-size:9.5px;fill:' + (n.k === 'db' ? '#336791' : '#087f5b')});
+  }
+  else if (n.k === 'dw'){
+    cyl(g, n.x, n.y, n.w, n.h, 14, '#edf2ff', '#5c7cfa');
+    txt(g, cx, n.y + 56, '🏛 데이터 웨어하우스', {class:'nt', 'text-anchor':'middle'});
+    txt(g, cx, n.y + 76, '정산 · 매출 분석 · 운영 대시보드(BI)', {class:'ns', 'text-anchor':'middle'});
+    txt(g, cx, n.y + 96, '정산 일 배치 + 주문·결제 DB CDC 수집', {class:'nn', 'text-anchor':'middle'});
+    txt(g, cx, n.y + 112, '컬럼형 스토리지 · 파티션: 주문일자', {class:'nn', 'text-anchor':'middle'});
+  }
+  else if (n.k === 'bus'){
+    el('rect', {x:n.x, y:n.y, width:n.w, height:n.h, rx:12, fill:'#fff4e6', stroke:'#f76707', 'stroke-width':2, filter:'url(#sh)', class:'box'}, g);
+    txt(g, cx, n.y + 27, 'Apache Kafka', {class:'kt', 'text-anchor':'middle'});
+    txt(g, cx, n.y + 44, '비동기 이벤트 버스 · 토픽', {class:'ns', 'text-anchor':'middle'});
+    txt(g, cx, n.y + 610, '키 = order_id (순서 보장)', {class:'tc', 'text-anchor':'middle'});
+    txt(g, cx, n.y + 625, 'at-least-once · 멱등 소비', {class:'tc', 'text-anchor':'middle'});
+    txt(g, cx, n.y + 640, '실패 메시지 → DLQ 재처리', {class:'tc', 'text-anchor':'middle'});
+  }
+}
+
+/* Kafka 토픽 칩 */
+const chipEls = [];
+TOPICS.forEach((tp, i) => {
+  const x = 942, y = 300 + i * 58, w = 156, h = 50;
+  const g = el('g', {class:'chip' + (tp.fail ? ' failc' : '')}, Lc);
+  el('rect', {x, y, width:w, height:h, rx:8, fill:tp.fail ? '#fff5f5' : '#ffffff',
+              stroke:tp.fail ? '#ff8787' : '#ffa94d', 'stroke-width':1.4, 'stroke-dasharray':tp.fail ? '4 3' : ''}, g);
+  txt(g, x + 10, y + 21, tp.n, {class:'tp'});
+  txt(g, x + 10, y + 38, (tp.fail ? '⚠ ' : '') + tp.c, {class:'tc'});
+  chipEls.push({g, s:new Set(tp.s)});
+});
+
+/* ---------- 배지 ---------- */
+function badge(g, st, x, baseY){
+  const cy = baseY - 4;
+  if (st.startsWith('F')){
+    const w = 34;
+    el('rect', {x, y:cy - 7.5, width:w, height:15, rx:4, fill:'#e03131'}, g);
+    txt(g, x + w / 2, cy + 3.5, st, {class:'bt', 'text-anchor':'middle'});
+    return x + w;
+  }
+  el('circle', {cx:x + 8.5, cy, r:8.5, fill:'#1b2b4b'}, g);
+  txt(g, x + 8.5, cy + 3.5, st, {class:'bt', 'text-anchor':'middle'});
+  return x + 17;
+}
+
+/* ---------- 연결선 · 라벨 ---------- */
+const edgeEls = [], lblEls = [];
+E.forEach(e => {
+  const isFail = !!e.f;
+  const kind = e.t === 'loop' ? 'sync' : e.t;
+  const g = el('g', {class:`edge t-${kind}${isFail ? ' fail' : ''}`}, Le);
+  const d = e.d || 'M' + e.p.map(q => q.join(',')).join(' L');
+  if (isFail) el('path', {d, class:'glow', fill:'none', stroke:'#ff6b6b', 'stroke-opacity':.22, 'stroke-width':10,
+                          'stroke-linecap':'round', 'stroke-linejoin':'round'}, g);
+  const color = isFail ? COLOR.fail : COLOR[e.t];
+  const mk = `url(#m-${isFail ? 'fail' : e.t})`;
+  el('path', {d, class:'main', fill:'none', stroke:color, 'stroke-width':WIDTH[e.t] + (isFail ? .4 : 0),
+              'stroke-dasharray':DASH[e.t], 'stroke-linejoin':'round', 'stroke-linecap':e.t === 'push' ? 'round' : 'butt',
+              'marker-end':e.noArrow ? '' : mk, 'marker-start':e.both ? mk : ''}, g);
+  el('path', {d, fill:'none', stroke:'transparent', 'stroke-width':14}, g); // hover 영역
+  const rec = {g, s:new Set(e.s), n:e.n, steps:e.s};
+  edgeEls.push(rec);
+  g.addEventListener('mouseenter', ev => showTip(ev, e.s));
+  g.addEventListener('mousemove', moveTip);
+  g.addEventListener('mouseleave', hideTip);
+  g.addEventListener('click', () => pin(firstInMode(e.s)));
+
+  (e.lb || []).forEach(L => {
+    const lg = el('g', {class:'lbl' + (isFail ? ' fail' : '') + (e.t === 'push' ? ' push' : '')}, Ll);
+    let x = L.x;
+    if (L.st) x = badge(lg, L.st, x, L.y) + 5;
+    const t = el('text', {x, y:L.y, class:'lt', 'text-anchor':L.anchor || 'start'}, lg);
+    L.tx.split('`').forEach((part, i) => {
+      if (!part) return;
+      const ts = el('tspan', i % 2 ? {class:'mono'} : {}, t);
+      ts.textContent = part;
+    });
+    const steps = L.st ? [L.st] : e.s;
+    lblEls.push({g:lg, s:new Set(steps)});
+    lg.addEventListener('mouseenter', ev => showTip(ev, steps));
+    lg.addEventListener('mousemove', moveTip);
+    lg.addEventListener('mouseleave', hideTip);
+    lg.addEventListener('click', () => pin(firstInMode(steps)));
+  });
+});
+
+/* ---------- 범례 (SVG 내부) ---------- */
+(function legend(){
+  const x = 930, y = 940, w = 330, h = 287;
+  const g = el('g', {}, Lg);
+  el('rect', {x, y, width:w, height:h, rx:12, fill:'#ffffff', stroke:'#c5cdd9', 'stroke-width':1.2, filter:'url(#sh)'}, g);
+  txt(g, x + 16, y + 27, '범례', {class:'nt'});
+  const rows = [
+    ['sync',  '동기 호출 · HTTP / gRPC (실선)'],
+    ['async', '비동기 이벤트 · Kafka pub/sub (점선)'],
+    ['db',    '데이터 접근 · SQL / Redis'],
+    ['batch', '배치 적재 · ETL / CDC'],
+    ['push',  '푸시 전달 · FCM / APNs → 단말'],
+    ['fail',  '실패 · 보상 경로 (빨강 + 강조)'],
+    ['bn',    '정상 흐름 순서 ① → ⑳'],
+    ['bf',    '실패 경로 단계 (F1 · F2)'],
+  ];
+  rows.forEach(([k, label], i) => {
+    const yy = y + 54 + i * 24, x1 = x + 16, x2 = x + 78;
+    if (k === 'bn'){ badge(g, '1', x1, yy + 4); badge(g, '2', x1 + 22, yy + 4); txt(g, x1 + 46, yy + 4, '…', {class:'lg'}); }
+    else if (k === 'bf'){ badge(g, 'F1-1', x1, yy + 4); }
+    else if (k === 'fail'){
+      el('path', {d:`M${x1},${yy} H${x2}`, stroke:'#ff6b6b', 'stroke-opacity':.22, 'stroke-width':10, 'stroke-linecap':'round'}, g);
+      el('path', {d:`M${x1},${yy} H${x1 + 26}`, stroke:COLOR.fail, 'stroke-width':2.4}, g);
+      el('path', {d:`M${x1 + 34},${yy} H${x2}`, stroke:COLOR.fail, 'stroke-width':2.4, 'stroke-dasharray':'8 5', 'marker-end':'url(#m-fail)'}, g);
+    } else {
+      el('path', {d:`M${x1},${yy} H${x2}`, stroke:COLOR[k], 'stroke-width':WIDTH[k] + .2, 'stroke-dasharray':DASH[k],
+                  'stroke-linecap':k === 'push' ? 'round' : 'butt', 'marker-end':`url(#m-${k})`, fill:'none'}, g);
+    }
+    txt(g, x + 92, yy + 4, label, {class:'lg'});
+  });
+  txt(g, x + 16, y + h - 30, '※ 동기 호출은 요청 방향만 표시 (응답 화살표 생략)', {class:'lgn'});
+  txt(g, x + 16, y + h - 13, '※ 화살표 방향: 서비스→버스 = 발행, 버스→서비스 = 구독', {class:'lgn'});
+})();
+
+/* =====================================================================
+   5) 상호작용: 경로 필터 · 단계 고정 · 재생 · 툴팁
+   ===================================================================== */
+let mode = 'all', pinned = null, timer = null;
+const caption = document.getElementById('caption');
+const tip = document.getElementById('tip');
+
+function bdHTML(st){ return `<span class="bd${st.startsWith('F') ? ' f' : ''}">${st}</span>`; }
+function firstInMode(steps){ const ms = MODES[mode].steps; return steps.find(s => ms.includes(s)) || steps[0]; }
+
+function setFocus(set){
+  svg.classList.toggle('focus', !!set);
+  const onNodes = new Set();
+  const hit = s => !!set && [...s].some(x => set.has(x));
+  edgeEls.forEach(e => { const on = hit(e.s); e.g.classList.toggle('on', on); if (on) e.n.forEach(id => onNodes.add(id)); });
+  lblEls.forEach(l => l.g.classList.toggle('on', hit(l.s)));
+  chipEls.forEach(c => { const on = hit(c.s); c.g.classList.toggle('on', on); if (on) onNodes.add('bus'); });
+  for (const id in nodeEls) nodeEls[id].classList.toggle('on', onNodes.has(id));
+}
+function stepCaption(k){
+  const s = STEPS[k];
+  return `${bdHTML(k)}<span class="ct">${s.t}</span><span class="cd">— ${s.d}</span>`;
+}
+function render(){
+  setFocus(pinned ? new Set([pinned]) : MODES[mode].set);
+  caption.innerHTML = pinned ? stepCaption(pinned) : MODES[mode].cap;
+  document.querySelectorAll('.steps li').forEach(li => li.classList.toggle('cur', li.dataset.k === pinned));
+  document.querySelectorAll('.btn.mode').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+}
+function pin(k){ stop(); pinned = (pinned === k ? null : k); render(); }
+function step(dir){
+  const seq = MODES[mode].steps;
+  let i = pinned ? seq.indexOf(pinned) : -1;
+  i = i < 0 ? (dir > 0 ? 0 : seq.length - 1) : (i + dir + seq.length) % seq.length;
+  pinned = seq[i]; render();
+}
+function stop(){ if (timer){ clearInterval(timer); timer = null; document.getElementById('play').textContent = '▶ 흐름 재생'; } }
+function play(){
+  if (timer){ stop(); return; }
+  const seq = MODES[mode].steps;
+  let i = pinned ? seq.indexOf(pinned) : -1;
+  document.getElementById('play').textContent = '⏸ 일시정지';
+  const tick = () => {
+    i++;
+    if (i >= seq.length){ stop(); pinned = null; render(); return; }
+    pinned = seq[i]; render();
+  };
+  tick();
+  timer = setInterval(tick, 1900);
+}
+document.querySelectorAll('.btn.mode').forEach(b => b.addEventListener('click', () => { stop(); mode = b.dataset.mode; pinned = null; render(); }));
+document.getElementById('play').addEventListener('click', play);
+document.getElementById('prev').addEventListener('click', () => { stop(); step(-1); });
+document.getElementById('next').addEventListener('click', () => { stop(); step(1); });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'ArrowRight'){ stop(); step(1); }
+  else if (ev.key === 'ArrowLeft'){ stop(); step(-1); }
+  else if (ev.key === 'Escape'){ stop(); pinned = null; render(); }
+});
+let fit = true;
+document.getElementById('zoom').addEventListener('click', ev => {
+  fit = !fit;
+  svg.style.width = fit ? '100%' : '2000px';
+  ev.target.textContent = fit ? '원본 크기' : '화면 맞춤';
+});
+
+function showTip(ev, steps){
+  tip.innerHTML = steps.map(k => `<div>${bdHTML(k)}<span><b>${STEPS[k].t}</b><br>${STEPS[k].d}</span></div>`).join('');
+  tip.style.display = 'block'; moveTip(ev);
+}
+function moveTip(ev){
+  const pad = 16, r = tip.getBoundingClientRect();
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip(){ tip.style.display = 'none'; }
+
+/* 단계 목록 */
+function fillList(id, keys){
+  const ol = document.getElementById(id);
+  keys.forEach(k => {
+    const s = STEPS[k];
+    const li = document.createElement('li');
+    li.dataset.k = k;
+    li.innerHTML = `${bdHTML(k)}<div><b>${s.t}<span class="tag ${s.k}">${KIND_LABEL[s.k]}</span></b><span class="d">${s.d}</span></div>`;
+    li.addEventListener('mouseenter', () => { if (!timer){ setFocus(new Set([k])); caption.innerHTML = stepCaption(k); } });
+    li.addEventListener('mouseleave', () => { if (!timer) render(); });
+    li.addEventListener('click', () => pin(k));
+    ol.appendChild(li);
+  });
+}
+fillList('list-normal', NORMAL);
+fillList('list-f1', F1);
+fillList('list-f2', F2);
+
+/* URL 해시로 바로 열기: #normal · #f1 · #f2 · #step-7 · #step-F2-3 */
+(function fromHash(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (MODES[h]) mode = h;
+  else if (h.startsWith('step-') && STEPS[h.slice(5)]){
+    const k = h.slice(5);
+    mode = k.startsWith('F1') ? 'f1' : k.startsWith('F2') ? 'f2' : 'normal';
+    pinned = k;
+  }
+})();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모음(Moeum) 모바일 웹 와이어프레임 · 시안 3개</title>
+<style>
+  :root {
+    --ink: #1d1d1d;
+    --mid: #5c5c5c;
+    --soft: #8a8a8a;
+    --line: #cdcdcd;
+    --hair: #e6e6e6;
+    --fill: #e3e3e3;
+    --fill2: #f3f3f3;
+    --page: #f7f7f7;
+    --note-bg: #fff7cc;
+    --note-line: #b9a64a;
+    --focus: #000;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 15px/1.55 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  h1, h2, h3, h4, h5 { margin: 0; line-height: 1.3; text-wrap: balance; }
+  p { margin: 0; }
+  ul, ol { margin: 0; padding: 0; }
+  a { color: inherit; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- page chrome ---------- */
+  .page { max-width: 1520px; margin: 0 auto; padding: 24px 24px 64px; display: grid; gap: 28px; }
+  .intro { display: grid; gap: 10px; max-width: 70ch; }
+  .intro h1 { font-size: 24px; }
+  .intro p { color: var(--mid); }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; color: var(--soft); text-transform: uppercase; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; position: sticky; top: 0; background: var(--page); z-index: 10; }
+  .dir-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dir-tabs [role="tab"] { border: 1px solid var(--ink); background: #fff; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+  .dir-tabs [role="tab"][aria-selected="true"] { background: var(--ink); color: #fff; }
+  .notes-switch { display: flex; gap: 6px; align-items: center; font-size: 14px; color: var(--mid); }
+
+  .dir-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px 40px; align-items: start; }
+  .dir-head h2 { font-size: 22px; }
+  .dir-head .tradeoff { color: var(--mid); margin-top: 6px; max-width: 60ch; }
+  .dir-head ul { list-style: none; display: grid; gap: 6px; font-size: 14px; }
+  .dir-head li { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; border-bottom: 1px solid var(--hair); padding-bottom: 6px; }
+  .dir-head li b { color: var(--mid); font-weight: 600; }
+
+  .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 20px; margin-top: 20px; }
+  .screen { display: grid; gap: 10px; align-content: start; justify-items: center; scroll-margin-top: 80px; }
+  .screen > h3 { font-size: 14px; color: var(--mid); width: 100%; max-width: 360px; }
+  .screen > h3:focus { outline: none; }
+  .screen.flash .phone { outline: 4px solid var(--ink); outline-offset: 4px; }
+  .note { width: 100%; max-width: 360px; font-size: 12.5px; line-height: 1.5; background: var(--note-bg); border: 1px dashed var(--note-line); padding: 8px 10px; border-radius: 3px; }
+  .note b { font-weight: 700; }
+  body.hide-notes .note { display: none; }
+
+  /* ---------- phone frame ---------- */
+  .phone { position: relative; width: 100%; max-width: 360px; height: 700px; background: #fff; border: 2px solid #333; border-radius: 16px;
+    display: flex; flex-direction: column; overflow: hidden; font-size: 14px; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 50px; border-bottom: 1px solid var(--line); background: #fff; }
+  .bar .title { flex: 1; font-size: 16px; font-weight: 700; }
+  .body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px; display: flex; flex-direction: column; gap: 14px; }
+  .body > * { flex-shrink: 0; }
+  .body.flush { padding: 0; gap: 0; }
+  .foot { border-top: 1px solid var(--line); padding: 10px 12px; background: #fff; display: flex; gap: 8px; align-items: center; }
+  .foot .sub { font-size: 11.5px; color: var(--soft); }
+
+  .ibtn { border: 1px solid var(--line); background: #fff; padding: 4px 8px; font-size: 12px; border-radius: 4px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .btn { display: block; text-align: center; text-decoration: none; background: var(--ink); color: #fff; border: 1px solid var(--ink); padding: 11px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn.sec { background: #fff; color: var(--ink); border-color: #888; font-weight: 600; }
+  .btn.sm { padding: 6px 10px; font-size: 12.5px; width: auto; display: inline-block; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .ph { background: var(--fill); color: #6f6f6f; border: 1px solid #d2d2d2; display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 11px; line-height: 1.3; padding: 4px; flex-shrink: 0; }
+  .ph.round { border-radius: 50%; }
+  .search { width: 100%; border: 1px solid #999; border-radius: 6px; padding: 9px 10px; background: #fff; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .chip { border: 1px solid #a5a5a5; background: #fff; border-radius: 999px; padding: 4px 11px; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+  .chip.on, .chip[aria-pressed="true"] { background: #333; color: #fff; border-color: #333; }
+  .h5 { font-size: 14.5px; font-weight: 700; }
+  .meta { font-size: 12px; color: var(--soft); }
+  .muted { color: var(--mid); }
+  .price { font-weight: 700; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid #333; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+  .tag.solid { background: #333; color: #fff; }
+  .tag.ghost { border-style: dashed; color: var(--mid); border-color: #888; }
+  .box { border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: grid; gap: 6px; }
+  .box.strong { border: 2px solid #333; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+  .kv dt { color: var(--mid); }
+  .kv dd { margin: 0; text-align: right; }
+  .kv .sum { font-weight: 800; font-size: 15px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .hr { border: 0; border-top: 1px solid var(--hair); margin: 0; width: 100%; }
+  textarea, select { width: 100%; border: 1px solid #999; border-radius: 6px; padding: 8px; background: #fff; }
+  textarea { min-height: 64px; resize: vertical; }
+  label.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--mid); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* list rows */
+  .rows { list-style: none; display: grid; }
+  .rowlink { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); text-decoration: none; }
+  .rowlink .t { font-weight: 600; }
+  .rowlink .lines { display: grid; gap: 2px; align-content: start; }
+
+  /* bottom tab bar */
+  .tabbar { display: grid; border-top: 1px solid var(--line); background: #fff; }
+  .tabbar a { text-align: center; text-decoration: none; font-size: 11px; padding: 6px 2px 8px; color: var(--soft); display: grid; gap: 2px; justify-items: center; }
+  .tabbar a::before { content: ""; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 4px; }
+  .tabbar a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+  .tabbar a[aria-current="page"]::before { background: var(--ink); }
+
+  /* stepper */
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); font-size: 10.5px; color: var(--soft); text-align: center; position: relative; }
+  .steps::before { content: ""; position: absolute; top: 5px; left: 10%; right: 10%; border-top: 1px solid #bbb; }
+  .steps li { display: grid; justify-items: center; gap: 3px; position: relative; }
+  .steps li::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #999; background: #fff; }
+  .steps li.done::before { background: #999; border-color: #999; }
+  .steps li.done { color: var(--mid); }
+  .steps li.cur::before { background: #111; border-color: #111; box-shadow: 0 0 0 3px #fff, 0 0 0 4px #111; }
+  .steps li.cur { color: var(--ink); font-weight: 800; }
+
+  /* in-phone tabs */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+  .seg [role="tab"] { border: 0; background: #fff; padding: 11px 4px; font-weight: 600; color: var(--soft); border-bottom: 3px solid transparent; cursor: pointer; }
+  .seg [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: grid; gap: 8px; }
+  .card .top { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: start; }
+
+  /* calendar */
+  .cal { display: grid; gap: 6px; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13.5px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal-grid .dw { font-size: 11px; color: var(--soft); padding: 2px 0; }
+  .cal-grid button { border: 1px solid transparent; background: #fff; padding: 6px 0; font-size: 13px; border-radius: 4px; cursor: pointer; min-height: 34px; }
+  .cal-grid button:hover:not(:disabled) { border-color: #999; }
+  .cal-grid button:disabled { color: #bbb; cursor: not-allowed; }
+  .cal-grid button.booked { text-decoration: line-through; background: var(--fill2); }
+  .cal-grid button.in { background: #d6d6d6; border-radius: 0; }
+  .cal-grid button.edge { background: #222; color: #fff; font-weight: 700; border-radius: 4px; }
+  .cal-legend { font-size: 11px; color: var(--soft); display: flex; gap: 10px; flex-wrap: wrap; }
+  .cal-msg { font-size: 12px; color: var(--ink); min-height: 1.4em; font-weight: 600; }
+  .cal-msg:empty { display: none; }
+  .range { font-weight: 700; }
+
+  /* ---------- Direction B specifics ---------- */
+  .map { position: sticky; top: 0; height: 360px; background: #e9e9e9; border-bottom: 1px solid #ccc; overflow: hidden; }
+  .map .grid-lines { position: absolute; inset: 0; background:
+      linear-gradient(#dcdcdc 1px, transparent 1px) 0 0 / 100% 46px,
+      linear-gradient(90deg, #dcdcdc 1px, transparent 1px) 0 0 / 52px 100%; }
+  .map .lbl { position: absolute; font-size: 11px; color: #888; }
+  .map .radius { position: absolute; left: 50%; top: 54%; width: 230px; height: 230px; margin: -115px 0 0 -115px; border: 1.5px dashed #888; border-radius: 50%; }
+  .map .me { position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%); font-size: 11px; font-weight: 700; display: grid; justify-items: center; }
+  .map .me::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #111; border: 3px solid #fff; outline: 1px solid #111; }
+  .pin { position: absolute; background: #fff; border: 1.5px solid #333; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .pin.hot { background: #222; color: #fff; }
+  .map-top { position: absolute; left: 10px; right: 10px; top: 10px; display: grid; gap: 8px; }
+  .map-top .r1 { display: flex; gap: 6px; }
+  .map-top .search { flex: 1; }
+  .radius-tog { position: absolute; left: 10px; bottom: 34px; display: flex; border: 1px solid #333; border-radius: 4px; overflow: hidden; background: #fff; }
+  .radius-tog button { border: 0; background: #fff; padding: 4px 8px; font-size: 11.5px; cursor: pointer; }
+  .radius-tog button[aria-pressed="true"] { background: #333; color: #fff; }
+  .sheet { position: relative; z-index: 1; margin-top: -24px; background: #fff; border-top: 1px solid #999; border-radius: 14px 14px 0 0; padding: 8px 12px 80px; display: grid; gap: 10px; min-height: 520px; align-content: start; }
+  .handle { width: 40px; height: 4px; background: #bbb; border-radius: 2px; margin: 0 auto 2px; }
+  .walkrow { display: grid; grid-template-columns: 48px 1fr 52px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--hair); text-decoration: none; }
+  .walk { text-align: center; border-right: 1px solid var(--hair); padding-right: 6px; }
+  .walk b { display: block; font-size: 17px; line-height: 1.1; }
+  .walk span { font-size: 10.5px; color: var(--soft); }
+  .fab { position: absolute; right: 12px; bottom: 14px; z-index: 3; background: #111; color: #fff; border-radius: 999px; padding: 10px 14px; font-weight: 700; font-size: 13px; text-decoration: none; border: 2px solid #fff; outline: 1px solid #111; }
+  .route { position: sticky; top: 0; height: 150px; background: #e9e9e9; border-bottom: 1px solid #ccc; overflow: hidden; }
+  .route .path { position: absolute; left: 22%; right: 24%; top: 58%; border-top: 3px dashed #444; }
+  .route .a, .route .b { position: absolute; top: 58%; transform: translate(-50%, -50%); font-size: 11px; font-weight: 700; background: #fff; border: 1.5px solid #333; padding: 1px 5px; border-radius: 3px; }
+  .route .a { left: 20%; } .route .b { left: 77%; background: #222; color: #fff; }
+  .meet { border: 2px solid #222; border-radius: 6px; padding: 10px; display: grid; gap: 4px; }
+  .meet .big { font-size: 16px; font-weight: 800; }
+  .thumbs { display: flex; gap: 6px; }
+  .progress { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 11.5px; }
+  .progress li { border-top: 4px solid #ddd; padding-top: 4px; color: var(--soft); }
+  .progress li.done { border-top-color: #999; color: var(--mid); }
+  .progress li.cur { border-top-color: #111; color: var(--ink); font-weight: 800; }
+  .radios { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; }
+  .radios legend { font-size: 12.5px; color: var(--mid); margin-bottom: 6px; padding: 0; }
+  .radios label { position: relative; }
+  .radios input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .radios span { display: inline-block; border: 1px solid #999; border-radius: 4px; padding: 6px 9px; font-size: 12.5px; }
+  .radios input:checked + span { background: #222; color: #fff; border-color: #222; font-weight: 700; }
+  .radios input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .radios.stack { display: grid; }
+  .radios.stack span { display: block; }
+  .timeline { list-style: none; display: grid; gap: 4px; }
+  .tl-day { font-size: 12.5px; font-weight: 800; padding: 8px 0 2px; border-bottom: 1px solid var(--ink); }
+  .tl-item { display: grid; grid-template-columns: 46px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .tl-time { font-weight: 800; font-size: 13px; }
+  .tl-body { display: grid; gap: 4px; }
+  .tl-body .t { font-weight: 700; }
+
+  /* ---------- Direction C specifics ---------- */
+  .ask { display: grid; gap: 8px; }
+  .ask .q { font-size: 19px; font-weight: 800; }
+  details.picker { border: 2px solid #222; border-radius: 6px; }
+  details.picker > summary { list-style: none; cursor: pointer; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  details.picker > summary::-webkit-details-marker { display: none; }
+  details.picker > summary .ibtn { pointer-events: none; }
+  details.picker[open] > summary { border-bottom: 1px solid var(--line); }
+  details.picker > .cal { padding: 10px; }
+  details.picker.thin { border-width: 1px; border-color: var(--line); }
+  .gridcards { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+  .gcard { display: grid; gap: 4px; text-decoration: none; font-size: 12.5px; }
+  .gcard .t { font-weight: 600; font-size: 13px; line-height: 1.35; }
+  .gcard .tot { font-weight: 800; font-size: 13.5px; }
+  .banner { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 2px solid #222; padding: 8px 12px; display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 13px; }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; font-size: 10.5px; text-align: center; }
+  .strip div { border: 1px solid var(--line); padding: 3px 0; border-radius: 3px; display: grid; }
+  .strip .n { font-size: 12.5px; font-weight: 700; }
+  .strip .sel { background: #222; color: #fff; border-color: #222; }
+  .strip .bk { background: var(--fill2); color: #aaa; text-decoration: line-through; }
+  .strip .past { color: #bbb; }
+  .bigsum { font-size: 24px; font-weight: 800; }
+  .receipt { border: 1px dashed #777; border-radius: 4px; padding: 12px; display: grid; gap: 8px; background: #fcfcfc; }
+  .net { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid #222; padding-top: 8px; }
+  .net b { font-size: 20px; }
+  .check { display: grid; grid-template-columns: auto 1fr; gap: 8px; font-size: 12.5px; align-items: start; }
+  .check input { width: 18px; height: 18px; margin: 1px 0 0; }
+  .earn { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; }
+  .earn div { padding: 8px 10px; display: grid; }
+  .earn div + div { border-left: 1px solid var(--line); }
+  .earn b { font-size: 17px; }
+  .mcal { display: grid; grid-template-columns: repeat(7, 1fr); border-left: 1px solid var(--hair); border-top: 1px solid var(--hair); }
+  .mcal > div { border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); min-height: 46px; padding: 2px 2px 3px; display: grid; align-content: start; gap: 2px; font-size: 10.5px; }
+  .mcal .dw { min-height: 0; text-align: center; color: var(--soft); padding: 3px 0; }
+  .mcal .today .n { background: #111; color: #fff; border-radius: 3px; padding: 0 3px; justify-self: start; }
+  .mcal .out { background: var(--fill2); }
+  .ev { height: 6px; border-radius: 1px; }
+  .ev.b { background: #222; }
+  .ev.l { border: 1.5px solid #222; background: #fff; height: 7px; }
+  .ev.b.p { background: #aaa; }
+  .ev.l.p { border-style: dashed; border-color: #777; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--mid); }
+  .legend span { display: inline-flex; gap: 4px; align-items: center; }
+  .legend .ev { width: 18px; display: inline-block; }
+  .agenda { list-style: none; display: grid; }
+  .agenda li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .agenda .when { font-size: 12px; font-weight: 700; }
+  .agenda .what { display: grid; gap: 5px; }
+  .dots { display: flex; gap: 3px; align-items: center; font-size: 11px; color: var(--mid); }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid #888; }
+  .dots i.f { background: #222; border-color: #222; }
+
+  /* ---------- comparison ---------- */
+  .compare { display: grid; gap: 20px; border-top: 2px solid var(--ink); padding-top: 24px; }
+  .compare h2 { font-size: 22px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); background: #fff; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--hair); }
+  thead th { background: var(--fill2); border-bottom: 1px solid var(--line); }
+  tbody th { width: 9em; color: var(--mid); font-weight: 600; }
+  .cards3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+  .cards3 article { background: #fff; border: 1px solid var(--line); padding: 16px; display: grid; gap: 10px; align-content: start; }
+  .cards3 h3 { font-size: 17px; }
+  .cards3 dl { margin: 0; display: grid; gap: 8px; font-size: 14px; }
+  .cards3 dt { font-weight: 700; font-size: 12.5px; color: var(--mid); }
+  .cards3 dd { margin: 0; }
+  .deferred { background: #fff; border: 1px solid var(--line); padding: 16px; display: grid; gap: 8px; }
+  .deferred ul { padding-left: 1.2em; display: grid; gap: 4px; font-size: 14px; }
+
+  @media (max-width: 760px) {
+    .page { padding: 16px 14px 48px; gap: 22px; }
+    .intro h1 { font-size: 20px; }
+    .dir-head { grid-template-columns: 1fr; }
+    .controls { position: static; }
+    .phone { height: 660px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="intro">
+    <p class="eyebrow">Wireframe · Low fidelity · 2026-12-03</p>
+    <h1>모음(Moeum) 모바일 웹 — 정보 구조 시안 3개</h1>
+    <p>같은 동네 이웃끼리 가끔 쓰는 물건을 하루 단위로 빌리고 빌려주는 서비스. 세 시안 모두 같은 시나리오를 다룹니다: 망원동 사용자 <b>지은</b>이 이번 주말(12/5–12/7) <b>전동드릴</b>을 빌리고, 동시에 자기 <b>유아차·빔프로젝터</b>를 빌려주는 중입니다.</p>
+    <p>각 시안의 4개 화면(① 홈/탐색 → ② 물건 상세 → ③ 대여 요청 → ④ 내 대여 현황)은 실제로 눌러서 이동하고, 달력에서 날짜를 바꾸면 대여료·보증금이 다시 계산됩니다. 노란 메모는 가정과 열린 질문입니다.</p>
+  </header>
+
+  <nav class="controls" aria-label="시안 선택">
+    <div class="dir-tabs" role="tablist" aria-label="시안">
+      <button role="tab" id="tab-a" aria-controls="dir-a" aria-selected="true">A. 목록 피드형</button>
+      <button role="tab" id="tab-b" aria-controls="dir-b" aria-selected="false" tabindex="-1">B. 지도·동선형</button>
+      <button role="tab" id="tab-c" aria-controls="dir-c" aria-selected="false" tabindex="-1">C. 일정 우선형</button>
+    </div>
+    <div class="btns">
+      <label class="notes-switch"><input type="checkbox" id="notes-toggle" checked> 메모 보기</label>
+      <a class="ibtn" href="#compare">시안 비교로 이동</a>
+    </div>
+  </nav>
+
+  <main>
+  <!-- =====================================================================
+       DIRECTION A — 목록 피드형
+       ===================================================================== -->
+  <section id="dir-a" role="tabpanel" aria-labelledby="tab-a" data-dir="a" tabindex="-1">
+    <div class="dir-head">
+      <div>
+        <h2>A. 목록 피드형 — “뭐가 있는지 둘러보기”</h2>
+        <p class="tradeoff">중고거래 앱에 익숙한 문법(카테고리 + 사진 목록 + 하단 탭)으로 진입 장벽을 최소화합니다. 대신 날짜 가용성과 거리는 상세에 들어가야 확실히 보입니다.</p>
+      </div>
+      <ul>
+        <li><b>내비게이션</b><span>하단 탭 5개 (홈·카테고리·빌려주기·내 대여·내 정보)</span></li>
+        <li><b>탐색 기준</b><span>카테고리 → 사진 목록, 가까운 순 정렬</span></li>
+        <li><b>대여 요청</b><span>한 페이지 폼 — 날짜·시간·메시지·금액을 한 번에</span></li>
+        <li><b>현황 정리</b><span>‘빌린 것 / 빌려준 것’ 탭 + 카드별 5단계 진행 표시</span></li>
+      </ul>
+    </div>
+
+    <div class="screens">
+      <!-- A1 HOME -->
+      <section class="screen" id="a-home" aria-labelledby="a-home-h">
+        <h3 id="a-home-h" tabindex="-1">① 홈/탐색</h3>
+        <div class="phone">
+          <div class="bar">
+            <button class="ibtn" type="button">망원동 ▾</button>
+            <span class="title"></span>
+            <button class="ibtn" type="button">알림</button>
+          </div>
+          <div class="body" tabindex="0" aria-label="A 홈 화면 내용">
+            <input class="search" type="search" placeholder="전동드릴, 텐트, 유아차…" aria-label="물건 검색">
+            <div class="chips" aria-label="카테고리">
+              <button class="chip" aria-pressed="true" type="button">전체</button>
+              <button class="chip" aria-pressed="false" type="button">공구</button>
+              <button class="chip" aria-pressed="false" type="button">캠핑</button>
+              <button class="chip" aria-pressed="false" type="button">육아</button>
+              <button class="chip" aria-pressed="false" type="button">가전</button>
+              <button class="chip" aria-pressed="false" type="button">행사·파티</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <h4 class="h5">망원동 이웃의 물건 128개</h4>
+              <button class="ibtn" type="button">가까운 순 ▾</button>
+            </div>
+            <ul class="rows">
+              <li><a class="rowlink" href="#a-detail" data-goto>
+                <div class="ph" style="height:76px">사진</div>
+                <div class="lines"><span class="t">보쉬 충전 전동드릴 + 비트 32종 세트</span><span class="meta">망원동 · 0.4km · 2일 전</span><span><span class="price">3,000원</span>/일 <span class="meta">· 보증금 3만원</span></span><span class="meta">후기 23 · 관심 12</span></div>
+              </a></li>
+              <li><a class="rowlink" href="#a-detail" data-goto>
+                <div class="ph" style="height:76px">사진</div>
+                <div class="lines"><span class="t">코베아 4인용 돔 텐트 (그라운드시트 포함)</span><span class="meta">합정동 · 1.1km · 5일 전</span><span><span class="price">15,000원</span>/일 <span class="meta">· 보증금 10만원</span></span><span class="meta">후기 9 · 관심 31</span></div>
+              </a></li>
+              <li><a class="rowlink" href="#a-detail" data-goto>
+                <div class="ph" style="height:76px">사진</div>
+                <div class="lines"><span class="t">잉글레시나 휴대용 유아차 (기내 반입)</span><span class="meta">망원동 · 0.7km · 1주 전</span><span><span class="price">5,000원</span>/일 <span class="meta">· 보증금 5만원</span></span><span class="meta">후기 14 · 관심 20</span></div>
+              </a></li>
+              <li><a class="rowlink" href="#a-detail" data-goto>
+                <div class="ph" style="height:76px">사진</div>
+                <div class="lines"><span class="t">엡손 빔프로젝터 + 80인치 스크린</span><span class="meta">성산동 · 1.3km · 3일 전</span><span><span class="price">8,000원</span>/일 <span class="meta">· 보증금 8만원</span></span><span class="meta">후기 6 · 관심 8</span></div>
+              </a></li>
+              <li><a class="rowlink" href="#a-detail" data-goto>
+                <div class="ph" style="height:76px">사진</div>
+                <div class="lines"><span class="t">접이식 캠핑 테이블 + 의자 4개</span><span class="meta">망원동 · 0.5km · 2주 전</span><span><span class="price">6,000원</span>/일 <span class="meta">· 보증금 4만원</span></span><span class="meta">후기 11 · 관심 5</span></div>
+              </a></li>
+              <li><a class="rowlink" href="#a-detail" data-goto>
+                <div class="ph" style="height:76px">사진</div>
+                <div class="lines"><span class="t">3단 알루미늄 사다리 (2.4m)</span><span class="meta">서교동 · 0.9km · 1달 전</span><span><span class="price">2,000원</span>/일 <span class="meta">· 보증금 2만원</span></span><span class="meta">후기 18 · 관심 3</span></div>
+              </a></li>
+            </ul>
+          </div>
+          <nav class="tabbar" style="grid-template-columns:repeat(5,1fr)" aria-label="A 하단 탭">
+            <a href="#a-home" data-goto aria-current="page">홈</a>
+            <a href="#a-home" data-goto>카테고리</a>
+            <a href="#a-home" data-goto>빌려주기</a>
+            <a href="#a-status" data-goto>내 대여</a>
+            <a href="#a-home" data-goto>내 정보</a>
+          </nav>
+        </div>
+        <p class="note"><b>가정</b> 목록 카드에는 ‘오늘 빌릴 수 있는지’가 없습니다. 이 시안은 사진·가격으로 먼저 고르게 하고, 날짜 확인은 상세에서 합니다. 목록에 가용 배지를 넣을지가 열린 질문.</p>
+      </section>
+
+      <!-- A2 DETAIL -->
+      <section class="screen" id="a-detail" aria-labelledby="a-detail-h">
+        <h3 id="a-detail-h" tabindex="-1">② 물건 상세</h3>
+        <div class="phone">
+          <div class="bar">
+            <a class="ibtn" href="#a-home" data-goto>← 목록</a>
+            <span class="title"></span>
+            <button class="ibtn" type="button">공유</button>
+          </div>
+          <div class="body flush" tabindex="0" aria-label="A 상세 화면 내용">
+            <div class="ph" style="height:210px;border-width:0 0 1px">물건 사진 1/5 (좌우로 넘김)</div>
+            <div style="padding:12px;display:grid;gap:14px">
+              <div style="display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center">
+                <div class="ph round" style="width:40px;height:40px">프로필</div>
+                <div><b>목수아빠</b><div class="meta">망원동 · 후기 23 · 보통 10분 안에 응답</div></div>
+                <span class="tag">매너 4.9</span>
+              </div>
+              <hr class="hr">
+              <div style="display:grid;gap:4px">
+                <h4 style="font-size:18px">보쉬 충전 전동드릴 + 비트 32종 세트</h4>
+                <p class="meta">공구 · 2일 전 등록 · 지금까지 41번 대여</p>
+              </div>
+              <dl class="box kv">
+                <dt>대여료</dt><dd><b>하루 3,000원</b></dd>
+                <dt>보증금</dt><dd>30,000원 <span class="meta">(반납 확인 후 환불)</span></dd>
+                <dt>대여 기간</dt><dd>최소 1일 · 최대 7일</dd>
+              </dl>
+              <p>가정용으로 가끔 쓰던 드릴이에요. 배터리가 2개라 하루 종일 써도 충분해요. 목재·석고보드용이라 콘크리트 벽에는 해머드릴을 추천해요.</p>
+              <div>
+                <p class="h5">구성품</p>
+                <ul style="padding-left:1.2em;font-size:13px">
+                  <li>드릴 본체 1, 배터리 2, 충전기 1</li>
+                  <li>비트 32종 케이스</li>
+                </ul>
+              </div>
+              <div class="box">
+                <p class="h5">대여 가능한 날</p>
+                <p class="muted" style="font-size:13px">12월 10일–12일은 예약돼 있어요. 그 외 날짜는 빌릴 수 있어요.</p>
+              </div>
+              <div style="display:grid;gap:6px">
+                <p class="h5">거래 장소</p>
+                <div class="ph" style="height:96px">지도: 망원역 2번 출구 근처</div>
+                <p class="meta">평일 19시 이후 · 주말 종일 가능</p>
+              </div>
+              <div style="display:grid;gap:8px">
+                <p class="h5">후기 23개</p>
+                <blockquote style="margin:0;font-size:13px"><b>하늘이네</b> <span class="meta">· 11월</span><br>배터리 꽉 채워서 주셨어요. 선반 달기 성공!</blockquote>
+                <blockquote style="margin:0;font-size:13px"><b>망원동 김씨</b> <span class="meta">· 10월</span><br>비트 종류가 많아서 따로 살 필요가 없었어요.</blockquote>
+                <button class="ibtn" type="button" style="justify-self:start">후기 모두 보기</button>
+              </div>
+            </div>
+          </div>
+          <div class="foot">
+            <button class="ibtn" type="button" aria-label="관심 목록에 추가">♡</button>
+            <div style="flex:1;line-height:1.3"><b>3,000원</b>/일<br><span class="sub">보증금 30,000원</span></div>
+            <a class="btn" href="#a-request" data-goto style="width:auto;padding-inline:18px">대여 요청</a>
+          </div>
+        </div>
+        <p class="note"><b>순서</b> 사진 → 빌려주는 사람 → 가격 → 설명 → 장소 → 후기. ‘누구에게서 빌리나’를 가격보다 먼저 보여 신뢰를 앞에 둡니다.</p>
+      </section>
+
+      <!-- A3 REQUEST -->
+      <section class="screen" id="a-request" aria-labelledby="a-request-h">
+        <h3 id="a-request-h" tabindex="-1">③ 대여 요청</h3>
+        <div class="phone">
+          <div class="bar">
+            <a class="ibtn" href="#a-detail" data-goto>← 상세</a>
+            <span class="title">대여 요청</span>
+          </div>
+          <form class="body" tabindex="0" aria-label="A 대여 요청 폼" onsubmit="return false">
+            <div style="display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center">
+              <div class="ph" style="height:48px">사진</div>
+              <div><b>보쉬 충전 전동드릴 세트</b><div class="meta">목수아빠 · 망원동</div></div>
+            </div>
+            <hr class="hr">
+            <div style="display:grid;gap:6px">
+              <p class="h5">언제 빌릴까요?</p>
+              <div class="cal" data-cal></div>
+              <p>선택: <span class="range" data-o="range"></span> · <span data-o="days"></span></p>
+              <p class="cal-msg" data-o="msg" aria-live="polite"></p>
+            </div>
+            <div class="two">
+              <label class="field">받는 시간
+                <select><option>19:00</option><option selected>20:00</option><option>21:00</option></select>
+              </label>
+              <label class="field">돌려주는 시간
+                <select><option>19:00</option><option>20:00</option><option selected>21:00</option></select>
+              </label>
+            </div>
+            <div class="box">
+              <p class="meta">거래 장소 (빌려주는 분이 정함)</p>
+              <p><b>망원역 2번 출구 앞</b></p>
+            </div>
+            <label class="field">빌려주는 분께 한마디
+              <textarea placeholder="예: 거실 선반 다는 데 쓰려고 해요. 토요일 저녁에 받을게요."></textarea>
+            </label>
+            <dl class="box strong kv" aria-live="polite">
+              <dt>대여료 <span class="meta" data-o="feecalc"></span></dt><dd data-o="fee"></dd>
+              <dt>보증금</dt><dd>30,000원</dd>
+              <dt class="sum">결제 예정 금액</dt><dd class="sum" data-o="total"></dd>
+            </dl>
+            <p class="meta">보증금은 반납 확인 뒤 3일 안에 돌려드려요. 빌려주는 분이 수락해야 결제돼요.</p>
+          </form>
+          <div class="foot" style="display:grid">
+            <a class="btn" href="#a-status" data-goto><span data-o="total"></span> 요청 보내기</a>
+          </div>
+        </div>
+        <p class="note"><b>열린 질문</b> 결제 시점(요청 즉시 vs 수락 후)과 수수료 표시 여부는 미정. 여기서는 ‘수락 후 결제, 수수료 없음’으로 가정했습니다.</p>
+      </section>
+
+      <!-- A4 STATUS -->
+      <section class="screen" id="a-status" aria-labelledby="a-status-h">
+        <h3 id="a-status-h" tabindex="-1">④ 내 대여 현황</h3>
+        <div class="phone">
+          <div class="bar"><span class="title">내 대여</span></div>
+          <div class="seg" role="tablist" aria-label="빌린 것과 빌려준 것">
+            <button role="tab" id="a-t1" aria-controls="a-p1" aria-selected="true" type="button">빌린 것 3</button>
+            <button role="tab" id="a-t2" aria-controls="a-p2" aria-selected="false" tabindex="-1" type="button">빌려준 것 2</button>
+          </div>
+          <div class="body" tabindex="0" aria-label="A 내 대여 목록">
+            <div role="tabpanel" id="a-p1" aria-labelledby="a-t1" style="display:grid;gap:10px">
+              <article class="card">
+                <div class="top"><div class="ph" style="height:52px">사진</div>
+                  <div><span class="tag ghost">응답 기다리는 중</span><p><b>보쉬 충전 전동드릴 세트</b></p><p class="meta">목수아빠 · 12/5(토)–12/7(월) · 3일 · 39,000원</p></div></div>
+                <ol class="steps" aria-label="진행 단계 1/5 요청"><li class="cur">요청</li><li>수락</li><li>대여 중</li><li>반납</li><li>후기</li></ol>
+                <div class="btns"><button class="btn sec sm" type="button">요청 취소</button><button class="btn sec sm" type="button">채팅</button></div>
+              </article>
+              <article class="card">
+                <div class="top"><div class="ph" style="height:52px">사진</div>
+                  <div><span class="tag solid">대여 중 · 내일 반납</span><p><b>3단 알루미늄 사다리</b></p><p class="meta">반납 12/4(금) 20:00 · 망원시장 입구</p></div></div>
+                <ol class="steps" aria-label="진행 단계 3/5 대여 중"><li class="done">요청</li><li class="done">수락</li><li class="cur">대여 중</li><li>반납</li><li>후기</li></ol>
+                <div class="btns"><button class="btn sm" type="button">반납 장소 보기</button><button class="btn sec sm" type="button">하루 연장 요청</button></div>
+              </article>
+              <article class="card">
+                <div class="top"><div class="ph" style="height:52px">사진</div>
+                  <div><span class="tag">반납 완료</span><p><b>코베아 4인용 돔 텐트</b></p><p class="meta">보증금 100,000원 환불 완료 · 11/28–11/29</p></div></div>
+                <ol class="steps" aria-label="진행 단계 5/5 후기"><li class="done">요청</li><li class="done">수락</li><li class="done">대여 중</li><li class="done">반납</li><li class="cur">후기</li></ol>
+                <div class="btns"><button class="btn sm" type="button">후기 남기기</button></div>
+              </article>
+            </div>
+            <div role="tabpanel" id="a-p2" aria-labelledby="a-t2" hidden style="display:grid;gap:10px">
+              <div class="box"><span class="meta">12월 빌려주기 수익 (예정 포함)</span><b style="font-size:18px">36,000원</b></div>
+              <article class="card">
+                <div class="top"><div class="ph" style="height:52px">사진</div>
+                  <div><span class="tag solid">오늘 19:00 건네주기</span><p><b>잉글레시나 휴대용 유아차</b></p><p class="meta">하늘이네 · 12/3–12/6 · 4일 · 20,000원</p></div></div>
+                <ol class="steps" aria-label="진행 단계 2/5 수락"><li class="done">요청</li><li class="cur">수락</li><li>대여 중</li><li>반납</li><li>후기</li></ol>
+                <div class="btns"><button class="btn sm" type="button">건네줬어요</button><button class="btn sec sm" type="button">채팅</button></div>
+              </article>
+              <article class="card">
+                <div class="top"><div class="ph" style="height:52px">사진</div>
+                  <div><span class="tag ghost">새 요청 · 수락 필요</span><p><b>엡손 빔프로젝터 + 스크린</b></p><p class="meta">성산동 영화모임 · 12/9–12/10 · 2일 · 16,000원</p></div></div>
+                <ol class="steps" aria-label="진행 단계 1/5 요청"><li class="cur">요청</li><li>수락</li><li>대여 중</li><li>반납</li><li>후기</li></ol>
+                <div class="btns"><button class="btn sm" type="button">수락</button><button class="btn sec sm" type="button">거절</button></div>
+              </article>
+            </div>
+          </div>
+          <nav class="tabbar" style="grid-template-columns:repeat(5,1fr)" aria-label="A 하단 탭">
+            <a href="#a-home" data-goto>홈</a>
+            <a href="#a-home" data-goto>카테고리</a>
+            <a href="#a-home" data-goto>빌려주기</a>
+            <a href="#a-status" data-goto aria-current="page">내 대여</a>
+            <a href="#a-home" data-goto>내 정보</a>
+          </nav>
+        </div>
+        <p class="note"><b>트레이드오프</b> 역할별 탭이라 정리는 명확하지만, ‘오늘 해야 할 일’이 두 탭에 흩어집니다(오늘 유아차 건네주기는 ‘빌려준 것’ 탭에만 있음).</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       DIRECTION B — 지도·동선형
+       ===================================================================== -->
+  <section id="dir-b" role="tabpanel" aria-labelledby="tab-b" data-dir="b" tabindex="-1" hidden>
+    <div class="dir-head">
+      <div>
+        <h2>B. 지도·동선형 — “어디서, 언제 만나서 받지?”</h2>
+        <p class="tradeoff">직거래의 실제 비용인 거리·만남 장소·약속 시간을 가장 먼저 판단하게 합니다. 대신 지도 조작이 부담스럽고, 물건이 적은 동네에선 지도가 비어 보입니다.</p>
+      </div>
+      <ul>
+        <li><b>내비게이션</b><span>하단 탭 없음. 지도 + 끌어올리는 바텀시트, 상단 ‘할 일’ 버튼</span></li>
+        <li><b>탐색 기준</b><span>도보 반경(5·10·15분) → 걸리는 시간 순 목록</span></li>
+        <li><b>대여 요청</b><span>3단계 마법사: 날짜 → 만날 시간·장소 → 확인</span></li>
+        <li><b>현황 정리</b><span>역할을 섞은 날짜별 ‘할 일’ 타임라인</span></li>
+      </ul>
+    </div>
+
+    <div class="screens">
+      <!-- B1 HOME -->
+      <section class="screen" id="b-home" aria-labelledby="b-home-h">
+        <h3 id="b-home-h" tabindex="-1">① 홈/탐색</h3>
+        <div class="phone">
+          <div class="body flush" tabindex="0" aria-label="B 홈 화면 내용. 아래로 스크롤하면 목록이 지도를 덮습니다">
+            <div class="map">
+              <div class="grid-lines" aria-hidden="true"></div>
+              <span class="lbl" style="left:14px;top:120px">망원한강공원 방향</span>
+              <span class="lbl" style="right:12px;top:300px">망원시장</span>
+              <span class="lbl" style="left:58%;top:250px">망원역</span>
+              <div class="radius" aria-hidden="true"></div>
+              <div class="me">내 위치</div>
+              <a class="pin hot" href="#b-detail" data-goto style="left:58%;top:228px">드릴 3천</a>
+              <a class="pin" href="#b-detail" data-goto style="left:20%;top:170px">유아차 5천</a>
+              <a class="pin" href="#b-detail" data-goto style="left:66%;top:150px">테이블 6천</a>
+              <a class="pin" href="#b-detail" data-goto style="left:26%;top:258px">사다리 2천</a>
+              <a class="pin" href="#b-detail" data-goto style="left:6%;top:300px">텐트 1.5만</a>
+              <span class="pin" style="left:72%;top:290px;border-style:dashed;color:#777">+4</span>
+              <div class="map-top">
+                <div class="r1">
+                  <input class="search" type="search" placeholder="어떤 물건이 필요하세요?" aria-label="물건 검색">
+                  <a class="ibtn" href="#b-status" data-goto style="background:#111;color:#fff;border-color:#111;display:flex;align-items:center">할 일 2</a>
+                </div>
+                <div class="chips">
+                  <button class="chip" aria-pressed="true" type="button">전체</button>
+                  <button class="chip" aria-pressed="false" type="button">공구</button>
+                  <button class="chip" aria-pressed="false" type="button">캠핑</button>
+                  <button class="chip" aria-pressed="false" type="button">육아</button>
+                  <button class="chip" aria-pressed="false" type="button">가전</button>
+                </div>
+              </div>
+              <div class="radius-tog" role="group" aria-label="도보 반경">
+                <button type="button" aria-pressed="false">도보 5분</button>
+                <button type="button" aria-pressed="true">10분</button>
+                <button type="button" aria-pressed="false">15분</button>
+              </div>
+            </div>
+            <div class="sheet">
+              <div class="handle" aria-hidden="true"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <h4 class="h5">걸어서 10분 안에 18개</h4>
+                <span class="meta">가까운 순</span>
+              </div>
+              <ul class="rows">
+                <li><a class="walkrow" href="#b-detail" data-goto><div class="walk"><b>6분</b><span>도보</span></div><div><b>보쉬 충전 전동드릴 세트</b><div class="meta">3,000원/일 · 보증금 3만 · 망원역 2번 출구</div></div><div class="ph" style="height:48px">사진</div></a></li>
+                <li><a class="walkrow" href="#b-detail" data-goto><div class="walk"><b>7분</b><span>도보</span></div><div><b>접이식 캠핑 테이블 + 의자 4</b><div class="meta">6,000원/일 · 보증금 4만 · 망원동 주민센터</div></div><div class="ph" style="height:48px">사진</div></a></li>
+                <li><a class="walkrow" href="#b-detail" data-goto><div class="walk"><b>9분</b><span>도보</span></div><div><b>잉글레시나 휴대용 유아차</b><div class="meta">5,000원/일 · 보증금 5만 · 집 앞 가능</div></div><div class="ph" style="height:48px">사진</div></a></li>
+                <li><a class="walkrow" href="#b-detail" data-goto><div class="walk"><b>12분</b><span>도보</span></div><div><b>3단 알루미늄 사다리</b><div class="meta">2,000원/일 · 보증금 2만 · 망원시장 입구</div></div><div class="ph" style="height:48px">사진</div></a></li>
+                <li><a class="walkrow" href="#b-detail" data-goto><div class="walk"><b>16분</b><span>도보</span></div><div><b>코베아 4인용 돔 텐트</b><div class="meta">15,000원/일 · 보증금 10만 · 합정역 7번 출구</div></div><div class="ph" style="height:48px">사진</div></a></li>
+              </ul>
+            </div>
+          </div>
+          <a class="fab" href="#b-home" data-goto>+ 빌려주기</a>
+        </div>
+        <p class="note"><b>상호작용</b> 화면 안을 스크롤하면 목록 시트가 지도를 덮어 올라옵니다(바텀시트 흉내). 목록의 첫 열이 사진이 아니라 <b>도보 시간</b>인 것이 이 시안의 핵심.</p>
+      </section>
+
+      <!-- B2 DETAIL -->
+      <section class="screen" id="b-detail" aria-labelledby="b-detail-h">
+        <h3 id="b-detail-h" tabindex="-1">② 물건 상세</h3>
+        <div class="phone">
+          <div class="body flush" tabindex="0" aria-label="B 상세 화면 내용">
+            <div class="route">
+              <div class="grid-lines" style="position:absolute;inset:0;background:linear-gradient(#dcdcdc 1px,transparent 1px) 0 0/100% 40px,linear-gradient(90deg,#dcdcdc 1px,transparent 1px) 0 0/48px 100%" aria-hidden="true"></div>
+              <a class="ibtn" href="#b-home" data-goto style="position:absolute;left:10px;top:10px">← 지도</a>
+              <div class="path" aria-hidden="true"></div>
+              <span class="a">내 위치</span><span class="b">만나는 곳</span>
+              <span class="lbl" style="position:absolute;left:38%;top:30%;font-size:11px;color:#555">도보 6분 · 420m</span>
+            </div>
+            <div class="sheet" style="margin-top:-16px;padding-bottom:16px;min-height:0">
+              <div class="handle" aria-hidden="true"></div>
+              <div style="display:grid;gap:2px">
+                <h4 style="font-size:18px">보쉬 충전 전동드릴 + 비트 32종 세트</h4>
+                <p><b>3,000원</b>/일 <span class="meta">· 보증금 30,000원 (반납 후 환불)</span></p>
+              </div>
+              <div class="meet">
+                <span class="meta">만나는 곳</span>
+                <span class="big">망원역 2번 출구 앞 · 도보 6분</span>
+                <span style="font-size:13px">빌려주는 분이 되는 시간</span>
+                <span class="meta" style="color:var(--ink)">평일 19–22시 · 토·일 10–18시</span>
+              </div>
+              <div class="thumbs" aria-label="사진 3장">
+                <div class="ph" style="height:72px;flex:1">사진 1</div>
+                <div class="ph" style="height:72px;flex:1">사진 2</div>
+                <div class="ph" style="height:72px;flex:1">사진 3</div>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center">
+                <div class="ph round" style="width:36px;height:36px">프로필</div>
+                <div><b>목수아빠</b> <span class="meta">· 망원동 3년째 · 후기 23 · 매너 4.9</span></div>
+              </div>
+              <p style="font-size:13px">가정용으로 가끔 쓰던 드릴이에요. 배터리가 2개라 하루 종일 써도 충분해요.</p>
+              <details class="box">
+                <summary style="cursor:pointer;font-weight:600">구성품 · 주의사항 더 보기</summary>
+                <ul style="padding-left:1.2em;font-size:13px;margin-top:6px">
+                  <li>드릴 본체 1, 배터리 2, 충전기 1, 비트 32종</li>
+                  <li>목재·석고보드용 (콘크리트 X)</li>
+                  <li>최소 1일 · 최대 7일</li>
+                </ul>
+              </details>
+              <div class="box">
+                <p style="font-size:13px"><b>하늘이네</b> <span class="meta">· 11월</span> 배터리 꽉 채워서 주셨어요. 약속 시간도 정확!</p>
+                <button class="ibtn" type="button" style="justify-self:start">후기 23개 보기</button>
+              </div>
+            </div>
+          </div>
+          <div class="foot" style="display:grid">
+            <a class="btn" href="#b-request" data-goto>날짜·만날 시간 정하기</a>
+          </div>
+        </div>
+        <p class="note"><b>순서</b> 경로 → 가격 → 만나는 곳·가능 시간 → 사진 → 사람. 사진을 작은 썸네일로 낮추고 ‘내 동선에 맞나’를 최상단에 둡니다.</p>
+      </section>
+
+      <!-- B3 REQUEST (wizard) -->
+      <section class="screen" id="b-request" aria-labelledby="b-request-h">
+        <h3 id="b-request-h" tabindex="-1">③ 대여 요청 (3단계)</h3>
+        <div class="phone" data-wizard>
+          <div class="bar">
+            <a class="ibtn" href="#b-detail" data-goto>← 상세</a>
+            <span class="title" data-wiz-title>대여 요청 1/3</span>
+          </div>
+          <ol class="progress" aria-label="요청 단계">
+            <li data-pi="1" class="cur">1 날짜</li>
+            <li data-pi="2">2 만날 시간·장소</li>
+            <li data-pi="3">3 확인</li>
+          </ol>
+          <form class="body" tabindex="0" aria-label="B 대여 요청 단계" onsubmit="return false">
+            <div data-step="1" style="display:grid;gap:10px">
+              <p class="h5">며칠 빌릴까요?</p>
+              <div class="cal" data-cal></div>
+              <p class="cal-msg" data-o="msg" aria-live="polite"></p>
+              <div class="box">
+                <p><span class="range" data-o="range"></span> · <span data-o="days"></span></p>
+                <p class="meta">대여료 <span data-o="fee"></span> + 보증금 30,000원 = <b style="color:var(--ink)" data-o="total"></b></p>
+              </div>
+            </div>
+            <div data-step="2" hidden style="display:grid;gap:14px">
+              <p class="h5">언제, 어디서 만날까요?</p>
+              <p class="meta">목수아빠님이 되는 시간만 보여요.</p>
+              <fieldset class="radios">
+                <legend>받는 시간 · <span data-o="startlabel"></span></legend>
+                <label><input type="radio" name="b-pick" value="10:00" data-label="10:00"><span>10:00</span></label>
+                <label><input type="radio" name="b-pick" value="13:00" data-label="13:00" checked><span>13:00</span></label>
+                <label><input type="radio" name="b-pick" value="16:00" data-label="16:00"><span>16:00</span></label>
+              </fieldset>
+              <fieldset class="radios">
+                <legend>돌려주는 시간 · <span data-o="endlabel"></span></legend>
+                <label><input type="radio" name="b-ret" value="19:00" data-label="19:00"><span>19:00</span></label>
+                <label><input type="radio" name="b-ret" value="20:00" data-label="20:00" checked><span>20:00</span></label>
+                <label><input type="radio" name="b-ret" value="21:00" data-label="21:00"><span>21:00</span></label>
+              </fieldset>
+              <fieldset class="radios stack">
+                <legend>만나는 곳</legend>
+                <label><input type="radio" name="b-place" data-label="망원역 2번 출구 앞" checked><span><b>망원역 2번 출구 앞</b> · 도보 6분 (추천)</span></label>
+                <label><input type="radio" name="b-place" data-label="빌려주는 분 집 앞 (망원2동)"><span>빌려주는 분 집 앞 · 망원2동 · 도보 8분</span></label>
+                <label><input type="radio" name="b-place" data-label="다른 장소 제안"><span>다른 장소 제안하기</span></label>
+              </fieldset>
+            </div>
+            <div data-step="3" hidden style="display:grid;gap:12px">
+              <p class="h5">이대로 요청할까요?</p>
+              <dl class="box kv">
+                <dt>물건</dt><dd>보쉬 충전 전동드릴 세트</dd>
+                <dt>기간</dt><dd><span data-o="range"></span> · <span data-o="days"></span></dd>
+                <dt>받기</dt><dd><span data-o="startlabel"></span> <span data-sum="b-pick"></span></dd>
+                <dt>반납</dt><dd><span data-o="endlabel"></span> <span data-sum="b-ret"></span></dd>
+                <dt>장소</dt><dd data-sum="b-place"></dd>
+              </dl>
+              <dl class="box strong kv">
+                <dt>대여료 <span class="meta" data-o="feecalc"></span></dt><dd data-o="fee"></dd>
+                <dt>보증금 <span class="meta">(반납 후 환불)</span></dt><dd>30,000원</dd>
+                <dt class="sum">결제 예정</dt><dd class="sum" data-o="total"></dd>
+              </dl>
+              <label class="field">한마디 (선택)
+                <textarea placeholder="예: 토요일 1시에 2번 출구 편의점 앞에 있을게요."></textarea>
+              </label>
+            </div>
+            <div data-step="done" hidden style="display:grid;gap:12px;text-align:center;padding-top:40px">
+              <div class="ph round" style="width:64px;height:64px;margin:0 auto">완료</div>
+              <p class="h5">요청을 보냈어요</p>
+              <p class="muted" style="font-size:13px">목수아빠님이 수락하면 결제가 진행되고, ‘할 일’에 약속이 추가돼요.</p>
+              <a class="btn" href="#b-status" data-goto>할 일에서 확인</a>
+              <button class="btn sec" type="button" data-wiz="reset">처음부터 다시 보기</button>
+            </div>
+          </form>
+          <div class="foot" data-wiz-foot>
+            <button class="btn sec" type="button" data-wiz="prev" style="width:auto;visibility:hidden">이전</button>
+            <button class="btn" type="button" data-wiz="next" style="flex:1"></button>
+          </div>
+        </div>
+        <p class="note"><b>트레이드오프</b> 단계가 나뉘어 ‘만날 시간’을 빠뜨릴 수 없지만, 탭 수가 A보다 2번 많습니다. 시간 협의를 채팅으로 미룰지, 요청 단계에서 확정할지가 열린 질문.</p>
+      </section>
+
+      <!-- B4 STATUS (timeline) -->
+      <section class="screen" id="b-status" aria-labelledby="b-status-h">
+        <h3 id="b-status-h" tabindex="-1">④ 내 대여 현황 (할 일)</h3>
+        <div class="phone">
+          <div class="bar">
+            <a class="ibtn" href="#b-home" data-goto>← 지도</a>
+            <span class="title">할 일</span>
+          </div>
+          <div class="body" tabindex="0" aria-label="B 할 일 타임라인">
+            <div class="chips" role="group" aria-label="역할 필터" data-filter-group>
+              <button class="chip" type="button" data-filter="all" aria-pressed="true">전체 6</button>
+              <button class="chip" type="button" data-filter="b" aria-pressed="false">빌린 것 3</button>
+              <button class="chip" type="button" data-filter="l" aria-pressed="false">빌려준 것 3</button>
+            </div>
+            <ul class="timeline">
+              <li class="tl-day" data-day>오늘 12/3(목)</li>
+              <li class="tl-item" data-role="l">
+                <span class="tl-time">19:00</span>
+                <div class="tl-body">
+                  <div><span class="tag">빌려줌</span> <span class="meta">2/5 수락됨</span></div>
+                  <span class="t">유아차 건네주기</span>
+                  <span class="meta">망원역 2번 출구 · 하늘이네 · 내 위치에서 도보 6분</span>
+                  <div class="btns"><button class="btn sm" type="button">건네줬어요</button><button class="btn sec sm" type="button">길 안내</button></div>
+                </div>
+              </li>
+              <li class="tl-item" data-role="l">
+                <span class="tl-time">응답</span>
+                <div class="tl-body">
+                  <div><span class="tag ghost">빌려줌</span> <span class="meta">1/5 새 요청</span></div>
+                  <span class="t">빔프로젝터 요청 · 12/9–12/10</span>
+                  <span class="meta">성산동 영화모임 · 16,000원 · 24시간 안에 응답</span>
+                  <div class="btns"><button class="btn sm" type="button">수락</button><button class="btn sec sm" type="button">거절</button></div>
+                </div>
+              </li>
+              <li class="tl-day" data-day>내일 12/4(금)</li>
+              <li class="tl-item" data-role="b">
+                <span class="tl-time">20:00</span>
+                <div class="tl-body">
+                  <div><span class="tag solid">빌림</span> <span class="meta">3/5 대여 중</span></div>
+                  <span class="t">사다리 돌려주기</span>
+                  <span class="meta">망원시장 입구 · 도보 4분 · 반납 전 상태 사진을 찍어두세요</span>
+                  <div class="btns"><button class="btn sec sm" type="button">사진 찍기</button><button class="btn sec sm" type="button">하루 연장</button></div>
+                </div>
+              </li>
+              <li class="tl-day" data-day>12/5(토)</li>
+              <li class="tl-item" data-role="b">
+                <span class="tl-time">13:00</span>
+                <div class="tl-body">
+                  <div><span class="tag solid">빌림</span> <span class="meta">1/5 응답 기다리는 중</span></div>
+                  <span class="t">전동드릴 받기 (확정 전)</span>
+                  <span class="meta">목수아빠 · 망원역 2번 출구 · 12/7(월) 반납</span>
+                  <div class="btns"><button class="btn sec sm" type="button">요청 취소</button></div>
+                </div>
+              </li>
+              <li class="tl-day" data-day>12/6(일)</li>
+              <li class="tl-item" data-role="l">
+                <span class="tl-time">18:00</span>
+                <div class="tl-body">
+                  <div><span class="tag">빌려줌</span> <span class="meta">반납 예정</span></div>
+                  <span class="t">유아차 돌려받기</span>
+                  <span class="meta">상태 확인 후 보증금 50,000원 환불 승인</span>
+                </div>
+              </li>
+              <li class="tl-day" data-day>끝난 일</li>
+              <li class="tl-item" data-role="b">
+                <span class="tl-time">후기</span>
+                <div class="tl-body">
+                  <div><span class="tag solid">빌림</span> <span class="meta">5/5 반납 완료</span></div>
+                  <span class="t">텐트 후기 남기기</span>
+                  <span class="meta">캠핑하는 곰 · 보증금 100,000원 환불 완료</span>
+                  <div class="btns"><button class="btn sm" type="button">후기 쓰기</button></div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="note"><b>의도</b> 빌린 것/빌려준 것을 나누지 않고 ‘언제 어디로 나가야 하나’로 정렬합니다. 역할 구분은 태그(채움=빌림, 테두리=빌려줌)와 필터로만 합니다.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       DIRECTION C — 일정 우선형
+       ===================================================================== -->
+  <section id="dir-c" role="tabpanel" aria-labelledby="tab-c" data-dir="c" tabindex="-1" hidden>
+    <div class="dir-head">
+      <div>
+        <h2>C. 일정 우선형 — “그날 빌릴 수 있는 것만”</h2>
+        <p class="tradeoff">날짜를 먼저 받아 가용한 물건만, 기간 총액과 함께 보여줍니다. 계획형 사용자에겐 가장 빠르지만, 날짜가 정해지지 않은 사람에겐 첫 화면이 문턱이 됩니다.</p>
+      </div>
+      <ul>
+        <li><b>내비게이션</b><span>하단 탭 3개 (찾기·일정·내 물건)</span></li>
+        <li><b>탐색 기준</b><span>날짜 → 키워드 → 가용 물건 2열 그리드 (기간 총액 표시)</span></li>
+        <li><b>대여 요청</b><span>날짜가 이미 정해져 ‘확인만’ 하는 한 화면 + 실제 부담액 강조</span></li>
+        <li><b>현황 정리</b><span>월 캘린더 + 수익 요약 + 다가오는 일정 목록</span></li>
+      </ul>
+    </div>
+
+    <div class="screens">
+      <!-- C1 HOME -->
+      <section class="screen" id="c-home" aria-labelledby="c-home-h">
+        <h3 id="c-home-h" tabindex="-1">① 홈/탐색</h3>
+        <div class="phone">
+          <div class="bar">
+            <span class="title">모음</span>
+            <button class="ibtn" type="button">망원동 ▾</button>
+          </div>
+          <div class="body" tabindex="0" aria-label="C 홈 화면 내용">
+            <div class="ask">
+              <p class="q">언제 필요하세요?</p>
+              <details class="picker">
+                <summary><span><span class="range" data-o="range"></span> · <span data-o="days"></span></span><span class="ibtn">날짜 바꾸기</span></summary>
+                <div class="cal" data-cal></div>
+              </details>
+              <p class="cal-msg" data-o="msg" aria-live="polite"></p>
+              <div class="chips" role="group" aria-label="빠른 날짜">
+                <button class="chip" type="button" data-range="3-3" aria-pressed="false">오늘 하루</button>
+                <button class="chip" type="button" data-range="5-6" aria-pressed="false">이번 주말</button>
+                <button class="chip" type="button" data-range="5-7" aria-pressed="true">토–월 3일</button>
+              </div>
+            </div>
+            <div class="ask">
+              <p class="q">무엇이 필요하세요?</p>
+              <input class="search" type="search" value="" placeholder="예: 드릴, 텐트, 유아차" aria-label="물건 검색">
+              <div class="chips"><span class="meta" style="align-self:center">최근</span><button class="chip" type="button">전동드릴</button><button class="chip" type="button">캠핑 의자</button><button class="chip" type="button">유아차</button></div>
+            </div>
+            <hr class="hr">
+            <p class="h5"><span data-o="range"></span>에 빌릴 수 있는 물건 42개</p>
+            <ul class="gridcards">
+              <li><a class="gcard" href="#c-detail" data-goto><div class="ph" style="aspect-ratio:1">사진</div><span class="t">보쉬 충전 전동드릴 세트</span><span class="tot" data-per-day="3000"></span><span class="meta">3,000원/일 · 보증 3만 · 0.4km</span></a></li>
+              <li><a class="gcard" href="#c-detail" data-goto><div class="ph" style="aspect-ratio:1">사진</div><span class="t">코베아 4인용 돔 텐트</span><span class="tot" data-per-day="15000"></span><span class="meta">15,000원/일 · 보증 10만 · 1.1km</span></a></li>
+              <li><a class="gcard" href="#c-detail" data-goto><div class="ph" style="aspect-ratio:1">사진</div><span class="t">캠핑 테이블 + 의자 4</span><span class="tot" data-per-day="6000"></span><span class="meta">6,000원/일 · 보증 4만 · 0.5km</span></a></li>
+              <li><a class="gcard" href="#c-detail" data-goto><div class="ph" style="aspect-ratio:1">사진</div><span class="t">잉글레시나 휴대용 유아차</span><span class="tot" data-per-day="5000"></span><span class="meta">5,000원/일 · 보증 5만 · 0.7km</span></a></li>
+              <li><a class="gcard" href="#c-detail" data-goto><div class="ph" style="aspect-ratio:1">사진</div><span class="t">3단 알루미늄 사다리</span><span class="tot" data-per-day="2000"></span><span class="meta">2,000원/일 · 보증 2만 · 0.9km</span></a></li>
+              <li><a class="gcard" href="#c-detail" data-goto><div class="ph" style="aspect-ratio:1">사진</div><span class="t">엡손 빔프로젝터 + 스크린</span><span class="tot" data-per-day="8000"></span><span class="meta">8,000원/일 · 보증 8만 · 1.3km</span></a></li>
+            </ul>
+            <button class="ibtn" type="button" style="justify-self:center">이 기간에 이미 예약된 물건 7개 보기</button>
+          </div>
+          <nav class="tabbar" style="grid-template-columns:repeat(3,1fr)" aria-label="C 하단 탭">
+            <a href="#c-home" data-goto aria-current="page">찾기</a>
+            <a href="#c-status" data-goto>일정</a>
+            <a href="#c-status" data-goto>내 물건</a>
+          </nav>
+        </div>
+        <p class="note"><b>상호작용</b> 날짜를 바꾸면 카드의 기간 총액, 상세의 가용일 띠, 요청 화면의 금액이 함께 바뀝니다. <b>열린 질문</b> 날짜를 모르는 사용자를 위해 ‘날짜 없이 둘러보기’ 출구가 필요할지.</p>
+      </section>
+
+      <!-- C2 DETAIL -->
+      <section class="screen" id="c-detail" aria-labelledby="c-detail-h">
+        <h3 id="c-detail-h" tabindex="-1">② 물건 상세</h3>
+        <div class="phone">
+          <div class="bar">
+            <a class="ibtn" href="#c-home" data-goto>← 결과</a>
+            <span class="title">물건 정보</span>
+          </div>
+          <div class="body flush" tabindex="0" aria-label="C 상세 화면 내용">
+            <div class="banner"><span>선택 기간 <b data-o="range"></b> · <span data-o="days"></span></span><a class="ibtn" href="#c-home" data-goto>변경</a></div>
+            <div style="padding:12px;display:grid;gap:14px">
+              <div style="display:grid;grid-template-columns:96px 1fr;gap:10px">
+                <div class="ph" style="height:96px">사진 1/5</div>
+                <div style="display:grid;gap:3px;align-content:start">
+                  <h4 style="font-size:16px">보쉬 충전 전동드릴 + 비트 32종 세트</h4>
+                  <p class="meta">목수아빠 · 망원동 0.4km · 매너 4.9</p>
+                  <p class="meta">★ 4.9 · 후기 23 · 대여 41회</p>
+                </div>
+              </div>
+              <div style="display:grid;gap:6px">
+                <p class="h5">2주 가용일</p>
+                <div class="strip" data-strip aria-label="12월 3일부터 2주 가용 현황"></div>
+                <p class="meta">검정 = 선택한 기간 · 취소선 = 예약됨</p>
+              </div>
+              <div class="box strong">
+                <span class="meta">이 기간 결제 예정</span>
+                <span class="bigsum" data-o="total"></span>
+                <dl class="kv">
+                  <dt>대여료 <span data-o="feecalc"></span></dt><dd data-o="fee"></dd>
+                  <dt>보증금 (반납 후 환불)</dt><dd>30,000원</dd>
+                </dl>
+              </div>
+              <dl class="kv" style="grid-template-columns:72px 1fr">
+                <dt>용도</dt><dd style="text-align:left">목재·석고보드 (콘크리트 X)</dd>
+                <dt>구성</dt><dd style="text-align:left">본체, 배터리 2, 충전기, 비트 32종</dd>
+                <dt>거래</dt><dd style="text-align:left">망원역 2번 출구 · 평일 19시 이후, 주말 종일</dd>
+                <dt>기간</dt><dd style="text-align:left">최소 1일 · 최대 7일</dd>
+              </dl>
+              <div class="box">
+                <p class="h5">후기에서 많이 나온 말</p>
+                <p style="font-size:13px">“배터리 넉넉해요” 9 · “설명과 같아요” 7 · “시간 약속 잘 지켜요” 6</p>
+              </div>
+              <div style="display:grid;gap:6px">
+                <p class="h5">같은 기간 빌릴 수 있는 비슷한 물건</p>
+                <ul class="rows">
+                  <li style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:13px"><span>마끼다 임팩트 드라이버</span><span class="meta">2,500원/일 · 0.6km</span></li>
+                  <li style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:13px"><span>디월트 해머드릴 (콘크리트용)</span><span class="meta">4,000원/일 · 0.9km</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="foot" style="display:grid">
+            <a class="btn" href="#c-request" data-goto>이 기간으로 요청하기</a>
+          </div>
+        </div>
+        <p class="note"><b>순서</b> 선택 기간 → 가용일 → 총액 → 스펙 → 후기 요약 → 대안. 사진·설명 비중을 줄이고 ‘비교해서 고르기’에 맞췄습니다.</p>
+      </section>
+
+      <!-- C3 REQUEST (confirm) -->
+      <section class="screen" id="c-request" aria-labelledby="c-request-h">
+        <h3 id="c-request-h" tabindex="-1">③ 대여 요청 (확인)</h3>
+        <div class="phone">
+          <div class="bar">
+            <a class="ibtn" href="#c-detail" data-goto>← 상세</a>
+            <span class="title">요청 확인</span>
+          </div>
+          <form class="body" tabindex="0" aria-label="C 대여 요청 확인" onsubmit="return false">
+            <div style="display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center">
+              <div class="ph" style="height:48px">사진</div>
+              <div><b>보쉬 충전 전동드릴 세트</b><div class="meta">목수아빠 · 망원역 2번 출구</div></div>
+            </div>
+            <details class="picker thin">
+              <summary><span><span class="meta">기간</span><br><span class="range" data-o="range"></span> · <span data-o="days"></span></span><span class="ibtn">바꾸기</span></summary>
+              <div class="cal" data-cal></div>
+            </details>
+            <p class="cal-msg" data-o="msg" aria-live="polite"></p>
+            <div class="two">
+              <label class="field"><span>받는 시간 · <span data-o="startlabel"></span></span>
+                <select><option>10:00</option><option selected>13:00</option><option>16:00</option></select>
+              </label>
+              <label class="field"><span>반납 시간 · <span data-o="endlabel"></span></span>
+                <select><option>19:00</option><option selected>20:00</option><option>21:00</option></select>
+              </label>
+            </div>
+            <div class="receipt" aria-live="polite">
+              <dl class="kv">
+                <dt>대여료 <span data-o="feecalc"></span></dt><dd data-o="fee"></dd>
+                <dt>보증금</dt><dd>30,000원</dd>
+                <dt class="sum">결제 예정</dt><dd class="sum" data-o="total"></dd>
+                <dt>반납 후 환불</dt><dd>− 30,000원</dd>
+              </dl>
+              <div class="net"><span>실제 부담</span><b data-o="fee"></b></div>
+            </div>
+            <label class="check"><input type="checkbox" checked> <span>반납할 때 서로 상태를 확인한 뒤 보증금이 환불된다는 데 동의해요.</span></label>
+            <label class="field">한마디 (선택)
+              <textarea placeholder="예: 주말 선반 설치용이에요. 1시에 받을게요."></textarea>
+            </label>
+          </form>
+          <div class="foot" style="display:grid;gap:4px">
+            <a class="btn" href="#c-status" data-goto><span data-o="total"></span> 요청 보내기</a>
+            <span class="sub" style="text-align:center">빌려주는 분이 수락하면 결제돼요</span>
+          </div>
+        </div>
+        <p class="note"><b>의도</b> 날짜는 홈에서 이미 정했으므로 이 화면은 ‘확인’이 주 목적. 보증금 대신 <b>실제 부담액</b>을 가장 크게 보여 결제 금액에 대한 부담을 낮춥니다.</p>
+      </section>
+
+      <!-- C4 STATUS (calendar) -->
+      <section class="screen" id="c-status" aria-labelledby="c-status-h">
+        <h3 id="c-status-h" tabindex="-1">④ 내 대여 현황 (일정)</h3>
+        <div class="phone">
+          <div class="bar"><span class="title">일정</span><span class="meta">2026년 12월</span></div>
+          <div class="body" tabindex="0" aria-label="C 일정 화면 내용">
+            <div class="earn">
+              <div><span class="meta">빌려주고 번 돈</span><b>36,000원</b><span class="meta">예정 포함 · 2건</span></div>
+              <div><span class="meta">빌리는 데 쓴 돈</span><b>17,000원</b><span class="meta">보증금 제외 · 2건</span></div>
+            </div>
+            <div class="chips" role="group" aria-label="역할 필터" data-filter-group>
+              <button class="chip" type="button" data-filter="all" aria-pressed="true">전체</button>
+              <button class="chip" type="button" data-filter="b" aria-pressed="false">빌린 것</button>
+              <button class="chip" type="button" data-filter="l" aria-pressed="false">빌려준 것</button>
+            </div>
+            <div class="mcal" data-mcal aria-label="12월 달력: 막대는 대여 기간"></div>
+            <div class="legend">
+              <span><i class="ev b"></i>빌린 것</span>
+              <span><i class="ev l"></i>빌려준 것</span>
+              <span><i class="ev b p"></i><i class="ev l p"></i>응답 대기</span>
+            </div>
+            <p class="h5">다가오는 일정</p>
+            <ul class="agenda">
+              <li data-role="l"><span class="when">오늘<br>19:00</span><div class="what"><b>유아차 건네주기 <span class="tag">빌려줌</span></b><span class="meta">하늘이네 · 12/3–12/6 · 20,000원</span><span class="dots" aria-label="2/5 수락"><i class="f"></i><i class="f"></i><i></i><i></i><i></i>&nbsp;수락됨</span><div class="btns"><button class="btn sm" type="button">건네줬어요</button></div></div></li>
+              <li data-role="l"><span class="when">응답<br>필요</span><div class="what"><b>빔프로젝터 요청 <span class="tag ghost">빌려줌</span></b><span class="meta">성산동 영화모임 · 12/9–12/10 · 16,000원</span><span class="dots" aria-label="1/5 요청"><i class="f"></i><i></i><i></i><i></i><i></i>&nbsp;새 요청</span><div class="btns"><button class="btn sm" type="button">수락</button><button class="btn sec sm" type="button">거절</button></div></div></li>
+              <li data-role="b"><span class="when">12/4(금)<br>20:00</span><div class="what"><b>사다리 반납 <span class="tag solid">빌림</span></b><span class="meta">망원시장 입구 · 12/1–12/4 · 8,000원</span><span class="dots" aria-label="3/5 대여 중"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i>&nbsp;대여 중</span></div></li>
+              <li data-role="b"><span class="when">12/5(토)<br>13:00</span><div class="what"><b>전동드릴 받기 <span class="tag ghost">빌림</span></b><span class="meta">목수아빠 · 12/5–12/7 · 9,000원</span><span class="dots" aria-label="1/5 요청"><i class="f"></i><i></i><i></i><i></i><i></i>&nbsp;응답 기다리는 중</span><div class="btns"><button class="btn sec sm" type="button">요청 취소</button></div></div></li>
+              <li data-role="b"><span class="when">지난달</span><div class="what"><b>텐트 후기 남기기 <span class="tag solid">빌림</span></b><span class="meta">캠핑하는 곰 · 보증금 환불 완료</span><div class="btns"><button class="btn sm" type="button">후기 쓰기</button></div></div></li>
+            </ul>
+          </div>
+          <nav class="tabbar" style="grid-template-columns:repeat(3,1fr)" aria-label="C 하단 탭">
+            <a href="#c-home" data-goto>찾기</a>
+            <a href="#c-status" data-goto aria-current="page">일정</a>
+            <a href="#c-status" data-goto>내 물건</a>
+          </nav>
+        </div>
+        <p class="note"><b>의도</b> 물건을 여러 개 빌려주는 사람이 ‘겹치는 날’과 ‘이번 달 수익’을 한눈에 보게 합니다. 360px 폭에서 막대가 3개 이상 겹치면 읽기 어렵다는 한계가 있습니다.</p>
+      </section>
+    </div>
+  </section>
+  </main>
+
+  <!-- =====================================================================
+       COMPARISON
+       ===================================================================== -->
+  <section class="compare" id="compare" aria-labelledby="compare-h">
+    <h2 id="compare-h">세 시안 비교</h2>
+    <div class="tablewrap" tabindex="0" aria-label="구조 비교 표 (좁은 화면에서는 좌우로 스크롤)">
+      <table>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">A. 목록 피드형</th><th scope="col">B. 지도·동선형</th><th scope="col">C. 일정 우선형</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">첫 질문</th><td>“뭐가 있지?”</td><td>“어디서 받지?”</td><td>“그날 빌릴 수 있나?”</td></tr>
+          <tr><th scope="row">내비게이션</th><td>하단 탭 5개</td><td>탭 없음 · 지도 + 바텀시트 · 상단 ‘할 일’</td><td>하단 탭 3개 (찾기·일정·내 물건)</td></tr>
+          <tr><th scope="row">홈</th><td>카테고리 칩 + 사진 목록</td><td>가격 핀 지도 + 도보 시간 순 목록</td><td>날짜 입력 → 가용 물건 그리드 (기간 총액)</td></tr>
+          <tr><th scope="row">상세 정보 순서</th><td>사진 → 사람 → 가격 → 설명 → 장소 → 후기</td><td>경로 → 가격 → 만나는 곳·시간 → 사진 → 사람</td><td>선택 기간 → 가용일 → 총액 → 스펙 → 대안</td></tr>
+          <tr><th scope="row">대여 요청</th><td>한 페이지 폼</td><td>3단계 마법사</td><td>확인 한 화면 (날짜는 이미 정함)</td></tr>
+          <tr><th scope="row">내 대여 현황</th><td>역할별 탭 + 카드 단계 표시</td><td>역할을 섞은 날짜별 할 일</td><td>월 캘린더 + 수익 요약 + 일정 목록</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cards3">
+      <article>
+        <h3>A. 목록 피드형</h3>
+        <dl>
+          <dt>핵심 의도</dt><dd>익숙한 중고거래 문법으로 처음 온 사람도 바로 둘러보고 빌리게 한다.</dd>
+          <dt>장점</dt><dd>학습 비용이 가장 낮음 · 한 화면 정보 밀도 높음 · 우연한 발견(“이런 것도 빌려주네”)에 강함</dd>
+          <dt>단점</dt><dd>날짜 가용성이 상세에서야 보여 헛걸음 발생 · 거리·만남 비용이 약하게 드러남 · 오늘 할 일이 역할 탭에 흩어짐</dd>
+          <dt>맞는 사용자</dt><dd>서비스를 처음 쓰는 사람, 필요한 게 딱히 정해지지 않고 구경하는 사람</dd>
+        </dl>
+      </article>
+      <article>
+        <h3>B. 지도·동선형</h3>
+        <dl>
+          <dt>핵심 의도</dt><dd>직거래의 진짜 비용(거리·시간·장소)을 먼저 판단하고 약속을 놓치지 않게 한다.</dd>
+          <dt>장점</dt><dd>‘걸어서 갈 수 있나’가 즉시 보임 · 요청 단계에서 만날 시간을 확정 · 할 일 타임라인으로 건네주기·반납 약속 관리</dd>
+          <dt>단점</dt><dd>지도 조작 부담 · 물건이 적은 동네는 지도가 빈약 · 목록 밀도 낮음 · 요청까지 탭 수가 가장 많음</dd>
+          <dt>맞는 사용자</dt><dd>차 없이 도보로 오가는 사람, 유아차를 끄는 부모, 퇴근길 동선에 맞춰 받는 직장인</dd>
+        </dl>
+      </article>
+      <article>
+        <h3>C. 일정 우선형</h3>
+        <dl>
+          <dt>핵심 의도</dt><dd>‘그날 쓸 수 있나’를 먼저 해결하고, 기간 총액으로 비교해 바로 요청하게 한다.</dd>
+          <dt>장점</dt><dd>예약 불가 물건이 처음부터 빠짐 · 총액·실제 부담이 명확 · 빌려주는 사람의 일정 겹침과 수익 관리에 강함</dd>
+          <dt>단점</dt><dd>날짜 미정인 사람에겐 첫 화면이 문턱 · 구경하는 재미가 적음 · 좁은 화면의 월 캘린더가 촘촘함</dd>
+          <dt>맞는 사용자</dt><dd>캠핑·행사·이사처럼 날짜가 정해진 계획형 사용자, 물건을 여러 개 빌려주는 사람</dd>
+        </dl>
+      </article>
+    </div>
+
+    <div class="deferred">
+      <h3 style="font-size:16px">이번 와이어프레임에서 일부러 미룬 것</h3>
+      <ul>
+        <li>시각 스타일 전반: 색·서체·아이콘·사진 비율·브랜드 톤</li>
+        <li>결제·보증금 처리 방식(선결제 시점, 수수료, 파손 시 보증금 차감 절차)</li>
+        <li>채팅, 물건 등록, 후기 작성, 신고·분쟁 화면 — 요청 범위 밖이라 버튼만 두었습니다</li>
+        <li>지도 실제 동작(줌·핀 클러스터링), 바텀시트 단계별 높이</li>
+        <li>B·C를 섞는 하이브리드(예: C의 날짜 필터를 A 목록 상단에 두기)는 방향을 고른 뒤 검토</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var DOW = ["일", "월", "화", "수", "목", "금", "토"];
+  var Y = 2026, M = 11, TODAY = 3, LAST = 31;
+  var BOOKED = [10, 11, 12];
+  var PRICE = 3000, DEPOSIT = 30000;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var state = { a: { s: 5, e: 7 }, b: { s: 5, e: 7 }, c: { s: 5, e: 7 } };
+
+  function fmt(n) { return n.toLocaleString("ko-KR"); }
+  function dow(d) { return DOW[new Date(Y, M, d).getDay()]; }
+  function lab(d) { return "12/" + d + "(" + dow(d) + ")"; }
+  function end(st) { return st.e || st.s; }
+  function days(st) { return end(st) - st.s + 1; }
+  function each(root, sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); }
+
+  /* ---------- date range state & outputs ---------- */
+  function render(dir) {
+    var root = document.querySelector('[data-dir="' + dir + '"]');
+    var st = state[dir], n = days(st), e = end(st);
+    var out = {
+      range: n === 1 ? lab(st.s) + " 하루" : lab(st.s) + " – " + lab(e),
+      days: n + "일",
+      fee: fmt(n * PRICE) + "원",
+      feecalc: "3,000원 × " + n + "일",
+      total: fmt(n * PRICE + DEPOSIT) + "원",
+      startlabel: lab(st.s),
+      endlabel: lab(e)
+    };
+    Object.keys(out).forEach(function (k) { each(root, '[data-o="' + k + '"]', function (el) { el.textContent = out[k]; }); });
+    each(root, '[data-o="msg"]', function (el) { el.textContent = st.msg || (st.await ? "반납할 날을 눌러주세요. 같은 날을 다시 누르면 하루 대여예요." : ""); });
+    each(root, "[data-per-day]", function (el) { el.textContent = n + "일 " + fmt(n * Number(el.getAttribute("data-per-day"))) + "원"; });
+    each(root, "[data-range]", function (el) {
+      var p = el.getAttribute("data-range").split("-").map(Number);
+      el.setAttribute("aria-pressed", String(!st.await && p[0] === st.s && p[1] === e));
+    });
+    each(root, "[data-cal]", function (c) { drawCal(c, dir); });
+    each(root, "[data-strip]", function (s) { drawStrip(s, st); });
+    var wiz = root.querySelector("[data-wizard]");
+    if (wiz) wiz._sync && wiz._sync();
+  }
+
+  function drawCal(c, dir) {
+    var st = state[dir], e = end(st);
+    var focused = c.contains(document.activeElement) ? document.activeElement.getAttribute("data-d") : null;
+    var lead = new Date(Y, M, 1).getDay();
+    var h = '<div class="cal-head"><span>2026년 12월</span><span class="meta">오늘 12/3</span></div><div class="cal-grid">';
+    DOW.forEach(function (w) { h += '<span class="dw" aria-hidden="true">' + w + "</span>"; });
+    for (var i = 0; i < lead; i++) h += "<span></span>";
+    for (var d = 1; d <= LAST; d++) {
+      var booked = BOOKED.indexOf(d) > -1, past = d < TODAY;
+      var isEdge = d === st.s || (!st.await && d === e);
+      var inR = !st.await && d > st.s && d < e;
+      var cls = (booked ? "booked " : "") + (isEdge ? "edge" : inR ? "in" : "");
+      var label = "12월 " + d + "일 " + dow(d) + "요일" + (booked ? ", 이미 예약됨" : past ? ", 지난 날" : "") + (isEdge || inR ? ", 선택됨" : "");
+      h += '<button type="button" data-d="' + d + '" class="' + cls + '" aria-label="' + label + '" aria-pressed="' + (isEdge || inR) + '"' + (booked || past ? " disabled" : "") + ">" + d + "</button>";
+    }
+    h += '</div><div class="cal-legend"><span>■ 선택</span><span>취소선 = 예약됨</span><span>회색 = 지난 날</span></div>';
+    c.innerHTML = h;
+    if (focused) { var f = c.querySelector('[data-d="' + focused + '"]'); if (f) f.focus(); }
+    if (!c._bound) {
+      c._bound = true;
+      c.addEventListener("click", function (ev) {
+        var b = ev.target.closest("button[data-d]");
+        if (b && !b.disabled) pick(dir, Number(b.getAttribute("data-d")));
+      });
+    }
+  }
+
+  function pick(dir, d) {
+    var st = state[dir];
+    st.msg = "";
+    if (st.await && d >= st.s) {
+      var clash = BOOKED.filter(function (x) { return x >= st.s && x <= d; });
+      if (clash.length) {
+        st.msg = "12/" + clash[0] + "–12/" + clash[clash.length - 1] + "은 이미 예약돼 있어요. 그 전에 반납하거나 다른 날짜를 골라주세요.";
+      } else if (d - st.s + 1 > 7) {
+        st.msg = "최대 7일까지 빌릴 수 있어요. 반납일을 앞당겨 주세요.";
+      } else { st.e = d; st.await = false; }
+    } else { st.s = d; st.e = null; st.await = true; }
+    render(dir);
+  }
+
+  function drawStrip(s, st) {
+    var e = end(st), h = "";
+    for (var d = TODAY; d < TODAY + 14; d++) {
+      var bk = BOOKED.indexOf(d) > -1, sel = !st.await ? (d >= st.s && d <= e) : d === st.s;
+      h += '<div class="' + (sel ? "sel" : bk ? "bk" : "") + '"><span>' + dow(d) + '</span><span class="n">' + d + "</span><span>" + (sel ? "선택" : bk ? "예약" : "가능") + "</span></div>";
+    }
+    s.innerHTML = h;
+  }
+
+  /* quick range chips (C) */
+  each(document, "[data-range]", function (b) {
+    b.addEventListener("click", function () {
+      var dir = b.closest("[data-dir]").getAttribute("data-dir");
+      var p = b.getAttribute("data-range").split("-").map(Number);
+      state[dir] = { s: p[0], e: p[1], await: false, msg: "" };
+      render(dir);
+    });
+  });
+
+  /* ---------- C status month calendar ---------- */
+  var EVENTS = [
+    { s: 1, e: 4, r: "b" }, { s: 5, e: 7, r: "b", p: true },
+    { s: 3, e: 6, r: "l" }, { s: 9, e: 10, r: "l", p: true }
+  ];
+  each(document, "[data-mcal]", function (m) {
+    var h = "";
+    DOW.forEach(function (w) { h += '<div class="dw" aria-hidden="true">' + w + "</div>"; });
+    var lead = new Date(Y, M, 1).getDay();
+    for (var i = 0; i < lead; i++) h += '<div class="out"></div>';
+    for (var d = 1; d <= LAST; d++) {
+      var evs = EVENTS.filter(function (x) { return d >= x.s && d <= x.e; });
+      h += '<div class="' + (d === TODAY ? "today" : "") + '"><span class="n">' + d + "</span>";
+      evs.forEach(function (x) { h += '<i class="ev ' + x.r + (x.p ? " p" : "") + '" data-role="' + x.r + '"></i>'; });
+      h += "</div>";
+    }
+    var tail = (7 - ((lead + LAST) % 7)) % 7;
+    for (var t = 0; t < tail; t++) h += '<div class="out"></div>';
+    m.innerHTML = h;
+  });
+
+  /* ---------- tabs (direction selector + in-phone segments) ---------- */
+  each(document, '[role="tablist"]', function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    list._select = select;
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { select(t); });
+      t.addEventListener("keydown", function (ev) {
+        var k = ev.key, j = null;
+        if (k === "ArrowRight") j = (i + 1) % tabs.length;
+        else if (k === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
+        else if (k === "Home") j = 0;
+        else if (k === "End") j = tabs.length - 1;
+        if (j !== null) { ev.preventDefault(); select(tabs[j], true); }
+      });
+    });
+  });
+
+  /* ---------- in-page click-through ---------- */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest("a[data-goto]");
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1);
+    var target = document.getElementById(id);
+    if (!target) return;
+    ev.preventDefault();
+    var body = target.querySelector(".body");
+    if (body) body.scrollTop = 0;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    var h = target.querySelector("h3");
+    if (h) h.focus({ preventScroll: true });
+    target.classList.remove("flash");
+    void target.offsetWidth;
+    target.classList.add("flash");
+    setTimeout(function () { target.classList.remove("flash"); }, 1400);
+  });
+
+  /* ---------- toggle chips that only change pressed state ---------- */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest(".chips:not([data-filter-group]):not([role='group']) .chip[aria-pressed], .radius-tog button");
+    if (!b) return;
+    each(b.parentNode, "[aria-pressed]", function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+  });
+
+  /* ---------- role filters (B timeline, C agenda + calendar bars) ---------- */
+  each(document, "[data-filter-group]", function (g) {
+    var phone = g.closest(".phone");
+    g.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-filter]");
+      if (!b) return;
+      var f = b.getAttribute("data-filter");
+      each(g, "[data-filter]", function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      each(phone, "[data-role]", function (el) {
+        var show = f === "all" || el.getAttribute("data-role") === f;
+        if (el.classList.contains("ev")) el.style.visibility = show ? "" : "hidden";
+        else el.hidden = !show;
+      });
+      // hide day headings that have no visible items (B)
+      each(phone, "[data-day]", function (dh) {
+        var n = dh.nextElementSibling, any = false;
+        while (n && !n.hasAttribute("data-day")) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+        dh.hidden = !any;
+      });
+    });
+  });
+
+  /* ---------- B wizard ---------- */
+  each(document, "[data-wizard]", function (w) {
+    var step = 1;
+    var title = w.querySelector("[data-wiz-title]");
+    var prev = w.querySelector('[data-wiz="prev"]');
+    var next = w.querySelector('[data-wiz="next"]');
+    var foot = w.querySelector("[data-wiz-foot]");
+    var body = w.querySelector(".body");
+    var labels = { 1: "다음: 만날 시간 정하기", 2: "다음: 요청 확인" };
+    function sync() {
+      ["b-pick", "b-ret", "b-place"].forEach(function (n) {
+        var c = w.querySelector('input[name="' + n + '"]:checked');
+        each(w, '[data-sum="' + n + '"]', function (el) { el.textContent = c ? c.getAttribute("data-label") : ""; });
+      });
+      var total = w.querySelector('[data-o="total"]');
+      if (step === 3) next.textContent = (total ? total.textContent : "") + " 요청 보내기";
+      else if (labels[step]) next.textContent = labels[step];
+    }
+    function show(s) {
+      step = s;
+      each(w, "[data-step]", function (el) { el.hidden = el.getAttribute("data-step") !== String(s); });
+      each(w, "[data-pi]", function (li) {
+        var n = Number(li.getAttribute("data-pi"));
+        li.className = s === "done" || n < s ? "done" : n === s ? "cur" : "";
+      });
+      title.textContent = s === "done" ? "요청 완료" : "대여 요청 " + s + "/3";
+      foot.hidden = s === "done";
+      prev.style.visibility = s === 1 ? "hidden" : "visible";
+      body.scrollTop = 0;
+      sync();
+    }
+    w._sync = sync;
+    next.addEventListener("click", function () { show(step === 3 ? "done" : step + 1); });
+    prev.addEventListener("click", function () { if (step > 1) show(step - 1); });
+    w.querySelector('[data-wiz="reset"]').addEventListener("click", function () { show(1); });
+    w.addEventListener("change", sync);
+    show(1);
+  });
+
+  /* ---------- notes toggle ---------- */
+  var nt = document.getElementById("notes-toggle");
+  nt.addEventListener("change", function () { document.body.classList.toggle("hide-notes", !nt.checked); });
+
+  ["a", "b", "c"].forEach(render);
+
+  /* open the direction named in the URL hash (#dir-b, #c-request …) */
+  var hashEl = location.hash && document.getElementById(location.hash.slice(1));
+  var panel = hashEl && hashEl.closest('[role="tabpanel"][data-dir]');
+  if (panel) {
+    var dirTab = document.getElementById(panel.getAttribute("aria-labelledby"));
+    dirTab.parentNode._select(dirTab);
+    hashEl.scrollIntoView();
+  }
+})();
+</script>
+</body>
+</html>
