@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T09:11:47.948Z",
+ "generatedAt": "2026-12-07T00:54:32.654Z",
  "repoUrl": "https://github.com/quasar2yh/design-skill-combo",
  "prompts": [
   {
@@ -7,6 +7,12 @@
    "title": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.",
    "text": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.\n\n포함할 요소:\n- 클라이언트 3종: 고객 앱, 가게 사장님 태블릿, 라이더 앱\n- 진입 계층: API Gateway, 인증 서비스\n- 마이크로서비스: 주문, 결제(외부 PG 연동), 가게/메뉴, 배차(라이더 매칭), 위치 추적, 알림(푸시/SMS), 정산\n- 비동기 이벤트 버스(Kafka)와 주요 토픽: order.created, payment.approved, order.accepted, rider.assigned, delivery.completed\n- 데이터 저장소: 서비스별 PostgreSQL, 실시간 라이더 위치용 Redis, 정산·분석용 데이터 웨어하우스\n- 실패 경로: 결제 실패 시 보상 트랜잭션(주문 취소), 라이더 미배정 시 재시도 후 타임아웃되면 고객 환불\n- 경계: 외부 시스템(PG사, 지도 API, SMS 사업자) / 내부 VPC / 퍼블릭 영역\n\n요구사항:\n- 주문 생성부터 배달 완료까지의 정상 흐름을 번호 순서대로 따라갈 수 있어야 해.\n- 실패 경로는 정상 흐름과 시각적으로 확실히 구분되어야 해.\n- 동기 호출(HTTP/gRPC)과 비동기 이벤트(Kafka)를 선 모양이나 색으로 구분하고 범례를 넣어줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
    "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03). Opus `xhigh`는 아직 실행 중입니다.\n\n- **요구 항목**: archify · auto · diagram-design · 모델만(Opus·Sonnet `high`)이 10/10입니다. effective-html-diagram · visual-explainer · Haiku는 선 종류 설명은 있지만 \"범례\"라는 제목이 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있지만, 1440px 화면에서 오른쪽 외부 시스템 열과 범례가 SVG 안에서 잘립니다.\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 가장 오래 걸렸습니다 (17.5분 · $3.65).\n- **visual-explainer**: 그림의 오른쪽이 잘리고 아래에 빈 공간이 큽니다.\n- **모델만 (Opus `high`)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다.\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다.\n\n요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
+  },
+  {
+   "id": "prototype",
+   "title": "가상의 동네 물건 대여 서비스 \"모음(Moeum)\"의 '대여 요청' 흐름을 직접 눌러 볼 수 있는 모바일 프로토타입을 만들어줘.",
+   "text": "가상의 동네 물건 대여 서비스 \"모음(Moeum)\"의 '대여 요청' 흐름을 직접 눌러 볼 수 있는 모바일 프로토타입을 만들어줘.\n\n모음은 같은 동네 이웃끼리 전동드릴·캠핑 장비처럼 가끔 쓰는 물건을 하루 단위로 빌려주고 빌리는 서비스야. 기준일은 2026년 12월 3일이야.\n\n흐름: ① 물건 상세 (보쉬 충전 전동드릴 세트, 하루 3,000원, 보증금 30,000원, 빌려주는 사람 '목수아빠') → ② 대여 기간 선택 → ③ 요청 확인 → ④ 요청 완료\n\n요구사항:\n- 버튼을 누르면 실제로 다음 화면으로 넘어가고, 뒤로 가기도 동작해야 해.\n- 달력에서 받는 날과 돌려주는 날을 고르면 대여일 수와 금액(대여료 합계, 보증금, 총 결제 금액)이 바로 다시 계산되어야 해. 이미 예약된 12월 10일~12일은 고를 수 없어야 해.\n- 날짜를 고르지 않고 다음으로 가려 하면 넘어가지 말고 이유를 알려줘.\n- 와이어프레임이 아니라 실제 서비스처럼 보이는 완성도 있는 시각 디자인으로 만들어줘 (색, 타이포그래피, 아이콘, 눌림·비활성 같은 상태 표현 포함).\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML 파일 하나로 만들어줘.",
+   "notes": null
   },
   {
    "id": "wireframe",
@@ -1637,6 +1643,128 @@
     "jsErrors": []
    },
    "base": "results/diagram/diagram__visual-explainer__opus__high/"
+  },
+  {
+   "id": "prototype__baseline__opus__high",
+   "prompt": "prototype",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.334",
+   "startedAt": "2026-12-03T09:08:14.644Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "Write": 2,
+    "Edit": 8,
+    "Bash": 3,
+    "Read": 9
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.92
+   },
+   "finishedAt": "2026-12-03T09:17:55.204Z",
+   "wallMs": 580560,
+   "exitCode": 0,
+   "durationMs": 576891,
+   "durationApiMs": 530627,
+   "numTurns": 23,
+   "costUsd": 2.0744577999999994,
+   "usage": {
+    "input": 24,
+    "output": 62792,
+    "cacheRead": 842889,
+    "cacheWrite": 81243
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 62792,
+     "cacheReadInputTokens": 842889,
+     "cacheCreationInputTokens": 81243,
+     "webSearchRequests": 0,
+     "costUSD": 2.0744577999999994,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 19482,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 81243,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/moeum-rental-prototype.html",
+     "original": "moeum-rental-prototype.html",
+     "bytes": 77890
+    }
+   ],
+   "primary": "output/moeum-rental-prototype.html",
+   "shots": [
+    {
+     "file": "output/moeum-rental-prototype.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 900,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "adc67f4cd8",
+    "file": "output/moeum-rental-prototype.html",
+    "files": 1,
+    "passed": 6,
+    "total": 6,
+    "items": [
+     {
+      "id": "item",
+      "label": "물건 정보 (드릴·3,000원·보증금 30,000원·목수아빠)",
+      "ok": true
+     },
+     {
+      "id": "steps",
+      "label": "4단계 화면",
+      "ok": true
+     },
+     {
+      "id": "calendar",
+      "label": "12월 달력",
+      "ok": true
+     },
+     {
+      "id": "amounts",
+      "label": "금액 항목 (대여료·보증금·총액)",
+      "ok": true
+     },
+     {
+      "id": "back",
+      "label": "뒤로 가기",
+      "ok": true
+     },
+     {
+      "id": "validation",
+      "label": "날짜 미선택 안내",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
+   "base": "results/prototype/prototype__baseline__opus__high/"
   },
   {
    "id": "wireframe__auto__opus__high",

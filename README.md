@@ -11,7 +11,7 @@
 <!-- RESULTS:START -->
 ### 실행 결과 요약
 
-실행 16회 · 성공 16회 · Claude Code 2.1.334. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
+실행 17회 · 성공 17회 · Claude Code 2.1.334. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
 
 #### diagram — 가상의 음식 배달 플랫폼 "한끼배달"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.
 
@@ -26,6 +26,12 @@
 | [archify](docs/results/diagram/diagram__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 10/10 | 15.5분 | $2.94 | 27 | 75.6k | 3 |
 | [diagram-design](docs/results/diagram/diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 10/10 | 12.8분 | $2.99 | 22 | 73.2k | 1 |
 | [visual-explainer](docs/results/diagram/diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 9/10 | 16.6분 | $2.91 | 14 | 89.2k | 1 |
+
+#### prototype — 가상의 동네 물건 대여 서비스 "모음(Moeum)"의 '대여 요청' 흐름을 직접 눌러 볼 수 있는 모바일 프로토타입을 만들어줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/prototype/prototype__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 6/6 | 9.6분 | $2.07 | 23 | 62.8k | 1 |
 
 #### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 

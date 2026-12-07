@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>모음 · 대여 요청 프로토타입</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root{
+    --brand:#1E7F5C; --brand-press:#15664A; --brand-50:#EAF6F0; --brand-100:#D2ECDF; --brand-ink:#0F5139;
+    --ink:#18202B; --ink-2:#4A5462; --ink-3:#8A94A3; --ink-4:#C3C9D2;
+    --line:#ECEEF1; --line-2:#E1E5EA; --bg:#F4F5F7; --white:#fff;
+    --danger:#E5484D; --danger-50:#FDEEEE; --sun:#E5484D; --sat:#2F6FEB; --amber:#F5A524;
+    --radius:14px;
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font-family:var(--font);color:var(--ink);background:
+      radial-gradient(1200px 600px at 15% 10%,#E3F1E9 0,transparent 60%),
+      radial-gradient(900px 600px at 90% 90%,#F3ECE0 0,transparent 60%),#EEF0EE;
+    -webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+  button{font:inherit;color:inherit;letter-spacing:inherit}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .ic.sm{width:18px;height:18px}
+  .ic.xs{width:14px;height:14px}
+  .ic.fill{fill:currentColor;stroke:none}
+
+  /* ---------- Stage / device ---------- */
+  .stage{height:100%;display:flex;align-items:center;justify-content:center;gap:72px;padding:24px}
+  .intro{width:300px;display:none}
+  @media (min-width:960px){.intro{display:block}}
+  .intro .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--brand-ink)}
+  .intro h1{font-size:28px;line-height:1.3;margin:22px 0 10px;letter-spacing:-.03em}
+  .intro p{color:var(--ink-2);font-size:15px;line-height:1.6;margin:0 0 26px}
+  .flow{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:6px}
+  .flow li{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--ink-3);font-weight:600;font-size:15px;transition:.25s var(--ease)}
+  .flow li b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#fff;color:var(--ink-3);border:1px solid var(--line-2)}
+  .flow li.on{background:#fff;color:var(--ink);box-shadow:0 6px 20px rgba(20,40,30,.08)}
+  .flow li.on b{background:var(--brand);border-color:var(--brand);color:#fff}
+  .flow li.done{color:var(--ink-2)}
+  .flow li.done b{background:var(--brand-100);border-color:var(--brand-100);color:var(--brand-ink)}
+  .tips{font-size:13px;color:var(--ink-2);line-height:1.7;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:14px;padding:14px 16px}
+  .tips strong{display:block;color:var(--ink);margin-bottom:4px;font-size:13px}
+
+  .device-wrap{position:relative;flex:none}
+  .device{width:410px;height:864px;border-radius:58px;padding:10px;background:#101214;
+    box-shadow:0 0 0 2px #2b2f34 inset,0 40px 80px -20px rgba(16,30,24,.35),0 18px 40px -18px rgba(16,30,24,.4);
+    transform-origin:top left;position:absolute;left:0;top:0}
+  .app{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:#fff;isolation:isolate}
+  .statusbar{position:absolute;top:0;left:0;right:0;height:47px;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 36px;font-weight:600;font-size:15px;pointer-events:none;background:#fff}
+  .statusbar .sb-r{display:flex;gap:6px;align-items:center}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000;z-index:31}
+  .home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#111;z-index:40;pointer-events:none}
+
+  @media (max-width:520px){
+    body{background:#fff}
+    .stage{padding:0;display:block}
+    .device-wrap{width:100% !important;height:100% !important}
+    .device{position:static;width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;transform:none !important;background:#fff}
+    .app{border-radius:0}
+    .statusbar,.island,.home-ind{display:none}
+    .screen{top:0 !important}
+    .bottom-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom)) !important}
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{position:absolute;top:47px;left:0;right:0;bottom:0;display:none;flex-direction:column;background:#fff;will-change:transform}
+  .screen.is-active{display:flex}
+  .content{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+  .content::-webkit-scrollbar{display:none}
+  .header{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px;position:relative;background:#fff;z-index:5}
+  .header .title{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:700;white-space:nowrap}
+  .header .r{display:flex}
+  .icon-btn{width:44px;height:44px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:background .15s,transform .15s}
+  .icon-btn:hover{background:rgba(0,0,0,.04)}
+  .icon-btn:active{background:rgba(0,0,0,.08);transform:scale(.92)}
+  .progress{height:3px;background:var(--line);flex:none}
+  .progress i{display:block;height:100%;background:var(--brand);border-radius:0 3px 3px 0;transition:width .5s var(--ease)}
+  .step-tag{font-size:13px;font-weight:600;color:var(--ink-3);padding-right:14px}
+  .step-tag b{color:var(--brand)}
+
+  :focus-visible{outline:3px solid rgba(30,127,92,.45);outline-offset:2px}
+
+  /* ---------- Buttons ---------- */
+  .bottom-bar{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px 34px;background:#fff;border-top:1px solid var(--line);position:relative;z-index:6}
+  .btn{height:54px;border:0;border-radius:var(--radius);padding:0 20px;font-size:17px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:background .15s,transform .12s var(--ease),box-shadow .15s,color .15s;user-select:none}
+  .btn:active{transform:scale(.975)}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 16px -6px rgba(30,127,92,.6)}
+  .btn-primary:hover{background:#1B7454}
+  .btn-primary:active{background:var(--brand-press);box-shadow:0 2px 6px -2px rgba(30,127,92,.6)}
+  .btn-primary.is-disabled{background:#E4E7EB;color:#A3ABB6;box-shadow:none;cursor:not-allowed}
+  .btn-primary.is-disabled:active{transform:scale(.99)}
+  .btn-secondary{background:#F1F3F5;color:var(--ink)}
+  .btn-secondary:hover{background:#EBEEF1}
+  .btn-secondary:active{background:#E1E5E9}
+  .btn.block{width:100%}
+  .btn.grow{flex:1}
+  .btn .spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .shake{animation:shake .42s var(--ease)}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+  .text-btn{border:0;background:none;color:var(--ink-2);font-size:14px;font-weight:600;padding:6px 8px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:2px}
+  .text-btn:hover{background:#F3F4F6}
+  .text-btn:active{background:#E9ECEF}
+  .text-btn.brand{color:var(--brand)}
+
+  /* ---------- Detail ---------- */
+  #s-detail .header{position:absolute;top:0;left:0;right:0;background:transparent;transition:background .2s,box-shadow .2s}
+  #s-detail .header .title{opacity:0;transition:opacity .2s;font-size:16px}
+  #s-detail .header .icon-btn{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(0,0,0,.06);width:40px;height:40px;margin:0 4px}
+  #s-detail .header.solid{background:#fff;box-shadow:0 1px 0 var(--line)}
+  #s-detail .header.solid .title{opacity:1}
+  #s-detail .header.solid .icon-btn{background:transparent;box-shadow:none}
+  .hero{position:relative;height:320px;background:#EAF3EE}
+  .slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .slides::-webkit-scrollbar{display:none}
+  .slide{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center}
+  .slide svg{width:86%;height:auto}
+  .s1{background:linear-gradient(160deg,#EEF6F1 0%,#D9EBE1 100%)}
+  .s2{background:linear-gradient(160deg,#F7F2EA 0%,#EADFCD 100%)}
+  .s3{background:linear-gradient(160deg,#EEF2F8 0%,#DCE4EF 100%)}
+  .counter{position:absolute;right:16px;bottom:16px;background:rgba(24,32,43,.55);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;backdrop-filter:blur(6px)}
+  .dots{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:6px}
+  .dots i{width:6px;height:6px;border-radius:3px;background:rgba(24,32,43,.22);transition:.3s var(--ease)}
+  .dots i.on{width:18px;background:var(--ink)}
+
+  .lender{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .avatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(140deg,#FFD9A8,#F7B26A);font-size:22px;position:relative}
+  .avatar.sm{width:36px;height:36px;font-size:17px}
+  .lender .nm{font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px}
+  .lender .loc{font-size:13px;color:var(--ink-3);margin-top:3px;display:flex;align-items:center;gap:3px}
+  .badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--brand-50);color:var(--brand)}
+  .trust{margin-left:auto;text-align:right}
+  .trust .score{font-weight:800;font-size:16px;display:flex;align-items:center;gap:3px;justify-content:flex-end}
+  .trust .score .ic{color:var(--amber)}
+  .trust small{font-size:12px;color:var(--ink-3)}
+
+  .sec{padding:22px 20px}
+  .sec + .sec{border-top:1px solid var(--line)}
+  .divider{height:10px;background:var(--bg)}
+  .cat{font-size:13px;color:var(--ink-3);display:flex;gap:6px;align-items:center}
+  .cat a{color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
+  .p-title{font-size:22px;font-weight:700;line-height:1.35;margin:8px 0 14px;letter-spacing:-.03em}
+  .price-row{display:flex;align-items:baseline;gap:8px}
+  .price-row .big{font-size:24px;font-weight:800;letter-spacing:-.03em}
+  .price-row .unit{font-size:15px;color:var(--ink-2);font-weight:600}
+  .deposit{margin-top:6px;font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+  .deposit .ic{color:var(--brand)}
+  .notice{margin-top:16px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#FFF6E8;color:#8A5A12;font-size:13.5px;line-height:1.5;font-weight:500}
+  .notice .ic{color:#E0922A;margin-top:1px}
+  .desc{font-size:15.5px;line-height:1.7;color:#2F3743;margin:0;white-space:pre-line}
+  .meta{margin-top:14px;font-size:13px;color:var(--ink-3)}
+  .h3{font-size:17px;font-weight:700;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
+  .h3 small{font-size:13px;font-weight:600;color:var(--ink-3)}
+  .kit{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .kit div{background:var(--bg);border-radius:12px;padding:12px 4px 10px;text-align:center;font-size:12px;color:var(--ink-2);font-weight:600;line-height:1.3}
+  .kit div span{display:block;font-size:22px;margin-bottom:6px}
+  .info-list{display:grid;gap:14px;margin:0}
+  .info-list div{display:grid;grid-template-columns:84px 1fr;font-size:15px;line-height:1.5}
+  .info-list dt{color:var(--ink-3)}
+  .info-list dd{margin:0;color:var(--ink);font-weight:500}
+  .review{padding:14px 0;border-top:1px solid var(--line)}
+  .review:first-of-type{border-top:0;padding-top:0}
+  .review .who{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+  .review .who small{display:block;font-weight:500;color:var(--ink-3);font-size:12px;margin-top:1px}
+  .stars{display:flex;gap:1px;color:var(--amber);margin-left:auto}
+  .review p{margin:10px 0 0;font-size:14.5px;line-height:1.6;color:#2F3743}
+
+  .like-btn{width:52px;height:54px;border-radius:var(--radius);border:1px solid var(--line-2);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink-3);transition:.15s;flex:none}
+  .like-btn:hover{background:#FAFAFB}
+  .like-btn:active{transform:scale(.94);background:#F3F4F6}
+  .like-btn.on{color:var(--danger);border-color:#F6C9CB;background:var(--danger-50)}
+  .like-btn.on .ic{fill:currentColor}
+  .like-btn.pop .ic{animation:pop .35s var(--ease)}
+  @keyframes pop{40%{transform:scale(1.3)}100%{transform:scale(1)}}
+  .bar-price{display:flex;flex-direction:column;min-width:0}
+  .bar-price b{font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .bar-price small{font-size:12.5px;color:var(--ink-3);margin-top:2px;white-space:nowrap}
+
+  /* ---------- Dates ---------- */
+  .range-box{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:16px 20px 6px}
+  .rb{border:1.5px solid var(--line-2);border-radius:14px;padding:11px 14px;transition:border-color .2s,box-shadow .2s,background .2s;background:#fff;min-height:64px}
+  .rb label{display:block;font-size:12px;color:var(--ink-3);font-weight:600;margin-bottom:4px}
+  .rb .v{font-size:15.5px;font-weight:700;white-space:nowrap}
+  .rb .v.ph{color:var(--ink-4);font-weight:600}
+  .rb.focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(30,127,92,.12)}
+  .rb.focus label{color:var(--brand)}
+  .rb.err{border-color:var(--danger);box-shadow:0 0 0 4px rgba(229,72,77,.12);background:#FFFBFB}
+  .rb.err label{color:var(--danger)}
+  .dur{font-size:12px;font-weight:700;color:var(--ink-3);background:var(--bg);border-radius:20px;padding:5px 8px;white-space:nowrap;transition:.2s}
+  .dur.on{background:var(--brand);color:#fff}
+  .err-msg{display:flex;align-items:center;gap:6px;color:var(--danger);font-size:13.5px;font-weight:600;padding:4px 22px 0;height:0;overflow:hidden;opacity:0;transition:height .25s var(--ease),opacity .2s}
+  .err-msg.show{height:26px;opacity:1}
+  .range-tools{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 0 20px;font-size:13px;color:var(--ink-3)}
+
+  .cal{padding:6px 14px 4px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 10px}
+  .cal-head h2{font-size:18px;font-weight:700;margin:0}
+  .cal-nav{display:flex;gap:4px}
+  .cal-nav .icon-btn{width:36px;height:36px;border:1px solid var(--line-2)}
+  .cal-nav .icon-btn:disabled{color:var(--ink-4);cursor:not-allowed;background:transparent;transform:none;border-color:var(--line)}
+  .wk,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+  .wk span{text-align:center;font-size:12.5px;font-weight:600;color:var(--ink-3);padding:6px 0 8px}
+  .wk span:first-child{color:var(--sun)} .wk span:last-child{color:var(--sat)}
+  .cal-grid{row-gap:2px}
+  .cell{position:relative;height:56px;display:flex;justify-content:center}
+  .cell::before{content:"";position:absolute;top:3px;height:40px;left:0;right:0;pointer-events:none}
+  .cell.band-mid::before{background:var(--brand-50)}
+  .cell.band-start::before{left:50%;background:var(--brand-50)}
+  .cell.band-end::before{right:50%;background:var(--brand-50)}
+  .cell.band-mid.edge-l::before{left:6px;border-radius:20px 0 0 20px}
+  .cell.band-mid.edge-r::before{right:6px;border-radius:0 20px 20px 0}
+  .cell.band-start.edge-r::before,.cell.band-end.edge-l::before{display:none}
+  .day{position:relative;z-index:1;width:40px;height:40px;margin-top:3px;border:0;border-radius:50%;background:transparent;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .12s var(--ease),color .15s;padding:0}
+  .day .tag{position:absolute;top:41px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+  .day.sun{color:var(--sun)} .day.sat{color:var(--sat)}
+  .day.today{font-weight:700}
+  .day.today .tag{color:var(--brand)}
+  .day.today::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--brand-100)}
+  .day.past{color:#CDD2D9;cursor:not-allowed}
+  .day.booked{color:#B9C0C9;cursor:not-allowed;background:repeating-linear-gradient(-45deg,#F1F3F5 0 3px,#FAFBFC 3px 7px)}
+  .day.booked .n{text-decoration:line-through}
+  .day.booked .tag{color:var(--danger)}
+  .day.out{color:#AEB6C0;opacity:.75}
+  .day.in{color:var(--brand-ink);font-weight:600}
+  .day.sel{background:var(--brand);color:#fff;font-weight:700;box-shadow:0 4px 12px -2px rgba(30,127,92,.45)}
+  .day.sel::after{display:none}
+  .day.sel .tag{color:var(--brand)}
+  @media (hover:hover){.day:not([aria-disabled="true"]):not(.sel):hover{background:#EFF2F4}}
+  .day:not([aria-disabled="true"]):active{transform:scale(.88)}
+  .day.deny{animation:shake .35s}
+  .legend{display:flex;gap:14px;padding:4px 20px 2px;font-size:12px;color:var(--ink-3);flex-wrap:wrap}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .lg-sel{background:var(--brand)}
+  .lg-today{border:1.5px solid var(--brand-100);background:#fff}
+  .lg-booked{background:repeating-linear-gradient(-45deg,#E4E7EB 0 2px,#fff 2px 4px);border:1px solid #E1E4E8}
+
+  .price-card{margin:14px 20px 24px;border-radius:16px;background:var(--bg);padding:18px}
+  .pc-row{display:flex;justify-content:space-between;align-items:flex-start;font-size:15px;color:var(--ink-2);padding:5px 0}
+  .pc-row b{color:var(--ink);font-weight:600}
+  .pc-row small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+  .pc-total{border-top:1px dashed #D5DAE0;margin-top:10px;padding-top:14px;display:flex;justify-content:space-between;align-items:center}
+  .pc-total span{font-weight:700;font-size:15px}
+  .pc-total b{font-size:22px;font-weight:800;color:var(--brand);letter-spacing:-.03em}
+  .pc-hint{font-size:12.5px;color:var(--ink-3);margin-top:10px;display:flex;gap:6px;align-items:flex-start;line-height:1.5}
+  .tick{animation:tick .35s var(--ease)}
+  @keyframes tick{0%{opacity:.2;transform:translateY(5px)}100%{opacity:1;transform:none}}
+  .tick, .pc-total b, .pc-row b, .bar-price b{display:inline-block}
+  .muted{color:var(--ink-4) !important}
+
+  /* ---------- Confirm ---------- */
+  .item-card{display:flex;gap:14px;align-items:center;padding:20px}
+  .thumb{width:72px;height:72px;border-radius:14px;flex:none;background:linear-gradient(160deg,#EEF6F1,#D9EBE1);display:grid;place-items:center;overflow:hidden}
+  .thumb svg{width:110%;height:auto}
+  .item-card .t{font-size:16px;font-weight:700;line-height:1.35}
+  .item-card .s{font-size:13px;color:var(--ink-3);margin-top:4px;display:flex;align-items:center;gap:6px}
+  .item-card .p{font-size:14px;font-weight:700;margin-top:4px}
+  .sched{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line-2);border-radius:14px;overflow:hidden}
+  .sched div{padding:14px 16px}
+  .sched div + div{border-left:1px solid var(--line-2)}
+  .sched small{display:block;font-size:12px;color:var(--ink-3);font-weight:600;margin-bottom:4px}
+  .sched b{font-size:16px}
+  .sched-foot{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink-2);margin-top:10px}
+  .sched-foot .ic{color:var(--brand)}
+  .map{height:116px;border-radius:14px;overflow:hidden;position:relative;border:1px solid var(--line-2)}
+  .map svg{display:block;width:100%;height:100%}
+  .place{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px;line-height:1.45}
+  .place .ic{color:var(--brand);margin-top:1px}
+  .place small{display:block;color:var(--ink-3);font-size:13px}
+  .lbl{font-size:14px;font-weight:600;color:var(--ink-2);margin:18px 0 10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1.5px solid var(--line-2);background:#fff;border-radius:22px;padding:9px 14px;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .chip:hover{border-color:#CCD2D9}
+  .chip:active{transform:scale(.96);background:#F6F7F8}
+  .chip[aria-checked="true"]{border-color:var(--brand);background:var(--brand-50);color:var(--brand-ink)}
+  .chip.ghost{border-style:dashed;font-weight:500;font-size:13px;padding:7px 12px}
+  .ta-wrap{border:1.5px solid var(--line-2);border-radius:14px;padding:12px 14px;transition:border-color .2s,box-shadow .2s}
+  .ta-wrap:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px rgba(30,127,92,.12)}
+  .ta-wrap textarea{width:100%;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.55;height:72px;color:var(--ink);background:transparent;padding:0}
+  .ta-wrap textarea::placeholder{color:var(--ink-4)}
+  .ta-foot{text-align:right;font-size:12px;color:var(--ink-3)}
+  .pay-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--line-2);border-radius:14px;cursor:pointer;transition:.15s;margin-bottom:8px;background:#fff;width:100%;text-align:left}
+  .pay-opt:hover{border-color:#CCD2D9}
+  .pay-opt:active{transform:scale(.985)}
+  .pay-opt[aria-checked="true"]{border-color:var(--brand);background:#FBFEFC}
+  .radio{width:22px;height:22px;border-radius:50%;border:2px solid #CDD3DA;flex:none;position:relative;transition:.15s}
+  .pay-opt[aria-checked="true"] .radio{border-color:var(--brand)}
+  .pay-opt[aria-checked="true"] .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--brand)}
+  .pay-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+  .pay-opt .t{font-weight:700;font-size:15px}
+  .pay-opt small{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px;font-weight:500}
+  .pay-opt .tag2{margin-left:auto;font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-50);padding:3px 7px;border-radius:6px}
+  .agree{display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:14px;background:var(--bg);cursor:pointer;transition:background .2s,box-shadow .2s;user-select:none}
+  .agree input{position:absolute;opacity:0;pointer-events:none}
+  .cbox{width:24px;height:24px;border-radius:7px;border:2px solid #C9CFD6;background:#fff;display:grid;place-items:center;flex:none;transition:.15s;color:#fff}
+  .cbox .ic{width:16px;height:16px;stroke-width:3;opacity:0;transform:scale(.6);transition:.15s}
+  .agree input:checked + .cbox{background:var(--brand);border-color:var(--brand)}
+  .agree input:checked + .cbox .ic{opacity:1;transform:none}
+  .agree input:focus-visible + .cbox{outline:3px solid rgba(30,127,92,.45);outline-offset:2px}
+  .agree .t{font-size:15px;font-weight:600;line-height:1.45}
+  .agree small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:500;margin-top:3px;line-height:1.5}
+  .agree.err{background:var(--danger-50);box-shadow:0 0 0 1.5px var(--danger) inset}
+  .agree.err .cbox{border-color:var(--danger)}
+  .policy{font-size:13px;color:var(--ink-2);line-height:1.65;padding:0 4px;max-height:0;overflow:hidden;transition:max-height .35s var(--ease),padding .35s}
+  .policy.open{max-height:260px;padding:12px 4px 0}
+  .policy ul{margin:0;padding-left:18px}
+  .info-box{display:flex;gap:8px;font-size:13px;line-height:1.55;color:var(--ink-2);background:var(--brand-50);padding:12px 14px;border-radius:12px;margin-top:14px}
+  .info-box .ic{color:var(--brand);margin-top:1px}
+
+  /* ---------- Complete ---------- */
+  #s-done .content{display:flex;flex-direction:column}
+  .done-hero{text-align:center;padding:24px 24px 26px}
+  .check-anim{width:88px;height:88px;margin:0 auto 22px;position:relative}
+  .check-anim .ring{position:absolute;inset:0;border-radius:50%;background:var(--brand);transform:scale(0);animation:ring .5s var(--ease) .1s forwards}
+  .check-anim .halo{position:absolute;inset:-14px;border-radius:50%;background:var(--brand-50);transform:scale(0);animation:ring .6s var(--ease) forwards}
+  .check-anim svg{position:absolute;inset:0;width:100%;height:100%}
+  .check-anim path{stroke:#fff;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .45s var(--ease) .5s forwards}
+  @keyframes ring{to{transform:scale(1)}}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .done-hero h2{font-size:24px;font-weight:800;margin:0 0 10px;letter-spacing:-.03em;line-height:1.35}
+  .done-hero p{margin:0;color:var(--ink-2);font-size:15px;line-height:1.6}
+  .fade-up{opacity:0;transform:translateY(10px);animation:fu .5s var(--ease) forwards}
+  @keyframes fu{to{opacity:1;transform:none}}
+  .receipt{margin:0 20px;border:1px solid var(--line-2);border-radius:16px;padding:6px 18px}
+  .receipt .r{display:flex;justify-content:space-between;gap:16px;padding:12px 0;font-size:14.5px}
+  .receipt .r + .r{border-top:1px solid var(--line)}
+  .receipt .r span{color:var(--ink-3);flex:none}
+  .receipt .r b{font-weight:600;text-align:right}
+  .receipt .r b.money{color:var(--brand);font-weight:800}
+  .timeline{list-style:none;margin:0;padding:24px 24px 28px}
+  .timeline h3{font-size:16px;margin:0 0 16px}
+  .timeline li{display:flex;gap:14px;position:relative;padding-bottom:18px}
+  .timeline li:last-child{padding-bottom:0}
+  .timeline li::before{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--line-2)}
+  .timeline li:last-child::before{display:none}
+  .timeline li.ok::before{background:var(--brand-100)}
+  .dot{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;background:#fff;border:2px solid var(--line-2);font-size:11px;font-weight:700;color:var(--ink-3)}
+  .timeline li.ok .dot{background:var(--brand);border-color:var(--brand);color:#fff}
+  .timeline li.now .dot{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px rgba(30,127,92,.14)}
+  .timeline li.now .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand);animation:blink 1.4s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .timeline .tt{font-size:15px;font-weight:700}
+  .timeline .ts{font-size:13px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+  .timeline li.ok .tt{color:var(--ink-2)}
+
+  /* ---------- Toast ---------- */
+  .toast{position:absolute;left:16px;right:16px;bottom:118px;z-index:50;display:flex;align-items:center;gap:10px;background:rgba(24,30,38,.94);color:#fff;padding:14px 16px;border-radius:14px;font-size:14.5px;font-weight:500;line-height:1.45;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.4);opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;transition:opacity .22s,transform .3s var(--ease)}
+  .toast.show{opacity:1;transform:none}
+  .toast .ti{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--brand)}
+  .toast.error .ti{background:var(--danger)}
+  .toast .ti .ic{width:14px;height:14px;stroke-width:3;color:#fff}
+
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+
+<!-- ===== Icon sprite & illustrations ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2FA085"/><stop offset="1" stop-color="#1A6A58"/></linearGradient>
+    <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F4F7"/><stop offset=".5" stop-color="#B3BBC4"/><stop offset="1" stop-color="#7A848F"/></linearGradient>
+    <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B424C"/><stop offset="1" stop-color="#1D2127"/></linearGradient>
+    <linearGradient id="gCase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A8E76"/><stop offset="1" stop-color="#18604F"/></linearGradient>
+  </defs>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 13v5a3 3 0 003 3h8a3 3 0 003-3v-5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2.1 0 3.6 1.1 5 3 1.4-1.9 2.9-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2-4.6-4.4 6.3-.9z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.4a7 7 0 0114 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.6c0 4.6-3.2 8.3-7.5 9.4-4.3-1.1-7.5-4.8-7.5-9.4V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5c0 4.1-3.6 7.5-8 7.5-1.2 0-2.3-.2-3.3-.6L4 19.5l1.3-3.6C4.5 14.6 4 13.1 4 11.5 4 7.4 7.6 4 12 4s8 3.4 8 7.5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4.5V11h-6.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 016.5 5H18v3"/><rect x="4" y="8" width="16.5" height="11.5" rx="2.5"/><circle cx="16" cy="13.75" r="1.2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1E7F5C"/><circle cx="11" cy="13" r="4" fill="#fff"/><circle cx="21" cy="13" r="4" fill="#BDEBD3"/><path d="M8.5 21.5c2 2.2 4.6 3.3 7.5 3.3s5.5-1.1 7.5-3.3" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol>
+
+  <!-- Drill illustration -->
+  <symbol id="ill-drill" viewBox="0 0 320 240">
+    <ellipse cx="190" cy="220" rx="92" ry="9" fill="#0B2A1F" opacity=".10"/>
+    <path d="M30 101 L42 96 V106 Z" fill="#8F98A3"/>
+    <rect x="40" y="96" width="70" height="10" rx="3" fill="url(#gMetal)"/>
+    <path d="M54 96l-5 10M65 96l-5 10M76 96l-5 10M87 96l-5 10M98 96l-5 10" stroke="#8C959F" stroke-width="1.6"/>
+    <path d="M106 84 h28 a5 5 0 0 1 5 5 v24 a5 5 0 0 1 -5 5 h-28 a4 4 0 0 1 -4 -4 v-26 a4 4 0 0 1 4 -4z" fill="url(#gDark)"/>
+    <path d="M113 87v28M120 87v28M127 87v28" stroke="#4D5560" stroke-width="2" stroke-linecap="round"/>
+    <rect x="137" y="78" width="14" height="46" rx="4" fill="#2A3038"/>
+    <rect x="140" y="82" width="8" height="38" rx="2" fill="#E4A21B"/>
+    <path d="M150 70 H244 a28 28 0 0 1 28 28 v4 a28 28 0 0 1 -28 28 H150 z" fill="url(#gBody)"/>
+    <path d="M158 77 H240" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>
+    <g stroke="#135445" stroke-width="3.2" stroke-linecap="round"><path d="M242 86v28M251 84v32M260 88v24"/></g>
+    <rect x="170" y="90" width="52" height="20" rx="5" fill="#fff" fill-opacity=".92"/>
+    <text x="196" y="104.5" font-family="Pretendard Variable, Arial, sans-serif" font-size="12" font-weight="800" text-anchor="middle" fill="#1A6A58">18V</text>
+    <path d="M184 128 H230 L240 190 H196 Z" fill="url(#gDark)"/>
+    <path d="M198 140 L203 182M209 140 L214 182M220 140 L225 182" stroke="#4A525C" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M172 132 h12 l2 26 h-6 a8 8 0 0 1 -8 -8z" fill="#E4A21B"/>
+    <rect x="178" y="186" width="84" height="12" rx="4" fill="url(#gBody)"/>
+    <rect x="172" y="196" width="96" height="22" rx="6" fill="#252A31"/>
+    <rect x="172" y="196" width="96" height="5" rx="2" fill="#3A414A"/>
+    <circle cx="236" cy="209" r="2.4" fill="#5BE39B"/><circle cx="244" cy="209" r="2.4" fill="#5BE39B"/><circle cx="252" cy="209" r="2.4" fill="#5BE39B"/><circle cx="260" cy="209" r="2.4" fill="#3A414A"/>
+  </symbol>
+  <symbol id="ill-battery" viewBox="0 0 320 240">
+    <ellipse cx="160" cy="214" rx="120" ry="9" fill="#3A2A10" opacity=".10"/>
+    <rect x="46" y="150" width="228" height="58" rx="12" fill="#2A3038"/>
+    <rect x="46" y="150" width="228" height="10" rx="5" fill="#3C434C"/>
+    <circle cx="246" cy="182" r="4" fill="#5BE39B"/><circle cx="232" cy="182" r="4" fill="#E4A21B"/>
+    <rect x="70" y="176" width="70" height="8" rx="4" fill="#3C434C"/>
+    <rect x="86" y="104" width="116" height="50" rx="9" fill="#252A31"/>
+    <rect x="86" y="104" width="116" height="12" rx="5" fill="url(#gBody)"/>
+    <rect x="98" y="126" width="44" height="12" rx="3" fill="#fff" fill-opacity=".9"/>
+    <text x="120" y="135.5" font-family="Pretendard Variable, Arial, sans-serif" font-size="9" font-weight="800" text-anchor="middle" fill="#1A6A58">4.0Ah</text>
+    <g transform="translate(206 44) rotate(14)">
+      <rect x="0" y="0" width="64" height="104" rx="10" fill="#252A31"/>
+      <rect x="0" y="0" width="64" height="16" rx="6" fill="url(#gBody)"/>
+      <rect x="10" y="30" width="44" height="12" rx="3" fill="#fff" fill-opacity=".9"/>
+      <text x="32" y="39.5" font-family="Pretendard Variable, Arial, sans-serif" font-size="9" font-weight="800" text-anchor="middle" fill="#1A6A58">4.0Ah</text>
+      <circle cx="22" cy="86" r="3" fill="#5BE39B"/><circle cx="32" cy="86" r="3" fill="#5BE39B"/><circle cx="42" cy="86" r="3" fill="#5BE39B"/>
+    </g>
+  </symbol>
+  <symbol id="ill-case" viewBox="0 0 320 240">
+    <ellipse cx="160" cy="214" rx="118" ry="9" fill="#10223A" opacity=".10"/>
+    <path d="M128 64 v-12 a8 8 0 0 1 8 -8 h48 a8 8 0 0 1 8 8 v12" stroke="#1D2127" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <rect x="50" y="62" width="220" height="146" rx="18" fill="url(#gCase)"/>
+    <rect x="50" y="62" width="220" height="30" rx="14" fill="#2FA085"/>
+    <rect x="50" y="122" width="220" height="6" fill="#135445"/>
+    <rect x="86" y="112" width="26" height="26" rx="5" fill="#1D2127"/><rect x="208" y="112" width="26" height="26" rx="5" fill="#1D2127"/>
+    <rect x="92" y="120" width="14" height="4" rx="2" fill="#E4A21B"/><rect x="214" y="120" width="14" height="4" rx="2" fill="#E4A21B"/>
+    <rect x="124" y="150" width="72" height="30" rx="6" fill="#fff" fill-opacity=".92"/>
+    <text x="160" y="170" font-family="Pretendard Variable, Arial, sans-serif" font-size="12" font-weight="800" text-anchor="middle" fill="#1A6A58">BIT 34pcs</text>
+  </symbol>
+</svg>
+
+<div class="stage">
+  <aside class="intro" aria-label="프로토타입 안내">
+    <div class="logo"><svg width="32" height="32"><use href="#i-logo"/></svg>모음</div>
+    <h1>우리 동네 물건,<br/>하루만 빌려 쓰기</h1>
+    <p>‘대여 요청’ 흐름을 직접 눌러 보는 프로토타입이에요. 기준일은 <b>2026년 12월 3일(목)</b>이에요.</p>
+    <ol class="flow" id="flow">
+      <li data-step="detail"><b>1</b>물건 상세</li>
+      <li data-step="dates"><b>2</b>대여 기간 선택</li>
+      <li data-step="confirm"><b>3</b>요청 확인</li>
+      <li data-step="done"><b>4</b>요청 완료</li>
+    </ol>
+    <div class="tips">
+      <strong>이렇게 확인해 보세요</strong>
+      · 12월 10일~12일은 이미 예약돼 고를 수 없어요<br/>
+      · 날짜 없이 ‘다음’을 누르면 이유를 알려줘요<br/>
+      · 최대 14일까지 빌릴 수 있어요<br/>
+      · 브라우저 뒤로 가기도 동작해요
+    </div>
+  </aside>
+
+  <div class="device-wrap" id="deviceWrap">
+    <div class="device" id="device">
+      <div class="app" id="app">
+        <div class="statusbar" aria-hidden="true">
+          <span>9:41</span>
+          <span class="sb-r">
+            <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#111"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#111"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#111"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#111"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.2-1.2C13.4 1.5 10.8.5 8 .5S2.6 1.5.6 3.5l1.2 1.2C3.4 3.1 5.6 2.2 8 2.2zm0 3.4c1.5 0 2.8.6 3.8 1.5L13 5.9C11.7 4.6 9.9 3.9 8 3.9s-3.7.7-5 2l1.2 1.2c1-.9 2.3-1.5 3.8-1.5zM8 9l2.2-1.1C9.6 7.3 8.8 7 8 7s-1.6.3-2.2.9L8 11.5z" fill="#111"/></svg>
+            <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#111" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#111"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="#111" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div class="island" aria-hidden="true"></div>
+
+        <!-- ================= ① 물건 상세 ================= -->
+        <section class="screen is-active" id="s-detail" aria-label="물건 상세">
+          <div class="header" id="detailHeader">
+            <button class="icon-btn" aria-label="뒤로 가기" data-toast="물건 목록은 이 프로토타입에 포함되지 않았어요"><svg class="ic"><use href="#i-back"/></svg></button>
+            <span class="title">보쉬 충전 전동드릴 세트</span>
+            <div class="r">
+              <button class="icon-btn" aria-label="공유하기" data-toast="링크를 복사했어요"><svg class="ic"><use href="#i-share"/></svg></button>
+              <button class="icon-btn" aria-label="더보기" data-toast="신고·숨기기 메뉴는 준비 중이에요"><svg class="ic"><use href="#i-more"/></svg></button>
+            </div>
+          </div>
+          <div class="content" id="detailContent">
+            <div class="hero">
+              <div class="slides" id="slides">
+                <div class="slide s1" role="img" aria-label="전동드릴 본체"><svg viewBox="0 0 320 240"><use href="#ill-drill"/></svg></div>
+                <div class="slide s2" role="img" aria-label="배터리 2개와 충전기"><svg viewBox="0 0 320 240"><use href="#ill-battery"/></svg></div>
+                <div class="slide s3" role="img" aria-label="전용 케이스와 비트 세트"><svg viewBox="0 0 320 240"><use href="#ill-case"/></svg></div>
+              </div>
+              <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+              <div class="counter" id="counter">1 / 3</div>
+            </div>
+
+            <div class="lender">
+              <div class="avatar" aria-hidden="true">🪚</div>
+              <div>
+                <div class="nm">목수아빠 <span class="badge"><svg class="ic xs fill"><use href="#i-bolt"/></svg>빠른 응답</span></div>
+                <div class="loc"><svg class="ic xs"><use href="#i-pin"/></svg>망원동 · 내 위치에서 350m</div>
+              </div>
+              <div class="trust">
+                <div class="score"><svg class="ic sm fill"><use href="#i-star"/></svg>4.9</div>
+                <small>대여 52회 · 후기 38</small>
+              </div>
+            </div>
+
+            <div class="sec">
+              <div class="cat"><a href="#" onclick="return false">공구</a><span>›</span><span>전동공구</span><span>·</span><span>2일 전</span></div>
+              <h1 class="p-title">보쉬 충전 전동드릴 세트<br/>(배터리 2개 · 비트 34종 포함)</h1>
+              <div class="price-row"><span class="big">3,000원</span><span class="unit">/ 하루</span></div>
+              <div class="deposit"><svg class="ic sm"><use href="#i-shield"/></svg>보증금 30,000원 · 반납 확인 후 바로 돌려드려요</div>
+              <div class="notice"><svg class="ic sm"><use href="#i-cal"/></svg><span>12월 10일(목)~12일(토)은 이미 예약이 있어요. 다른 날짜로 요청해 주세요.</span></div>
+            </div>
+
+            <div class="sec">
+              <p class="desc">집에서 가구 조립하거나 벽에 선반 달 때 쓰기 좋아요.
+목공 일하면서 쓰던 거라 관리 잘 되어 있고, 배터리도 작년에 새로 바꿨어요.
+
+콘크리트 벽은 함마 모드로 쓰시면 되고, 처음 쓰시는 분은 만날 때 사용법 알려드릴게요. 쓰신 뒤 비트만 케이스에 잘 정리해서 돌려주세요 :)</p>
+              <div class="meta">관심 14 · 조회 213</div>
+            </div>
+
+            <div class="sec">
+              <h3 class="h3">구성품 <small>총 5종</small></h3>
+              <div class="kit">
+                <div><span>🔩</span>드릴 본체</div>
+                <div><span>🔋</span>배터리 ×2</div>
+                <div><span>🔌</span>충전기</div>
+                <div><span>🧰</span>비트 34종</div>
+                <div><span>💼</span>전용 케이스</div>
+              </div>
+            </div>
+
+            <div class="sec">
+              <h3 class="h3">거래 안내</h3>
+              <dl class="info-list">
+                <div><dt>거래 장소</dt><dd>망원동 성미산로 17 앞 (공방 입구)</dd></div>
+                <div><dt>받는 시간</dt><dd>평일 저녁 7시 이후 · 주말 종일</dd></div>
+                <div><dt>대여 단위</dt><dd>하루 단위 · 최대 14일</dd></div>
+              </dl>
+            </div>
+
+            <div class="sec">
+              <h3 class="h3">이웃 후기 <small>38개 전체 보기 ›</small></h3>
+              <div class="review">
+                <div class="who"><div class="avatar sm" style="background:linear-gradient(140deg,#CDE4FF,#9CC3F5)">☂️</div><div>하늘색우산<small>망원동 · 11월</small></div>
+                  <div class="stars" aria-label="별점 5점"><svg class="ic xs fill"><use href="#i-star"/></svg><svg class="ic xs fill"><use href="#i-star"/></svg><svg class="ic xs fill"><use href="#i-star"/></svg><svg class="ic xs fill"><use href="#i-star"/></svg><svg class="ic xs fill"><use href="#i-star"/></svg></div></div>
+                <p>배터리가 두 개라 하루 종일 넉넉했어요. 비트도 종류별로 다 있어서 선반 세 개 달기 끝!</p>
+              </div>
+              <div class="review">
+                <div class="who"><div class="avatar sm" style="background:linear-gradient(140deg,#FFE0EC,#F5A8C4)">🌷</div><div>망원새댁<small>합정동 · 10월</small></div>
+                  <div class="stars" aria-label="별점 5점"><svg class="ic xs fill"><use href="#i-star"/></svg><svg class="ic xs fill"><use href="#i-star"/></svg><svg class="ic xs fill"><use href="#i-star"/></svg><svg class="ic xs fill"><use href="#i-star"/></svg><svg class="ic xs fill"><use href="#i-star"/></svg></div></div>
+                <p>약속 시간 정확하시고 사용법도 친절하게 알려주셨어요. 다음에 또 빌릴게요.</p>
+              </div>
+            </div>
+            <div style="height:12px"></div>
+          </div>
+          <div class="bottom-bar">
+            <button class="like-btn" id="likeBtn" aria-pressed="false" aria-label="관심 목록에 담기"><svg class="ic"><use href="#i-heart"/></svg></button>
+            <div class="bar-price"><b>하루 3,000원</b><small>보증금 30,000원</small></div>
+            <button class="btn btn-primary grow" data-action="go-dates">대여 요청하기</button>
+          </div>
+        </section>
+
+        <!-- ================= ② 대여 기간 선택 ================= -->
+        <section class="screen" id="s-dates" aria-label="대여 기간 선택">
+          <div class="header">
+            <button class="icon-btn" aria-label="뒤로 가기" data-action="back"><svg class="ic"><use href="#i-back"/></svg></button>
+            <span class="title">대여 기간 선택</span>
+            <span class="step-tag"><b>1</b> / 2</span>
+          </div>
+          <div class="progress"><i style="width:50%"></i></div>
+          <div class="content" id="datesContent">
+            <div class="range-box">
+              <div class="rb" id="boxStart"><label>받는 날</label><div class="v ph" id="valStart">날짜 선택</div></div>
+              <span class="dur" id="durPill">-</span>
+              <div class="rb" id="boxEnd"><label>돌려주는 날</label><div class="v ph" id="valEnd">날짜 선택</div></div>
+            </div>
+            <div class="err-msg" id="dateErr" role="alert"><svg class="ic sm"><use href="#i-alert"/></svg><span id="dateErrText"></span></div>
+            <div class="range-tools">
+              <span id="rangeGuide">받는 날을 먼저 눌러주세요</span>
+              <button class="text-btn" id="resetBtn"><svg class="ic xs"><use href="#i-refresh"/></svg>&nbsp;초기화</button>
+            </div>
+
+            <div class="cal">
+              <div class="cal-head">
+                <h2 id="calTitle" aria-live="polite">2026년 12월</h2>
+                <div class="cal-nav">
+                  <button class="icon-btn" id="calPrev" aria-label="이전 달"><svg class="ic sm"><use href="#i-chev-l"/></svg></button>
+                  <button class="icon-btn" id="calNext" aria-label="다음 달"><svg class="ic sm"><use href="#i-chev-r"/></svg></button>
+                </div>
+              </div>
+              <div class="wk" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+              <div class="cal-grid" id="calGrid" role="grid"></div>
+            </div>
+            <div class="legend">
+              <span><i class="lg-sel"></i>선택</span>
+              <span><i class="lg-today"></i>오늘</span>
+              <span><i class="lg-booked"></i>예약 마감</span>
+            </div>
+
+            <div class="price-card" aria-live="polite">
+              <div class="pc-row"><span id="feeLabel">대여료</span><b id="feeVal" class="muted">-</b></div>
+              <div class="pc-row"><span>보증금<small>반납 확인 후 돌려받아요</small></span><b id="depVal">30,000원</b></div>
+              <div class="pc-total"><span>총 결제 금액</span><b id="totalVal" class="muted">-</b></div>
+              <div class="pc-hint"><svg class="ic xs" style="margin-top:2px"><use href="#i-info"/></svg><span id="priceHint">받는 날과 돌려주는 날을 고르면 금액을 바로 계산해 드려요. 두 날 모두 대여일에 포함돼요.</span></div>
+            </div>
+          </div>
+          <div class="bottom-bar">
+            <div class="bar-price" style="flex:1"><small id="barSub" style="margin:0 0 2px">총 결제 금액</small><b id="barTotal" class="muted">날짜를 선택해주세요</b></div>
+            <button class="btn btn-primary is-disabled" id="btnNext" aria-disabled="true" style="min-width:132px">다음</button>
+          </div>
+        </section>
+
+        <!-- ================= ③ 요청 확인 ================= -->
+        <section class="screen" id="s-confirm" aria-label="요청 확인">
+          <div class="header">
+            <button class="icon-btn" aria-label="뒤로 가기" data-action="back"><svg class="ic"><use href="#i-back"/></svg></button>
+            <span class="title">요청 확인</span>
+            <span class="step-tag"><b>2</b> / 2</span>
+          </div>
+          <div class="progress"><i style="width:100%"></i></div>
+          <div class="content" id="confirmContent">
+            <div class="item-card">
+              <div class="thumb"><svg viewBox="0 0 320 240"><use href="#ill-drill"/></svg></div>
+              <div>
+                <div class="t">보쉬 충전 전동드릴 세트</div>
+                <div class="s"><span class="avatar" style="width:18px;height:18px;font-size:10px">🪚</span>목수아빠 · 망원동</div>
+                <div class="p">하루 3,000원</div>
+              </div>
+            </div>
+            <div class="divider"></div>
+
+            <div class="sec">
+              <h3 class="h3">대여 일정 <button class="text-btn brand" data-action="back">변경</button></h3>
+              <div class="sched">
+                <div><small>받는 날</small><b id="cfStart">-</b></div>
+                <div><small>돌려주는 날</small><b id="cfEnd">-</b></div>
+              </div>
+              <div class="sched-foot"><svg class="ic sm"><use href="#i-cal"/></svg>총 <b id="cfDays">-</b> 대여</div>
+            </div>
+            <div class="divider"></div>
+
+            <div class="sec">
+              <h3 class="h3">받는 방법</h3>
+              <div class="map" aria-hidden="true">
+                <svg viewBox="0 0 340 116" preserveAspectRatio="xMidYMid slice">
+                  <rect width="340" height="116" fill="#EEF1EC"/>
+                  <path d="M0 78 C80 70 140 96 340 64" stroke="#fff" stroke-width="14" fill="none"/>
+                  <path d="M210 0 L180 116" stroke="#fff" stroke-width="10"/>
+                  <path d="M60 0 L90 116" stroke="#fff" stroke-width="7"/>
+                  <path d="M0 30 H340" stroke="#fff" stroke-width="6"/>
+                  <rect x="236" y="76" width="80" height="40" rx="10" fill="#D5EBD9"/>
+                  <rect x="100" y="38" width="58" height="26" rx="4" fill="#E2E5DF"/>
+                  <rect x="226" y="38" width="44" height="20" rx="4" fill="#E2E5DF"/>
+                  <path d="M0 78 C80 70 140 96 340 64" stroke="#F7D58B" stroke-width="3" fill="none" opacity=".8"/>
+                  <circle cx="176" cy="60" r="18" fill="#1E7F5C" opacity=".14"/>
+                  <path d="M176 64 s-12-10.5-12-19.5a12 12 0 0 1 24 0c0 9-12 19.5-12 19.5z" fill="#1E7F5C"/>
+                  <circle cx="176" cy="44.5" r="4.5" fill="#fff"/>
+                </svg>
+              </div>
+              <div class="place"><svg class="ic sm"><use href="#i-pin"/></svg><div>직접 만나서 받기 · 성미산로 17 앞<small>목수아빠님의 공방 입구예요</small></div></div>
+              <div class="lbl">받으러 갈 시간</div>
+              <div class="chips" role="radiogroup" aria-label="받으러 갈 시간" id="slotGroup">
+                <button class="chip" role="radio" aria-checked="false" data-v="오전 10~12시">오전 10~12시</button>
+                <button class="chip" role="radio" aria-checked="false" data-v="오후 2~6시">오후 2~6시</button>
+                <button class="chip" role="radio" aria-checked="true" data-v="저녁 7~9시">저녁 7~9시</button>
+              </div>
+            </div>
+            <div class="divider"></div>
+
+            <div class="sec">
+              <h3 class="h3">목수아빠님께 한마디 <small>선택</small></h3>
+              <div class="ta-wrap">
+                <textarea id="msg" maxlength="200" placeholder="어디에 쓰실지 짧게 남기면 수락이 빨라져요"></textarea>
+                <div class="ta-foot"><span id="msgCount">0</span> / 200</div>
+              </div>
+              <div class="chips" style="margin-top:10px" id="quickMsgs">
+                <button class="chip ghost">안녕하세요! 선반 달 때 쓰려고요</button>
+                <button class="chip ghost">사용법도 알려주시면 감사해요</button>
+                <button class="chip ghost">시간 맞춰 갈게요</button>
+              </div>
+            </div>
+            <div class="divider"></div>
+
+            <div class="sec">
+              <h3 class="h3">결제 금액</h3>
+              <div class="pc-row"><span id="cfFeeLabel">대여료</span><b id="cfFee">-</b></div>
+              <div class="pc-row"><span>보증금<small>반납 확인 후 바로 환불</small></span><b>30,000원</b></div>
+              <div class="pc-total"><span>총 결제 금액</span><b id="cfTotal">-</b></div>
+              <div class="info-box"><svg class="ic sm"><use href="#i-clock"/></svg><span>지금은 결제되지 않아요. 목수아빠님이 요청을 수락하면 그때 결제돼요. 24시간 안에 답이 없으면 요청은 자동으로 취소돼요.</span></div>
+            </div>
+            <div class="divider"></div>
+
+            <div class="sec">
+              <h3 class="h3">결제 수단</h3>
+              <div role="radiogroup" aria-label="결제 수단" id="payGroup">
+                <button class="pay-opt" role="radio" aria-checked="true" data-v="모음페이">
+                  <span class="radio"></span>
+                  <span class="pay-ic" style="background:var(--brand-50);color:var(--brand)"><svg class="ic sm"><use href="#i-wallet"/></svg></span>
+                  <span><span class="t">모음페이</span><small>잔액 52,400원</small></span>
+                  <span class="tag2">수수료 0원</span>
+                </button>
+                <button class="pay-opt" role="radio" aria-checked="false" data-v="신용·체크카드">
+                  <span class="radio"></span>
+                  <span class="pay-ic" style="background:#EEF3FD;color:var(--sat)"><svg class="ic sm"><use href="#i-card"/></svg></span>
+                  <span><span class="t">신용·체크카드</span><small>신한카드 ••12</small></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="sec" style="padding-top:4px">
+              <label class="agree" id="agreeRow">
+                <input type="checkbox" id="agree" />
+                <span class="cbox"><svg class="ic"><use href="#i-check"/></svg></span>
+                <span><span class="t">대여 규칙과 보증금 환불 정책에 동의해요 <span style="color:var(--danger)">(필수)</span></span>
+                  <small>물건이 망가지거나 늦게 돌려주면 보증금에서 차감될 수 있어요.</small></span>
+              </label>
+              <button class="text-btn" id="policyToggle" aria-expanded="false" style="margin-top:6px">정책 자세히 보기 <svg class="ic xs"><use href="#i-chev-d"/></svg></button>
+              <div class="policy" id="policy">
+                <ul>
+                  <li>반납일이 지나면 하루 3,000원이 추가로 정산돼요.</li>
+                  <li>파손·분실 시 수리비 또는 감가 금액만큼 보증금에서 차감돼요.</li>
+                  <li>받기 하루 전까지 취소하면 전액 환불돼요.</li>
+                  <li>반납 확인 후 보증금은 영업일 기준 즉시~1일 안에 돌려드려요.</li>
+                </ul>
+              </div>
+            </div>
+            <div style="height:8px"></div>
+          </div>
+          <div class="bottom-bar">
+            <button class="btn btn-primary block is-disabled" id="btnSubmit" aria-disabled="true">대여 요청 보내기</button>
+          </div>
+        </section>
+
+        <!-- ================= ④ 요청 완료 ================= -->
+        <section class="screen" id="s-done" aria-label="요청 완료">
+          <div class="header">
+            <span></span>
+            <button class="icon-btn" aria-label="닫기" data-action="home"><svg class="ic"><use href="#i-close"/></svg></button>
+          </div>
+          <div class="content">
+            <div class="done-hero" id="doneHero">
+              <div class="check-anim"><span class="halo"></span><span class="ring"></span><svg viewBox="0 0 88 88"><path d="M27 45l12 12 23-25"/></svg></div>
+              <h2 class="fade-up" style="animation-delay:.55s">목수아빠님께<br/>대여 요청을 보냈어요</h2>
+              <p class="fade-up" style="animation-delay:.65s">목수아빠님은 보통 <b>30분 안에</b> 답해요.<br/>수락되면 알림으로 알려드릴게요.</p>
+            </div>
+            <div class="receipt fade-up" style="animation-delay:.75s">
+              <div class="r"><span>요청 번호</span><b id="doneNo">-</b></div>
+              <div class="r"><span>물건</span><b>보쉬 충전 전동드릴 세트</b></div>
+              <div class="r"><span>대여 기간</span><b id="doneDates">-</b></div>
+              <div class="r"><span>받는 시간</span><b id="doneSlot">-</b></div>
+              <div class="r"><span>결제 예정 금액</span><b class="money" id="doneTotal">-</b></div>
+            </div>
+            <ol class="timeline fade-up" style="animation-delay:.85s">
+              <h3>다음 단계</h3>
+              <li class="ok"><span class="dot"><svg class="ic" style="width:13px;height:13px;stroke-width:3"><use href="#i-check"/></svg></span><div><div class="tt">대여 요청 보내기</div><div class="ts">방금 전</div></div></li>
+              <li class="now"><span class="dot"></span><div><div class="tt">목수아빠님 수락 기다리는 중</div><div class="ts">24시간 안에 답이 없으면 자동으로 취소돼요</div></div></li>
+              <li><span class="dot">3</span><div><div class="tt">결제</div><div class="ts">수락되면 <span id="donePay">모음페이</span>로 결제돼요</div></div></li>
+              <li><span class="dot">4</span><div><div class="tt">물건 받기</div><div class="ts" id="donePickup">-</div></div></li>
+            </ol>
+          </div>
+          <div class="bottom-bar">
+            <button class="btn btn-secondary grow" data-toast="채팅 화면은 이 프로토타입에 포함되지 않았어요"><svg class="ic sm"><use href="#i-chat"/></svg>채팅하기</button>
+            <button class="btn btn-primary grow" data-action="home">확인</button>
+          </div>
+        </section>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"><span class="ti"><svg class="ic"><use href="#i-check"/></svg></span><span id="toastText"></span></div>
+        <div class="home-ind" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ---------- Constants ---------- */
+  const PRICE = 3000, DEPOSIT = 30000, MAX_DAYS = 14;
+  const TODAY = new Date(2026, 11, 3);
+  const MIN_VIEW = { y: 2026, m: 11 }, MAX_VIEW = { y: 2027, m: 1 };
+  const LAST_DAY = new Date(2027, 1, 28);
+  const BOOKED = new Set([20261210, 20261211, 20261212]);
+  const WD = ['일','월','화','수','목','금','토'];
+
+  const $ = s => document.querySelector(s);
+  const key = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const fromKey = k => new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100);
+  const fmt = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+  const fmtS = d => `${d.getMonth() + 1}.${d.getDate()} (${WD[d.getDay()]})`;
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const dayCount = (a, b) => Math.round((b - a) / 86400000) + 1;
+  const hasBooked = (a, b) => { for (const t = new Date(a); t <= b; t.setDate(t.getDate() + 1)) if (BOOKED.has(key(t))) return true; return false; };
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const state = { start: null, end: null, view: { ...MIN_VIEW }, liked: false, slot: '저녁 7~9시', pay: '모음페이', sent: false };
+
+  /* ---------- Toast ---------- */
+  const toastEl = $('#toast'); let toastTimer;
+  function toast(text, type = 'info') {
+    $('#toastText').textContent = text;
+    toastEl.classList.toggle('error', type === 'error');
+    toastEl.querySelector('use').setAttribute('href', type === 'error' ? '#i-alert' : '#i-check');
+    toastEl.classList.remove('show'); void toastEl.offsetWidth; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+  function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+  /* ---------- Navigation (stack + browser history) ---------- */
+  const screens = { detail: $('#s-detail'), dates: $('#s-dates'), confirm: $('#s-confirm'), done: $('#s-done') };
+  const order = ['detail', 'dates', 'confirm', 'done'];
+  let stack = ['detail'], animating = false, useHistory = true;
+  try { history.replaceState({ depth: 0, name: 'detail' }, ''); } catch (e) { useHistory = false; }
+
+  function updateFlow(name) {
+    const idx = order.indexOf(name);
+    document.querySelectorAll('#flow li').forEach((li, i) => {
+      li.classList.toggle('on', i === idx); li.classList.toggle('done', i < idx);
+    });
+  }
+
+  function transition(from, to, dir) {
+    const a = screens[from], b = screens[to];
+    if (a === b) return;
+    clearTimeout(toastTimer); toastEl.classList.remove('show');
+    onEnter(to, dir);
+    b.classList.add('is-active');
+    updateFlow(to);
+    if (reduceMotion || !b.animate) { a.classList.remove('is-active'); return; }
+    animating = true;
+    const opt = { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' };
+    a.style.zIndex = dir === 'fwd' ? 1 : 2; b.style.zIndex = dir === 'fwd' ? 2 : 1;
+    if (dir === 'fwd') {
+      b.animate([{ transform: 'translateX(100%)', boxShadow: '-10px 0 30px rgba(0,0,0,0)' }, { transform: 'translateX(0)', boxShadow: '-10px 0 30px rgba(0,0,0,.08)' }], opt);
+      a.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-28%)', filter: 'brightness(.94)' }], opt).onfinish = done;
+    } else {
+      b.animate([{ transform: 'translateX(-28%)', filter: 'brightness(.94)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], opt);
+      a.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], opt).onfinish = done;
+    }
+    function done() {
+      if (stack[stack.length - 1] !== from) a.classList.remove('is-active');
+      a.style.zIndex = b.style.zIndex = ''; animating = false;
+    }
+  }
+
+  function go(name) {
+    if (animating) return;
+    const from = stack[stack.length - 1];
+    stack.push(name);
+    if (useHistory) { try { history.pushState({ depth: stack.length - 1, name }, ''); } catch (e) { useHistory = false; } }
+    transition(from, name, 'fwd');
+  }
+
+  function backTo(depth) {
+    const from = stack[stack.length - 1];
+    stack = stack.slice(0, depth + 1);
+    transition(from, stack[stack.length - 1], 'back');
+  }
+
+  function back() {
+    if (animating || stack.length < 2) return;
+    if (useHistory) history.back(); else backTo(stack.length - 2);
+  }
+
+  function goHome() {
+    if (animating) return;
+    state.sent = true;
+    if (useHistory && stack.length > 1) history.go(-(stack.length - 1)); else backTo(0);
+  }
+
+  window.addEventListener('popstate', e => {
+    const depth = e.state && typeof e.state.depth === 'number' ? e.state.depth : 0;
+    const cur = stack.length - 1;
+    if (depth > cur) { history.go(cur - depth); return; } // ignore browser "forward"
+    if (depth === cur) return;
+    if (stack[cur] === 'done') {
+      state.sent = true; // request already sent → going back always lands on the item page
+      if (depth > 0) { history.go(-depth); return; }
+    }
+    backTo(depth);
+  });
+
+  function onEnter(name, dir) {
+    if (name === 'dates') { renderAll(); clearError(); }
+    if (name === 'confirm' && dir === 'fwd') { fillConfirm(); $('#confirmContent').scrollTop = 0; }
+    if (name === 'done') fillDone();
+    if (name === 'detail' && state.sent) resetFlow();
+  }
+
+  /* ---------- Generic click handling ---------- */
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-action],[data-toast]');
+    if (!t) return;
+    if (t.dataset.toast) { toast(t.dataset.toast); return; }
+    const a = t.dataset.action;
+    if (a === 'back') back();
+    else if (a === 'go-dates') go('dates');
+    else if (a === 'home') goHome();
+  });
+
+  /* ---------- ① Detail ---------- */
+  const detailContent = $('#detailContent'), detailHeader = $('#detailHeader');
+  detailContent.addEventListener('scroll', () => detailHeader.classList.toggle('solid', detailContent.scrollTop > 250), { passive: true });
+  const slides = $('#slides');
+  slides.addEventListener('scroll', () => {
+    const i = Math.round(slides.scrollLeft / slides.clientWidth);
+    $('#counter').textContent = `${i + 1} / 3`;
+    document.querySelectorAll('#dots i').forEach((d, j) => d.classList.toggle('on', i === j));
+  }, { passive: true });
+  const likeBtn = $('#likeBtn');
+  likeBtn.addEventListener('click', () => {
+    state.liked = !state.liked;
+    likeBtn.classList.toggle('on', state.liked);
+    likeBtn.setAttribute('aria-pressed', state.liked);
+    likeBtn.classList.remove('pop'); void likeBtn.offsetWidth; likeBtn.classList.add('pop');
+    toast(state.liked ? '관심 목록에 담았어요' : '관심 목록에서 뺐어요');
+  });
+
+  /* ---------- ② Dates ---------- */
+  const grid = $('#calGrid');
+
+  function renderCalendar() {
+    const { y, m } = state.view;
+    $('#calTitle').textContent = `${y}년 ${m + 1}월`;
+    $('#calPrev').disabled = (y === MIN_VIEW.y && m === MIN_VIEW.m);
+    $('#calNext').disabled = (y === MAX_VIEW.y && m === MAX_VIEW.m);
+
+    const first = new Date(y, m, 1).getDay();
+    const total = new Date(y, m + 1, 0).getDate();
+    const sk = state.start && key(state.start), ek = state.end && key(state.end);
+    const tk = key(TODAY);
+    let html = '';
+    for (let i = 0; i < first; i++) html += '<div class="cell"></div>';
+    for (let d = 1; d <= total; d++) {
+      const date = new Date(y, m, d), k = key(date), col = (first + d - 1) % 7;
+      const past = date < TODAY || date > LAST_DAY, booked = BOOKED.has(k);
+      const cell = [], cls = ['day'];
+      if (col === 0) cls.push('sun'); if (col === 6) cls.push('sat');
+      if (k === tk) cls.push('today');
+      if (past) cls.push('past');
+      if (booked) cls.push('booked');
+      if (k === sk || k === ek) cls.push('sel');
+      if (sk && ek && sk !== ek) {
+        if (k === sk) cell.push('band-start');
+        else if (k === ek) cell.push('band-end');
+        else if (k > sk && k < ek) { cell.push('band-mid'); cls.push('in'); }
+      }
+      if (col === 0 || d === 1) cell.push('edge-l');
+      if (col === 6 || d === total) cell.push('edge-r');
+      // when only start chosen, dim dates that can't be a return date
+      if (sk && !ek && !past && !booked && k > sk) {
+        if (hasBooked(state.start, date) || dayCount(state.start, date) > MAX_DAYS) cls.push('out');
+      }
+      const disabled = past || booked;
+      let tag = '';
+      if (booked) tag = '예약';
+      else if (k === sk && k === ek) tag = '당일';
+      else if (k === sk) tag = '받는 날';
+      else if (k === ek) tag = '반납';
+      else if (k === tk) tag = '오늘';
+      const label = `${m + 1}월 ${d}일 ${WD[col]}요일${booked ? ', 예약 마감' : past ? ', 선택 불가' : ''}${k === sk ? ', 받는 날' : ''}${k === ek ? ', 돌려주는 날' : ''}`;
+      html += `<div class="cell ${cell.join(' ')}"><button type="button" class="${cls.join(' ')}" data-k="${k}" aria-label="${label}" ${disabled ? 'aria-disabled="true"' : ''} ${k === sk || k === ek ? 'aria-pressed="true"' : ''}><span class="n">${d}</span>${tag ? `<span class="tag">${tag}</span>` : ''}</button></div>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function setText(el, text, muted) {
+    if (el.textContent !== text) { el.textContent = text; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); }
+    el.classList.toggle('muted', !!muted);
+  }
+
+  function renderSummary() {
+    const { start, end } = state;
+    const vs = $('#valStart'), ve = $('#valEnd');
+    vs.textContent = start ? fmt(start) : '날짜 선택'; vs.classList.toggle('ph', !start);
+    ve.textContent = end ? fmt(end) : '날짜 선택'; ve.classList.toggle('ph', !end);
+    $('#boxStart').classList.toggle('focus', !start);
+    $('#boxEnd').classList.toggle('focus', !!start && !end);
+
+    const pill = $('#durPill');
+    const ready = start && end;
+    const days = ready ? dayCount(start, end) : 0;
+    pill.textContent = ready ? `${days}일` : '-';
+    pill.classList.toggle('on', !!ready);
+
+    $('#rangeGuide').textContent = !start ? '받는 날을 먼저 눌러주세요'
+      : !end ? '돌려주는 날을 눌러주세요 (같은 날을 누르면 당일 반납)'
+      : '다른 날을 누르면 받는 날부터 다시 골라요';
+
+    if (ready) {
+      const fee = PRICE * days;
+      $('#feeLabel').textContent = `대여료 (3,000원 × ${days}일)`;
+      setText($('#feeVal'), won(fee));
+      setText($('#totalVal'), won(fee + DEPOSIT));
+      setText($('#barTotal'), won(fee + DEPOSIT));
+      $('#barSub').textContent = `${fmtS(start)} ~ ${fmtS(end)} · ${days}일`;
+      $('#priceHint').textContent = `대여료 ${won(fee)}은 목수아빠님께, 보증금 ${won(DEPOSIT)}은 반납 확인 후 돌려받아요.`;
+    } else {
+      $('#feeLabel').textContent = '대여료';
+      setText($('#feeVal'), '-', true);
+      setText($('#totalVal'), '-', true);
+      setText($('#barTotal'), start ? '돌려주는 날을 골라주세요' : '날짜를 선택해주세요', true);
+      $('#barSub').textContent = '총 결제 금액';
+      $('#priceHint').textContent = '받는 날과 돌려주는 날을 고르면 금액을 바로 계산해 드려요. 두 날 모두 대여일에 포함돼요.';
+    }
+    const btn = $('#btnNext');
+    btn.classList.toggle('is-disabled', !ready);
+    btn.setAttribute('aria-disabled', String(!ready));
+    btn.textContent = ready ? `${days}일 · 다음` : '다음';
+  }
+
+  function renderAll() { renderCalendar(); renderSummary(); }
+
+  function showError(msg, which) {
+    $('#dateErrText').textContent = msg;
+    $('#dateErr').classList.add('show');
+    $('#boxStart').classList.toggle('err', which === 'start');
+    $('#boxEnd').classList.toggle('err', which === 'end');
+  }
+  function clearError() {
+    $('#dateErr').classList.remove('show');
+    $('#boxStart').classList.remove('err'); $('#boxEnd').classList.remove('err');
+  }
+
+  function deny(btn, msg) {
+    btn.classList.remove('deny'); void btn.offsetWidth; btn.classList.add('deny');
+    toast(msg, 'error');
+  }
+
+  grid.addEventListener('click', e => {
+    const btn = e.target.closest('.day'); if (!btn) return;
+    const d = fromKey(+btn.dataset.k);
+    if (btn.getAttribute('aria-disabled') === 'true') {
+      if (BOOKED.has(+btn.dataset.k)) deny(btn, '12월 10일~12일은 이미 다른 이웃이 예약했어요');
+      else deny(btn, d < TODAY ? '지난 날짜는 고를 수 없어요' : '2027년 2월까지만 예약할 수 있어요');
+      return;
+    }
+    const { start, end } = state;
+    if (!start || end || d < start) {
+      state.start = d; state.end = null;
+    } else {
+      if (hasBooked(start, d)) { deny(btn, '중간에 예약된 날짜(12/10~12/12)가 있어 이어서 빌릴 수 없어요'); return; }
+      if (dayCount(start, d) > MAX_DAYS) { deny(btn, `한 번에 최대 ${MAX_DAYS}일까지 빌릴 수 있어요`); return; }
+      state.end = d;
+    }
+    clearError();
+    renderAll();
+  });
+
+  $('#calPrev').addEventListener('click', () => { const v = state.view; if (v.m === 0) { v.y--; v.m = 11; } else v.m--; renderCalendar(); });
+  $('#calNext').addEventListener('click', () => { const v = state.view; if (v.m === 11) { v.y++; v.m = 0; } else v.m++; renderCalendar(); });
+  $('#resetBtn').addEventListener('click', () => { state.start = state.end = null; clearError(); renderAll(); });
+
+  $('#btnNext').addEventListener('click', e => {
+    const btn = e.currentTarget;
+    if (!state.start) { showError('받는 날을 먼저 선택해주세요', 'start'); shake(btn); toast('받는 날과 돌려주는 날을 골라야 다음으로 갈 수 있어요', 'error'); return; }
+    if (!state.end) { showError('돌려주는 날도 선택해주세요', 'end'); shake(btn); toast('돌려주는 날을 골라야 금액이 확정돼요', 'error'); return; }
+    go('confirm');
+  });
+
+  /* ---------- ③ Confirm ---------- */
+  const agree = $('#agree'), agreeRow = $('#agreeRow'), submit = $('#btnSubmit');
+  function fillConfirm() {
+    const { start, end } = state, days = dayCount(start, end), fee = PRICE * days;
+    $('#cfStart').textContent = fmt(start);
+    $('#cfEnd').textContent = fmt(end);
+    $('#cfDays').textContent = `${days}일`;
+    $('#cfFeeLabel').textContent = `대여료 (3,000원 × ${days}일)`;
+    $('#cfFee').textContent = won(fee);
+    $('#cfTotal').textContent = won(fee + DEPOSIT);
+    updateSubmit();
+  }
+  function updateSubmit() {
+    const days = dayCount(state.start, state.end);
+    const ok = agree.checked;
+    submit.classList.toggle('is-disabled', !ok);
+    submit.setAttribute('aria-disabled', String(!ok));
+    submit.textContent = `${won(PRICE * days + DEPOSIT)} 대여 요청 보내기`;
+  }
+  agree.addEventListener('change', () => { agreeRow.classList.remove('err'); updateSubmit(); });
+
+  function radioGroup(sel, cb) {
+    const g = $(sel);
+    g.addEventListener('click', e => {
+      const b = e.target.closest('[role="radio"]'); if (!b) return;
+      g.querySelectorAll('[role="radio"]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+      cb(b.dataset.v);
+    });
+  }
+  radioGroup('#slotGroup', v => state.slot = v);
+  radioGroup('#payGroup', v => state.pay = v);
+
+  const msg = $('#msg');
+  msg.addEventListener('input', () => $('#msgCount').textContent = msg.value.length);
+  $('#quickMsgs').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    const add = c.textContent.trim();
+    const next = msg.value.trim() ? `${msg.value.trim()} ${add}` : add;
+    msg.value = next.slice(0, 200);
+    $('#msgCount').textContent = msg.value.length;
+  });
+  $('#policyToggle').addEventListener('click', e => {
+    const open = $('#policy').classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', open);
+    e.currentTarget.querySelector('svg').style.transform = open ? 'rotate(180deg)' : '';
+  });
+
+  submit.addEventListener('click', () => {
+    if (submit.dataset.loading) return;
+    if (!agree.checked) {
+      agreeRow.classList.add('err'); shake(submit);
+      const cc = $('#confirmContent');
+      const top = agreeRow.getBoundingClientRect().top - cc.getBoundingClientRect().top + cc.scrollTop - cc.clientHeight / 2 + agreeRow.offsetHeight / 2;
+      cc.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+      toast('대여 규칙과 보증금 정책에 동의해야 요청을 보낼 수 있어요', 'error');
+      return;
+    }
+    submit.dataset.loading = '1';
+    submit.setAttribute('aria-busy', 'true');
+    submit.innerHTML = '<span class="spinner" aria-hidden="true"></span>요청 보내는 중';
+    setTimeout(() => {
+      delete submit.dataset.loading; submit.removeAttribute('aria-busy');
+      updateSubmit();
+      go('done');
+    }, 900);
+  });
+
+  /* ---------- ④ Done ---------- */
+  function fillDone() {
+    const { start, end } = state, days = dayCount(start, end);
+    const no = 'MO-261203-' + String(Math.floor(1000 + Math.random() * 9000));
+    $('#doneNo').textContent = no;
+    $('#doneDates').textContent = `${fmtS(start)} ~ ${fmtS(end)} · ${days}일`;
+    $('#doneSlot').textContent = state.slot;
+    $('#doneTotal').textContent = won(PRICE * days + DEPOSIT);
+    $('#donePay').textContent = state.pay;
+    $('#donePickup').textContent = `${fmt(start)} ${state.slot} · 성미산로 17 앞`;
+    // replay entrance animations
+    document.querySelectorAll('#s-done .fade-up, #s-done .check-anim *').forEach(el => { el.style.animationName = 'none'; void el.offsetWidth; el.style.animationName = ''; });
+  }
+
+  function resetFlow() {
+    state.sent = false; state.start = state.end = null; state.view = { ...MIN_VIEW };
+    state.slot = '저녁 7~9시'; state.pay = '모음페이';
+    agree.checked = false; agreeRow.classList.remove('err');
+    msg.value = ''; $('#msgCount').textContent = '0';
+    document.querySelectorAll('#slotGroup [role=radio]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.v === state.slot)));
+    document.querySelectorAll('#payGroup [role=radio]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.v === state.pay)));
+    $('#policy').classList.remove('open');
+    renderAll();
+    setTimeout(() => toast('대여 요청이 접수됐어요. 수락되면 알려드릴게요'), 380);
+  }
+
+  /* ---------- Device scaling (desktop) ---------- */
+  const wrap = $('#deviceWrap'), device = $('#device');
+  function fit() {
+    if (innerWidth <= 520) { wrap.style.width = wrap.style.height = ''; device.style.transform = ''; return; }
+    const s = Math.min(1, (innerHeight - 40) / 864, (innerWidth - 40) / 410);
+    device.style.transform = `scale(${s})`;
+    wrap.style.width = 410 * s + 'px'; wrap.style.height = 864 * s + 'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  renderAll();
+  updateFlow('detail');
+})();
+</script>
+</body>
+</html>
