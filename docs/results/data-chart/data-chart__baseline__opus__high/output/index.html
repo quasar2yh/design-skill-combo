@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달 2026년 11월 정산 · 고객 결제금은 어디로 가는가</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#111827; --sub:#374151; --muted:#6b7280; --line:#e5e7eb;
+    --total:#334155; --store:#2563eb; --rider:#e8710a; --platform:#7c3aed; --cost:#8f86b3; --profit:#15803d;
+    --r1:#0f5f59; --r2:#13766f; --r3:#2a948b; --r4:#53b0a6; --r5:#86cbc2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 64px}
+  .eyebrow{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin:0 0 6px}
+  h1{font-size:30px;line-height:1.3;margin:0 0 10px;letter-spacing:-.02em}
+  .lead{font-size:16px;color:var(--sub);margin:0 0 28px;max-width:820px}
+  .lead b{color:var(--ink)}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--c)}
+  .kpi .k{font-size:13px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+  .kpi .p{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 24px 20px;margin-bottom:24px}
+  .card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+  h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+  .desc{font-size:14px;color:var(--muted);margin:0}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #sankey{display:block;width:100%;min-width:900px;height:auto}
+  #sankey text{font-family:inherit;fill:var(--ink)}
+  #sankey .halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+  #sankey .colhead{font-size:12px;font-weight:600;fill:var(--muted)}
+  #sankey .link{fill-opacity:.32;transition:fill-opacity .15s;cursor:pointer}
+  #sankey.focus .link{fill-opacity:.1}
+  #sankey.focus .link.on{fill-opacity:.62}
+  #sankey .node{cursor:pointer}
+  .note{font-size:13px;color:var(--muted);margin:12px 0 0;border-top:1px dashed var(--line);padding-top:12px}
+  .note b{color:var(--sub)}
+  /* region bars */
+  .bars{display:grid;grid-template-columns:56px 1fr;gap:10px 14px;align-items:center;margin:8px 0 22px}
+  .bars .name{font-size:15px;font-weight:600;text-align:right}
+  .track{position:relative;height:30px;display:flex;align-items:center}
+  .bar{height:100%;border-radius:0 6px 6px 0;background:var(--r2)}
+  .bar.top{background:var(--r1)}
+  .bval{margin-left:10px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .bval b{font-size:15px}
+  .bval span{color:var(--muted)}
+  .recon{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .recon h3{font-size:15px;margin:0 0 12px}
+  .rrow{display:grid;grid-template-columns:104px 1fr 70px;gap:12px;align-items:center;margin-bottom:8px}
+  .rrow .rl{font-size:13px;font-weight:600;color:var(--sub);text-align:right}
+  .rrow .rv{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stack{display:flex;height:34px;border-radius:6px;overflow:hidden;background:#e5e7eb}
+  .seg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:2px solid #fff;padding:0 4px;font-variant-numeric:tabular-nums}
+  .seg:last-child{border-right:0}
+  .seg.dark{color:#0b3b37}
+  .seg.total{background:var(--total)}
+  .check{margin:12px 0 0;font-size:14px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
+  .badge.ok{background:#dcfce7;color:#166534}
+  .badge.bad{background:#fee2e2;color:#991b1b}
+  details{margin-top:8px;font-size:14px}
+  summary{cursor:pointer;font-weight:600;color:var(--sub)}
+  table{border-collapse:collapse;margin-top:10px;width:100%;max-width:640px;font-variant-numeric:tabular-nums}
+  th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left}
+  td.num,th.num{text-align:right}
+  .tip{position:fixed;pointer-events:none;background:#111827;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .1s;z-index:10;max-width:280px}
+  .tip b{font-size:14px}
+  footer{font-size:12.5px;color:var(--muted);margin-top:8px}
+  @media (max-width:860px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    h1{font-size:24px}
+    .wrap{padding:28px 16px 48px}
+    section.card{padding:18px 14px}
+    .rrow{grid-template-columns:72px 1fr 58px}
+    .rrow .rl{font-size:12px;word-break:keep-all}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">한끼배달 · 2026년 11월 정산 리포트 (가상 데이터)</p>
+  <h1>고객이 낸 52.0억 원은 어디로 갔을까</h1>
+  <p class="lead">
+    고객 결제 총액 <b>52.0억 원</b> 가운데 <b>35.7억 원</b>은 가게로, <b>8.5억 원</b>은 라이더에게 돌아갔습니다.
+    플랫폼 몫은 <b>7.8억 원</b>이지만 결제 대행·쿠폰·서버 비용을 빼고 남은 <b>영업이익은 1.5억 원</b>입니다.
+    <span style="color:var(--muted)">결제 1만 원으로 환산하면 가게 6,865원 · 라이더 1,635원 · 플랫폼 1,500원(그중 영업이익 288원)입니다. (반올림)</span>
+  </p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card" aria-labelledby="t1">
+    <div class="card-head">
+      <div>
+        <h2 id="t1">① 고객 결제금의 흐름</h2>
+        <p class="desc">단위: 억 원 · 흐름의 굵기는 금액에 비례합니다 (1.0억 원 = 8px). 흐름이나 항목에 마우스를 올리면 세부 비율이 보입니다.</p>
+      </div>
+      <div class="legend">
+        <span style="--c:var(--store)"><i></i>가게</span>
+        <span style="--c:var(--rider)"><i></i>라이더</span>
+        <span style="--c:var(--platform)"><i></i>플랫폼 수입</span>
+        <span style="--c:var(--cost)"><i></i>플랫폼 비용</span>
+        <span style="--c:var(--profit)"><i></i>영업이익</span>
+      </div>
+    </div>
+    <div class="scroll">
+      <svg id="sankey" role="img" aria-label="고객 결제 총액 52.0억 원이 음식값 42.0억 원과 배달팁 10.0억 원으로 나뉜 뒤, 가게 정산 35.7억, 라이더 지급 8.5억, 결제 대행 수수료 1.6억, 쿠폰·프로모션 비용 2.9억, 서버·운영 1.8억, 영업이익 1.5억 원으로 흘러가는 생키 다이어그램"></svg>
+    </div>
+    <p class="note">
+      <b>읽는 법</b> — 음식값의 85%(35.7억)는 가게로, 15%(6.3억)는 중개 수수료로 플랫폼에 들어갑니다. 배달팁의 85%(8.5억)는 라이더에게, 15%(1.5억)는 배달 운영비로 플랫폼에 들어갑니다.
+      플랫폼 몫 7.8억 = 중개 수수료 6.3억 + 배달 운영비 1.5억. <span id="flowCheck"></span>
+    </p>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <div class="card-head">
+      <div>
+        <h2 id="t2">② 지역별 고객 결제 총액</h2>
+        <p class="desc">단위: 억 원 · 괄호 안은 전체 52.0억 원 대비 비중</p>
+      </div>
+    </div>
+    <div class="bars" id="bars" role="img" aria-label="지역별 결제 총액: 마포 14.2, 강남 12.8, 송파 9.6, 성동 8.1, 관악 7.3억 원"></div>
+
+    <div class="recon">
+      <h3>지역 합계 = 전체 결제 총액인지 확인</h3>
+      <div class="rrow">
+        <span class="rl">지역별 합계</span>
+        <div class="stack" id="stack"></div>
+        <span class="rv" id="sumVal"></span>
+      </div>
+      <div class="rrow">
+        <span class="rl">고객 결제 총액</span>
+        <div class="stack"><div class="seg total" style="width:100%">정산 데이터 기준 고객 결제 총액</div></div>
+        <span class="rv">52.0억</span>
+      </div>
+      <p class="check" id="regionCheck"></p>
+    </div>
+  </section>
+
+  <details>
+    <summary>원본 데이터 표 보기</summary>
+    <table id="flowTable">
+      <thead><tr><th>출발</th><th>도착</th><th class="num">금액(억 원)</th><th class="num">출발 항목 대비</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <table id="regionTable">
+      <thead><tr><th>지역</th><th class="num">결제 총액(억 원)</th><th class="num">전체 대비</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+  <footer>※ "한끼배달"은 가상의 서비스이며 모든 수치는 예시 데이터입니다. 비율은 소수 첫째 자리에서 반올림했습니다.</footer>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+(function(){
+  const TOTAL = 52.0;
+  const f1 = v => v.toFixed(1);
+  const pct = (v, base) => (v / base * 100).toFixed(1) + '%';
+  const t10 = v => Math.round(v * 10);           // 0.1억 단위 정수(부동소수점 오차 방지)
+
+  const COLOR = {
+    total:'#334155', store:'#2563eb', rider:'#e8710a',
+    platform:'#7c3aed', cost:'#8f86b3', profit:'#15803d'
+  };
+
+  /* ---------------- 데이터 ---------------- */
+  const N = {
+    pay:    {name:'고객 결제 총액',     v:52.0, col:0, grp:'total'},
+    food:   {name:'음식값',             v:42.0, col:1, grp:'store'},
+    tip:    {name:'배달팁',             v:10.0, col:1, grp:'rider'},
+    fee:    {name:'중개 수수료',        v:6.3,  col:2, grp:'platform'},
+    ops:    {name:'배달 운영비',        v:1.5,  col:2, grp:'platform'},
+    plat:   {name:'플랫폼 몫',          v:7.8,  col:3, grp:'platform'},
+    store:  {name:'가게 정산',          v:35.7, col:4, grp:'store'},
+    pg:     {name:'결제 대행 수수료',   v:1.6,  col:4, grp:'cost'},
+    coupon: {name:'쿠폰·프로모션 비용', v:2.9,  col:4, grp:'cost'},
+    server: {name:'서버·운영',          v:1.8,  col:4, grp:'cost'},
+    profit: {name:'영업이익',           v:1.5,  col:4, grp:'profit'},
+    rider:  {name:'라이더 지급',        v:8.5,  col:4, grp:'rider'}
+  };
+  const L = [
+    ['pay','food',42.0], ['pay','tip',10.0],
+    ['food','store',35.7], ['food','fee',6.3],
+    ['tip','ops',1.5], ['tip','rider',8.5],
+    ['fee','plat',6.3], ['ops','plat',1.5],
+    ['plat','pg',1.6], ['plat','coupon',2.9], ['plat','server',1.8], ['plat','profit',1.5]
+  ].map(([s,t,v]) => ({s,t,v}));
+
+  const REGIONS = [['마포',14.2],['강남',12.8],['송파',9.6],['성동',8.1],['관악',7.3]];
+
+  /* ---------------- KPI ---------------- */
+  const kpis = [
+    ['고객 결제 총액', N.pay.v, 'total', '100%'],
+    ['가게 정산', N.store.v, 'store', '결제액의 ' + pct(N.store.v, TOTAL)],
+    ['라이더 지급', N.rider.v, 'rider', '결제액의 ' + pct(N.rider.v, TOTAL)],
+    ['플랫폼 몫', N.plat.v, 'platform', '결제액의 ' + pct(N.plat.v, TOTAL)],
+    ['플랫폼 영업이익', N.profit.v, 'profit', '결제액의 ' + pct(N.profit.v, TOTAL)]
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(([k,v,g,p]) =>
+    `<div class="kpi" style="--c:${COLOR[g]}"><div class="k">${k}</div><div class="v">${f1(v)}<small>억 원</small></div><div class="p">${p}</div></div>`
+  ).join('');
+
+  /* ---------------- 생키 레이아웃 ---------------- */
+  const K = 8, NW = 14, TOP = 46, G = 40, g = 14;
+  const COLX = [160, 340, 530, 700, 870];
+  const W = 1150;
+  for (const id in N) { N[id].id = id; N[id].x = COLX[N[id].col]; }
+  const place = (id, y0) => { N[id].y0 = y0; N[id].y1 = y0 + N[id].v * K; return N[id].y1; };
+
+  // 최종 열: 가게 / 플랫폼 비용·이익 묶음 / 라이더
+  let y = TOP;
+  y = place('store', y) + G;
+  y = place('pg', y) + g;
+  y = place('coupon', y) + g;
+  y = place('server', y) + g;
+  y = place('profit', y) + G;
+  y = place('rider', y);
+  const H = y + 20;
+  const pc = (N.pg.y0 + N.profit.y1) / 2;            // 플랫폼 묶음 중심
+  place('plat', pc - N.plat.v * K / 2);
+  const c2h = N.fee.v * K + g + N.ops.v * K;
+  place('ops', place('fee', pc - c2h / 2) + g);
+  place('food', TOP + 12);
+  place('tip', N.food.y1 + 44);
+  place('pay', (N.food.y0 + N.tip.y1) / 2 - N.pay.v * K / 2);
+
+  for (const id in N) {
+    const n = N[id];
+    n.out = L.filter(l => l.s === id).sort((a,b) => N[a.t].y0 - N[b.t].y0);
+    n.in  = L.filter(l => l.t === id).sort((a,b) => N[a.s].y0 - N[b.s].y0);
+    let o = n.y0; n.out.forEach(l => { l.sy0 = o; o += l.v * K; l.sy1 = o; });
+    let i = n.y0; n.in.forEach(l => { l.ty0 = i; i += l.v * K; l.ty1 = i; });
+  }
+
+  // 검증: 각 항목의 유입 합 = 유출 합 = 항목 금액
+  const errs = [];
+  for (const id in N) {
+    const n = N[id];
+    const sin = n.in.reduce((a,l) => a + t10(l.v), 0);
+    const sout = n.out.reduce((a,l) => a + t10(l.v), 0);
+    if (n.in.length && sin !== t10(n.v)) errs.push(n.name + ' 유입');
+    if (n.out.length && sout !== t10(n.v)) errs.push(n.name + ' 유출');
+  }
+  const finals = Object.values(N).filter(n => !n.out.length);
+  const finalSum = finals.reduce((a,n) => a + t10(n.v), 0);
+  if (finalSum !== t10(TOTAL)) errs.push('최종 항목 합계');
+  document.getElementById('flowCheck').innerHTML = errs.length
+    ? `<span class="badge bad">검증 오류: ${errs.join(', ')}</span>`
+    : `<span class="badge ok">✓ 검증</span> 모든 분기의 합계가 일치하며, 최종 6개 항목의 합은 ${finals.map(n=>f1(n.v)).join(' + ')} = ${f1(finalSum/10)}억 원입니다.`;
+
+  /* ---------------- 그리기 ---------------- */
+  const svg = document.getElementById('sankey');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e); return e;
+  };
+
+  // 열 제목
+  [['고객 결제',0,'middle'],['결제 구성',1,'middle'],['플랫폼 수입원',2,'middle'],['플랫폼 몫',3,'middle'],['최종 도착지',4,'start']]
+    .forEach(([t,c,a]) => {
+      const tx = el('text', {x: a === 'start' ? COLX[c] : COLX[c] + NW/2, y: 22, 'text-anchor': a, class:'colhead'});
+      tx.textContent = t;
+    });
+
+  const gLinks = el('g', {});
+  const gNodes = el('g', {});
+  const gLabels = el('g', {});
+
+  L.forEach(l => {
+    const x0 = N[l.s].x + NW, x1 = N[l.t].x, xm = (x0 + x1) / 2;
+    const d = `M${x0},${l.sy0} C${xm},${l.sy0} ${xm},${l.ty0} ${x1},${l.ty0}` +
+              ` L${x1},${l.ty1} C${xm},${l.ty1} ${xm},${l.sy1} ${x0},${l.sy1} Z`;
+    l.el = el('path', {d, class:'link', fill: COLOR[N[l.t].grp]}, gLinks);
+    l.el.addEventListener('mouseenter', () => focus([l]));
+    l.el.addEventListener('mousemove', ev => showTip(ev,
+      `<b>${N[l.s].name} → ${N[l.t].name}</b><br>${f1(l.v)}억 원<br>` +
+      `${N[l.s].name}의 ${pct(l.v, N[l.s].v)} · 전체 결제액의 ${pct(l.v, TOTAL)}`));
+    l.el.addEventListener('mouseleave', clear);
+  });
+
+  Object.values(N).forEach(n => {
+    const r = el('rect', {x:n.x, y:n.y0, width:NW, height:Math.max(n.y1 - n.y0, 1), rx:2, fill:COLOR[n.grp], class:'node'}, gNodes);
+    r.addEventListener('mouseenter', () => focus([...n.in, ...n.out]));
+    r.addEventListener('mousemove', ev => {
+      let extra = '';
+      if (n.in.length > 1) extra = '<br>= ' + n.in.map(l => `${N[l.s].name} ${f1(l.v)}`).join(' + ');
+      else if (n.out.length > 1) extra = '<br>= ' + n.out.map(l => `${N[l.t].name} ${f1(l.v)}`).join(' + ');
+      showTip(ev, `<b>${n.name}</b><br>${f1(n.v)}억 원 · 전체 결제액의 ${pct(n.v, TOTAL)}${extra}`);
+    });
+    r.addEventListener('mouseleave', clear);
+  });
+
+  // 라벨
+  function label(x, y, parts, anchor, size) {
+    const t = el('text', {x, y, 'text-anchor': anchor || 'start', 'dominant-baseline':'middle', class:'halo', 'font-size': size || 14}, gLabels);
+    parts.forEach(([s, style]) => {
+      const sp = el('tspan', style || {}, t);
+      sp.textContent = s;
+    });
+    return t;
+  }
+  const mid = n => (n.y0 + n.y1) / 2;
+  const R = n => n.x + NW + 8;
+  const B = {'font-weight':700};
+  const M = {fill:'#6b7280'};
+
+  // 고객 결제 총액 (왼쪽)
+  label(N.pay.x - 12, mid(N.pay) - 24, [['고객 결제 총액', B]], 'end', 15);
+  label(N.pay.x - 12, mid(N.pay) + 2, [['52.0', {'font-weight':800, 'font-size':24}], ['억 원', {'font-weight':600}]], 'end', 15);
+  label(N.pay.x - 12, mid(N.pay) + 26, [['100%', M]], 'end', 13);
+
+  // 중간 열
+  label(R(N.food), mid(N.food) - 10, [['음식값 ', B], [f1(N.food.v) + '억', B]], 'start', 15);
+  label(R(N.food), mid(N.food) + 10, [['결제액의 ' + pct(N.food.v, TOTAL), M]], 'start', 13);
+  label(R(N.tip), mid(N.tip) - 2, [['배달팁 ', B], [f1(N.tip.v) + '억', B]], 'start', 15);
+  label(R(N.tip), mid(N.tip) + 17, [['결제액의 ' + pct(N.tip.v, TOTAL), M]], 'start', 13);
+  label(R(N.fee), mid(N.fee), [['중개 수수료 ', B], [f1(N.fee.v) + '억', B]], 'start', 13.5);
+  label(R(N.ops), mid(N.ops) + 4, [['배달 운영비 ', B], [f1(N.ops.v) + '억', B]], 'start', 13.5);
+  label(R(N.plat), mid(N.plat) - 9, [['플랫폼 몫 ', {'font-weight':700, fill:COLOR.platform}], [f1(N.plat.v) + '억', {'font-weight':700, fill:COLOR.platform}]], 'start', 14);
+  label(R(N.plat), mid(N.plat) + 10, [[`= ${f1(N.fee.v)} + ${f1(N.ops.v)}`, M]], 'start', 12.5);
+
+  // 최종 열
+  label(R(N.store), mid(N.store) - 11, [['가게 정산 ', {'font-weight':700, fill:COLOR.store}], [f1(N.store.v) + '억', {'font-weight':800, 'font-size':18}]], 'start', 15);
+  label(R(N.store), mid(N.store) + 12, [['결제액의 ' + pct(N.store.v, TOTAL), M]], 'start', 13);
+  label(R(N.rider), mid(N.rider) - 10, [['라이더 지급 ', {'font-weight':700, fill:COLOR.rider}], [f1(N.rider.v) + '억', {'font-weight':800, 'font-size':17}]], 'start', 15);
+  label(R(N.rider), mid(N.rider) + 12, [['결제액의 ' + pct(N.rider.v, TOTAL), M]], 'start', 13);
+  ['pg','coupon','server','profit'].forEach(id => {
+    const n = N[id], isP = id === 'profit';
+    label(R(n), mid(n), [
+      [n.name + ' ', isP ? {'font-weight':700, fill:COLOR.profit} : {'font-weight':600}],
+      [f1(n.v) + '억', {'font-weight':700, fill: isP ? COLOR.profit : '#111827'}],
+      [' · ' + pct(n.v, TOTAL), M]
+    ], 'start', 13.5);
+  });
+
+  // 인터랙션
+  const tip = document.getElementById('tip');
+  function focus(ls) { svg.classList.add('focus'); ls.forEach(l => l.el.classList.add('on')); }
+  function clear() { svg.classList.remove('focus'); L.forEach(l => l.el.classList.remove('on')); tip.style.opacity = 0; }
+  function showTip(ev, html) {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = ev.clientX + 14, yy = ev.clientY + 14;
+    if (x + w > window.innerWidth - 8) x = ev.clientX - w - 14;
+    if (yy + h > window.innerHeight - 8) yy = ev.clientY - h - 14;
+    tip.style.left = x + 'px'; tip.style.top = yy + 'px';
+  }
+
+  /* ---------------- 지역 차트 ---------------- */
+  const max = Math.max(...REGIONS.map(r => r[1]));
+  document.getElementById('bars').innerHTML = REGIONS.map(([name, v], i) =>
+    `<div class="name">${name}</div>
+     <div class="track"><div class="bar${i===0?' top':''}" style="width:${(v/max*78).toFixed(2)}%"></div>
+     <div class="bval"><b>${f1(v)}억</b> <span>(${pct(v, TOTAL)})</span></div></div>`
+  ).join('');
+
+  const shades = ['var(--r1)','var(--r2)','var(--r3)','var(--r4)','var(--r5)'];
+  const sum10 = REGIONS.reduce((a, r) => a + t10(r[1]), 0);
+  document.getElementById('stack').innerHTML = REGIONS.map(([name, v], i) =>
+    `<div class="seg${i>=4?' dark':''}" style="width:${(v/(sum10/10)*100).toFixed(3)}%;background:${shades[i]}" title="${name} ${f1(v)}억 원">${name} ${f1(v)}</div>`
+  ).join('');
+  document.getElementById('sumVal').textContent = f1(sum10/10) + '억';
+  const ok = sum10 === t10(TOTAL);
+  document.getElementById('regionCheck').innerHTML =
+    `<span>${REGIONS.map(r => f1(r[1])).join(' + ')} = <b>${f1(sum10/10)}억 원</b></span>` +
+    (ok ? `<span class="badge ok">✓ 고객 결제 총액 ${f1(TOTAL)}억 원과 일치</span>`
+        : `<span class="badge bad">✕ 고객 결제 총액 ${f1(TOTAL)}억 원과 ${f1(Math.abs(sum10 - t10(TOTAL))/10)}억 차이</span>`);
+
+  /* ---------------- 데이터 표 ---------------- */
+  document.querySelector('#flowTable tbody').innerHTML = L.map(l =>
+    `<tr><td>${N[l.s].name}</td><td>${N[l.t].name}</td><td class="num">${f1(l.v)}</td><td class="num">${pct(l.v, N[l.s].v)}</td></tr>`).join('');
+  document.querySelector('#regionTable tbody').innerHTML = REGIONS.map(([n, v]) =>
+    `<tr><td>${n}</td><td class="num">${f1(v)}</td><td class="num">${pct(v, TOTAL)}</td></tr>`).join('') +
+    `<tr><th>합계</th><th class="num">${f1(sum10/10)}</th><th class="num">100.0%</th></tr>`;
+})();
+</script>
+</body>
+</html>

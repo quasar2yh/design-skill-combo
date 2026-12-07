@@ -25,8 +25,17 @@ for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
 }
 
 const used = new Set(runs.map((r) => r.prompt));
+// Order prompts as the presets first name them (standard → prototype → features), then the rest by name.
+const presetOrder = [];
+const walk = (v) => {
+  if (typeof v === "string") return config.presets?.[v] ? walk(config.presets[v]) : null;
+  for (const e of v ?? []) if (typeof e === "string") walk(e); else if (e?.prompt && !presetOrder.includes(e.prompt)) presetOrder.push(e.prompt);
+};
+for (const name of Object.keys(config.presets ?? {})) walk(name);
+const rank = (p) => (presetOrder.includes(p) ? presetOrder.indexOf(p) : presetOrder.length);
 const prompts = listPrompts()
   .filter((p) => used.has(p))
+  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
   .map((id) => {
     const text = loadPrompt(id);
     const notesFile = join(ROOT, "notes", `${id}.md`);

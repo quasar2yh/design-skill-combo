@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달 2026년 11월 정산 — 고객 결제 52.0억 원의 흐름</title>
+<style>
+:root{
+  --bg:#f4efe4; --paper:#fbf8f1; --ink:#221e18; --muted:#675f53; --faint:#9b9282; --rule:#dcd2bf;
+  --pay:#3b352c; --food:#c98326; --rider:#2a7a72; --plat:#b4493a; --profit:#6d1d12;
+  --ok:#2d7439; --bad:#b3261e;
+  --ribbon-op:.40;
+  --sans:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --mono:"D2Coding","JetBrains Mono","Consolas","Menlo",monospace;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#181612; --paper:#201d18; --ink:#f0e9dc; --muted:#b3aa99; --faint:#7d7567; --rule:#3a352c;
+    --pay:#d8cfbf; --food:#e3a24c; --rider:#4fb5a9; --plat:#e2705e; --profit:#ffb3a5;
+    --ok:#74c983; --bad:#ff8b80; --ribbon-op:.48;
+  }
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--sans);line-height:1.55;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.wrap{max-width:1140px;margin:0 auto;padding:40px 28px 64px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* masthead */
+.kicker{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px;font-size:13px;letter-spacing:.04em;color:var(--muted)}
+.kicker .tag{border:1px solid var(--rule);border-radius:3px;padding:1px 7px;font-size:12px}
+h1{margin:0;font-size:clamp(28px,4.4vw,46px);line-height:1.18;letter-spacing:-.025em;font-weight:800;max-width:20ch}
+h1 b{color:var(--plat);font-weight:800}
+.lede{max-width:62ch;margin:16px 0 0;font-size:16.5px;color:var(--muted)}
+.lede b{color:var(--ink)}
+
+.keyfigs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:30px 0 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.keyfigs div{padding:14px 16px 16px;border-left:1px solid var(--rule)}
+.keyfigs div:first-child{border-left:0;padding-left:0}
+.keyfigs dt{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.keyfigs dd{margin:4px 0 0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.keyfigs dd small{font-size:13px;font-weight:600;color:var(--muted);margin-left:6px;letter-spacing:0}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.sw.food{background:var(--food)} .sw.rider{background:var(--rider)} .sw.plat{background:var(--plat)} .sw.profit{background:var(--profit)} .sw.pay{background:var(--pay)}
+
+/* sections */
+section{margin-top:56px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 24px;margin-bottom:14px}
+h2{margin:0;font-size:22px;letter-spacing:-.015em;font-weight:800}
+h2 .no{display:inline-block;min-width:1.6em;color:var(--faint);font-weight:700}
+.sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:6px}
+
+/* sankey */
+.sankey-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 6px 0}
+.sankey-scroll svg{display:block;width:100%;min-width:860px;height:auto}
+.scroll-hint{display:none;font-size:12px;color:var(--faint);padding:8px 16px 0}
+@media (max-width:900px){.scroll-hint{display:block}}
+.status{min-height:1.6em;margin:0;padding:10px 18px 14px;font-size:14px;color:var(--muted);border-top:1px dashed var(--rule)}
+.status b{color:var(--ink)}
+
+svg text{font-family:var(--sans);fill:var(--ink)}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.ribbon{opacity:var(--ribbon-op);transition:opacity .18s}
+.ribbon.food{fill:var(--food)} .ribbon.rider{fill:var(--rider)} .ribbon.plat{fill:var(--plat)} .ribbon.profit{fill:var(--profit)}
+.node rect{transition:opacity .18s}
+.node.pay rect{fill:var(--pay)} .node.food rect{fill:var(--food)} .node.rider rect{fill:var(--rider)} .node.plat rect{fill:var(--plat)} .node.profit rect{fill:var(--profit)}
+.node{cursor:pointer;outline:none}
+.node .hit{fill:transparent}
+.node:focus-visible .ring{stroke:var(--ink);stroke-width:2;fill:none}
+.ring{fill:none}
+.lbl,.vlbl{transition:opacity .18s}
+.vlbl{font-weight:700;font-size:12px}
+.vlbl.big{font-size:16px}
+.nm{font-size:13px}
+.nm-s{font-size:12px;fill:var(--muted)}
+.val{font-weight:800}
+.pct{fill:var(--muted);font-size:12px}
+.stage{font-size:11.5px;letter-spacing:.08em;fill:var(--faint)}
+.stage-rule{stroke:var(--rule);stroke-dasharray:2 4}
+svg.focusing .ribbon:not(.on){opacity:.07}
+svg.focusing .ribbon.on{opacity:.72}
+svg.focusing .node:not(.on) rect{opacity:.25}
+svg.focusing .lbl:not(.on),svg.focusing .vlbl:not(.on){opacity:.22}
+
+/* receipt / checks */
+.checks{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:18px 20px 16px;font-family:var(--mono);font-size:13.5px;position:relative}
+.checks::before,.checks::after{content:"";position:absolute;left:0;right:0;height:8px;background:
+  radial-gradient(circle at 6px -2px,var(--bg) 5px,transparent 5.5px) repeat-x;background-size:12px 8px}
+.checks::before{top:-1px}
+.checks::after{bottom:-1px;transform:scaleY(-1)}
+.checks h3{font-family:var(--sans);font-size:14px;margin:4px 0 10px;letter-spacing:.02em}
+.check{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px dotted var(--rule);align-items:baseline}
+.check:first-of-type{border-top:0}
+.check .eq{min-width:0;overflow-wrap:anywhere}
+.check .eq .n{font-family:var(--sans);color:var(--muted)}
+.check .eq strong{font-weight:700}
+.mark{white-space:nowrap;font-family:var(--sans);font-size:13px;font-weight:700}
+.mark.ok{color:var(--ok)} .mark.bad{color:var(--bad)}
+
+/* regions */
+.regions{padding:22px 24px 24px}
+.bars{list-style:none;margin:0;padding:0}
+.bar-row{display:grid;grid-template-columns:24px 56px minmax(0,1fr) 128px;align-items:center;gap:12px;padding:5px 0;border-radius:4px}
+.bar-row .rk{color:var(--faint);font-size:13px;text-align:right}
+.bar-row .rn{font-weight:700;font-size:15px}
+.track{position:relative;height:28px;background:
+  linear-gradient(to right,var(--rule) 1px,transparent 1px) 0 0/33.3333% 100% repeat-x}
+.track::after{content:"";position:absolute;right:0;top:0;bottom:0;width:1px;background:var(--rule)}
+.fill{position:absolute;left:0;top:3px;bottom:3px;background:var(--pay);border-radius:0 3px 3px 0;transition:opacity .15s}
+.bar-row .rv{font-size:15px;white-space:nowrap}
+.bar-row .rv b{font-weight:800;font-size:17px}
+.bar-row .rv span{color:var(--muted);font-size:13px;margin-left:6px}
+.axis{display:grid;grid-template-columns:24px 56px minmax(0,1fr) 128px;gap:12px;font-size:12px;color:var(--faint);margin-top:2px}
+.axis .ticks{position:relative;height:16px}
+.axis .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis .ticks span:first-child{transform:none}
+.axis .ticks span:last-child{transform:translateX(-100%)}
+.bars.hovering .bar-row:not(.on) .fill{opacity:.3}
+
+.recon{margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
+.recon h3{margin:0 0 4px;font-size:16px}
+.recon p.sub{margin:0 0 14px}
+.stack-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:0 0 5px}
+.stack-label b{color:var(--ink)}
+.stack{display:flex;height:44px;gap:2px}
+.seg{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 8px;color:var(--paper);font-size:12.5px;line-height:1.2;overflow:hidden;min-width:0;transition:opacity .15s}
+.seg b{font-size:13.5px}
+.seg:first-child{border-radius:3px 0 0 3px} .seg:last-child{border-radius:0 3px 3px 0}
+.stack.hovering .seg:not(.on){opacity:.3}
+.total-bar{height:22px;border-radius:3px;margin-top:10px;background:repeating-linear-gradient(135deg,var(--plat) 0 6px,color-mix(in srgb,var(--plat) 70%,var(--paper)) 6px 12px)}
+.equation{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;margin-top:16px;padding:12px 16px;border:1px dashed var(--rule);border-radius:4px;font-family:var(--mono);font-size:14.5px}
+.equation .mark{font-size:14px}
+
+/* data table */
+details{margin-top:48px;border-top:1px solid var(--rule);padding-top:16px}
+summary{cursor:pointer;font-weight:700;font-size:15px}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+caption{text-align:left;font-weight:700;padding-bottom:6px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left}
+td.num,th.num{text-align:right}
+thead th{color:var(--muted);font-weight:600;font-size:13px}
+footer{margin-top:32px;font-size:12.5px;color:var(--faint)}
+
+@media (max-width:720px){
+  .wrap{padding:28px 16px 48px}
+  .keyfigs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .keyfigs div:nth-child(3){border-left:0;padding-left:0}
+  .keyfigs div:nth-child(n+3){border-top:1px solid var(--rule)}
+  .keyfigs dd{font-size:22px}
+  .regions{padding:16px 14px 18px}
+  .bar-row,.axis{grid-template-columns:16px 40px minmax(0,1fr) 92px;gap:8px}
+  .bar-row .rv span{display:block;margin-left:0;font-size:12px}
+  .seg{padding:0 4px;font-size:11px}
+  .seg b{font-size:12px}
+  .equation{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="kicker"><span>한끼배달 · 2026년 11월 정산</span><span class="tag">가상 데이터</span><span>단위: 억 원</span></p>
+    <h1>고객이 낸 <b>52.0억 원</b>은 어디로 나뉘어 갔나</h1>
+    <p class="lede">음식값 42.0억과 배달팁 10.0억으로 들어온 돈 대부분은 가게(35.7억)와 라이더(8.5억)에게 돌아가고, 플랫폼에는 7.8억이 남습니다. 여기서 결제 대행 수수료·쿠폰·서버 비용을 빼면 영업이익은 <b>1.5억</b>, 고객 결제액의 2.9%입니다.</p>
+    <dl class="keyfigs" id="keyfigs"></dl>
+  </header>
+
+  <section aria-labelledby="h-flow">
+    <div class="sec-head">
+      <div>
+        <h2 id="h-flow"><span class="no">①</span>고객 결제 총액에서 최종 도착지까지</h2>
+        <p class="sub">띠의 굵기는 금액에 비례합니다 (1억 원 = 8px). 띠 위 숫자는 그 흐름의 금액(억 원)입니다.</p>
+      </div>
+      <ul class="legend" aria-label="색 범례">
+        <li><span class="sw food"></span>가게로</li>
+        <li><span class="sw rider"></span>라이더로</li>
+        <li><span class="sw plat"></span>플랫폼으로</li>
+        <li><span class="sw profit"></span>영업이익</li>
+      </ul>
+    </div>
+    <figure class="panel" style="margin:0">
+      <p class="scroll-hint">← 좌우로 밀어서 전체 흐름을 보세요 →</p>
+      <div class="sankey-scroll">
+        <svg id="sankey" role="group" aria-labelledby="h-flow" aria-describedby="flow-status"></svg>
+      </div>
+      <p class="status" id="flow-status" aria-live="polite">항목에 마우스를 올리거나 <kbd>Tab</kbd>으로 이동하면 그 돈이 지나온 길과 가는 길만 강조됩니다.</p>
+    </figure>
+
+    <div class="checks panel" id="flow-checks">
+      <h3>정산 검산 — 들어온 돈 = 나간 돈</h3>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-region">
+    <div class="sec-head">
+      <div>
+        <h2 id="h-region"><span class="no">②</span>지역별 고객 결제 총액</h2>
+        <p class="sub">5개 지역, 결제액이 큰 순서. 막대 길이는 0부터 시작하는 같은 축(억 원)입니다.</p>
+      </div>
+    </div>
+    <div class="panel regions">
+      <ol class="bars" id="bars" aria-label="지역별 결제 총액 막대"></ol>
+      <div class="axis" aria-hidden="true"><span></span><span></span><div class="ticks" id="ticks"></div><span></span></div>
+
+      <div class="recon">
+        <h3>지역 합계가 전체 52.0억과 맞는가</h3>
+        <p class="sub">위 다섯 지역을 한 줄로 이어 붙인 막대(위)와 정산상 고객 결제 총액 막대(아래)는 같은 축입니다.</p>
+        <p class="stack-label"><span>지역별 결제액을 이어 붙인 합계</span><b id="stack-sum"></b></p>
+        <div class="stack" id="stack" role="img"></div>
+        <p class="stack-label" style="margin-top:10px;margin-bottom:0"><span>정산상 고객 결제 총액 (① 차트의 시작점)</span><b id="total-val"></b></p>
+        <div class="total-bar" aria-hidden="true"></div>
+        <div class="equation" id="equation"></div>
+      </div>
+    </div>
+  </section>
+
+  <details>
+    <summary>원본 데이터 표로 보기</summary>
+    <div class="tables">
+      <table id="t-flow"><caption>돈의 흐름 (억 원)</caption><thead><tr><th>출발</th><th>도착</th><th class="num">금액</th></tr></thead><tbody></tbody></table>
+      <table id="t-region"><caption>지역별 고객 결제 총액 (억 원)</caption><thead><tr><th>지역</th><th class="num">결제 총액</th><th class="num">비중</th></tr></thead><tbody></tbody></table>
+    </div>
+  </details>
+
+  <footer>가상의 음식 배달 플랫폼 “한끼배달”의 2026년 11월 정산 예시 데이터입니다. 모든 금액은 억 원, 소수 첫째 자리 기준이며 비중(%)은 고객 결제 총액 52.0억 대비 값을 반올림했습니다.</footer>
+</main>
+
+<script>
+(() => {
+  // 모든 금액은 0.1억 단위 정수로 다뤄 부동소수 오차를 없앤다 (420 = 42.0억)
+  const N = {
+    pay:   {name:'고객 결제 총액', v:520, cls:'pay'},
+    food:  {name:'음식값', v:420, cls:'food'},
+    tip:   {name:'배달팁', v:100, cls:'rider'},
+    comm:  {name:'중개 수수료', v:63, cls:'plat'},
+    ops:   {name:'배달 운영비', v:15, cls:'plat'},
+    plat:  {name:'플랫폼 몫', v:78, cls:'plat'},
+    store: {name:'가게 정산', v:357, cls:'food', final:true},
+    pg:    {name:'결제 대행 수수료', v:16, cls:'plat', final:true},
+    promo: {name:'쿠폰·프로모션 비용', v:29, cls:'plat', final:true},
+    server:{name:'서버·운영', v:18, cls:'plat', final:true},
+    profit:{name:'영업이익', v:15, cls:'profit', final:true},
+    rider: {name:'라이더 지급', v:85, cls:'rider', final:true},
+  };
+  const L = [
+    ['pay','food',420], ['pay','tip',100],
+    ['food','store',357], ['food','comm',63],
+    ['tip','rider',85], ['tip','ops',15],
+    ['comm','plat',63], ['ops','plat',15],
+    ['plat','pg',16], ['plat','promo',29], ['plat','server',18], ['plat','profit',15],
+  ].map(([s,t,v]) => ({s,t,v}));
+  const REGIONS = [['마포',142],['강남',128],['송파',96],['성동',81],['관악',73]];
+  const TOTAL = N.pay.v;
+
+  const f = t => (t/10).toFixed(1);
+  const pct = t => (Math.round(t*1000/TOTAL)/10).toFixed(1);
+  const sum = a => a.reduce((x,y)=>x+y,0);
+
+  /* ---------- key figures ---------- */
+  const kf = [
+    ['food','가게로', N.store.v], ['rider','라이더로', N.rider.v],
+    ['plat','플랫폼으로', N.plat.v], ['profit','그중 영업이익', N.profit.v],
+  ];
+  document.getElementById('keyfigs').innerHTML = kf.map(([c,l,v]) =>
+    `<div><dt><span class="sw ${c}"></span>${l}</dt><dd>${f(v)}억<small>${pct(v)}%</small></dd></div>`).join('');
+
+  /* ---------- sankey layout ---------- */
+  const K = 0.8;          // px per 0.1억 → 1억 = 8px
+  const NW = 14, TOP = 54;
+  const X = {0:170, 1:350, 2:540, 3:680, 4:820};
+  const col = {pay:0, food:1, tip:1, comm:2, ops:2, plat:3, store:4, pg:4, promo:4, server:4, profit:4, rider:4};
+  const h = id => N[id].v*K;
+  // 최종 열: 가게 / 플랫폼 4항목 / 라이더
+  const y = {};
+  y.store = 0;
+  y.pg = y.store + h('store') + 30;
+  y.promo = y.pg + h('pg') + 16;
+  y.server = y.promo + h('promo') + 16;
+  y.profit = y.server + h('server') + 16;
+  y.rider = y.profit + h('profit') + 70;
+  const platMid = (y.pg + y.profit + h('profit'))/2;
+  y.plat = platMid - h('plat')/2;
+  y.comm = platMid - (h('comm') + 22 + h('ops'))/2;
+  y.ops = y.comm + h('comm') + 22;
+  y.food = 0;
+  y.tip = y.food + h('food') + 60;
+  y.pay = (y.food + y.tip + h('tip'))/2 - h('pay')/2;
+  for (const id in y) { N[id].x = X[col[id]]; N[id].y = y[id] + TOP; N[id].h = h(id); }
+
+  // 리본 오프셋: 출발 쪽은 도착 노드 y순, 도착 쪽은 출발 노드 y순
+  for (const id in N) {
+    let o = N[id].y;
+    L.filter(l => l.s===id).sort((a,b)=>N[a.t].y-N[b.t].y).forEach(l => { l.sy = o; o += l.v*K; });
+    o = N[id].y;
+    L.filter(l => l.t===id).sort((a,b)=>N[a.s].y-N[b.s].y).forEach(l => { l.ty = o; o += l.v*K; });
+  }
+
+  const W = 1090, H = N.rider.y + N.rider.h + 62;
+  const svg = document.getElementById('sankey');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs={}, parent=svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const text = (x, yy, str, cls, parent=svg, anchor='start') => { const t = el('text', {x, y:yy, class:cls, 'text-anchor':anchor}, parent); t.textContent = str; return t; };
+
+  // 단계 안내
+  const stages = [[0,'결제'],[1,'결제 구성'],[2,'1차 분배'],[3,'플랫폼 수입'],[4,'최종 도착']];
+  const gStage = el('g', {'aria-hidden':'true'});
+  stages.forEach(([c,s]) => {
+    text(X[c]+NW/2, H-14, s, 'stage', gStage, 'middle');
+  });
+
+  // 리본
+  const gR = el('g', {'aria-hidden':'true'});
+  L.forEach((l,i) => {
+    const x0 = N[l.s].x + NW, x1 = N[l.t].x, xm = (x0+x1)/2, w = l.v*K;
+    const d = `M${x0},${l.sy} C${xm},${l.sy} ${xm},${l.ty} ${x1},${l.ty} L${x1},${l.ty+w} C${xm},${l.ty+w} ${xm},${l.sy+w} ${x0},${l.sy+w} Z`;
+    l.el = el('path', {d, class:`ribbon ${N[l.t].cls}`}, gR);
+    l.el.dataset.i = i;
+  });
+
+  // 리본 위 금액
+  const gV = el('g', {'aria-hidden':'true'});
+  L.forEach(l => {
+    const x0 = N[l.s].x + NW, x1 = N[l.t].x, w = l.v*K;
+    const cy = (l.sy + l.ty)/2 + w/2;
+    const big = l.v >= 300;
+    l.vl = text((x0+x1)/2, cy, f(l.v), `vlbl halo${big?' big':''}`, gV, 'middle');
+    l.vl.setAttribute('dominant-baseline','central');
+  });
+
+  // 노드 + 라벨
+  const gN = el('g');
+  const nodeLabels = {};
+  for (const id in N) {
+    const n = N[id];
+    const g = el('g', {class:`node ${n.cls}`, tabindex:'0', role:'button',
+      'aria-label': `${n.name} ${f(n.v)}억 원, 고객 결제 총액의 ${pct(n.v)}%`}, gN);
+    g.dataset.id = id;
+    el('rect', {class:'hit', x:n.x-6, y:n.y-4, width:NW+12, height:n.h+8}, g);
+    el('rect', {x:n.x, y:n.y, width:NW, height:n.h, rx:1.5}, g);
+    el('rect', {class:'ring', x:n.x-3, y:n.y-3, width:NW+6, height:n.h+6, rx:3}, g);
+    n.g = g;
+
+    const lg = el('g', {class:'lbl', 'aria-hidden':'true'});
+    nodeLabels[id] = lg;
+    const cx = n.x + NW/2, cy = n.y + n.h/2;
+    if (id === 'pay') {
+      text(n.x-14, cy-14, n.name, 'nm', lg, 'end');
+      text(n.x-14, cy+16, `${f(n.v)}억`, 'val', lg, 'end').setAttribute('font-size','28');
+      text(n.x-14, cy+36, '100%', 'pct', lg, 'end');
+    } else if (id === 'food') {
+      const t = text(n.x, n.y-12, '', 'nm halo', lg);
+      t.innerHTML = `${n.name} <tspan class="val">${f(n.v)}억</tspan>`;
+    } else if (id === 'tip') {
+      const t = text(cx, n.y+n.h+20, '', 'nm halo', lg, 'middle');
+      t.innerHTML = `${n.name} <tspan class="val">${f(n.v)}억</tspan>`;
+    } else if (id === 'comm' || id === 'plat') {
+      const t = text(cx, n.y-9, '', 'nm halo', lg, 'middle');
+      t.innerHTML = `${n.name} <tspan class="val">${f(n.v)}억</tspan>`;
+    } else if (id === 'ops') {
+      const t = text(cx, n.y+n.h+16, '', 'nm halo', lg, 'middle');
+      t.innerHTML = `${n.name} <tspan class="val">${f(n.v)}억</tspan>`;
+    } else if (id === 'store' || id === 'rider') {
+      const lx = n.x + NW + 12;
+      text(lx, cy-8, n.name, 'nm', lg).setAttribute('font-size','15');
+      const t = text(lx, cy+16, '', 'val', lg);
+      t.setAttribute('font-size','22');
+      t.innerHTML = `${f(n.v)}억 <tspan class="pct" font-weight="500" font-size="13">결제액의 ${pct(n.v)}%</tspan>`;
+    } else {
+      const lx = n.x + NW + 12;
+      const t = text(lx, cy, '', 'nm', lg);
+      t.setAttribute('dominant-baseline','central');
+      t.innerHTML = `${n.name} <tspan class="val" ${id==='profit'?'font-size="15"':''}>${f(n.v)}억</tspan> <tspan class="pct">${pct(n.v)}%</tspan>`;
+    }
+  }
+  // 플랫폼 지출 묶음 표시 (최종 열 오른쪽 괄호)
+  {
+    const top = N.pg.y, bot = N.profit.y + N.profit.h, bx = W - 14;
+    const gb = el('g', {class:'lbl', 'aria-hidden':'true'});
+    el('path', {d:`M${bx-6},${top} H${bx} V${bot} H${bx-6}`, fill:'none', stroke:'var(--plat)', 'stroke-width':1.2}, gb);
+    nodeLabels._bracket = gb;
+  }
+  svg.appendChild(gN); // 노드를 맨 위로
+
+  /* ---------- 경로 강조 ---------- */
+  const status = document.getElementById('flow-status');
+  const defaultStatus = status.innerHTML;
+  function pathSet(id) {
+    const set = new Set();
+    const up = t => L.forEach((l,i) => { if (l.t===t && !set.has(i)) { set.add(i); up(l.s); } });
+    const down = s => L.forEach((l,i) => { if (l.s===s && !set.has(i)) { set.add(i); down(l.t); } });
+    up(id); down(id);
+    return set;
+  }
+  function focusNode(id) {
+    const set = pathSet(id);
+    const nodes = new Set([id]);
+    set.forEach(i => { nodes.add(L[i].s); nodes.add(L[i].t); });
+    svg.classList.add('focusing');
+    L.forEach((l,i) => { const on = set.has(i); l.el.classList.toggle('on', on); l.vl.classList.toggle('on', on); });
+    for (const k in N) { N[k].g.classList.toggle('on', nodes.has(k)); nodeLabels[k].classList.toggle('on', nodes.has(k)); }
+    nodeLabels._bracket.classList.toggle('on', ['plat','pg','promo','server','profit'].some(k => nodes.has(k)) && id !== 'store' && id !== 'rider');
+    const n = N[id];
+    const ins = L.filter(l => l.t===id).map(l => `${N[l.s].name} ${f(l.v)}`);
+    const outs = L.filter(l => l.s===id).map(l => `${N[l.t].name} ${f(l.v)}`);
+    let msg = `<b>${n.name} ${f(n.v)}억</b> · 고객 결제 총액의 ${pct(n.v)}%`;
+    if (ins.length) msg += ` — 들어온 곳: ${ins.join(' + ')}`;
+    if (outs.length) msg += ` — 나간 곳: ${outs.join(' + ')}`;
+    status.innerHTML = msg;
+  }
+  function clearFocus() {
+    svg.classList.remove('focusing');
+    status.innerHTML = defaultStatus;
+  }
+  for (const id in N) {
+    const g = N[id].g;
+    g.addEventListener('mouseenter', () => focusNode(id));
+    g.addEventListener('mouseleave', clearFocus);
+    g.addEventListener('focus', () => focusNode(id));
+    g.addEventListener('blur', clearFocus);
+  }
+  L.forEach((l,i) => {
+    l.el.style.cursor = 'pointer';
+    l.el.addEventListener('mouseenter', () => {
+      const set = new Set([i]);
+      const up = t => L.forEach((m,j) => { if (m.t===t) { set.add(j); up(m.s); } });
+      const down = s => L.forEach((m,j) => { if (m.s===s) { set.add(j); down(m.t); } });
+      up(l.s); down(l.t);
+      const nodes = new Set(); set.forEach(j => { nodes.add(L[j].s); nodes.add(L[j].t); });
+      svg.classList.add('focusing');
+      L.forEach((m,j) => { m.el.classList.toggle('on', set.has(j)); m.vl.classList.toggle('on', set.has(j)); });
+      for (const k in N) { N[k].g.classList.toggle('on', nodes.has(k)); nodeLabels[k].classList.toggle('on', nodes.has(k)); }
+      nodeLabels._bracket.classList.toggle('on', nodes.has('plat'));
+      status.innerHTML = `<b>${N[l.s].name} → ${N[l.t].name} ${f(l.v)}억</b> · 고객 결제 총액의 ${pct(l.v)}%`;
+    });
+    l.el.addEventListener('mouseleave', clearFocus);
+  });
+
+  /* ---------- 검산 ---------- */
+  const checks = document.getElementById('flow-checks');
+  const addCheck = (html, ok) => {
+    const d = document.createElement('div'); d.className = 'check';
+    d.innerHTML = `<span class="eq">${html}</span><span class="mark ${ok?'ok':'bad'}">${ok?'✓ 일치':'✕ 불일치'}</span>`;
+    checks.appendChild(d);
+  };
+  const term = (id, v) => `<span class="n">${N[id].name}</span> ${f(v)}`;
+  for (const id in N) {
+    const ins = L.filter(l => l.t===id), outs = L.filter(l => l.s===id);
+    if (!outs.length) continue;
+    let html = `<strong>${term(id, N[id].v)}</strong>`;
+    let ok = sum(outs.map(l=>l.v)) === N[id].v;
+    if (ins.length > 1) { html += ' = ' + ins.map(l => term(l.s, l.v)).join(' + '); ok = ok && sum(ins.map(l=>l.v)) === N[id].v; }
+    else if (ins.length === 1) ok = ok && ins[0].v === N[id].v;
+    html += ' = ' + outs.map(l => term(l.t, l.v)).join(' + ');
+    addCheck(html, ok);
+  }
+  const finals = Object.keys(N).filter(k => N[k].final);
+  const finalSum = sum(finals.map(k => N[k].v));
+  addCheck(`<strong><span class="n">최종 도착 합계</span> ${f(finalSum)}</strong> = ${finals.map(k => f(N[k].v)).join(' + ')} = <span class="n">고객 결제 총액</span> ${f(TOTAL)}`, finalSum === TOTAL);
+
+  /* ---------- 지역 막대 ---------- */
+  const AXIS_MAX = 150; // 15억
+  const sorted = [...REGIONS].sort((a,b) => b[1]-a[1]);
+  const bars = document.getElementById('bars');
+  bars.innerHTML = sorted.map(([r,v],i) => `
+    <li class="bar-row" data-r="${r}" tabindex="0" aria-label="${r} ${f(v)}억 원, 전체의 ${pct(v)}%">
+      <span class="rk">${i+1}</span><span class="rn">${r}</span>
+      <div class="track"><div class="fill" style="width:${v/AXIS_MAX*100}%"></div></div>
+      <span class="rv"><b>${f(v)}</b>억<span>${pct(v)}%</span></span>
+    </li>`).join('');
+  document.getElementById('ticks').innerHTML = [0,50,100,150].map(t => `<span style="left:${t/AXIS_MAX*100}%">${t/10}억</span>`).join('');
+
+  const stack = document.getElementById('stack');
+  const shades = [92, 76, 62, 50, 40];
+  stack.innerHTML = sorted.map(([r,v],i) =>
+    `<div class="seg" data-r="${r}" style="flex:${v} 1 0;background:color-mix(in srgb,var(--pay) ${shades[i]}%,var(--paper))"><span>${r}</span><b>${f(v)}</b></div>`).join('');
+  const regionSum = sum(REGIONS.map(r => r[1]));
+  stack.setAttribute('aria-label', `지역 합계 ${f(regionSum)}억 원: ` + sorted.map(([r,v]) => `${r} ${f(v)}`).join(', '));
+  document.getElementById('stack-sum').textContent = `${f(regionSum)}억`;
+  document.getElementById('total-val').textContent = `${f(TOTAL)}억`;
+  const diff = regionSum - TOTAL;
+  const match = diff === 0;
+  document.getElementById('equation').innerHTML =
+    `<span>${sorted.map(([,v]) => f(v)).join(' + ')} = <strong>${f(regionSum)}</strong> &nbsp;vs&nbsp; 고객 결제 총액 <strong>${f(TOTAL)}</strong></span>` +
+    `<span class="mark ${match?'ok':'bad'}">${match ? '✓ 일치 (차이 0.0억)' : `✕ 차이 ${f(diff)}억`}</span>`;
+
+  // 막대 ↔ 누적 막대 연동 강조
+  const linkHover = r => {
+    bars.classList.toggle('hovering', !!r); stack.classList.toggle('hovering', !!r);
+    bars.querySelectorAll('.bar-row').forEach(e => e.classList.toggle('on', e.dataset.r === r));
+    stack.querySelectorAll('.seg').forEach(e => e.classList.toggle('on', e.dataset.r === r));
+  };
+  [...bars.children, ...stack.children].forEach(e => {
+    e.addEventListener('mouseenter', () => linkHover(e.dataset.r));
+    e.addEventListener('mouseleave', () => linkHover(null));
+    e.addEventListener('focus', () => linkHover(e.dataset.r));
+    e.addEventListener('blur', () => linkHover(null));
+  });
+
+  /* ---------- 데이터 표 ---------- */
+  document.querySelector('#t-flow tbody').innerHTML = L.map(l =>
+    `<tr><td>${N[l.s].name}</td><td>${N[l.t].name}</td><td class="num">${f(l.v)}</td></tr>`).join('');
+  document.querySelector('#t-region tbody').innerHTML = REGIONS.map(([r,v]) =>
+    `<tr><td>${r}</td><td class="num">${f(v)}</td><td class="num">${pct(v)}%</td></tr>`).join('') +
+    `<tr><th>합계</th><th class="num">${f(regionSum)}</th><th class="num">${pct(regionSum)}%</th></tr>`;
+})();
+</script>
+</body>
+</html>

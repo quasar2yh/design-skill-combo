@@ -56,6 +56,13 @@ for (const { m, dir, file } of metas) {
       const thumb = `shots/${i}.jpg`;
       const full = `shots/${i}.full.jpg`;
       await page.screenshot({ path: join(dir, thumb), type: "jpeg", quality: 78 });
+      // Sections that fade in on scroll stay invisible in a full-page capture unless the page has been scrolled.
+      await page.evaluate(async () => {
+        const h = Math.min(document.documentElement.scrollHeight, 20000);
+        for (let y = 0; y < h; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
+        scrollTo(0, 0);
+      });
+      await page.waitForTimeout(800);
       const height = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0));
       await page.screenshot({
         path: join(dir, full), type: "jpeg", quality: 72, fullPage: height <= FULL_MAX_HEIGHT,

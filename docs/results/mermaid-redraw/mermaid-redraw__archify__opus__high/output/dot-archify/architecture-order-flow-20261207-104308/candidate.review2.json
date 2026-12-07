@@ -1,0 +1,569 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "한끼배달 주문 처리 흐름",
+    "locale": "ko",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-order-flow-20261207-104308/order-flow.html",
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "정상 흐름 단계"
+        },
+        "cloud": {
+          "label": "분기 판단"
+        },
+        "messagebus": {
+          "label": "이벤트 발행"
+        },
+        "security": {
+          "label": "실패·취소 흐름 단계"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "A",
+      "type": "backend",
+      "label": "앱에서 주문하기",
+      "icon": "start",
+      "pos": [
+        40,
+        190
+      ],
+      "size": [
+        160,
+        60
+      ]
+    },
+    {
+      "id": "B",
+      "type": "cloud",
+      "label": "쿠폰 있음?",
+      "icon": "decision",
+      "pos": [
+        266,
+        190
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "C",
+      "type": "backend",
+      "label": "쿠폰 적용",
+      "pos": [
+        266,
+        60
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "D",
+      "type": "backend",
+      "label": "결제 요청",
+      "pos": [
+        476,
+        190
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "E",
+      "type": "cloud",
+      "label": "PG 승인?",
+      "icon": "decision",
+      "pos": [
+        476,
+        360
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "F",
+      "type": "messagebus",
+      "label": "order.created 발행",
+      "pos": [
+        688,
+        360
+      ],
+      "size": [
+        184,
+        60
+      ]
+    },
+    {
+      "id": "G",
+      "type": "security",
+      "label": "결제 실패 안내",
+      "icon": "failure",
+      "pos": [
+        254,
+        360
+      ],
+      "size": [
+        152,
+        60
+      ]
+    },
+    {
+      "id": "H",
+      "type": "security",
+      "label": "주문 취소",
+      "icon": "stop",
+      "pos": [
+        476,
+        500
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "I",
+      "type": "backend",
+      "label": "사장님 태블릿 알림",
+      "pos": [
+        688,
+        60
+      ],
+      "size": [
+        184,
+        60
+      ]
+    },
+    {
+      "id": "J",
+      "type": "cloud",
+      "label": "5분 안에 수락?",
+      "icon": "decision",
+      "pos": [
+        924,
+        60
+      ],
+      "size": [
+        152,
+        60
+      ]
+    },
+    {
+      "id": "K",
+      "type": "backend",
+      "label": "조리 시작",
+      "pos": [
+        1156,
+        60
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "L",
+      "type": "security",
+      "label": "자동 취소 + 환불",
+      "icon": "stop",
+      "pos": [
+        1136,
+        190
+      ],
+      "size": [
+        168,
+        60
+      ]
+    },
+    {
+      "id": "M",
+      "type": "backend",
+      "label": "조리 완료",
+      "pos": [
+        1356,
+        60
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "N",
+      "type": "backend",
+      "label": "배차 요청",
+      "pos": [
+        716,
+        770
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "O",
+      "type": "cloud",
+      "label": "라이더 수락?",
+      "icon": "decision",
+      "pos": [
+        928,
+        770
+      ],
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "P",
+      "type": "messagebus",
+      "label": "rider.assigned 발행",
+      "pos": [
+        1124,
+        770
+      ],
+      "size": [
+        192,
+        60
+      ]
+    },
+    {
+      "id": "Q",
+      "type": "security",
+      "label": "다음 후보에게 제안",
+      "icon": "waiting",
+      "pos": [
+        904,
+        920
+      ],
+      "size": [
+        192,
+        60
+      ]
+    },
+    {
+      "id": "R",
+      "type": "security",
+      "label": "배차 실패",
+      "icon": "failure",
+      "pos": [
+        1156,
+        640
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "S",
+      "type": "backend",
+      "label": "가게 도착",
+      "pos": [
+        1356,
+        770
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "T",
+      "type": "backend",
+      "label": "픽업",
+      "pos": [
+        1546,
+        770
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "U",
+      "type": "backend",
+      "label": "배달 완료",
+      "icon": "success",
+      "pos": [
+        1546,
+        640
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "V",
+      "type": "messagebus",
+      "label": "delivery.completed 발행",
+      "pos": [
+        1502,
+        360
+      ],
+      "size": [
+        216,
+        60
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "고객",
+      "wraps": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "결제",
+      "wraps": [
+        "E",
+        "F",
+        "G",
+        "H"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "가게",
+      "wraps": [
+        "I",
+        "J",
+        "K",
+        "L",
+        "M"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "배달",
+      "wraps": [
+        "N",
+        "O",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "U"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "A-B",
+      "from": "A",
+      "to": "B",
+      "variant": "emphasis"
+    },
+    {
+      "id": "B-C",
+      "from": "B",
+      "to": "C",
+      "variant": "emphasis",
+      "label": "예"
+    },
+    {
+      "id": "B-D",
+      "from": "B",
+      "to": "D",
+      "variant": "emphasis",
+      "label": "아니오"
+    },
+    {
+      "id": "C-D",
+      "from": "C",
+      "to": "D",
+      "variant": "emphasis"
+    },
+    {
+      "id": "D-E",
+      "from": "D",
+      "to": "E",
+      "variant": "emphasis"
+    },
+    {
+      "id": "E-F",
+      "from": "E",
+      "to": "F",
+      "variant": "emphasis",
+      "label": "승인"
+    },
+    {
+      "id": "E-G",
+      "from": "E",
+      "to": "G",
+      "variant": "security",
+      "label": "거절"
+    },
+    {
+      "id": "G-D",
+      "from": "G",
+      "to": "D",
+      "variant": "security"
+    },
+    {
+      "id": "E-H",
+      "from": "E",
+      "to": "H",
+      "variant": "security",
+      "label": "3회 거절"
+    },
+    {
+      "id": "F-I",
+      "from": "F",
+      "to": "I",
+      "variant": "emphasis"
+    },
+    {
+      "id": "I-J",
+      "from": "I",
+      "to": "J",
+      "variant": "emphasis"
+    },
+    {
+      "id": "J-K",
+      "from": "J",
+      "to": "K",
+      "variant": "emphasis",
+      "label": "수락"
+    },
+    {
+      "id": "J-L",
+      "from": "J",
+      "to": "L",
+      "variant": "security",
+      "label": "거절/무응답"
+    },
+    {
+      "id": "K-M",
+      "from": "K",
+      "to": "M",
+      "variant": "emphasis"
+    },
+    {
+      "id": "F-N",
+      "from": "F",
+      "to": "N",
+      "variant": "emphasis"
+    },
+    {
+      "id": "N-O",
+      "from": "N",
+      "to": "O",
+      "variant": "emphasis"
+    },
+    {
+      "id": "O-P",
+      "from": "O",
+      "to": "P",
+      "variant": "emphasis",
+      "label": "수락"
+    },
+    {
+      "id": "O-Q",
+      "from": "O",
+      "to": "Q",
+      "variant": "security",
+      "label": "30초 무응답"
+    },
+    {
+      "id": "Q-O",
+      "from": "Q",
+      "to": "O",
+      "variant": "security"
+    },
+    {
+      "id": "O-R",
+      "from": "O",
+      "to": "R",
+      "variant": "security",
+      "label": "10분 초과"
+    },
+    {
+      "id": "R-L",
+      "from": "R",
+      "to": "L",
+      "variant": "security"
+    },
+    {
+      "id": "P-S",
+      "from": "P",
+      "to": "S",
+      "variant": "emphasis"
+    },
+    {
+      "id": "M-S",
+      "from": "M",
+      "to": "S",
+      "variant": "emphasis"
+    },
+    {
+      "id": "S-T",
+      "from": "S",
+      "to": "T",
+      "variant": "emphasis"
+    },
+    {
+      "id": "T-U",
+      "from": "T",
+      "to": "U",
+      "variant": "emphasis"
+    },
+    {
+      "id": "U-V",
+      "from": "U",
+      "to": "V",
+      "variant": "emphasis"
+    },
+    {
+      "id": "L-V",
+      "from": "L",
+      "to": "V",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "정상 흐름",
+      "items": [
+        "실선 강조 화살표: 주문 → 결제 승인 → 조리·배차 → 배달 완료"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "실패·취소 흐름",
+      "items": [
+        "붉은 화살표: 결제 거절, 가게 거절/무응답, 라이더 무응답·배차 실패"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "이벤트 발행",
+      "items": [
+        "order.created · rider.assigned · delivery.completed"
+      ]
+    }
+  ]
+}

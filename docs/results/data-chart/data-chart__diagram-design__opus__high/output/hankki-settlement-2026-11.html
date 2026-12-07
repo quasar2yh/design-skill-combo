@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>한끼배달 · 2026년 11월 정산 — 고객이 낸 돈은 어디로 가나</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f5f5f5;
+      --color-ink:    #2d3142;
+      --color-muted:  #4f5d75;
+      --color-soft:   #5a6580;
+      --color-rule:   rgba(45,49,66,0.12);
+      --color-accent: #bf4520;
+      --font-sans:  'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:  'Geist Mono', ui-monospace, Menlo, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      padding: 3rem 2rem;
+      word-break: keep-all;
+    }
+    .container { max-width: 1160px; margin: 0 auto; }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted);
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-family: var(--font-serif); font-weight: 400;
+      font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem);
+      letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 0.6rem;
+    }
+    .subtitle { color: var(--color-muted); font-size: 1rem; line-height: 1.6; max-width: 62ch; }
+    .header { margin-bottom: 2.5rem; }
+    section { margin-top: 2.75rem; }
+    h2 {
+      font-size: 1.05rem; font-weight: 600; margin-bottom: 0.35rem;
+      display: flex; gap: 0.6rem; align-items: baseline;
+    }
+    h2 .num { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0.1em; }
+    .lede { color: var(--color-muted); font-size: 0.9rem; line-height: 1.55; margin-bottom: 1.25rem; max-width: 72ch; }
+    .lede em { font-family: var(--font-serif); font-size: 1.05rem; color: var(--color-ink); }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1080px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+    .cards { display: grid; grid-template-columns: 1.15fr 1fr 0.9fr; gap: 1rem; margin-top: 1.75rem; }
+    @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+    .card { background: #ffffff; border: 1px solid var(--color-rule); border-radius: 6px; padding: 1.15rem 1.25rem; }
+    .card-head { display: flex; align-items: center; gap: 0.55rem; font-size: 0.85rem; font-weight: 600;
+                  padding-bottom: 0.75rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(45,49,66,0.08); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .dot.ink { background: var(--color-ink); }
+    .dot.muted { background: var(--color-muted); }
+    .dot.coral { background: var(--color-accent); }
+    .big { font-family: var(--font-mono); font-size: 1.6rem; font-weight: 500; letter-spacing: -0.02em; }
+    .big small { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500; color: var(--color-muted); margin-left: 0.2rem; }
+    .card.coral .big { color: var(--color-accent); }
+    .card p { color: var(--color-muted); font-size: 0.82rem; line-height: 1.55; margin-top: 0.35rem; }
+    .mono { font-family: var(--font-mono); }
+    .footer {
+      margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid rgba(45,49,66,0.10);
+      font-family: var(--font-sans); font-size: 0.78rem; color: var(--color-soft);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <p class="eyebrow">Settlement · 2026-11 · Fictional data</p>
+      <h1>한끼배달 11월 정산 — 고객이 낸 52.0억 원은 어디로 갔나</h1>
+      <p class="subtitle">고객 결제 총액이 음식값과 배달팁으로 나뉘고, 가게·라이더·플랫폼으로 분배된 뒤 플랫폼 몫이 다시 비용과 영업이익으로 쪼개지는 과정입니다. 단위는 모두 억 원입니다.</p>
+    </header>
+
+    <section>
+      <h2><span class="num">01</span>돈의 흐름</h2>
+      <p class="lede">띠의 굵기는 금액에 비례합니다(1억 원 = 10px, 모든 띠와 막대에 같은 축척). 색이 들어간 띠는 플랫폼 몫이 모여 영업이익까지 이어지는 경로입니다 — <em>52.0억 원 중 플랫폼에 남는 영업이익은 1.5억 원.</em></p>
+      <div class="diagram-container">
+<svg viewBox="0 0 1080 848" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hankki-settlement-flow-title hankki-settlement-flow-desc">
+<title id="hankki-settlement-flow-title">한끼배달 2026년 11월 결제 대금 흐름</title>
+<desc id="hankki-settlement-flow-desc">고객 결제 총액 52.0억 원이 음식값 42.0억 원과 배달팁 10.0억 원으로 나뉘고, 가게 정산 35.7억 원, 라이더 지급 8.5억 원, 플랫폼 몫 7.8억 원(중개 수수료 6.3억 + 배달 운영비 1.5억)으로 분배된 뒤, 플랫폼 몫이 결제 대행 수수료 1.6억, 쿠폰·프로모션 비용 2.9억, 서버·운영 1.8억, 영업이익 1.5억 원으로 쓰이는 흐름을 보여 주는 생키 차트.</desc>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<!-- column headers -->
+<text x="198" y="40" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">고객 결제</text>
+<text x="418" y="40" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">결제 구성</text>
+<text x="638" y="40" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">1차 분배</text>
+<text x="858" y="40" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">플랫폼 몫의 쓰임</text>
+<line x1="40" y1="52" x2="1040" y2="52" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<!-- ribbons: ordinary -->
+<path d="M204,112 C308,112 308,88 412,88 L412,508 C308,508 308,532 204,532 Z" fill="rgba(79,93,117,0.18)"/>
+<path d="M204,532 C308,532 308,556 412,556 L412,656 C308,656 308,632 204,632 Z" fill="rgba(79,93,117,0.18)"/>
+<path d="M424,88 C528,88 528,88 632,88 L632,445 C528,445 528,445 424,445 Z" fill="rgba(79,93,117,0.18)"/>
+<path d="M424,571 C528,571 528,643 632,643 L632,728 C528,728 528,656 424,656 Z" fill="rgba(79,93,117,0.18)"/>
+<path d="M644,501 C748,501 748,477 852,477 L852,493 C748,493 748,517 644,517 Z" fill="rgba(79,93,117,0.18)"/>
+<path d="M644,517 C748,517 748,509 852,509 L852,538 C748,538 748,546 644,546 Z" fill="rgba(79,93,117,0.18)"/>
+<path d="M644,546 C748,546 748,554 852,554 L852,572 C748,572 748,564 644,564 Z" fill="rgba(79,93,117,0.18)"/>
+<!-- ribbons: focal path (platform share -> operating profit) -->
+<path d="M424,445 C528,445 528,501 632,501 L632,564 C528,564 528,508 424,508 Z" fill="rgba(191,69,32,0.28)"/>
+<path d="M424,556 C528,556 528,564 632,564 L632,579 C528,579 528,571 424,571 Z" fill="rgba(191,69,32,0.28)"/>
+<path d="M644,564 C748,564 748,588 852,588 L852,603 C748,603 748,579 644,579 Z" fill="rgba(191,69,32,0.28)"/>
+<!-- node bars -->
+<rect x="192" y="112" width="12" height="520" fill="#2d3142"/>
+<rect x="412" y="88" width="12" height="420" fill="#2d3142"/>
+<rect x="412" y="556" width="12" height="100" fill="#2d3142"/>
+<rect x="632" y="88" width="12" height="357" fill="#2d3142"/>
+<rect x="632" y="501" width="12" height="78" fill="#2d3142"/>
+<rect x="632" y="643" width="12" height="85" fill="#2d3142"/>
+<rect x="852" y="477" width="12" height="16" fill="#2d3142"/>
+<rect x="852" y="509" width="12" height="29" fill="#2d3142"/>
+<rect x="852" y="554" width="12" height="18" fill="#2d3142"/>
+<rect x="852" y="588" width="12" height="15" fill="#2d3142"/>
+<!-- labels: column 1 (outside, end) -->
+<text x="180" y="366" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">고객 결제 총액</text>
+<text x="180" y="388" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">52.0<tspan fill="#4f5d75" font-size="11" font-weight="400" dx="3">억 원</tspan></text>
+<!-- labels: column 2 (centred in gutter above bar) -->
+<text x="418" y="76" text-anchor="middle"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">음식값</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">42.0</tspan></text>
+<text x="418" y="536" text-anchor="middle"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">배달팁</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">10.0</tspan></text>
+<!-- labels: column 3 -->
+<text x="656" y="270" text-anchor="start"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">가게 정산</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">35.7</tspan></text>
+<text x="656" y="689" text-anchor="start"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">라이더 지급</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">8.5</tspan></text>
+<text x="638" y="485" text-anchor="middle"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">플랫폼 몫</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">7.8</tspan></text>
+<!-- labels: column 4 (outside, start) -->
+<text x="876" y="489" text-anchor="start"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">결제 대행 수수료</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">1.6</tspan></text>
+<text x="876" y="527" text-anchor="start"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">쿠폰·프로모션 비용</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">2.9</tspan></text>
+<text x="876" y="567" text-anchor="start"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">서버·운영</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">1.8</tspan></text>
+<text x="876" y="599" text-anchor="start"><tspan fill="#bf4520" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">영업이익</tspan><tspan dx="6" fill="#bf4520" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">1.5</tspan></text>
+<!-- ribbon labels: the two streams that form 플랫폼 몫 -->
+<text x="528" y="508" text-anchor="middle"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">중개 수수료</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">6.3</tspan></text>
+<text x="620" y="593" text-anchor="end"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">배달 운영비</tspan><tspan dx="6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">1.5</tspan></text>
+<!-- column sums: total in = total out -->
+<line x1="40" y1="744" x2="1040" y2="744" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="764" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">열 합계</text>
+<text x="198" y="764" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">= 52.0</text>
+<text x="418" y="764" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">42.0 + 10.0 = 52.0</text>
+<text x="638" y="764" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">35.7 + 7.8 + 8.5 = 52.0</text>
+<text x="858" y="764" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">1.6 + 2.9 + 1.8 + 1.5 = 7.8</text>
+<!-- legend -->
+<line x1="40" y1="792" x2="1040" y2="792" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<rect x="40" y="803" width="16" height="8" fill="rgba(79,93,117,0.18)" stroke="#4f5d75" stroke-width="1"/>
+<text x="64" y="812" fill="#4f5d75" font-size="11" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">돈의 흐름 · 굵기 1억 원 = 10px</text>
+<rect x="268" y="803" width="16" height="8" fill="rgba(191,69,32,0.28)" stroke="#bf4520" stroke-width="1"/>
+<text x="292" y="812" fill="#4f5d75" font-size="11" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">플랫폼 몫 → 영업이익 경로</text>
+<rect x="476" y="803" width="16" height="8" fill="#2d3142"/>
+<text x="500" y="812" fill="#4f5d75" font-size="11" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">항목 합계 (막대 높이 = 금액)</text>
+<text x="1040" y="812" fill="#4f5d75" font-size="11" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">단위: 억 원</text>
+</svg>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="dot ink"></span>가게와 라이더에게 간 돈</div>
+          <div class="big">44.2<small>억 원</small></div>
+          <p>가게 정산 <span class="mono">35.7</span> + 라이더 지급 <span class="mono">8.5</span>. 고객 결제 총액의 85%가 플랫폼 밖으로 나갑니다.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="dot muted"></span>플랫폼 몫</div>
+          <div class="big">7.8<small>억 원</small></div>
+          <p>중개 수수료 <span class="mono">6.3</span> + 배달 운영비 <span class="mono">1.5</span>. 결제 총액의 15%입니다.</p>
+        </div>
+        <div class="card coral">
+          <div class="card-head"><span class="dot coral"></span>영업이익</div>
+          <div class="big">1.5<small>억 원</small></div>
+          <p>플랫폼 몫 <span class="mono">7.8</span>에서 결제 대행 <span class="mono">1.6</span>, 쿠폰·프로모션 <span class="mono">2.9</span>, 서버·운영 <span class="mono">1.8</span>을 뺀 금액입니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">02</span>지역별 고객 결제 총액</h2>
+      <p class="lede">위쪽은 다섯 지역을 같은 기준선에서 비교하고, 아래쪽은 다섯 지역을 이어 붙인 누적 막대가 차트 01의 고객 결제 총액 52.0억 원과 정확히 같은 길이인지 확인합니다.</p>
+      <div class="diagram-container">
+<svg viewBox="0 0 1080 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hankki-region-total-title hankki-region-total-desc">
+<title id="hankki-region-total-title">한끼배달 2026년 11월 지역별 고객 결제 총액</title>
+<desc id="hankki-region-total-desc">지역별 고객 결제 총액은 마포 14.2억, 강남 12.8억, 송파 9.6억, 성동 8.1억, 관악 7.3억 원이며, 다섯 지역을 합한 52.0억 원이 전체 고객 결제 총액 52.0억 원과 일치함을 같은 축의 누적 막대로 보여 주는 막대 차트.</desc>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<text x="40" y="36" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">지역별 비교</text>
+<text x="944" y="36" fill="#4f5d75" font-size="11" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">축 0–16 · 억 원</text>
+<line x1="160" y1="52" x2="160" y2="276" stroke="rgba(45,49,66,0.25)" stroke-width="1"/>
+<text x="160" y="292" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">0</text>
+<line x1="356" y1="52" x2="356" y2="276" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="356" y="292" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">4</text>
+<line x1="552" y1="52" x2="552" y2="276" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="552" y="292" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">8</text>
+<line x1="748" y1="52" x2="748" y2="276" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="748" y="292" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">12</text>
+<line x1="944" y1="52" x2="944" y2="276" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="944" y="292" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">16</text>
+<rect x="160" y="64" width="695.80" height="28" fill="#f5f5f5"/>
+<rect x="160" y="64" width="695.80" height="28" fill="rgba(191,69,32,0.12)" stroke="#bf4520" stroke-width="1"/>
+<text x="148" y="82" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">마포</text>
+<text x="863.80" y="82" fill="#bf4520" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">14.2</text>
+<rect x="160" y="108" width="627.20" height="28" fill="#f5f5f5"/>
+<rect x="160" y="108" width="627.20" height="28" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+<text x="148" y="126" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">강남</text>
+<text x="795.20" y="126" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">12.8</text>
+<rect x="160" y="152" width="470.40" height="28" fill="#f5f5f5"/>
+<rect x="160" y="152" width="470.40" height="28" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+<text x="148" y="170" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">송파</text>
+<text x="638.40" y="170" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">9.6</text>
+<rect x="160" y="196" width="396.90" height="28" fill="#f5f5f5"/>
+<rect x="160" y="196" width="396.90" height="28" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+<text x="148" y="214" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">성동</text>
+<text x="564.90" y="214" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">8.1</text>
+<rect x="160" y="240" width="357.70" height="28" fill="#f5f5f5"/>
+<rect x="160" y="240" width="357.70" height="28" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+<text x="148" y="258" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">관악</text>
+<text x="525.70" y="258" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">7.3</text>
+<line x1="40" y1="312" x2="1040" y2="312" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="340" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">합계 검증</text>
+<text x="944" y="340" fill="#4f5d75" font-size="11" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">축 0–52 · 억 원 (위 차트와 축척 다름)</text>
+<line x1="160" y1="352" x2="160" y2="440" stroke="rgba(45,49,66,0.25)" stroke-width="1"/>
+<text x="160" y="456" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">0</text>
+<line x1="356" y1="352" x2="356" y2="440" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="356" y="456" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">13</text>
+<line x1="552" y1="352" x2="552" y2="440" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="552" y="456" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">26</text>
+<line x1="748" y1="352" x2="748" y2="440" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="748" y="456" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">39</text>
+<line x1="944" y1="352" x2="944" y2="440" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="944" y="456" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">52</text>
+<text x="148" y="378" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">5개 지역 합계</text>
+<rect x="160.00" y="360" width="214.09" height="28" fill="#f5f5f5"/>
+<rect x="160.00" y="360" width="214.09" height="28" fill="rgba(191,69,32,0.12)" stroke="#bf4520" stroke-width="1"/>
+<text x="267.05" y="378" text-anchor="middle"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">마포</tspan><tspan dx="5" fill="#bf4520" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">14.2</tspan></text>
+<rect x="374.09" y="360" width="192.98" height="28" fill="#f5f5f5"/>
+<rect x="374.09" y="360" width="192.98" height="28" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+<text x="470.58" y="378" text-anchor="middle"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">강남</tspan><tspan dx="5" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">12.8</tspan></text>
+<rect x="567.08" y="360" width="144.74" height="28" fill="#f5f5f5"/>
+<rect x="567.08" y="360" width="144.74" height="28" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+<text x="639.45" y="378" text-anchor="middle"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">송파</tspan><tspan dx="5" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">9.6</tspan></text>
+<rect x="711.82" y="360" width="122.12" height="28" fill="#f5f5f5"/>
+<rect x="711.82" y="360" width="122.12" height="28" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+<text x="772.88" y="378" text-anchor="middle"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">성동</tspan><tspan dx="5" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">8.1</tspan></text>
+<rect x="833.94" y="360" width="110.06" height="28" fill="#f5f5f5"/>
+<rect x="833.94" y="360" width="110.06" height="28" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+<text x="888.97" y="378" text-anchor="middle"><tspan fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">관악</tspan><tspan dx="5" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">7.3</tspan></text>
+<text x="952" y="378" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, Menlo, monospace">52.0</text>
+<text x="148" y="422" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="end">고객 결제 총액</text>
+<rect x="160" y="404" width="784.00" height="28" fill="#2d3142"/>
+<text x="952" y="422" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, Menlo, monospace">52.0</text>
+<line x1="944" y1="348" x2="944" y2="444" stroke="#2d3142" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="992" y="401" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">✓ 일치</text>
+<text x="160" y="492"><tspan fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, Menlo, monospace">14.2 + 12.8 + 9.6 + 8.1 + 7.3 = 52.0</tspan><tspan dx="12" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">→ 고객 결제 총액 52.0억 원과 차이 0.0</tspan></text>
+</svg>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>한끼배달(가상) · 2026년 11월 정산 · 단위 억 원</span>
+      <span>모든 수치는 제공된 정산 데이터 그대로이며, 비율(85%·15%)만 계산값입니다</span>
+    </footer>
+  </div>
+</body>
+</html>

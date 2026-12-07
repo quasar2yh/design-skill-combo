@@ -1,18 +1,18 @@
 {
- "generatedAt": "2026-12-07T01:46:25.187Z",
+ "generatedAt": "2026-12-07T06:37:29.436Z",
  "repoUrl": "https://github.com/quasar2yh/design-skill-combo",
  "prompts": [
+  {
+   "id": "wireframe",
+   "title": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.",
+   "text": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.\n\n모음은 같은 동네 이웃끼리 전동드릴·캠핑 장비·유아차처럼 가끔 쓰는 물건을 빌려주고 빌리는 P2P 대여 서비스야. 빌리는 사람은 하루 단위 대여료와 보증금을 내고, 빌려주는 사람은 물건을 등록해 수익을 얻어. 직거래로 물건을 주고받고, 반납 후 서로 후기를 남겨.\n\n요구사항:\n- 세 시안은 정보 구조나 레이아웃 접근이 서로 뚜렷하게 달라야 해.\n- 시안마다 다음 4개 화면을 포함해줘: ① 홈/탐색 ② 물건 상세 ③ 대여 요청(날짜 선택, 대여료·보증금 계산) ④ 내 대여 현황(빌린 것/빌려준 것, 진행 상태)\n- 저충실도 와이어프레임으로: 그레이스케일 위주, 실제 이미지 대신 플레이스홀더, 그럴듯한 한국어 실제 콘텐츠 사용 (Lorem ipsum 금지).\n- 각 시안의 핵심 의도, 장단점, 어떤 사용자에게 맞는지 짧게 비교해줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03 – 12-07).\r\n\r\n- **요구 항목**: Haiku(8/9, 시안 비교 섹션 없음)를 빼면 모두 9/9입니다. 가로 넘침과 JS 오류는 모든 결과에서 0입니다.\r\n- **시안의 축**: Opus와 Sonnet은 스킬과 상관없이 대부분 같은 세 축을 골랐습니다. 목록·카탈로그형, 지도형, 요청·대화형입니다. Haiku만 마켓형, 지도형, 대시보드·일정형을 냈습니다. 스킬은 무엇을 그릴지보다 어떻게 보여줄지를 바꿨습니다.\r\n- **effective-html-wireframe** (auto도 `html` 라우터를 거쳐 비슷한 결과): 시안 전환이 되는 인터랙티브 와이어프레임에 가정과 판단 근거 메모를 붙입니다. 탭으로 시안을 나누므로 스크린샷에는 첫 시안만 보입니다.\r\n- **taste-skill**: 웹사이트용 스킬인데도 저충실도를 지키고 에디토리얼 스타일 헤더를 얹었습니다.\r\n- **모델·effort**: Opus `low`는 1.8분 · $0.40, `high`는 12.5분 · $2.39, `xhigh`는 25.1분 · $5.83이고 셋 다 9/9입니다. `xhigh`는 공통 시나리오·가정·화면 주석 번호까지 갖춘 문서를 냈지만 시안 축(카탈로그형, 지도·일정형, 상황·할 일형)은 `high`와 거의 같습니다. Sonnet `high`는 6.3분 · $0.90입니다. Haiku는 시안을 파일 3개로 나눴습니다.\r\n\r\n탭이나 시안 전환이 있는 결과는 정적 스크린샷 대신 실시간 비교 화면으로 보세요."
+  },
   {
    "id": "diagram",
    "title": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.",
    "text": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.\n\n포함할 요소:\n- 클라이언트 3종: 고객 앱, 가게 사장님 태블릿, 라이더 앱\n- 진입 계층: API Gateway, 인증 서비스\n- 마이크로서비스: 주문, 결제(외부 PG 연동), 가게/메뉴, 배차(라이더 매칭), 위치 추적, 알림(푸시/SMS), 정산\n- 비동기 이벤트 버스(Kafka)와 주요 토픽: order.created, payment.approved, order.accepted, rider.assigned, delivery.completed\n- 데이터 저장소: 서비스별 PostgreSQL, 실시간 라이더 위치용 Redis, 정산·분석용 데이터 웨어하우스\n- 실패 경로: 결제 실패 시 보상 트랜잭션(주문 취소), 라이더 미배정 시 재시도 후 타임아웃되면 고객 환불\n- 경계: 외부 시스템(PG사, 지도 API, SMS 사업자) / 내부 VPC / 퍼블릭 영역\n\n요구사항:\n- 주문 생성부터 배달 완료까지의 정상 흐름을 번호 순서대로 따라갈 수 있어야 해.\n- 실패 경로는 정상 흐름과 시각적으로 확실히 구분되어야 해.\n- 동기 호출(HTTP/gRPC)과 비동기 이벤트(Kafka)를 선 모양이나 색으로 구분하고 범례를 넣어줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
-   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03 – 12-07).\n\n- **요구 항목**: 스킬을 쓴 실행은 모두 10/10이고, 모델만 쓴 Opus·Sonnet `high`도 10/10입니다. Haiku는 선 종류를 설명하는 문장은 있지만 범례가 따로 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있지만, 1440px 화면에서 오른쪽 외부 시스템 열과 범례가 SVG 안에서 잘립니다.\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 스킬 실행 중에서는 가장 오래 걸렸습니다 (17.5분 · $3.65).\n- **visual-explainer**: 그림의 오른쪽이 잘리고 아래에 빈 공간이 큽니다.\n- **모델만 (Opus `high`)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다.\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다. Opus `xhigh`는 38.7분 · $6.63로 가장 오래 걸렸습니다. Kafka를 가운데 세로 이벤트 버스로 두고 서비스별 발행·구독 토픽과 실패 태그(F1·F2)를 붙여 구조는 체계적이지만, 글자가 작고 빽빽합니다.\n\n요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
-  },
-  {
-   "id": "mermaid-redraw",
-   "title": "작업 폴더의 order-flow.mmd는 팀 위키에 있던 주문 처리 흐름도(Mermaid)야. 발표 자료에 넣을 수 있게 읽기 쉬운 다이어그램으로 다시 그려줘.",
-   "text": "작업 폴더의 order-flow.mmd는 팀 위키에 있던 주문 처리 흐름도(Mermaid)야. 발표 자료에 넣을 수 있게 읽기 쉬운 다이어그램으로 다시 그려줘.\n\n요구사항:\n- 원본의 노드, 연결, 연결 라벨, 구역(서브그래프)은 하나도 빠뜨리거나 바꾸지 마. 의미가 같아도 문구를 고치지 마.\n- 정상 흐름과 실패·취소 흐름이 한눈에 구분되게 해줘.\n- 이벤트 발행 단계(order.created 등)는 다른 단계와 구분되게 표시해줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.\n- 마지막에 원본에서 옮긴 노드 수와 연결 수를 알려줘.",
-   "notes": null
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03 – 12-07).\r\n\r\n- **요구 항목**: 스킬을 쓴 실행은 모두 10/10이고, 모델만 쓴 Opus·Sonnet `high`도 10/10입니다. Haiku는 선 종류를 설명하는 문장은 있지만 범례가 따로 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\r\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있습니다. 그림이 1440px 화면보다 넓어서 그림 영역을 가로로 스크롤해야 오른쪽 끝이 보입니다. diagram-design은 범례 끝 몇 글자, auto는 오른쪽 외부 시스템 열이 첫 화면 밖에 있습니다.\r\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\r\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 스킬 실행 중에서는 가장 오래 걸렸습니다 (17.5분 · $3.65).\r\n- **visual-explainer**: 14단계 흐름 재생기, 12단계 순서 목록과 실패 경로(F1·F2) 설명, 배차 타임아웃을 따로 그린 두 번째 그림까지 붙였습니다. 그림이 화면보다 넓어 가로로 스크롤해야 오른쪽 외부 시스템이 보입니다.\r\n- **모델만 (Opus `high`)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다.\r\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다. Opus `xhigh`는 38.7분 · $6.63로 가장 오래 걸렸습니다. Kafka를 가운데 세로 이벤트 버스로 두고 서비스별 발행·구독 토픽과 실패 태그(F1·F2)를 붙여 구조는 체계적이지만, 글자가 작고 빽빽합니다.\r\n\r\nOpus `low`도 그림이 넓어 가로 스크롤이 필요합니다. 요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
   },
   {
    "id": "prototype",
@@ -21,10 +21,16 @@
    "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-07).\r\n\r\n프롬프트가 요구한 동작을 브라우저에서 직접 눌러 확인했습니다. 12월 5일–7일 선택, 막힌 12월 10일 선택, 막힌 날을 가로지르는 9일–13일 선택, 날짜 없이 다음 누르기, 마지막 단계 동의를 차례로 해 봤습니다.\r\n\r\n- **네 결과 모두 기본 동작을 지켰습니다**: 받는 날과 돌려주는 날을 포함해 3일로 세고, 9,000원 + 보증금 30,000원 = 39,000원으로 다시 계산합니다. 10–12일은 고를 수 없고, 날짜 없이 넘어가면 안내 문구가 나옵니다. 네 결과 모두 마지막 단계에서 약관이나 보증금 동의를 받아야 요청이 보내집니다.\r\n- **모델만 (Opus `high`)**: 9.7분 · $2.07. 막힌 날을 누르면 토스트로 이유를 알리고, 9–13일처럼 막힌 날을 가로지르는 기간도 거절합니다.\r\n- **auto** (`plannotator-effective-html:html`을 스스로 고름): 7.7분 · $1.60로 가장 빨랐습니다. 12월과 1월 달력을 이어 보여 주고, 요청 메시지 빠른 입력 칩이 있습니다.\r\n- **effective-html-prototype**: 13.8분 · $2.80. 안내가 가장 구체적입니다. 9–13일을 고르면 \"9일에 받으면 9일까지 돌려주거나, 받는 날을 13일 이후로 바꿔 주세요\"처럼 대안을 제시합니다. 달력 키보드 조작, 라이트·다크 테마, 네트워크 실패를 흉내 내는 시나리오 패널까지 붙였습니다.\r\n- **taste-skill**: 26.9분 · $3.08로 가장 오래 걸렸습니다. 막힌 날을 가로지르면 \"누른 날을 받는 날로 바꿨어요\"처럼 선택을 고쳐 줍니다. 스킬의 브라우저 검사(gate)는 웹사이트 기준(첫 화면 히어로, 상단 내비, 스크롤 연출 등)으로 18건을 실패 처리했습니다. 모델은 모바일 프로토타입을 랜딩 페이지로 바꾸지 않고 그대로 두었고, 하네스가 질문하지 말라고 했는데도 마지막에 \"이대로 마무리할지\" 되물었습니다. 검사용 스크린샷 52장(약 9MB)도 함께 남겼습니다.\r\n\r\n요구 항목 검사는 모두 6/6입니다. 단계와 상태가 있는 결과라 스크린샷은 첫 화면만 보여 줍니다. 실시간 비교 화면에서 직접 눌러 보세요."
   },
   {
-   "id": "wireframe",
-   "title": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.",
-   "text": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.\n\n모음은 같은 동네 이웃끼리 전동드릴·캠핑 장비·유아차처럼 가끔 쓰는 물건을 빌려주고 빌리는 P2P 대여 서비스야. 빌리는 사람은 하루 단위 대여료와 보증금을 내고, 빌려주는 사람은 물건을 등록해 수익을 얻어. 직거래로 물건을 주고받고, 반납 후 서로 후기를 남겨.\n\n요구사항:\n- 세 시안은 정보 구조나 레이아웃 접근이 서로 뚜렷하게 달라야 해.\n- 시안마다 다음 4개 화면을 포함해줘: ① 홈/탐색 ② 물건 상세 ③ 대여 요청(날짜 선택, 대여료·보증금 계산) ④ 내 대여 현황(빌린 것/빌려준 것, 진행 상태)\n- 저충실도 와이어프레임으로: 그레이스케일 위주, 실제 이미지 대신 플레이스홀더, 그럴듯한 한국어 실제 콘텐츠 사용 (Lorem ipsum 금지).\n- 각 시안의 핵심 의도, 장단점, 어떤 사용자에게 맞는지 짧게 비교해줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
-   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03 – 12-07).\r\n\r\n- **요구 항목**: Haiku(8/9, 시안 비교 섹션 없음)를 빼면 모두 9/9입니다. 가로 넘침과 JS 오류는 모든 결과에서 0입니다.\r\n- **시안의 축**: Opus와 Sonnet은 스킬과 상관없이 대부분 같은 세 축을 골랐습니다. 목록·카탈로그형, 지도형, 요청·대화형입니다. Haiku만 마켓형, 지도형, 대시보드·일정형을 냈습니다. 스킬은 무엇을 그릴지보다 어떻게 보여줄지를 바꿨습니다.\r\n- **effective-html-wireframe** (auto도 `html` 라우터를 거쳐 비슷한 결과): 시안 전환이 되는 인터랙티브 와이어프레임에 가정과 판단 근거 메모를 붙입니다. 탭으로 시안을 나누므로 스크린샷에는 첫 시안만 보입니다.\r\n- **taste-skill**: 웹사이트용 스킬인데도 저충실도를 지키고 에디토리얼 스타일 헤더를 얹었습니다.\r\n- **모델·effort**: Opus `low`는 1.8분 · $0.40, `high`는 12.5분 · $2.39, `xhigh`는 25.1분 · $5.83이고 셋 다 9/9입니다. `xhigh`는 공통 시나리오·가정·화면 주석 번호까지 갖춘 문서를 냈지만 시안 축(카탈로그형, 지도·일정형, 상황·할 일형)은 `high`와 거의 같습니다. Sonnet `high`는 6.3분 · $0.90입니다. Haiku는 시안을 파일 3개로 나눴습니다.\r\n\r\n탭이나 시안 전환이 있는 결과는 정적 스크린샷 대신 실시간 비교 화면으로 보세요."
+   "id": "mermaid-redraw",
+   "title": "작업 폴더의 order-flow.mmd는 팀 위키에 있던 주문 처리 흐름도(Mermaid)야. 발표 자료에 넣을 수 있게 읽기 쉬운 다이어그램으로 다시 그려줘.",
+   "text": "작업 폴더의 order-flow.mmd는 팀 위키에 있던 주문 처리 흐름도(Mermaid)야. 발표 자료에 넣을 수 있게 읽기 쉬운 다이어그램으로 다시 그려줘.\n\n요구사항:\n- 원본의 노드, 연결, 연결 라벨, 구역(서브그래프)은 하나도 빠뜨리거나 바꾸지 마. 의미가 같아도 문구를 고치지 마.\n- 정상 흐름과 실패·취소 흐름이 한눈에 구분되게 해줘.\n- 이벤트 발행 단계(order.created 등)는 다른 단계와 구분되게 표시해줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.\n- 마지막에 원본에서 옮긴 노드 수와 연결 수를 알려줘.",
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-07).\n\n[정답](https://github.com/quasar2yh/design-skill-combo/blob/main/fixtures/README.md)(노드 22 · 연결 27 · 연결 라벨 10 · 구역 4)과 그림을 하나씩 대조했습니다. 요구 항목 검사는 글자만 보므로, 연결이 맞는지는 그림에서 직접 확인했습니다.\n\n- **다섯 결과 모두 원본을 빠짐없이 옮겼습니다**: 연결 27개가 모두 있고, 되돌아가는 고리 두 개(결제 실패 안내 → 결제 요청, 다음 후보에게 제안 → 라이더 수락?)를 지켰습니다. 원본에서 나가는 연결이 없는 \"주문 취소\"도 막다른 단계로 그대로 두었고, 어느 구역에도 속하지 않는 \"delivery.completed 발행\"은 구역 밖에 두었습니다. 모두 \"delivery.completed 발행\"이 구역 밖에 있다는 점을 답변에 따로 적었고, archify를 뺀 네 결과는 \"주문 취소\"에서 나가는 연결이 없다는 점도 짚었습니다.\n- **diagram-design (`import-mermaid`)**: 12.9분 · $2.85. 에디토리얼 스타일로 가장 깔끔합니다. 구역 4개를 2×2로 놓고 정상 흐름은 붉은 실선, 실패·취소는 회색 점선, 이벤트 발행은 이중 테두리로 구분했습니다. 발표 자료에 바로 넣기 좋습니다.\n- **archify**: 9.2분 · $1.86로 가장 빠르고 쌌습니다. 원본과 결과를 스크립트로 비교해 불일치 0건을 확인했다고 보고했습니다. 테마 전환·내보내기·경로 강조가 되는 인터랙티브 화면이지만 그림 속 글자가 작고, 아래에 Archify 홍보 문구가 붙습니다.\n- **모델만 (Opus `high`)**: 13.7분 · $2.52. 그림 아래에 노드 대조표(22행)와 연결 대조표(27행)를 붙여 원본과 맞춰 보기 가장 쉽습니다. PNG·SVG 저장 버튼도 있습니다.\n- **auto** (diagram-design의 `import-mermaid`를 스스로 고름): 12.3분 · $2.76. diagram-design을 직접 부른 결과와 같은 스타일이지만, 그림이 1536px 고정 폭이라 1440px 화면에서는 그림 영역을 가로로 스크롤해야 \"delivery.completed 발행\"이 보입니다.\n- **visual-explainer**: 16.1분 · $2.66로 가장 오래 걸렸습니다. 정상·실패·재시도 흐름을 강조해 보는 버튼, 노드 종류별·구역별 개수 차트, 연결 27개 대조표, \"확인할 점\" 섹션을 붙였습니다. 그림 폭이 넓어 가로 스크롤이 필요하고, 개수 요약 카드에서 \"라벨 없는 연결 17\" 글자가 카드 밖으로 잘립니다."
+  },
+  {
+   "id": "data-chart",
+   "title": "가상의 음식 배달 플랫폼 \"한끼배달\"의 2026년 11월 정산 데이터로, 고객이 낸 돈이 어디로 나뉘어 가는지 보여주는 차트 페이지를 만들어줘.",
+   "text": "가상의 음식 배달 플랫폼 \"한끼배달\"의 2026년 11월 정산 데이터로, 고객이 낸 돈이 어디로 나뉘어 가는지 보여주는 차트 페이지를 만들어줘.\n\n데이터 (단위: 억 원):\n- 고객 결제 총액 52.0 = 음식값 42.0 + 배달팁 10.0\n- 음식값 42.0 → 가게 정산 35.7, 중개 수수료 6.3\n- 배달팁 10.0 → 라이더 지급 8.5, 배달 운영비 1.5\n- 플랫폼 몫(중개 수수료 6.3 + 배달 운영비 1.5 = 7.8) → 결제 대행 수수료 1.6, 쿠폰·프로모션 비용 2.9, 서버·운영 1.8, 영업이익 1.5\n\n지역별 고객 결제 총액 (억 원): 마포 14.2, 강남 12.8, 송파 9.6, 성동 8.1, 관악 7.3\n\n요구사항:\n- 첫 번째 차트: 고객 결제 총액에서 최종 항목까지 돈의 흐름 (각 흐름의 굵기가 금액에 비례하고, 금액이 표시되어야 해)\n- 두 번째 차트: 지역별 결제 총액 비교 (지역별 합계가 전체 52.0과 맞는지도 보여줘)\n- 숫자는 위 데이터와 정확히 일치해야 해.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-07).\n\n숫자는 [정답](https://github.com/quasar2yh/design-skill-combo/blob/main/fixtures/README.md)과 하나씩 대조했고, 비율과 환산값은 직접 다시 계산했습니다.\n\n- **다섯 결과 모두 숫자가 정확합니다**: 요구 항목 7/7이고, 페이지가 계산한 비율(35.7 ÷ 52.0 = 68.7% 등), 지역 누적값(14.2 → 27.0 → 36.6 → 44.7 → 52.0), 1만 원 환산값(합계 10,000원)까지 틀린 곳이 없습니다.\n- **구성은 모두 같았습니다**: 첫 차트는 생키(Sankey) 흐름도, 두 번째는 가로 막대와 \"지역 합계 = 52.0\" 누적 막대입니다. 굵기 기준을 밝힌 결과는 모두 1억 원 = 8px 또는 10px입니다. 스킬은 차트 종류가 아니라 스타일과 검산 방식을 바꿨습니다.\n- **모델만 (Opus `high`)**: 3.6분 · $0.86로 가장 빠르고 쌌습니다. 1만 원을 결제하면 가게·라이더·플랫폼에 얼마씩 가는지 문장으로 환산했습니다.\n- **auto** (`plannotator-effective-html:html`을 스스로 고름): 6.0분 · $1.34. 흐름마다 금액을 띠 위에 적고, 갈림길 7곳의 검산표를 붙였습니다.\n- **diagram-design**: 6.7분 · $1.85. 에디토리얼 스타일로, 열마다 합계(42.0 + 10.0 = 52.0 …)를 아래에 적고 영업이익까지 이어지는 경로만 색으로 강조했습니다.\n- **visual-explainer**: 7.9분 · $1.51. \"52.0억 원 중 85%는 가게와 라이더에게 간다\"처럼 결론을 제목으로 세우고, 굵기 기준 막대와 갈림길별 검산표(차이 0.0)를 붙였습니다.\n- **effective-html**: 5.6분 · $1.18. 1만 원 환산표, 페이지가 열릴 때 원본 데이터로 다시 더해 보는 검산 목록, 다크 모드를 넣었습니다.\n\n띠 굵기가 실제로 금액에 비례하는지는 그림으로 확인했고, 눈에 띄게 어긋난 결과는 없었습니다."
   }
  ],
  "variants": {
@@ -149,6 +155,739 @@
   "max"
  ],
  "runs": [
+  {
+   "id": "data-chart__auto__opus__high",
+   "prompt": "data-chart",
+   "variant": "auto",
+   "variantLabel": "5개 스킬 모두 설치 · 모델이 선택",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "effective-html",
+     "repo": "https://github.com/plannotator/effective-html",
+     "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a"
+    },
+    {
+     "id": "archify",
+     "repo": "https://github.com/tt-a1i/archify",
+     "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b"
+    },
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    },
+    {
+     "id": "visual-explainer",
+     "repo": "https://github.com/nicobailon/visual-explainer",
+     "commit": "916b21212eac7ed002d00ef5dd12695099775521"
+    },
+    {
+     "id": "taste-skill",
+     "repo": "https://github.com/Leonxlnx/taste-skill",
+     "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T06:11:57.860Z",
+   "skillsAvailable": [
+    "plannotator-effective-html:big-pics-little-words",
+    "plannotator-effective-html:design-artifact",
+    "plannotator-effective-html:html",
+    "plannotator-effective-html:html-diagram",
+    "plannotator-effective-html:html-plan",
+    "plannotator-effective-html:html-prototype",
+    "plannotator-effective-html:html-wireframe",
+    "plannotator-effective-html:one-pager",
+    "archify:archify",
+    "diagram-design:diagram-design",
+    "visual-explainer:visual-explainer",
+    "taste-skill:taste-skill"
+   ],
+   "skillCalls": [
+    "plannotator-effective-html:html"
+   ],
+   "toolCounts": {
+    "Skill": 1,
+    "Read": 4,
+    "Write": 1,
+    "PowerShell": 2,
+    "Edit": 2
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "plannotator-effective-html@?",
+    "archify@3.3.4",
+    "diagram-design@2.6.192",
+    "visual-explainer@0.16.0",
+    "taste-skill@?"
+   ],
+   "finishedAt": "2026-12-07T06:18:01.694Z",
+   "wallMs": 363835,
+   "exitCode": 0,
+   "durationMs": 361273,
+   "durationApiMs": 328599,
+   "numTurns": 15,
+   "costUsd": 1.3386106,
+   "usage": {
+    "input": 18,
+    "output": 36248,
+    "cacheRead": 375813,
+    "cacheWrite": 67302
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 18,
+     "outputTokens": 36248,
+     "cacheReadInputTokens": 375813,
+     "cacheCreationInputTokens": 67302,
+     "webSearchRequests": 0,
+     "costUSD": 1.3386106,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 18796,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 67302,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-settlement-2026-11.html",
+     "original": "hankki-settlement-2026-11.html",
+     "bytes": 27882
+    }
+   ],
+   "primary": "output/hankki-settlement-2026-11.html",
+   "shots": [
+    {
+     "file": "output/hankki-settlement-2026-11.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2513,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "7fe443129f",
+    "file": "output/hankki-settlement-2026-11.html",
+    "files": 1,
+    "passed": 7,
+    "total": 7,
+    "items": [
+     {
+      "id": "total",
+      "label": "총액 52.0 = 음식값 42.0 + 배달팁 10.0",
+      "ok": true
+     },
+     {
+      "id": "food",
+      "label": "음식값 → 가게 정산 35.7 · 중개 수수료 6.3",
+      "ok": true
+     },
+     {
+      "id": "tip",
+      "label": "배달팁 → 라이더 지급 8.5 · 배달 운영비 1.5",
+      "ok": true
+     },
+     {
+      "id": "platform",
+      "label": "플랫폼 몫 7.8 → 1.6 · 2.9 · 1.8 · 1.5",
+      "ok": true
+     },
+     {
+      "id": "regions",
+      "label": "지역 5곳",
+      "ok": true
+     },
+     {
+      "id": "region-values",
+      "label": "지역별 금액 14.2 · 12.8 · 9.6 · 8.1 · 7.3",
+      "ok": true
+     },
+     {
+      "id": "region-sum",
+      "label": "지역 합계가 52.0과 맞는지 표시",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
+   "base": "results/data-chart/data-chart__auto__opus__high/"
+  },
+  {
+   "id": "data-chart__baseline__opus__high",
+   "prompt": "data-chart",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T06:08:20.433Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "Write": 1,
+    "Bash": 2,
+    "Read": 1,
+    "Edit": 2
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-07T06:11:57.789Z",
+   "wallMs": 217355,
+   "exitCode": 0,
+   "durationMs": 214020,
+   "durationApiMs": 198736,
+   "numTurns": 7,
+   "costUsd": 0.8629083999999999,
+   "usage": {
+    "input": 14,
+    "output": 23282,
+    "cacheRead": 223342,
+    "cacheWrite": 44068
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 14,
+     "outputTokens": 23282,
+     "cacheReadInputTokens": 223342,
+     "cacheCreationInputTokens": 44068,
+     "webSearchRequests": 0,
+     "costUSD": 0.8629083999999999,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 10180,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 44068,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/index.html",
+     "original": "index.html",
+     "bytes": 21486
+    }
+   ],
+   "primary": "output/index.html",
+   "shots": [
+    {
+     "file": "output/index.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1792,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "7fe443129f",
+    "file": "output/index.html",
+    "files": 1,
+    "passed": 7,
+    "total": 7,
+    "items": [
+     {
+      "id": "total",
+      "label": "총액 52.0 = 음식값 42.0 + 배달팁 10.0",
+      "ok": true
+     },
+     {
+      "id": "food",
+      "label": "음식값 → 가게 정산 35.7 · 중개 수수료 6.3",
+      "ok": true
+     },
+     {
+      "id": "tip",
+      "label": "배달팁 → 라이더 지급 8.5 · 배달 운영비 1.5",
+      "ok": true
+     },
+     {
+      "id": "platform",
+      "label": "플랫폼 몫 7.8 → 1.6 · 2.9 · 1.8 · 1.5",
+      "ok": true
+     },
+     {
+      "id": "regions",
+      "label": "지역 5곳",
+      "ok": true
+     },
+     {
+      "id": "region-values",
+      "label": "지역별 금액 14.2 · 12.8 · 9.6 · 8.1 · 7.3",
+      "ok": true
+     },
+     {
+      "id": "region-sum",
+      "label": "지역 합계가 52.0과 맞는지 표시",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
+   "base": "results/data-chart/data-chart__baseline__opus__high/"
+  },
+  {
+   "id": "data-chart__diagram-design__opus__high",
+   "prompt": "data-chart",
+   "variant": "diagram-design",
+   "variantLabel": "diagram-design",
+   "invoke": "diagram-design:diagram-design",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T06:18:01.803Z",
+   "skillsAvailable": [
+    "diagram-design:diagram-design"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 5,
+    "Read": 9,
+    "Write": 1
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "diagram-design@2.6.192"
+   ],
+   "finishedAt": "2026-12-07T06:24:47.737Z",
+   "wallMs": 405934,
+   "exitCode": 0,
+   "durationMs": 404322,
+   "durationApiMs": 340386,
+   "numTurns": 17,
+   "costUsd": 1.8459766,
+   "usage": {
+    "input": 24,
+    "output": 37316,
+    "cacheRead": 976803,
+    "cacheWrite": 113025
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 24,
+     "outputTokens": 37316,
+     "cacheReadInputTokens": 976803,
+     "cacheCreationInputTokens": 113025,
+     "webSearchRequests": 0,
+     "costUSD": 1.8459766,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 21565,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 113025,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-settlement-2026-11.html",
+     "original": "hankki-settlement-2026-11.html",
+     "bytes": 27328
+    }
+   ],
+   "primary": "output/hankki-settlement-2026-11.html",
+   "checks": {
+    "hash": "7fe443129f",
+    "file": "output/hankki-settlement-2026-11.html",
+    "files": 1,
+    "passed": 7,
+    "total": 7,
+    "items": [
+     {
+      "id": "total",
+      "label": "총액 52.0 = 음식값 42.0 + 배달팁 10.0",
+      "ok": true
+     },
+     {
+      "id": "food",
+      "label": "음식값 → 가게 정산 35.7 · 중개 수수료 6.3",
+      "ok": true
+     },
+     {
+      "id": "tip",
+      "label": "배달팁 → 라이더 지급 8.5 · 배달 운영비 1.5",
+      "ok": true
+     },
+     {
+      "id": "platform",
+      "label": "플랫폼 몫 7.8 → 1.6 · 2.9 · 1.8 · 1.5",
+      "ok": true
+     },
+     {
+      "id": "regions",
+      "label": "지역 5곳",
+      "ok": true
+     },
+     {
+      "id": "region-values",
+      "label": "지역별 금액 14.2 · 12.8 · 9.6 · 8.1 · 7.3",
+      "ok": true
+     },
+     {
+      "id": "region-sum",
+      "label": "지역 합계가 52.0과 맞는지 표시",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
+   "shots": [
+    {
+     "file": "output/hankki-settlement-2026-11.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2302,
+     "errors": []
+    }
+   ],
+   "base": "results/data-chart/data-chart__diagram-design__opus__high/"
+  },
+  {
+   "id": "data-chart__effective-html__opus__high",
+   "prompt": "data-chart",
+   "variant": "effective-html",
+   "variantLabel": "effective-html · html (라우터)",
+   "invoke": "plannotator-effective-html:html",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "effective-html",
+     "repo": "https://github.com/plannotator/effective-html",
+     "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T06:24:29.623Z",
+   "skillsAvailable": [
+    "plannotator-effective-html:big-pics-little-words",
+    "plannotator-effective-html:design-artifact",
+    "plannotator-effective-html:html",
+    "plannotator-effective-html:html-diagram",
+    "plannotator-effective-html:html-plan",
+    "plannotator-effective-html:html-prototype",
+    "plannotator-effective-html:html-wireframe",
+    "plannotator-effective-html:one-pager"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Read": 5,
+    "Write": 1,
+    "PowerShell": 4
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "plannotator-effective-html@?"
+   ],
+   "finishedAt": "2026-12-07T06:30:10.835Z",
+   "wallMs": 341212,
+   "exitCode": 0,
+   "durationMs": 336046,
+   "durationApiMs": 284376,
+   "numTurns": 14,
+   "costUsd": 1.1826086,
+   "usage": {
+    "input": 20,
+    "output": 32490,
+    "cacheRead": 472203,
+    "cacheWrite": 54786
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 20,
+     "outputTokens": 32490,
+     "cacheReadInputTokens": 472203,
+     "cacheCreationInputTokens": 54786,
+     "webSearchRequests": 0,
+     "costUSD": 1.1826086,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 11422,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 54786,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-settlement-2026-11.html",
+     "original": "hankki-settlement-2026-11.html",
+     "bytes": 35310
+    }
+   ],
+   "primary": "output/hankki-settlement-2026-11.html",
+   "shots": [
+    {
+     "file": "output/hankki-settlement-2026-11.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 3007,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "7fe443129f",
+    "file": "output/hankki-settlement-2026-11.html",
+    "files": 1,
+    "passed": 7,
+    "total": 7,
+    "items": [
+     {
+      "id": "total",
+      "label": "총액 52.0 = 음식값 42.0 + 배달팁 10.0",
+      "ok": true
+     },
+     {
+      "id": "food",
+      "label": "음식값 → 가게 정산 35.7 · 중개 수수료 6.3",
+      "ok": true
+     },
+     {
+      "id": "tip",
+      "label": "배달팁 → 라이더 지급 8.5 · 배달 운영비 1.5",
+      "ok": true
+     },
+     {
+      "id": "platform",
+      "label": "플랫폼 몫 7.8 → 1.6 · 2.9 · 1.8 · 1.5",
+      "ok": true
+     },
+     {
+      "id": "regions",
+      "label": "지역 5곳",
+      "ok": true
+     },
+     {
+      "id": "region-values",
+      "label": "지역별 금액 14.2 · 12.8 · 9.6 · 8.1 · 7.3",
+      "ok": true
+     },
+     {
+      "id": "region-sum",
+      "label": "지역 합계가 52.0과 맞는지 표시",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
+   "base": "results/data-chart/data-chart__effective-html__opus__high/"
+  },
+  {
+   "id": "data-chart__visual-explainer__opus__high",
+   "prompt": "data-chart",
+   "variant": "visual-explainer",
+   "variantLabel": "visual-explainer",
+   "invoke": "visual-explainer:visual-explainer",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "visual-explainer",
+     "repo": "https://github.com/nicobailon/visual-explainer",
+     "commit": "916b21212eac7ed002d00ef5dd12695099775521"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T06:20:44.141Z",
+   "skillsAvailable": [
+    "visual-explainer:visual-explainer"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Read": 8,
+    "Write": 1,
+    "Bash": 2,
+    "Edit": 4
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "visual-explainer@0.16.0"
+   ],
+   "finishedAt": "2026-12-07T06:28:39.305Z",
+   "wallMs": 475164,
+   "exitCode": 0,
+   "durationMs": 473276,
+   "durationApiMs": 416290,
+   "numTurns": 16,
+   "costUsd": 1.5116668,
+   "usage": {
+    "input": 16,
+    "output": 44172,
+    "cacheRead": 445614,
+    "cacheWrite": 67380
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 16,
+     "outputTokens": 44172,
+     "cacheReadInputTokens": 445614,
+     "cacheCreationInputTokens": 67380,
+     "webSearchRequests": 0,
+     "costUSD": 1.5116668,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 32887,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 67380,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-settlement-2026-11.html",
+     "original": "hankki-settlement-2026-11.html",
+     "bytes": 70041
+    },
+    {
+     "path": "output/hankki-settlement-2026-11.sheet-2.png",
+     "original": "hankki-settlement-2026-11.sheet-2.png",
+     "bytes": 110766
+    },
+    {
+     "path": "output/hankki-settlement-2026-11.sheet-3.png",
+     "original": "hankki-settlement-2026-11.sheet-3.png",
+     "bytes": 122739
+    },
+    {
+     "path": "output/hankki-settlement-2026-11.sheet.png",
+     "original": "hankki-settlement-2026-11.sheet.png",
+     "bytes": 144883
+    },
+    {
+     "path": "output/hankki-settlement-2026-11.src.html",
+     "original": "hankki-settlement-2026-11.src.html",
+     "bytes": 15542
+    }
+   ],
+   "primary": "output/hankki-settlement-2026-11.html",
+   "shots": [
+    {
+     "file": "output/hankki-settlement-2026-11.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2724,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "7fe443129f",
+    "file": "output/hankki-settlement-2026-11.html",
+    "files": 1,
+    "passed": 7,
+    "total": 7,
+    "items": [
+     {
+      "id": "total",
+      "label": "총액 52.0 = 음식값 42.0 + 배달팁 10.0",
+      "ok": true
+     },
+     {
+      "id": "food",
+      "label": "음식값 → 가게 정산 35.7 · 중개 수수료 6.3",
+      "ok": true
+     },
+     {
+      "id": "tip",
+      "label": "배달팁 → 라이더 지급 8.5 · 배달 운영비 1.5",
+      "ok": true
+     },
+     {
+      "id": "platform",
+      "label": "플랫폼 몫 7.8 → 1.6 · 2.9 · 1.8 · 1.5",
+      "ok": true
+     },
+     {
+      "id": "regions",
+      "label": "지역 5곳",
+      "ok": true
+     },
+     {
+      "id": "region-values",
+      "label": "지역별 금액 14.2 · 12.8 · 9.6 · 8.1 · 7.3",
+      "ok": true
+     },
+     {
+      "id": "region-sum",
+      "label": "지역 합계가 52.0과 맞는지 표시",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
+   "base": "results/data-chart/data-chart__visual-explainer__opus__high/"
+  },
   {
    "id": "diagram__archify__opus__high",
    "prompt": "diagram",
@@ -337,17 +1076,17 @@
    "primary": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.html",
    "shots": [
     {
-     "file": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.html",
+     "file": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.html",
      "thumb": "shots/0.jpg",
      "full": "shots/0.full.jpg",
-     "height": 1095,
+     "height": 1876,
      "errors": []
     },
     {
-     "file": "output/dot-archify/architecture-hankki-order-20261203-174327/hankki-order.html",
+     "file": "output/dot-archify/architecture-hankki-order-20261203-174327/visual-check-2/hankki-order.visual-check.html",
      "thumb": "shots/1.jpg",
      "full": "shots/1.full.jpg",
-     "height": 1876,
+     "height": 1095,
      "errors": []
     },
     {
@@ -417,6 +1156,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__archify__opus__high/"
@@ -602,6 +1344,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 13,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__auto__opus__high/"
@@ -746,6 +1491,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__baseline__haiku__high/"
@@ -884,6 +1632,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__baseline__opus__high/"
@@ -1017,6 +1768,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 11,
     "jsErrors": []
    },
    "shots": [
@@ -1164,6 +1918,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__baseline__opus__xhigh/"
@@ -1305,6 +2062,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__baseline__sonnet__high/"
@@ -1457,6 +2217,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 1,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__diagram-design__opus__high/"
@@ -1615,6 +2378,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__effective-html-diagram__opus__high/"
@@ -1778,9 +2544,495 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 9,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__visual-explainer__opus__high/"
+  },
+  {
+   "id": "mermaid-redraw__archify__opus__high",
+   "prompt": "mermaid-redraw",
+   "variant": "archify",
+   "variantLabel": "archify",
+   "invoke": "archify:archify",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "archify",
+     "repo": "https://github.com/tt-a1i/archify",
+     "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T01:42:55.169Z",
+   "skillsAvailable": [
+    "archify:archify"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 20,
+    "Read": 2
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "archify@3.3.4"
+   ],
+   "limitWarning": {
+    "type": "five_hour",
+    "utilization": 0.98
+   },
+   "finishedAt": "2026-12-07T01:52:09.457Z",
+   "wallMs": 554288,
+   "exitCode": 0,
+   "durationMs": 552817,
+   "durationApiMs": 407323,
+   "numTurns": 23,
+   "costUsd": 1.8617229999999998,
+   "usage": {
+    "input": 44,
+    "output": 39613,
+    "cacheRead": 1549635,
+    "cacheWrite": 94920
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 44,
+     "outputTokens": 39613,
+     "cacheReadInputTokens": 1549635,
+     "cacheCreationInputTokens": 94920,
+     "webSearchRequests": 0,
+     "costUSD": 1.8617229999999998,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 30480,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 94920,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "fixture": [
+    "order-flow.mmd"
+   ],
+   "files": [
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/candidate.auto.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/candidate.auto.json",
+     "bytes": 7018
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/candidate.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/candidate.json",
+     "bytes": 9449
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/candidate.review2.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/candidate.review2.json",
+     "bytes": 9139
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/gen.mjs",
+     "original": ".archify/architecture-order-flow-20261207-104308/gen.mjs",
+     "bytes": 3144
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/layout-auto.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/layout-auto.json",
+     "bytes": 14649
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/order-flow.browser-check.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/order-flow.browser-check.json",
+     "bytes": 21704
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/order-flow.delivery.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/order-flow.delivery.json",
+     "bytes": 752
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/order-flow.finalize-summary.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/order-flow.finalize-summary.json",
+     "bytes": 5170
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/order-flow.finalize.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/order-flow.finalize.json",
+     "bytes": 38573
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/order-flow.html",
+     "original": ".archify/architecture-order-flow-20261207-104308/order-flow.html",
+     "bytes": 973431
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/place.mjs",
+     "original": ".archify/architecture-order-flow-20261207-104308/place.mjs",
+     "bytes": 735
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/review-2/order-flow.browser-check.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/review-2/order-flow.browser-check.json",
+     "bytes": 22244
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/review-2/order-flow.finalize-summary.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/review-2/order-flow.finalize-summary.json",
+     "bytes": 3154
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/review-2/order-flow.finalize.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/review-2/order-flow.finalize.json",
+     "bytes": 38730
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/review-3/order-flow.browser-check.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/review-3/order-flow.browser-check.json",
+     "bytes": 22244
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/review-3/order-flow.finalize-summary.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/review-3/order-flow.finalize-summary.json",
+     "bytes": 3154
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/review-3/order-flow.finalize.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/review-3/order-flow.finalize.json",
+     "bytes": 38729
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.1440x900.dark.png",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.1440x900.dark.png",
+     "bytes": 116478
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.1440x900.light.png",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.1440x900.light.png",
+     "bytes": 106468
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.2048x1320.dark.png",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.2048x1320.dark.png",
+     "bytes": 154236
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.2048x1320.light.png",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.2048x1320.light.png",
+     "bytes": 140267
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.html",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.html",
+     "bytes": 23670
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.json",
+     "bytes": 30075
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.1440x900.dark.png",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.1440x900.dark.png",
+     "bytes": 116977
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.1440x900.light.png",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.1440x900.light.png",
+     "bytes": 106915
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.2048x1320.dark.png",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.2048x1320.dark.png",
+     "bytes": 154919
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.2048x1320.light.png",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.2048x1320.light.png",
+     "bytes": 140701
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.html",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.html",
+     "bytes": 23670
+    },
+    {
+     "path": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.json",
+     "original": ".archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.json",
+     "bytes": 30077
+    }
+   ],
+   "primary": "output/dot-archify/architecture-order-flow-20261207-104308/order-flow.html",
+   "shots": [
+    {
+     "file": "output/dot-archify/architecture-order-flow-20261207-104308/order-flow.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1642,
+     "errors": []
+    },
+    {
+     "file": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check-2/order-flow.visual-check.html",
+     "thumb": "shots/1.jpg",
+     "full": "shots/1.full.jpg",
+     "height": 1095,
+     "errors": []
+    },
+    {
+     "file": "output/dot-archify/architecture-order-flow-20261207-104308/visual-check/order-flow.visual-check.html",
+     "thumb": "shots/2.jpg",
+     "full": "shots/2.full.jpg",
+     "height": 1095,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "bbcff8eb38",
+    "file": "output/dot-archify/architecture-order-flow-20261207-104308/order-flow.html",
+    "files": 1,
+    "passed": 8,
+    "total": 8,
+    "items": [
+     {
+      "id": "subgraphs",
+      "label": "구역 4개",
+      "ok": true
+     },
+     {
+      "id": "nodes-customer",
+      "label": "고객 노드 4개 (A–D)",
+      "ok": true
+     },
+     {
+      "id": "nodes-payment",
+      "label": "결제 노드 4개 (E–H)",
+      "ok": true
+     },
+     {
+      "id": "nodes-store",
+      "label": "가게 노드 5개 (I–M)",
+      "ok": true
+     },
+     {
+      "id": "nodes-delivery",
+      "label": "배달 노드 8개 (N–U)",
+      "ok": true
+     },
+     {
+      "id": "node-final",
+      "label": "마지막 노드 (V)",
+      "ok": true
+     },
+     {
+      "id": "edge-labels",
+      "label": "구별되는 연결 라벨 5개",
+      "ok": true
+     },
+     {
+      "id": "no-rewording",
+      "label": "원본에 없는 말로 바꾸지 않음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
+   "base": "results/mermaid-redraw/mermaid-redraw__archify__opus__high/"
+  },
+  {
+   "id": "mermaid-redraw__auto__opus__high",
+   "prompt": "mermaid-redraw",
+   "variant": "auto",
+   "variantLabel": "5개 스킬 모두 설치 · 모델이 선택",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "effective-html",
+     "repo": "https://github.com/plannotator/effective-html",
+     "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a"
+    },
+    {
+     "id": "archify",
+     "repo": "https://github.com/tt-a1i/archify",
+     "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b"
+    },
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    },
+    {
+     "id": "visual-explainer",
+     "repo": "https://github.com/nicobailon/visual-explainer",
+     "commit": "916b21212eac7ed002d00ef5dd12695099775521"
+    },
+    {
+     "id": "taste-skill",
+     "repo": "https://github.com/Leonxlnx/taste-skill",
+     "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T06:08:19.896Z",
+   "skillsAvailable": [
+    "plannotator-effective-html:big-pics-little-words",
+    "plannotator-effective-html:design-artifact",
+    "plannotator-effective-html:html",
+    "plannotator-effective-html:html-diagram",
+    "plannotator-effective-html:html-plan",
+    "plannotator-effective-html:html-prototype",
+    "plannotator-effective-html:html-wireframe",
+    "plannotator-effective-html:one-pager",
+    "archify:archify",
+    "diagram-design:diagram-design",
+    "visual-explainer:visual-explainer",
+    "taste-skill:taste-skill"
+   ],
+   "skillCalls": [
+    "diagram-design:import-mermaid"
+   ],
+   "toolCounts": {
+    "Read": 11,
+    "Bash": 8,
+    "Skill": 1,
+    "Glob": 1,
+    "Grep": 2,
+    "Write": 1
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "plannotator-effective-html@?",
+    "archify@3.3.4",
+    "diagram-design@2.6.192",
+    "visual-explainer@0.16.0",
+    "taste-skill@?"
+   ],
+   "finishedAt": "2026-12-07T06:20:44.014Z",
+   "wallMs": 744109,
+   "exitCode": 0,
+   "durationMs": 740635,
+   "durationApiMs": 689698,
+   "numTurns": 26,
+   "costUsd": 2.756153,
+   "usage": {
+    "input": 40,
+    "output": 68483,
+    "cacheRead": 1526505,
+    "cacheWrite": 135129
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 40,
+     "outputTokens": 68483,
+     "cacheReadInputTokens": 1526505,
+     "cacheCreationInputTokens": 135129,
+     "webSearchRequests": 0,
+     "costUSD": 2.756153,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 54616,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 135129,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "fixture": [
+    "order-flow.mmd"
+   ],
+   "files": [
+    {
+     "path": "output/order-flow.html",
+     "original": "order-flow.html",
+     "bytes": 25661
+    }
+   ],
+   "primary": "output/order-flow.html",
+   "shots": [
+    {
+     "file": "output/order-flow.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1067,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "bbcff8eb38",
+    "file": "output/order-flow.html",
+    "files": 1,
+    "passed": 8,
+    "total": 8,
+    "items": [
+     {
+      "id": "subgraphs",
+      "label": "구역 4개",
+      "ok": true
+     },
+     {
+      "id": "nodes-customer",
+      "label": "고객 노드 4개 (A–D)",
+      "ok": true
+     },
+     {
+      "id": "nodes-payment",
+      "label": "결제 노드 4개 (E–H)",
+      "ok": true
+     },
+     {
+      "id": "nodes-store",
+      "label": "가게 노드 5개 (I–M)",
+      "ok": true
+     },
+     {
+      "id": "nodes-delivery",
+      "label": "배달 노드 8개 (N–U)",
+      "ok": true
+     },
+     {
+      "id": "node-final",
+      "label": "마지막 노드 (V)",
+      "ok": true
+     },
+     {
+      "id": "edge-labels",
+      "label": "구별되는 연결 라벨 5개",
+      "ok": true
+     },
+     {
+      "id": "no-rewording",
+      "label": "원본에 없는 말로 바꾸지 않음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 1,
+    "jsErrors": []
+   },
+   "base": "results/mermaid-redraw/mermaid-redraw__auto__opus__high/"
   },
   {
    "id": "mermaid-redraw__baseline__opus__high",
@@ -1910,6 +3162,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/mermaid-redraw/mermaid-redraw__baseline__opus__high/"
@@ -1996,7 +3251,236 @@
     }
    ],
    "primary": "output/order-flow.html",
+   "shots": [
+    {
+     "file": "output/order-flow.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 976,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "bbcff8eb38",
+    "file": "output/order-flow.html",
+    "files": 1,
+    "passed": 8,
+    "total": 8,
+    "items": [
+     {
+      "id": "subgraphs",
+      "label": "구역 4개",
+      "ok": true
+     },
+     {
+      "id": "nodes-customer",
+      "label": "고객 노드 4개 (A–D)",
+      "ok": true
+     },
+     {
+      "id": "nodes-payment",
+      "label": "결제 노드 4개 (E–H)",
+      "ok": true
+     },
+     {
+      "id": "nodes-store",
+      "label": "가게 노드 5개 (I–M)",
+      "ok": true
+     },
+     {
+      "id": "nodes-delivery",
+      "label": "배달 노드 8개 (N–U)",
+      "ok": true
+     },
+     {
+      "id": "node-final",
+      "label": "마지막 노드 (V)",
+      "ok": true
+     },
+     {
+      "id": "edge-labels",
+      "label": "구별되는 연결 라벨 5개",
+      "ok": true
+     },
+     {
+      "id": "no-rewording",
+      "label": "원본에 없는 말로 바꾸지 않음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
    "base": "results/mermaid-redraw/mermaid-redraw__diagram-design-import-mermaid__opus__high/"
+  },
+  {
+   "id": "mermaid-redraw__visual-explainer__opus__high",
+   "prompt": "mermaid-redraw",
+   "variant": "visual-explainer",
+   "variantLabel": "visual-explainer",
+   "invoke": "visual-explainer:visual-explainer",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "visual-explainer",
+     "repo": "https://github.com/nicobailon/visual-explainer",
+     "commit": "916b21212eac7ed002d00ef5dd12695099775521"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T06:08:20.173Z",
+   "skillsAvailable": [
+    "visual-explainer:visual-explainer"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 13,
+    "Grep": 1,
+    "Write": 1,
+    "Read": 5
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "visual-explainer@0.16.0"
+   ],
+   "finishedAt": "2026-12-07T06:24:27.645Z",
+   "wallMs": 967471,
+   "exitCode": 0,
+   "durationMs": 963984,
+   "durationApiMs": 710249,
+   "numTurns": 21,
+   "costUsd": 2.6599842000000002,
+   "usage": {
+    "input": 34,
+    "output": 73009,
+    "cacheRead": 1351261,
+    "cacheWrite": 116177
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 34,
+     "outputTokens": 73009,
+     "cacheReadInputTokens": 1351261,
+     "cacheCreationInputTokens": 116177,
+     "webSearchRequests": 0,
+     "costUSD": 2.6599842000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 53303,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 116177,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "fixture": [
+    "order-flow.mmd"
+   ],
+   "files": [
+    {
+     "path": "output/order-flow.html",
+     "original": "order-flow.html",
+     "bytes": 78382
+    },
+    {
+     "path": "output/order-flow.sheet-2.png",
+     "original": "order-flow.sheet-2.png",
+     "bytes": 201817
+    },
+    {
+     "path": "output/order-flow.sheet-3.png",
+     "original": "order-flow.sheet-3.png",
+     "bytes": 112237
+    },
+    {
+     "path": "output/order-flow.sheet.png",
+     "original": "order-flow.sheet.png",
+     "bytes": 172753
+    },
+    {
+     "path": "output/order-flow.src.html",
+     "original": "order-flow.src.html",
+     "bytes": 22489
+    }
+   ],
+   "primary": "output/order-flow.html",
+   "checks": {
+    "hash": "bbcff8eb38",
+    "file": "output/order-flow.html",
+    "files": 1,
+    "passed": 8,
+    "total": 8,
+    "items": [
+     {
+      "id": "subgraphs",
+      "label": "구역 4개",
+      "ok": true
+     },
+     {
+      "id": "nodes-customer",
+      "label": "고객 노드 4개 (A–D)",
+      "ok": true
+     },
+     {
+      "id": "nodes-payment",
+      "label": "결제 노드 4개 (E–H)",
+      "ok": true
+     },
+     {
+      "id": "nodes-store",
+      "label": "가게 노드 5개 (I–M)",
+      "ok": true
+     },
+     {
+      "id": "nodes-delivery",
+      "label": "배달 노드 8개 (N–U)",
+      "ok": true
+     },
+     {
+      "id": "node-final",
+      "label": "마지막 노드 (V)",
+      "ok": true
+     },
+     {
+      "id": "edge-labels",
+      "label": "구별되는 연결 라벨 5개",
+      "ok": true
+     },
+     {
+      "id": "no-rewording",
+      "label": "원본에 없는 말로 바꾸지 않음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 1,
+    "clippedSample": [
+     "라벨 없는 연결 17"
+    ],
+    "scrollX": 3,
+    "jsErrors": []
+   },
+   "shots": [
+    {
+     "file": "output/order-flow.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2798,
+     "errors": []
+    }
+   ],
+   "base": "results/mermaid-redraw/mermaid-redraw__visual-explainer__opus__high/"
   },
   {
    "id": "prototype__auto__opus__high",
@@ -2160,6 +3644,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/prototype/prototype__auto__opus__high/"
@@ -2282,6 +3769,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/prototype/prototype__baseline__opus__high/"
@@ -2418,6 +3908,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/prototype/prototype__effective-html-prototype__opus__high/"
@@ -2856,6 +4349,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/prototype/prototype__taste-skill__opus__high/"
@@ -3037,6 +4533,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 3,
     "jsErrors": []
    },
    "base": "results/wireframe/wireframe__auto__opus__high/"
@@ -3127,21 +4626,21 @@
    "primary": "output/moeum-a-market.html",
    "shots": [
     {
-     "file": "output/moeum-c-dashboard.html",
+     "file": "output/moeum-a-market.html",
      "thumb": "shots/0.jpg",
      "full": "shots/0.full.jpg",
      "height": 900,
      "errors": []
     },
     {
-     "file": "output/moeum-a-market.html",
+     "file": "output/moeum-b-local.html",
      "thumb": "shots/1.jpg",
      "full": "shots/1.full.jpg",
      "height": 900,
      "errors": []
     },
     {
-     "file": "output/moeum-b-local.html",
+     "file": "output/moeum-c-dashboard.html",
      "thumb": "shots/2.jpg",
      "full": "shots/2.full.jpg",
      "height": 900,
@@ -3206,6 +4705,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 1,
     "jsErrors": []
    },
    "base": "results/wireframe/wireframe__baseline__haiku__high/"
@@ -3340,6 +4842,11 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 1,
+    "clippedSample": [
+     "한 강"
+    ],
+    "scrollX": 87,
     "jsErrors": []
    },
    "base": "results/wireframe/wireframe__baseline__opus__high/"
@@ -3474,6 +4981,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
     "jsErrors": []
    },
    "base": "results/wireframe/wireframe__baseline__opus__low/"
@@ -3607,6 +5117,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 120,
     "jsErrors": []
    },
    "base": "results/wireframe/wireframe__baseline__opus__xhigh/"
@@ -3737,6 +5250,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 7,
     "jsErrors": []
    },
    "shots": [
@@ -3897,6 +5413,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 1,
     "jsErrors": []
    },
    "base": "results/wireframe/wireframe__effective-html-wireframe__opus__high/"
@@ -4040,6 +5559,9 @@
      }
     ],
     "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 12,
     "jsErrors": []
    },
    "base": "results/wireframe/wireframe__taste-skill__opus__high/"

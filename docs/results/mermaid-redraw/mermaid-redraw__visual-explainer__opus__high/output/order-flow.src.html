@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko" data-register="blueprint">
+<head>
+<title>한끼배달 주문 처리 흐름</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+:root { --ko: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; --accent: #1f5fbf; --accent-dim: #dde9fb; }
+@media (prefers-color-scheme: dark) { :root { --accent: #84b4ff; --accent-dim: #1b2d4d; } }
+header h1 { font-size: var(--t-h2); }
+body { font-family: var(--font-body), var(--ko); }
+.wide { width: min(1840px, calc(100vw - 64px)); max-width: none; margin-left: calc((100% - min(1840px, calc(100vw - 64px))) / 2); }
+@media (max-width: 700px) { .wide { width: auto; margin-left: 0; } }
+.of text { font-family: var(--font-body), var(--ko); font-size: 15px; font-weight: 500; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+.of .n rect, .of .n path { fill: var(--surface); stroke: var(--border-bright); stroke-width: 1.5; }
+.of .n.dec path { stroke: var(--text-dim); }
+.of .n.ev path { fill: var(--accent-dim); stroke: var(--accent); stroke-width: 2.5; }
+.of .n.ev text { font-family: var(--font-mono), var(--ko); font-size: 14px; font-weight: 600; }
+.of .n.fl path { fill: color-mix(in srgb, var(--risk) 12%, var(--surface)); stroke: var(--risk); stroke-width: 2; }
+.of .n.rt rect { fill: color-mix(in srgb, var(--warn) 14%, var(--surface)); stroke: var(--warn); stroke-width: 2; }
+.of .e path { fill: none; stroke-linejoin: round; }
+.of .e.ok path { stroke: var(--text); stroke-width: 2.25; marker-end: url(#ah-ok); }
+.of .e.fl path { stroke: var(--risk); stroke-width: 2; stroke-dasharray: 8 5; marker-end: url(#ah-fl); }
+.of .e.rt path { stroke: var(--warn); stroke-width: 2.25; stroke-dasharray: 1 6; stroke-linecap: round; marker-end: url(#ah-rt); }
+.of .ah.ok { fill: var(--text); }
+.of .ah.fl { fill: var(--risk); }
+.of .ah.rt { fill: var(--warn); }
+.of text.lb { font-size: 14px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.of .e.ok text.lb { fill: var(--text-dim); }
+.of .e.fl text.lb { fill: var(--risk); }
+.of .e.rt text.lb { fill: var(--warn); }
+.of text.lb.l { text-anchor: end; }
+.of text.lb.r { text-anchor: start; }
+.of .lg text, .of text.ve-bnd-t { text-anchor: start; font-size: 15px; }
+.of .lg text.h { font-family: var(--font-mono), var(--ko); font-size: 15px; fill: var(--text-dim); letter-spacing: .06em; }
+.of .lg text.c { fill: var(--text-dim); font-weight: 400; }
+.of .el { transition: opacity var(--med) var(--ease); }
+.focus { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-3); align-items: center; }
+.focus input { position: absolute; opacity: 0; pointer-events: none; }
+.focus label { font-size: var(--t-small); padding: var(--s-1) var(--s-3); border: 1px solid var(--border-bright); border-radius: var(--r-1); cursor: pointer; background: var(--surface); }
+.focus input:checked + label { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); font-weight: 600; }
+.focus input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.focus .ve-label { margin-right: var(--s-2); }
+figure:has(#f-ok:checked) .el:not(.in-ok),
+figure:has(#f-fl:checked) .el:not(.in-fl),
+figure:has(#f-ev:checked) .el:not(.in-ev) { opacity: .13; }
+.sources pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.sources details { min-width: 0; max-width: 100%; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: var(--s-6); }
+.two h3 { font-size: var(--t-small); margin: 0 0 var(--s-2); }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--s-5); }
+.checks .callout { background: var(--surface); border-radius: var(--r-2); padding: var(--s-4); }
+.checks .callout p { margin: var(--s-2) 0 0; }
+.mono { font-family: var(--font-mono), var(--ko); }
+.ve-table td.ev { font-family: var(--font-mono), var(--ko); }
+@media (prefers-reduced-motion: reduce) { .of .el { transition: none; } }
+</style>
+</head>
+<body><main>
+  <header>
+    <p class="eyebrow">한끼배달 · 주문 처리 흐름</p>
+    <h1><span class="mono">order.created</span> 발행에서 가게와 배달이 갈라지고, 가게 도착에서 다시 만난다</h1>
+    <p class="lead">검은 실선은 정상 흐름, 빨간 파선은 실패·취소 흐름, 주황 점선은 재시도 루프다. <b>파란 육각형은 이벤트 발행 단계</b>다.</p>
+    <p class="meta">원본 order-flow.mmd · 팀 위키 2024년 버전 · 노드 22 · 연결 27 · 연결 라벨 10 · 구역 4</p>
+  </header>
+
+  <figure class="wide" id="flow">
+    <div class="focus" role="radiogroup" aria-label="강조할 흐름">
+      <span class="ve-label caps">강조</span>
+      <input type="radio" name="focus" id="f-all" checked><label for="f-all">전체</label>
+      <input type="radio" name="focus" id="f-ok"><label for="f-ok">정상 흐름</label>
+      <input type="radio" name="focus" id="f-fl"><label for="f-fl">실패·취소 흐름</label>
+      <input type="radio" name="focus" id="f-ev"><label for="f-ev">이벤트 발행</label>
+    </div>
+    <div class="frame"><svg class="ve-svg of" viewBox="0 0 1870 1065" aria-label="주문 처리 흐름: 고객, 결제, 가게, 배달 네 구역과 22개 단계, 27개 연결">
+      <defs>
+        <marker id="ah-ok" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path class="ah ok" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="ah-fl" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path class="ah fl" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="ah-rt" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path class="ah rt" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+
+      <rect class="ve-bnd" x="20" y="20" width="570" height="225"/><text class="ve-bnd-t" x="36" y="42">고객</text>
+      <rect class="ve-bnd" x="20" y="265" width="830" height="220"/><text class="ve-bnd-t" x="36" y="287">결제</text>
+      <rect class="ve-bnd" x="600" y="510" width="920" height="215"/><text class="ve-bnd-t" x="616" y="532">가게</text>
+      <rect class="ve-bnd" x="600" y="745" width="1250" height="300"/><text class="ve-bnd-t" x="616" y="767">배달</text>
+
+      <g class="lg">
+        <text class="h" x="920" y="48">범례 · 선</text>
+        <g class="e ok"><path d="M920 90H990"/></g><text x="1006" y="90">정상 흐름</text><text class="c" x="1086" y="90">18</text>
+        <g class="e fl"><path d="M920 130H990"/></g><text x="1006" y="130">실패·취소 흐름</text><text class="c" x="1124" y="130">6</text>
+        <g class="e rt"><path d="M920 170H990"/></g><text x="1006" y="170">재시도 루프</text><text class="c" x="1100" y="170">3</text>
+        <text class="h" x="1300" y="48">범례 · 단계</text>
+        <g class="n"><rect x="1300" y="76" width="64" height="28" rx="5"/></g><text x="1380" y="90">처리 단계</text><text class="c" x="1460" y="90">10</text>
+        <g class="n dec"><path d="M1332 114L1364 130L1332 146L1300 130Z"/></g><text x="1380" y="130">분기</text><text class="c" x="1420" y="130">4</text>
+        <g class="n ev"><path d="M1300 170L1310 156H1354L1364 170L1354 184H1310Z"/></g><text x="1380" y="170">이벤트 발행</text><text class="c" x="1476" y="170">3</text>
+        <g class="n fl"><path d="M1306 196H1358L1364 202V218L1358 224H1306L1300 218V202Z"/></g><text x="1380" y="210">실패·취소 단계</text><text class="c" x="1500" y="210">4</text>
+        <g class="n rt"><rect x="1300" y="236" width="64" height="28" rx="14"/></g><text x="1380" y="250">재시도 단계</text><text class="c" x="1476" y="250">1</text>
+        <text class="c" x="920" y="300">원본 그대로 · 노드 22 · 연결 27 · 연결 라벨 10 · 구역 4</text>
+      </g>
+
+      <g class="e ok el in-ok"><path d="M180 185H225"/></g>
+      <g class="e ok el in-ok"><path d="M300 149V104"/><text class="lb r" x="309" y="127">예</text></g>
+      <g class="e ok el in-ok"><path d="M375 185H445"/><text class="lb" x="410" y="172">아니오</text></g>
+      <g class="e ok el in-ok"><path d="M355 80H500V161"/></g>
+      <g class="e ok el in-ok"><path d="M500 209V295"/></g>
+      <g class="e ok el in-ok"><path d="M570 330H630"/><text class="lb" x="600" y="317">승인</text></g>
+      <g class="e fl el in-fl"><path d="M430 330H365"/><text class="lb" x="397" y="317">거절</text></g>
+      <g class="e rt el in-fl"><path d="M330 306V255H470V209"/></g>
+      <g class="e fl el in-fl"><path d="M500 365V411"/><text class="lb r" x="509" y="388">3회 거절</text></g>
+      <g class="e ok el in-ok"><path d="M780 354V546"/></g>
+      <g class="e ok el in-ok"><path d="M860 570H920"/></g>
+      <g class="e ok el in-ok"><path d="M1110 570H1180"/><text class="lb" x="1145" y="557">수락</text></g>
+      <g class="e fl el in-fl"><path d="M1015 607V656"/><text class="lb r" x="1024" y="632">거절/무응답</text></g>
+      <g class="e ok el in-ok"><path d="M1290 570H1385"/></g>
+      <g class="e ok el in-ok"><path d="M660 354V900H725"/></g>
+      <g class="e ok el in-ok"><path d="M835 900H915"/></g>
+      <g class="e ok el in-ok"><path d="M1085 900H1145"/><text class="lb" x="1115" y="887">수락</text></g>
+      <g class="e rt el in-fl"><path d="M985 931V976"/><text class="lb l" x="976" y="954">30초 무응답</text></g>
+      <g class="e rt el in-fl"><path d="M1015 976V931"/></g>
+      <g class="e fl el in-fl"><path d="M1000 863V814"/><text class="lb r" x="1009" y="839">10분 초과</text></g>
+      <g class="e fl el in-fl"><path d="M1000 766V704"/></g>
+      <g class="e ok el in-ok"><path d="M1330 900H1385"/></g>
+      <g class="e ok el in-ok"><path d="M1440 594V876"/></g>
+      <g class="e ok el in-ok"><path d="M1495 900H1545"/></g>
+      <g class="e ok el in-ok"><path d="M1635 900H1685"/></g>
+      <g class="e ok el in-ok"><path d="M1740 876V704"/></g>
+      <g class="e fl el in-fl"><path d="M1088 680H1431A9 9 0 0 1 1449 680H1622"/></g>
+
+      <g class="n el in-ok"><rect x="40" y="161" width="140" height="48" rx="6"/><text x="110" y="185">앱에서 주문하기</text></g>
+      <g class="n dec el in-ok"><path d="M300 149L375 185L300 221L225 185Z"/><text x="300" y="185">쿠폰 있음?</text></g>
+      <g class="n el in-ok"><rect x="245" y="56" width="110" height="48" rx="6"/><text x="300" y="80">쿠폰 적용</text></g>
+      <g class="n el in-ok in-fl"><rect x="445" y="161" width="110" height="48" rx="6"/><text x="500" y="185">결제 요청</text></g>
+      <g class="n dec el in-ok in-fl"><path d="M500 295L570 330L500 365L430 330Z"/><text x="500" y="330">PG 승인?</text></g>
+      <g class="n ev el in-ok in-ev"><path d="M630 330L644 306H801L815 330L801 354H644Z"/><text x="722.5" y="330">order.created 발행</text></g>
+      <g class="n fl el in-fl"><path d="M243 306H357L365 314V346L357 354H243L235 346V314Z"/><text x="300" y="330">결제 실패 안내</text></g>
+      <g class="n fl el in-fl"><path d="M453 411H547L555 419V451L547 459H453L445 451V419Z"/><text x="500" y="435">주문 취소</text></g>
+      <g class="n el in-ok"><rect x="700" y="546" width="160" height="48" rx="6"/><text x="780" y="570">사장님 태블릿 알림</text></g>
+      <g class="n dec el in-ok in-fl"><path d="M1015 533L1110 570L1015 607L920 570Z"/><text x="1015" y="570">5분 안에 수락?</text></g>
+      <g class="n el in-ok"><rect x="1180" y="546" width="110" height="48" rx="6"/><text x="1235" y="570">조리 시작</text></g>
+      <g class="n fl el in-fl"><path d="M950 656H1080L1088 664V696L1080 704H950L942 696V664Z"/><text x="1015" y="680">자동 취소 + 환불</text></g>
+      <g class="n el in-ok"><rect x="1385" y="546" width="110" height="48" rx="6"/><text x="1440" y="570">조리 완료</text></g>
+      <g class="n el in-ok"><rect x="725" y="876" width="110" height="48" rx="6"/><text x="780" y="900">배차 요청</text></g>
+      <g class="n dec el in-ok in-fl"><path d="M1000 863L1085 900L1000 937L915 900Z"/><text x="1000" y="900">라이더 수락?</text></g>
+      <g class="n ev el in-ok in-ev"><path d="M1145 900L1159 876H1316L1330 900L1316 924H1159Z"/><text x="1237.5" y="900">rider.assigned 발행</text></g>
+      <g class="n rt el in-fl"><rect x="920" y="976" width="160" height="48" rx="24"/><text x="1000" y="1000">다음 후보에게 제안</text></g>
+      <g class="n fl el in-fl"><path d="M953 766H1047L1055 774V806L1047 814H953L945 806V774Z"/><text x="1000" y="790">배차 실패</text></g>
+      <g class="n el in-ok"><rect x="1385" y="876" width="110" height="48" rx="6"/><text x="1440" y="900">가게 도착</text></g>
+      <g class="n el in-ok"><rect x="1545" y="876" width="90" height="48" rx="6"/><text x="1590" y="900">픽업</text></g>
+      <g class="n el in-ok"><rect x="1685" y="876" width="110" height="48" rx="6"/><text x="1740" y="900">배달 완료</text></g>
+      <g class="n ev el in-ok in-fl in-ev"><path d="M1622 680L1636 656H1844L1858 680L1844 704H1636Z"/><text x="1740" y="680">delivery.completed 발행</text></g>
+    </svg></div>
+    <figcaption><span class="fig-n"></span><span class="mono">order.created</span> 발행에서 가게와 배달이 갈라지고, 실패·취소 흐름은 <b>주문 취소</b> 또는 <b>자동 취소 + 환불</b>로 빠진다.</figcaption>
+  </figure>
+
+  <section id="count">
+    <div class="sec-head"><p class="ve-label caps">원본 대조</p><h2>원본의 노드 22개와 연결 27개를 하나도 빠짐없이 옮겼다</h2></div>
+    <div class="kpis">
+      <div class="kpi"><span class="ve-label">노드</span><span class="val"><span data-count="22">22</span><span class="unit">개</span></span></div>
+      <div class="kpi"><span class="ve-label">연결</span><span class="val"><span data-count="27">27</span></span>
+        <ve-stack label="연결 27개: 정상 18, 실패·취소 6, 재시도 3"><ve-bar value="18">정상</ve-bar><ve-bar value="6" hot>실패·취소</ve-bar><ve-bar value="3">재시도</ve-bar></ve-stack></div>
+      <div class="kpi"><span class="ve-label">연결 라벨</span><span class="val"><span data-count="10">10</span></span>
+        <ve-waffle value="37" note="라벨 없는 연결 17" label="연결 27개 중 10개에 라벨이 있다"></ve-waffle></div>
+      <div class="kpi"><span class="ve-label">구역</span><span class="val"><span data-count="4">4</span><span class="unit">개</span></span></div>
+    </div>
+    <figure>
+      <div class="two">
+        <div><h3>노드 종류별</h3><ve-bars unit="개" max="10" label="노드 22개: 처리 단계 10, 분기 4, 이벤트 발행 3, 실패·취소 단계 4, 재시도 단계 1"><ve-bar value="10">처리</ve-bar><ve-bar value="4">분기</ve-bar><ve-bar value="3" hot>이벤트</ve-bar><ve-bar value="4">실패</ve-bar><ve-bar value="1">재시도</ve-bar></ve-bars></div>
+        <div><h3>구역별 노드</h3><ve-bars unit="개" max="10" label="구역별 노드 수: 고객 4, 결제 4, 가게 6, 배달 7, 구역 밖 1"><ve-bar value="4">고객</ve-bar><ve-bar value="4">결제</ve-bar><ve-bar value="6">가게</ve-bar><ve-bar value="7" hot>배달</ve-bar><ve-bar value="1">구역 밖</ve-bar></ve-bars></div>
+      </div>
+      <figcaption><span class="fig-n"></span>배달 구역이 노드 7개로 가장 크고, <span class="mono">delivery.completed 발행</span> 1개만 구역 밖에 있다.</figcaption>
+    </figure>
+    <details>
+      <summary>연결 27개 대조표</summary>
+      <div class="ve-table"><table>
+        <thead><tr><th class="num">#</th><th>출발</th><th>연결 라벨</th><th>도착</th><th>구분</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>앱에서 주문하기</td><td></td><td>쿠폰 있음?</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">2</td><td>쿠폰 있음?</td><td>예</td><td>쿠폰 적용</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">3</td><td>쿠폰 있음?</td><td>아니오</td><td>결제 요청</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">4</td><td>쿠폰 적용</td><td></td><td>결제 요청</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">5</td><td>결제 요청</td><td></td><td>PG 승인?</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">6</td><td>PG 승인?</td><td>승인</td><td class="ev">order.created 발행</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">7</td><td>PG 승인?</td><td>거절</td><td>결제 실패 안내</td><td><span class="chip risk">실패·취소</span></td></tr>
+          <tr><td class="num">8</td><td>결제 실패 안내</td><td></td><td>결제 요청</td><td><span class="chip warn">재시도</span></td></tr>
+          <tr><td class="num">9</td><td>PG 승인?</td><td>3회 거절</td><td>주문 취소</td><td><span class="chip risk">실패·취소</span></td></tr>
+          <tr><td class="num">10</td><td class="ev">order.created 발행</td><td></td><td>사장님 태블릿 알림</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">11</td><td>사장님 태블릿 알림</td><td></td><td>5분 안에 수락?</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">12</td><td>5분 안에 수락?</td><td>수락</td><td>조리 시작</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">13</td><td>5분 안에 수락?</td><td>거절/무응답</td><td>자동 취소 + 환불</td><td><span class="chip risk">실패·취소</span></td></tr>
+          <tr><td class="num">14</td><td>조리 시작</td><td></td><td>조리 완료</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">15</td><td class="ev">order.created 발행</td><td></td><td>배차 요청</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">16</td><td>배차 요청</td><td></td><td>라이더 수락?</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">17</td><td>라이더 수락?</td><td>수락</td><td class="ev">rider.assigned 발행</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">18</td><td>라이더 수락?</td><td>30초 무응답</td><td>다음 후보에게 제안</td><td><span class="chip warn">재시도</span></td></tr>
+          <tr><td class="num">19</td><td>다음 후보에게 제안</td><td></td><td>라이더 수락?</td><td><span class="chip warn">재시도</span></td></tr>
+          <tr><td class="num">20</td><td>라이더 수락?</td><td>10분 초과</td><td>배차 실패</td><td><span class="chip risk">실패·취소</span></td></tr>
+          <tr><td class="num">21</td><td>배차 실패</td><td></td><td>자동 취소 + 환불</td><td><span class="chip risk">실패·취소</span></td></tr>
+          <tr><td class="num">22</td><td class="ev">rider.assigned 발행</td><td></td><td>가게 도착</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">23</td><td>조리 완료</td><td></td><td>가게 도착</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">24</td><td>가게 도착</td><td></td><td>픽업</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">25</td><td>픽업</td><td></td><td>배달 완료</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">26</td><td>배달 완료</td><td></td><td class="ev">delivery.completed 발행</td><td><span class="chip ok">정상</span></td></tr>
+          <tr><td class="num">27</td><td>자동 취소 + 환불</td><td></td><td class="ev">delivery.completed 발행</td><td><span class="chip risk">실패·취소</span></td></tr>
+        </tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <section id="notes">
+    <div class="sec-head"><p class="ve-label caps">확인할 점</p><h2>원본의 연결 두 곳은 고치지 않고 그대로 옮겼다</h2></div>
+    <div class="checks">
+      <div class="callout"><span class="chip warn">원본 그대로</span><p><b>자동 취소 + 환불</b> 다음에도 <span class="mono">delivery.completed 발행</span>으로 이어진다. 취소된 주문도 배달 완료 이벤트를 받는지 팀에 확인한다.</p></div>
+      <div class="callout"><span class="chip warn">원본 그대로</span><p><b>주문 취소</b>(3회 거절)에서 나가는 연결이 없다. 이 경로는 이벤트를 발행하지 않는다.</p></div>
+    </div>
+  </section>
+
+  <section class="sources" aria-label="Sources"><p class="ve-label caps">출처</p><p><code>order-flow.mmd</code> — 한끼배달 주문 처리 흐름, 팀 위키에서 복사한 2024년 버전 (Mermaid <code>flowchart TD</code>)</p>
+    <details><summary>원본 Mermaid 소스</summary><pre><code>%% 한끼배달 주문 처리 흐름 (팀 위키에서 복사, 2024년 버전)
+flowchart TD
+  subgraph 고객
+    A[앱에서 주문하기] --&gt; B{쿠폰 있음?}
+    B -- 예 --&gt; C[쿠폰 적용]
+    B -- 아니오 --&gt; D[결제 요청]
+    C --&gt; D
+  end
+  subgraph 결제
+    D --&gt; E{PG 승인?}
+    E -- 승인 --&gt; F[order.created 발행]
+    E -- 거절 --&gt; G[결제 실패 안내]
+    G --&gt; D
+    E -- 3회 거절 --&gt; H[주문 취소]
+  end
+  subgraph 가게
+    F --&gt; I[사장님 태블릿 알림]
+    I --&gt; J{5분 안에 수락?}
+    J -- 수락 --&gt; K[조리 시작]
+    J -- 거절/무응답 --&gt; L[자동 취소 + 환불]
+    K --&gt; M[조리 완료]
+  end
+  subgraph 배달
+    F --&gt; N[배차 요청]
+    N --&gt; O{라이더 수락?}
+    O -- 수락 --&gt; P[rider.assigned 발행]
+    O -- 30초 무응답 --&gt; Q[다음 후보에게 제안]
+    Q --&gt; O
+    O -- 10분 초과 --&gt; R[배차 실패]
+    R --&gt; L
+    P --&gt; S[가게 도착]
+    M --&gt; S
+    S --&gt; T[픽업]
+    T --&gt; U[배달 완료]
+  end
+  U --&gt; V[delivery.completed 발행]
+  L --&gt; V</code></pre></details>
+  </section>
+</main></body>
+</html>
