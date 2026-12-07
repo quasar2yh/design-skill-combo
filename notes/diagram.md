@@ -1,6 +1,6 @@
 **잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03). Opus `xhigh`는 아직 실행 중입니다.
 
-- **요구 항목**: archify · auto · diagram-design · 모델만(Opus·Sonnet `high`)이 10/10입니다. effective-html-diagram · visual-explainer · Haiku는 선 종류 설명은 있지만 "범례"라는 제목이 없어 9/10입니다. Opus `low`는 저장소를 "DB"로만 적어 PostgreSQL이 빠졌습니다 (9/10).
+- **요구 항목**: 스킬을 쓴 실행은 모두 10/10이고, 모델만 쓴 Opus·Sonnet `high`도 10/10입니다. Haiku는 선 종류를 설명하는 문장은 있지만 범례가 따로 없어 9/10입니다. Opus `low`는 저장소를 "DB"로만 적어 PostgreSQL이 빠졌습니다 (9/10).
 - **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있지만, 1440px 화면에서 오른쪽 외부 시스템 열과 범례가 SVG 안에서 잘립니다.
 - **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.
 - **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 가장 오래 걸렸습니다 (17.5분 · $3.65).

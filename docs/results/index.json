@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-07T00:54:32.654Z",
+ "generatedAt": "2026-12-07T01:24:46.942Z",
  "repoUrl": "https://github.com/quasar2yh/design-skill-combo",
  "prompts": [
   {
    "id": "diagram",
    "title": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.",
    "text": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.\n\n포함할 요소:\n- 클라이언트 3종: 고객 앱, 가게 사장님 태블릿, 라이더 앱\n- 진입 계층: API Gateway, 인증 서비스\n- 마이크로서비스: 주문, 결제(외부 PG 연동), 가게/메뉴, 배차(라이더 매칭), 위치 추적, 알림(푸시/SMS), 정산\n- 비동기 이벤트 버스(Kafka)와 주요 토픽: order.created, payment.approved, order.accepted, rider.assigned, delivery.completed\n- 데이터 저장소: 서비스별 PostgreSQL, 실시간 라이더 위치용 Redis, 정산·분석용 데이터 웨어하우스\n- 실패 경로: 결제 실패 시 보상 트랜잭션(주문 취소), 라이더 미배정 시 재시도 후 타임아웃되면 고객 환불\n- 경계: 외부 시스템(PG사, 지도 API, SMS 사업자) / 내부 VPC / 퍼블릭 영역\n\n요구사항:\n- 주문 생성부터 배달 완료까지의 정상 흐름을 번호 순서대로 따라갈 수 있어야 해.\n- 실패 경로는 정상 흐름과 시각적으로 확실히 구분되어야 해.\n- 동기 호출(HTTP/gRPC)과 비동기 이벤트(Kafka)를 선 모양이나 색으로 구분하고 범례를 넣어줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
-   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03). Opus `xhigh`는 아직 실행 중입니다.\n\n- **요구 항목**: archify · auto · diagram-design · 모델만(Opus·Sonnet `high`)이 10/10입니다. effective-html-diagram · visual-explainer · Haiku는 선 종류 설명은 있지만 \"범례\"라는 제목이 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있지만, 1440px 화면에서 오른쪽 외부 시스템 열과 범례가 SVG 안에서 잘립니다.\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 가장 오래 걸렸습니다 (17.5분 · $3.65).\n- **visual-explainer**: 그림의 오른쪽이 잘리고 아래에 빈 공간이 큽니다.\n- **모델만 (Opus `high`)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다.\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다.\n\n요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03). Opus `xhigh`는 아직 실행 중입니다.\n\n- **요구 항목**: 스킬을 쓴 실행은 모두 10/10이고, 모델만 쓴 Opus·Sonnet `high`도 10/10입니다. Haiku는 선 종류를 설명하는 문장은 있지만 범례가 따로 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있지만, 1440px 화면에서 오른쪽 외부 시스템 열과 범례가 SVG 안에서 잘립니다.\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 가장 오래 걸렸습니다 (17.5분 · $3.65).\n- **visual-explainer**: 그림의 오른쪽이 잘리고 아래에 빈 공간이 큽니다.\n- **모델만 (Opus `high`)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다.\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다.\n\n요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
   },
   {
    "id": "prototype",
    "title": "가상의 동네 물건 대여 서비스 \"모음(Moeum)\"의 '대여 요청' 흐름을 직접 눌러 볼 수 있는 모바일 프로토타입을 만들어줘.",
    "text": "가상의 동네 물건 대여 서비스 \"모음(Moeum)\"의 '대여 요청' 흐름을 직접 눌러 볼 수 있는 모바일 프로토타입을 만들어줘.\n\n모음은 같은 동네 이웃끼리 전동드릴·캠핑 장비처럼 가끔 쓰는 물건을 하루 단위로 빌려주고 빌리는 서비스야. 기준일은 2026년 12월 3일이야.\n\n흐름: ① 물건 상세 (보쉬 충전 전동드릴 세트, 하루 3,000원, 보증금 30,000원, 빌려주는 사람 '목수아빠') → ② 대여 기간 선택 → ③ 요청 확인 → ④ 요청 완료\n\n요구사항:\n- 버튼을 누르면 실제로 다음 화면으로 넘어가고, 뒤로 가기도 동작해야 해.\n- 달력에서 받는 날과 돌려주는 날을 고르면 대여일 수와 금액(대여료 합계, 보증금, 총 결제 금액)이 바로 다시 계산되어야 해. 이미 예약된 12월 10일~12일은 고를 수 없어야 해.\n- 날짜를 고르지 않고 다음으로 가려 하면 넘어가지 말고 이유를 알려줘.\n- 와이어프레임이 아니라 실제 서비스처럼 보이는 완성도 있는 시각 디자인으로 만들어줘 (색, 타이포그래피, 아이콘, 눌림·비활성 같은 상태 표현 포함).\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML 파일 하나로 만들어줘.",
-   "notes": null
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-07). taste-skill은 아직 실행 중입니다.\n\n프롬프트가 요구한 동작을 브라우저에서 직접 눌러 확인했습니다. 12월 5일–7일 선택, 막힌 12월 10일 선택, 막힌 날을 가로지르는 9일–13일 선택, 날짜 없이 다음 누르기, 마지막 단계 동의를 차례로 해 봤습니다.\n\n- **세 결과 모두 기본 동작을 지켰습니다**: 받는 날과 돌려주는 날을 포함해 3일로 세고, 9,000원 + 보증금 30,000원 = 39,000원으로 다시 계산합니다. 10–12일은 고를 수 없고, 날짜 없이 넘어가면 안내 문구가 나옵니다. 세 결과 모두 마지막 단계에서 약관이나 보증금 동의를 받아야 요청이 보내집니다.\n- **모델만 (Opus `high`)**: 9.7분 · $2.07. 막힌 날을 누르면 토스트로 이유를 알리고, 9–13일처럼 막힌 날을 가로지르는 기간도 거절합니다.\n- **auto** (`plannotator-effective-html:html`을 스스로 고름): 7.7분 · $1.60로 가장 빨랐습니다. 12월과 1월 달력을 이어 보여 주고, 요청 메시지 빠른 입력 칩이 있습니다.\n- **effective-html-prototype**: 13.8분 · $2.80. 안내가 가장 구체적입니다. 9–13일을 고르면 \"9일에 받으면 9일까지 돌려주거나, 받는 날을 13일 이후로 바꿔 주세요\"처럼 대안을 제시합니다. 달력 키보드 조작, 라이트·다크 테마, 네트워크 실패를 흉내 내는 시나리오 패널까지 붙였습니다.\n\n요구 항목 검사는 모두 6/6입니다. 단계와 상태가 있는 결과라 스크린샷은 첫 화면만 보여 줍니다. 실시간 비교 화면에서 직접 눌러 보세요."
   },
   {
    "id": "wireframe",
    "title": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.",
    "text": "가상의 서비스 \"모음(Moeum)\"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.\n\n모음은 같은 동네 이웃끼리 전동드릴·캠핑 장비·유아차처럼 가끔 쓰는 물건을 빌려주고 빌리는 P2P 대여 서비스야. 빌리는 사람은 하루 단위 대여료와 보증금을 내고, 빌려주는 사람은 물건을 등록해 수익을 얻어. 직거래로 물건을 주고받고, 반납 후 서로 후기를 남겨.\n\n요구사항:\n- 세 시안은 정보 구조나 레이아웃 접근이 서로 뚜렷하게 달라야 해.\n- 시안마다 다음 4개 화면을 포함해줘: ① 홈/탐색 ② 물건 상세 ③ 대여 요청(날짜 선택, 대여료·보증금 계산) ④ 내 대여 현황(빌린 것/빌려준 것, 진행 상태)\n- 저충실도 와이어프레임으로: 그레이스케일 위주, 실제 이미지 대신 플레이스홀더, 그럴듯한 한국어 실제 콘텐츠 사용 (Lorem ipsum 금지).\n- 각 시안의 핵심 의도, 장단점, 어떤 사용자에게 맞는지 짧게 비교해줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
-   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03). Opus `xhigh`는 아직 실행 중입니다.\n\n- **요구 항목**: Haiku(8/9, 시안 비교 섹션 없음)를 빼면 모두 9/9입니다. 가로 넘침과 JS 오류는 모든 결과에서 0입니다.\n- **시안의 축**: Opus와 Sonnet은 스킬과 상관없이 대부분 같은 세 축을 골랐습니다. 목록·카탈로그형, 지도형, 요청·대화형입니다. Haiku만 마켓형, 지도형, 대시보드·일정형을 냈습니다. 스킬은 무엇을 그릴지보다 어떻게 보여줄지를 바꿨습니다.\n- **effective-html-wireframe** (auto도 `html` 라우터를 거쳐 비슷한 결과): 시안 전환이 되는 인터랙티브 와이어프레임에 가정과 판단 근거 메모를 붙입니다. 탭으로 시안을 나누므로 스크린샷에는 첫 시안만 보입니다.\n- **taste-skill**: 웹사이트용 스킬인데도 저충실도를 지키고 에디토리얼 스타일 헤더를 얹었습니다.\n- **모델·effort**: Opus `low`는 1.8분 · $0.40로 9/9를 채웠습니다. 같은 모델 `high`(12.5분 · $2.39)와 비교해 볼 만합니다. Sonnet `high`는 6.3분 · $0.90입니다. Haiku는 시안을 파일 3개로 나눴습니다.\n\n탭이나 시안 전환이 있는 결과는 정적 스크린샷 대신 실시간 비교 화면으로 보세요."
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03 – 12-07).\r\n\r\n- **요구 항목**: Haiku(8/9, 시안 비교 섹션 없음)를 빼면 모두 9/9입니다. 가로 넘침과 JS 오류는 모든 결과에서 0입니다.\r\n- **시안의 축**: Opus와 Sonnet은 스킬과 상관없이 대부분 같은 세 축을 골랐습니다. 목록·카탈로그형, 지도형, 요청·대화형입니다. Haiku만 마켓형, 지도형, 대시보드·일정형을 냈습니다. 스킬은 무엇을 그릴지보다 어떻게 보여줄지를 바꿨습니다.\r\n- **effective-html-wireframe** (auto도 `html` 라우터를 거쳐 비슷한 결과): 시안 전환이 되는 인터랙티브 와이어프레임에 가정과 판단 근거 메모를 붙입니다. 탭으로 시안을 나누므로 스크린샷에는 첫 시안만 보입니다.\r\n- **taste-skill**: 웹사이트용 스킬인데도 저충실도를 지키고 에디토리얼 스타일 헤더를 얹었습니다.\r\n- **모델·effort**: Opus `low`는 1.8분 · $0.40, `high`는 12.5분 · $2.39, `xhigh`는 25.1분 · $5.83이고 셋 다 9/9입니다. `xhigh`는 공통 시나리오·가정·화면 주석 번호까지 갖춘 문서를 냈지만 시안 축(카탈로그형, 지도·일정형, 상황·할 일형)은 `high`와 거의 같습니다. Sonnet `high`는 6.3분 · $0.90입니다. Haiku는 시안을 파일 3개로 나눴습니다.\r\n\r\n탭이나 시안 전환이 있는 결과는 정적 스크린샷 대신 실시간 비교 화면으로 보세요."
   }
  ],
  "variants": {
@@ -1416,7 +1416,7 @@
     "hash": "629cbd5d2d",
     "file": "output/hankki-order-architecture.html",
     "files": 1,
-    "passed": 9,
+    "passed": 10,
     "total": 10,
     "items": [
      {
@@ -1467,10 +1467,7 @@
      {
       "id": "legend",
       "label": "범례 (동기/비동기 구분)",
-      "ok": false,
-      "missing": [
-       "범례|legend"
-      ]
+      "ok": true
      }
     ],
     "overflowX": 0,
@@ -1582,7 +1579,7 @@
     "hash": "629cbd5d2d",
     "file": "output/hankki-order-architecture.html",
     "files": 1,
-    "passed": 9,
+    "passed": 10,
     "total": 10,
     "items": [
      {
@@ -1633,16 +1630,179 @@
      {
       "id": "legend",
       "label": "범례 (동기/비동기 구분)",
-      "ok": false,
-      "missing": [
-       "범례|legend"
-      ]
+      "ok": true
      }
     ],
     "overflowX": 0,
     "jsErrors": []
    },
    "base": "results/diagram/diagram__visual-explainer__opus__high/"
+  },
+  {
+   "id": "prototype__auto__opus__high",
+   "prompt": "prototype",
+   "variant": "auto",
+   "variantLabel": "5개 스킬 모두 설치 · 모델이 선택",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "effective-html",
+     "repo": "https://github.com/plannotator/effective-html",
+     "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a"
+    },
+    {
+     "id": "archify",
+     "repo": "https://github.com/tt-a1i/archify",
+     "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b"
+    },
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    },
+    {
+     "id": "visual-explainer",
+     "repo": "https://github.com/nicobailon/visual-explainer",
+     "commit": "916b21212eac7ed002d00ef5dd12695099775521"
+    },
+    {
+     "id": "taste-skill",
+     "repo": "https://github.com/Leonxlnx/taste-skill",
+     "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T00:54:25.278Z",
+   "skillsAvailable": [
+    "plannotator-effective-html:big-pics-little-words",
+    "plannotator-effective-html:design-artifact",
+    "plannotator-effective-html:html",
+    "plannotator-effective-html:html-diagram",
+    "plannotator-effective-html:html-plan",
+    "plannotator-effective-html:html-prototype",
+    "plannotator-effective-html:html-wireframe",
+    "plannotator-effective-html:one-pager",
+    "archify:archify",
+    "diagram-design:diagram-design",
+    "visual-explainer:visual-explainer",
+    "taste-skill:taste-skill"
+   ],
+   "skillCalls": [
+    "plannotator-effective-html:html"
+   ],
+   "toolCounts": {
+    "Skill": 1,
+    "Read": 10,
+    "Write": 2,
+    "Edit": 2,
+    "PowerShell": 4
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "plannotator-effective-html@?",
+    "archify@3.3.4",
+    "diagram-design@2.6.192",
+    "visual-explainer@0.16.0",
+    "taste-skill@?"
+   ],
+   "finishedAt": "2026-12-07T01:02:08.186Z",
+   "wallMs": 462908,
+   "exitCode": 0,
+   "durationMs": 460309,
+   "durationApiMs": 382434,
+   "numTurns": 21,
+   "costUsd": 1.6028188,
+   "usage": {
+    "input": 26,
+    "output": 45064,
+    "cacheRead": 727854,
+    "cacheWrite": 69483
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 26,
+     "outputTokens": 45064,
+     "cacheReadInputTokens": 727854,
+     "cacheCreationInputTokens": 69483,
+     "webSearchRequests": 0,
+     "costUSD": 1.6028188,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 9493,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 69483,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/moeum-rental-prototype.html",
+     "original": "moeum-rental-prototype.html",
+     "bytes": 63361
+    }
+   ],
+   "primary": "output/moeum-rental-prototype.html",
+   "shots": [
+    {
+     "file": "output/moeum-rental-prototype.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 900,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "adc67f4cd8",
+    "file": "output/moeum-rental-prototype.html",
+    "files": 1,
+    "passed": 6,
+    "total": 6,
+    "items": [
+     {
+      "id": "item",
+      "label": "물건 정보 (드릴·3,000원·보증금 30,000원·목수아빠)",
+      "ok": true
+     },
+     {
+      "id": "steps",
+      "label": "4단계 화면",
+      "ok": true
+     },
+     {
+      "id": "calendar",
+      "label": "12월 달력",
+      "ok": true
+     },
+     {
+      "id": "amounts",
+      "label": "금액 항목 (대여료·보증금·총액)",
+      "ok": true
+     },
+     {
+      "id": "back",
+      "label": "뒤로 가기",
+      "ok": true
+     },
+     {
+      "id": "validation",
+      "label": "날짜 미선택 안내",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
+   "base": "results/prototype/prototype__auto__opus__high/"
   },
   {
    "id": "prototype__baseline__opus__high",
@@ -1765,6 +1925,142 @@
     "jsErrors": []
    },
    "base": "results/prototype/prototype__baseline__opus__high/"
+  },
+  {
+   "id": "prototype__effective-html-prototype__opus__high",
+   "prompt": "prototype",
+   "variant": "effective-html-prototype",
+   "variantLabel": "effective-html · html-prototype",
+   "invoke": "plannotator-effective-html:html-prototype",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "effective-html",
+     "repo": "https://github.com/plannotator/effective-html",
+     "commit": "5ce160a3e76dc1c0f9301f8a1903704ec607636a"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T01:02:08.286Z",
+   "skillsAvailable": [
+    "plannotator-effective-html:big-pics-little-words",
+    "plannotator-effective-html:design-artifact",
+    "plannotator-effective-html:html",
+    "plannotator-effective-html:html-diagram",
+    "plannotator-effective-html:html-plan",
+    "plannotator-effective-html:html-prototype",
+    "plannotator-effective-html:html-wireframe",
+    "plannotator-effective-html:one-pager"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Read": 12,
+    "PowerShell": 4,
+    "ToolSearch": 1,
+    "Write": 2,
+    "Edit": 8
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "plannotator-effective-html@?"
+   ],
+   "finishedAt": "2026-12-07T01:15:58.646Z",
+   "wallMs": 830360,
+   "exitCode": 0,
+   "durationMs": 828701,
+   "durationApiMs": 675356,
+   "numTurns": 28,
+   "costUsd": 2.8011754000000004,
+   "usage": {
+    "input": 26,
+    "output": 80316,
+    "cacheRead": 1063317,
+    "cacheWrite": 122761
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 26,
+     "outputTokens": 80316,
+     "cacheReadInputTokens": 1063317,
+     "cacheCreationInputTokens": 122761,
+     "webSearchRequests": 0,
+     "costUSD": 2.8011754000000004,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 27570,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 122761,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/moeum-rental-request.html",
+     "original": "moeum-rental-request.html",
+     "bytes": 89317
+    }
+   ],
+   "primary": "output/moeum-rental-request.html",
+   "shots": [
+    {
+     "file": "output/moeum-rental-request.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 900,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "adc67f4cd8",
+    "file": "output/moeum-rental-request.html",
+    "files": 1,
+    "passed": 6,
+    "total": 6,
+    "items": [
+     {
+      "id": "item",
+      "label": "물건 정보 (드릴·3,000원·보증금 30,000원·목수아빠)",
+      "ok": true
+     },
+     {
+      "id": "steps",
+      "label": "4단계 화면",
+      "ok": true
+     },
+     {
+      "id": "calendar",
+      "label": "12월 달력",
+      "ok": true
+     },
+     {
+      "id": "amounts",
+      "label": "금액 항목 (대여료·보증금·총액)",
+      "ok": true
+     },
+     {
+      "id": "back",
+      "label": "뒤로 가기",
+      "ok": true
+     },
+     {
+      "id": "validation",
+      "label": "날짜 미선택 안내",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
+   "base": "results/prototype/prototype__effective-html-prototype__opus__high/"
   },
   {
    "id": "wireframe__auto__opus__high",
@@ -2383,6 +2679,139 @@
     "jsErrors": []
    },
    "base": "results/wireframe/wireframe__baseline__opus__low/"
+  },
+  {
+   "id": "wireframe__baseline__opus__xhigh",
+   "prompt": "wireframe",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "xhigh",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T00:54:24.931Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 8,
+    "Write": 1,
+    "Read": 13,
+    "Edit": 7
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-07T01:19:29.666Z",
+   "wallMs": 1504729,
+   "exitCode": 0,
+   "durationMs": 1502479,
+   "durationApiMs": 1399572,
+   "numTurns": 31,
+   "costUsd": 5.8319926,
+   "usage": {
+    "input": 38,
+    "output": 173379,
+    "cacheRead": 3324343,
+    "cacheWrite": 212424
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 38,
+     "outputTokens": 173379,
+     "cacheReadInputTokens": 3324343,
+     "cacheCreationInputTokens": 212424,
+     "webSearchRequests": 0,
+     "costUSD": 5.8319926,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 100516,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 212424,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/index.html",
+     "original": "index.html",
+     "bytes": 142171
+    }
+   ],
+   "primary": "output/index.html",
+   "shots": [
+    {
+     "file": "output/index.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 5855,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "5382d9f03e",
+    "file": "output/index.html",
+    "files": 1,
+    "passed": 9,
+    "total": 9,
+    "items": [
+     {
+      "id": "variants",
+      "label": "시안 3개",
+      "ok": true
+     },
+     {
+      "id": "home",
+      "label": "① 홈/탐색 × 3",
+      "ok": true
+     },
+     {
+      "id": "detail",
+      "label": "② 물건 상세 × 3",
+      "ok": true
+     },
+     {
+      "id": "request",
+      "label": "③ 대여 요청 × 3",
+      "ok": true
+     },
+     {
+      "id": "status",
+      "label": "④ 내 대여 현황 × 3",
+      "ok": true
+     },
+     {
+      "id": "pricing",
+      "label": "대여료·보증금 계산",
+      "ok": true
+     },
+     {
+      "id": "roles",
+      "label": "빌린 것 / 빌려준 것",
+      "ok": true
+     },
+     {
+      "id": "compare",
+      "label": "시안 비교 (의도·장단점·대상)",
+      "ok": true
+     },
+     {
+      "id": "no-lorem",
+      "label": "Lorem ipsum 없음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
+   "base": "results/wireframe/wireframe__baseline__opus__xhigh/"
   },
   {
    "id": "wireframe__baseline__sonnet__high",

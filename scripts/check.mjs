@@ -3,6 +3,7 @@
 // content absent), and record horizontal overflow and JS errors. Results go to meta.json as `checks`.
 //   node scripts/check.mjs            runs without checks, or whose checklist changed
 //   node scripts/check.mjs --force    recheck all
+// Text is the DOM text (hidden tabs included) plus accessible names (aria-label, title, alt, placeholder).
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -60,7 +61,10 @@ for (const { m, f, dir } of todo) {
     const r = await page.evaluate(() => {
       const c = document.body.cloneNode(true);
       c.querySelectorAll("script,style,noscript,template").forEach((e) => e.remove());
-      return { text: c.textContent.replace(/\s+/g, " "), overflowX: document.documentElement.scrollWidth - window.innerWidth };
+      // Icon-only controls carry their name in attributes, not text.
+      const names = [...c.querySelectorAll("[aria-label],[title],img[alt],[placeholder]")]
+        .map((e) => [e.getAttribute("aria-label"), e.getAttribute("title"), e.getAttribute("alt"), e.getAttribute("placeholder")].filter(Boolean).join(" "));
+      return { text: (c.textContent + " " + names.join(" ")).replace(/\s+/g, " "), overflowX: document.documentElement.scrollWidth - window.innerWidth };
     });
     await page.close();
     text += " " + r.text;
