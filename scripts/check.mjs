@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
-import { RESULTS_DIR, ROOT, parseArgs } from "./lib.mjs";
+import { AUX_HTML, RESULTS_DIR, ROOT, parseArgs } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const lists = {};
@@ -48,7 +48,7 @@ for (const { m, f, dir } of todo) {
   const list = checklist(m.prompt);
   // Read every deliverable HTML (not sources or a skill's QA by-products): some runs split variants into files.
   const files = (m.files ?? []).map((x) => x.path)
-    .filter((p) => p && /\.html?$/i.test(p) && !/\.src\.html$/i.test(p) && !/(visual-check|preview|review-\d|[./-]check\.html|snapshot)/i.test(p));
+    .filter((p) => p && /\.html?$/i.test(p) && !/\.src\.html$/i.test(p) && !AUX_HTML.test(p));
   if (!files.includes(m.primary)) files.unshift(m.primary);
   let text = "";
   let overflowX = 0;

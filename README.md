@@ -11,7 +11,7 @@
 <!-- RESULTS:START -->
 ### 실행 결과 요약
 
-실행 20회 · 성공 20회 · Claude Code 2.1.334, 2.1.337. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
+실행 23회 · 성공 23회 · Claude Code 2.1.334, 2.1.337. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
 
 #### diagram — 가상의 음식 배달 플랫폼 "한끼배달"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.
 
@@ -19,6 +19,7 @@
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
 | [baseline](docs/results/diagram/diagram__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 9/10 | 3.8분 | $0.77 | 2 | 25.8k | 1 |
 | [baseline](docs/results/diagram/diagram__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 18.0분 | $3.35 | 13 | 109.8k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__opus__xhigh/meta.json) | Opus 5.5 | xhigh | 성공 | – | 10/10 | 38.7분 | $6.63 | 19 | 250.8k | 1 |
 | [baseline](docs/results/diagram/diagram__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 10/10 | 5.2분 | $0.63 | 13 | 37.2k | 1 |
 | [baseline](docs/results/diagram/diagram__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 9/10 | 7.1분 | $0.16 | 5 | 98.5k | 1 |
 | [auto](docs/results/diagram/diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:diagram-design` | 10/10 | 15.1분 | $3.31 | 18 | 88.8k | 1 |
@@ -27,6 +28,12 @@
 | [diagram-design](docs/results/diagram/diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 10/10 | 12.8분 | $2.99 | 22 | 73.2k | 1 |
 | [visual-explainer](docs/results/diagram/diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 10/10 | 16.6분 | $2.91 | 14 | 89.2k | 1 |
 
+#### mermaid-redraw — 작업 폴더의 order-flow.mmd는 팀 위키에 있던 주문 처리 흐름도(Mermaid)야. 발표 자료에 넣을 수 있게 읽기 쉬운 다이어그램으로 다시 그려줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 8/8 | 13.7분 | $2.52 | 11 | 80.8k | 1 |
+
 #### prototype — 가상의 동네 물건 대여 서비스 "모음(Moeum)"의 '대여 요청' 흐름을 직접 눌러 볼 수 있는 모바일 프로토타입을 만들어줘.
 
 | 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
@@ -34,6 +41,7 @@
 | [baseline](docs/results/prototype/prototype__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 6/6 | 9.6분 | $2.07 | 23 | 62.8k | 1 |
 | [auto](docs/results/prototype/prototype__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 6/6 | 7.7분 | $1.60 | 21 | 45.1k | 1 |
 | [effective-html-prototype](docs/results/prototype/prototype__effective-html-prototype__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-prototype` | 6/6 | 13.8분 | $2.80 | 28 | 80.3k | 1 |
+| [taste-skill](docs/results/prototype/prototype__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 6/6 | 26.9분 | $3.08 | 43 | 68.4k | 2 |
 
 #### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -56,7 +64,7 @@
 
 - **다이어그램**: 대부분 요구 항목을 다 채웠습니다. 차이는 배치와 잘림에서 납니다. archify는 겹침이 거의 없지만 글자가 작습니다. diagram-design은 정돈되어 보이지만 1440px에서 오른쪽 열이 잘립니다. `auto`도 같은 스킬을 골랐습니다. effective-html-diagram은 Kafka 토픽 레인과 흐름 재생기처럼 해석을 돕는 장치가 가장 많습니다.
 - **와이어프레임**: Opus·Sonnet은 스킬과 상관없이 거의 같은 세 시안 축을 골랐습니다. 스킬은 표현 방식을 바꿨습니다. effective-html-wireframe은 시안 전환과 가정 메모를 붙였고, taste-skill은 저충실도를 지켰습니다.
-- **프로토타입**: 모델만, `auto`, effective-html-prototype 모두 날짜 계산·예약 불가일·입력 검증을 제대로 구현했습니다 (직접 눌러 확인). effective-html-prototype은 막힌 날을 가로지르는 기간에 대안을 제시하고 키보드 조작·테마·실패 시나리오까지 붙여 가장 꼼꼼했고, `auto`는 7.7분 · $1.60로 가장 빨랐습니다.
+- **프로토타입**: 네 변형 모두 날짜 계산·예약 불가일·입력 검증을 제대로 구현했습니다 (직접 눌러 확인). effective-html-prototype은 막힌 날을 가로지르는 기간에 대안을 제시하고 키보드 조작·테마·실패 시나리오까지 붙여 가장 꼼꼼했고, `auto`는 7.7분 · $1.60로 가장 빨랐습니다. taste-skill은 웹사이트용 검사 기준과 충돌해 26.9분이 걸렸습니다.
 - **비용 대비**: 모델만 쓴 Sonnet `high`(다이어그램 5.2분 · $0.63)와 Opus `low`(와이어프레임 1.8분 · $0.40)가 Opus `high` 스킬 실행(12–18분 · $2.3–3.7)보다 훨씬 싸면서 요구 항목은 거의 다 채웠습니다. Haiku는 다이어그램 $0.16로 겹침이 적은 배치를 냈지만, 와이어프레임에서는 시안 비교 섹션을 빠뜨렸습니다.
 
 ## 비교 대상

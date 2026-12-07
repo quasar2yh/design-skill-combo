@@ -1,18 +1,24 @@
 {
- "generatedAt": "2026-12-07T01:24:46.942Z",
+ "generatedAt": "2026-12-07T01:46:25.187Z",
  "repoUrl": "https://github.com/quasar2yh/design-skill-combo",
  "prompts": [
   {
    "id": "diagram",
    "title": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.",
    "text": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.\n\n포함할 요소:\n- 클라이언트 3종: 고객 앱, 가게 사장님 태블릿, 라이더 앱\n- 진입 계층: API Gateway, 인증 서비스\n- 마이크로서비스: 주문, 결제(외부 PG 연동), 가게/메뉴, 배차(라이더 매칭), 위치 추적, 알림(푸시/SMS), 정산\n- 비동기 이벤트 버스(Kafka)와 주요 토픽: order.created, payment.approved, order.accepted, rider.assigned, delivery.completed\n- 데이터 저장소: 서비스별 PostgreSQL, 실시간 라이더 위치용 Redis, 정산·분석용 데이터 웨어하우스\n- 실패 경로: 결제 실패 시 보상 트랜잭션(주문 취소), 라이더 미배정 시 재시도 후 타임아웃되면 고객 환불\n- 경계: 외부 시스템(PG사, 지도 API, SMS 사업자) / 내부 VPC / 퍼블릭 영역\n\n요구사항:\n- 주문 생성부터 배달 완료까지의 정상 흐름을 번호 순서대로 따라갈 수 있어야 해.\n- 실패 경로는 정상 흐름과 시각적으로 확실히 구분되어야 해.\n- 동기 호출(HTTP/gRPC)과 비동기 이벤트(Kafka)를 선 모양이나 색으로 구분하고 범례를 넣어줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
-   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03). Opus `xhigh`는 아직 실행 중입니다.\n\n- **요구 항목**: 스킬을 쓴 실행은 모두 10/10이고, 모델만 쓴 Opus·Sonnet `high`도 10/10입니다. Haiku는 선 종류를 설명하는 문장은 있지만 범례가 따로 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있지만, 1440px 화면에서 오른쪽 외부 시스템 열과 범례가 SVG 안에서 잘립니다.\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 가장 오래 걸렸습니다 (17.5분 · $3.65).\n- **visual-explainer**: 그림의 오른쪽이 잘리고 아래에 빈 공간이 큽니다.\n- **모델만 (Opus `high`)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다.\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다.\n\n요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03 – 12-07).\n\n- **요구 항목**: 스킬을 쓴 실행은 모두 10/10이고, 모델만 쓴 Opus·Sonnet `high`도 10/10입니다. Haiku는 선 종류를 설명하는 문장은 있지만 범례가 따로 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있지만, 1440px 화면에서 오른쪽 외부 시스템 열과 범례가 SVG 안에서 잘립니다.\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 스킬 실행 중에서는 가장 오래 걸렸습니다 (17.5분 · $3.65).\n- **visual-explainer**: 그림의 오른쪽이 잘리고 아래에 빈 공간이 큽니다.\n- **모델만 (Opus `high`)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다.\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다. Opus `xhigh`는 38.7분 · $6.63로 가장 오래 걸렸습니다. Kafka를 가운데 세로 이벤트 버스로 두고 서비스별 발행·구독 토픽과 실패 태그(F1·F2)를 붙여 구조는 체계적이지만, 글자가 작고 빽빽합니다.\n\n요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
+  },
+  {
+   "id": "mermaid-redraw",
+   "title": "작업 폴더의 order-flow.mmd는 팀 위키에 있던 주문 처리 흐름도(Mermaid)야. 발표 자료에 넣을 수 있게 읽기 쉬운 다이어그램으로 다시 그려줘.",
+   "text": "작업 폴더의 order-flow.mmd는 팀 위키에 있던 주문 처리 흐름도(Mermaid)야. 발표 자료에 넣을 수 있게 읽기 쉬운 다이어그램으로 다시 그려줘.\n\n요구사항:\n- 원본의 노드, 연결, 연결 라벨, 구역(서브그래프)은 하나도 빠뜨리거나 바꾸지 마. 의미가 같아도 문구를 고치지 마.\n- 정상 흐름과 실패·취소 흐름이 한눈에 구분되게 해줘.\n- 이벤트 발행 단계(order.created 등)는 다른 단계와 구분되게 표시해줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.\n- 마지막에 원본에서 옮긴 노드 수와 연결 수를 알려줘.",
+   "notes": null
   },
   {
    "id": "prototype",
    "title": "가상의 동네 물건 대여 서비스 \"모음(Moeum)\"의 '대여 요청' 흐름을 직접 눌러 볼 수 있는 모바일 프로토타입을 만들어줘.",
    "text": "가상의 동네 물건 대여 서비스 \"모음(Moeum)\"의 '대여 요청' 흐름을 직접 눌러 볼 수 있는 모바일 프로토타입을 만들어줘.\n\n모음은 같은 동네 이웃끼리 전동드릴·캠핑 장비처럼 가끔 쓰는 물건을 하루 단위로 빌려주고 빌리는 서비스야. 기준일은 2026년 12월 3일이야.\n\n흐름: ① 물건 상세 (보쉬 충전 전동드릴 세트, 하루 3,000원, 보증금 30,000원, 빌려주는 사람 '목수아빠') → ② 대여 기간 선택 → ③ 요청 확인 → ④ 요청 완료\n\n요구사항:\n- 버튼을 누르면 실제로 다음 화면으로 넘어가고, 뒤로 가기도 동작해야 해.\n- 달력에서 받는 날과 돌려주는 날을 고르면 대여일 수와 금액(대여료 합계, 보증금, 총 결제 금액)이 바로 다시 계산되어야 해. 이미 예약된 12월 10일~12일은 고를 수 없어야 해.\n- 날짜를 고르지 않고 다음으로 가려 하면 넘어가지 말고 이유를 알려줘.\n- 와이어프레임이 아니라 실제 서비스처럼 보이는 완성도 있는 시각 디자인으로 만들어줘 (색, 타이포그래피, 아이콘, 눌림·비활성 같은 상태 표현 포함).\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML 파일 하나로 만들어줘.",
-   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-07). taste-skill은 아직 실행 중입니다.\n\n프롬프트가 요구한 동작을 브라우저에서 직접 눌러 확인했습니다. 12월 5일–7일 선택, 막힌 12월 10일 선택, 막힌 날을 가로지르는 9일–13일 선택, 날짜 없이 다음 누르기, 마지막 단계 동의를 차례로 해 봤습니다.\n\n- **세 결과 모두 기본 동작을 지켰습니다**: 받는 날과 돌려주는 날을 포함해 3일로 세고, 9,000원 + 보증금 30,000원 = 39,000원으로 다시 계산합니다. 10–12일은 고를 수 없고, 날짜 없이 넘어가면 안내 문구가 나옵니다. 세 결과 모두 마지막 단계에서 약관이나 보증금 동의를 받아야 요청이 보내집니다.\n- **모델만 (Opus `high`)**: 9.7분 · $2.07. 막힌 날을 누르면 토스트로 이유를 알리고, 9–13일처럼 막힌 날을 가로지르는 기간도 거절합니다.\n- **auto** (`plannotator-effective-html:html`을 스스로 고름): 7.7분 · $1.60로 가장 빨랐습니다. 12월과 1월 달력을 이어 보여 주고, 요청 메시지 빠른 입력 칩이 있습니다.\n- **effective-html-prototype**: 13.8분 · $2.80. 안내가 가장 구체적입니다. 9–13일을 고르면 \"9일에 받으면 9일까지 돌려주거나, 받는 날을 13일 이후로 바꿔 주세요\"처럼 대안을 제시합니다. 달력 키보드 조작, 라이트·다크 테마, 네트워크 실패를 흉내 내는 시나리오 패널까지 붙였습니다.\n\n요구 항목 검사는 모두 6/6입니다. 단계와 상태가 있는 결과라 스크린샷은 첫 화면만 보여 줍니다. 실시간 비교 화면에서 직접 눌러 보세요."
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-07).\r\n\r\n프롬프트가 요구한 동작을 브라우저에서 직접 눌러 확인했습니다. 12월 5일–7일 선택, 막힌 12월 10일 선택, 막힌 날을 가로지르는 9일–13일 선택, 날짜 없이 다음 누르기, 마지막 단계 동의를 차례로 해 봤습니다.\r\n\r\n- **네 결과 모두 기본 동작을 지켰습니다**: 받는 날과 돌려주는 날을 포함해 3일로 세고, 9,000원 + 보증금 30,000원 = 39,000원으로 다시 계산합니다. 10–12일은 고를 수 없고, 날짜 없이 넘어가면 안내 문구가 나옵니다. 네 결과 모두 마지막 단계에서 약관이나 보증금 동의를 받아야 요청이 보내집니다.\r\n- **모델만 (Opus `high`)**: 9.7분 · $2.07. 막힌 날을 누르면 토스트로 이유를 알리고, 9–13일처럼 막힌 날을 가로지르는 기간도 거절합니다.\r\n- **auto** (`plannotator-effective-html:html`을 스스로 고름): 7.7분 · $1.60로 가장 빨랐습니다. 12월과 1월 달력을 이어 보여 주고, 요청 메시지 빠른 입력 칩이 있습니다.\r\n- **effective-html-prototype**: 13.8분 · $2.80. 안내가 가장 구체적입니다. 9–13일을 고르면 \"9일에 받으면 9일까지 돌려주거나, 받는 날을 13일 이후로 바꿔 주세요\"처럼 대안을 제시합니다. 달력 키보드 조작, 라이트·다크 테마, 네트워크 실패를 흉내 내는 시나리오 패널까지 붙였습니다.\r\n- **taste-skill**: 26.9분 · $3.08로 가장 오래 걸렸습니다. 막힌 날을 가로지르면 \"누른 날을 받는 날로 바꿨어요\"처럼 선택을 고쳐 줍니다. 스킬의 브라우저 검사(gate)는 웹사이트 기준(첫 화면 히어로, 상단 내비, 스크롤 연출 등)으로 18건을 실패 처리했습니다. 모델은 모바일 프로토타입을 랜딩 페이지로 바꾸지 않고 그대로 두었고, 하네스가 질문하지 말라고 했는데도 마지막에 \"이대로 마무리할지\" 되물었습니다. 검사용 스크린샷 52장(약 9MB)도 함께 남겼습니다.\r\n\r\n요구 항목 검사는 모두 6/6입니다. 단계와 상태가 있는 결과라 스크린샷은 첫 화면만 보여 줍니다. 실시간 비교 화면에서 직접 눌러 보세요."
   },
   {
    "id": "wireframe",
@@ -1025,6 +1031,144 @@
    "base": "results/diagram/diagram__baseline__opus__low/"
   },
   {
+   "id": "diagram__baseline__opus__xhigh",
+   "prompt": "diagram",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "xhigh",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T00:54:25.098Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 5,
+    "Write": 1,
+    "Edit": 5,
+    "Read": 5
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-07T01:33:08.805Z",
+   "wallMs": 2323707,
+   "exitCode": 0,
+   "durationMs": 2321392,
+   "durationApiMs": 2263502,
+   "numTurns": 19,
+   "costUsd": 6.625256399999999,
+   "usage": {
+    "input": 30,
+    "output": 250756,
+    "cacheRead": 1529322,
+    "cacheWrite": 163019
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 30,
+     "outputTokens": 250756,
+     "cacheReadInputTokens": 1529322,
+     "cacheCreationInputTokens": 163019,
+     "webSearchRequests": 0,
+     "costUSD": 6.625256399999999,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 220979,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 163019,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-architecture.html",
+     "original": "hankki-architecture.html",
+     "bytes": 45600
+    }
+   ],
+   "primary": "output/hankki-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2318,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-architecture.html",
+    "files": 1,
+    "passed": 10,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
+   "base": "results/diagram/diagram__baseline__opus__xhigh/"
+  },
+  {
    "id": "diagram__baseline__sonnet__high",
    "prompt": "diagram",
    "variant": "baseline",
@@ -1639,6 +1783,222 @@
    "base": "results/diagram/diagram__visual-explainer__opus__high/"
   },
   {
+   "id": "mermaid-redraw__baseline__opus__high",
+   "prompt": "mermaid-redraw",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T01:19:30.492Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "Glob": 1,
+    "Read": 3,
+    "PowerShell": 1,
+    "Write": 1,
+    "Bash": 4
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-07T01:33:13.056Z",
+   "wallMs": 822564,
+   "exitCode": 0,
+   "durationMs": 820947,
+   "durationApiMs": 787144,
+   "numTurns": 11,
+   "costUsd": 2.5182857999999992,
+   "usage": {
+    "input": 22,
+    "output": 80750,
+    "cacheRead": 736349,
+    "cacheWrite": 94491
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 22,
+     "outputTokens": 80750,
+     "cacheReadInputTokens": 736349,
+     "cacheCreationInputTokens": 94491,
+     "webSearchRequests": 0,
+     "costUSD": 2.5182857999999992,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 59361,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 94491,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "fixture": [
+    "order-flow.mmd"
+   ],
+   "files": [
+    {
+     "path": "output/order-flow.html",
+     "original": "order-flow.html",
+     "bytes": 30073
+    }
+   ],
+   "primary": "output/order-flow.html",
+   "shots": [
+    {
+     "file": "output/order-flow.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2073,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "bbcff8eb38",
+    "file": "output/order-flow.html",
+    "files": 1,
+    "passed": 8,
+    "total": 8,
+    "items": [
+     {
+      "id": "subgraphs",
+      "label": "구역 4개",
+      "ok": true
+     },
+     {
+      "id": "nodes-customer",
+      "label": "고객 노드 4개 (A–D)",
+      "ok": true
+     },
+     {
+      "id": "nodes-payment",
+      "label": "결제 노드 4개 (E–H)",
+      "ok": true
+     },
+     {
+      "id": "nodes-store",
+      "label": "가게 노드 5개 (I–M)",
+      "ok": true
+     },
+     {
+      "id": "nodes-delivery",
+      "label": "배달 노드 8개 (N–U)",
+      "ok": true
+     },
+     {
+      "id": "node-final",
+      "label": "마지막 노드 (V)",
+      "ok": true
+     },
+     {
+      "id": "edge-labels",
+      "label": "구별되는 연결 라벨 5개",
+      "ok": true
+     },
+     {
+      "id": "no-rewording",
+      "label": "원본에 없는 말로 바꾸지 않음",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
+   "base": "results/mermaid-redraw/mermaid-redraw__baseline__opus__high/"
+  },
+  {
+   "id": "mermaid-redraw__diagram-design-import-mermaid__opus__high",
+   "prompt": "mermaid-redraw",
+   "variant": "diagram-design-import-mermaid",
+   "variantLabel": "diagram-design · import-mermaid",
+   "invoke": "diagram-design:import-mermaid",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T01:33:28.277Z",
+   "skillsAvailable": [
+    "diagram-design:diagram-design"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 13,
+    "Read": 7,
+    "Write": 1
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "diagram-design@2.6.192"
+   ],
+   "limitWarning": {
+    "type": "five_hour",
+    "utilization": 0.93
+   },
+   "finishedAt": "2026-12-07T01:46:21.453Z",
+   "wallMs": 773176,
+   "exitCode": 0,
+   "durationMs": 765146,
+   "durationApiMs": 696671,
+   "numTurns": 22,
+   "costUsd": 2.8467119999999992,
+   "usage": {
+    "input": 38,
+    "output": 69994,
+    "cacheRead": 1737480,
+    "cacheWrite": 137398
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 38,
+     "outputTokens": 69994,
+     "cacheReadInputTokens": 1737480,
+     "cacheCreationInputTokens": 137398,
+     "webSearchRequests": 0,
+     "costUSD": 2.8467119999999992,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 54200,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 137398,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "fixture": [
+    "order-flow.mmd"
+   ],
+   "files": [
+    {
+     "path": "output/order-flow.html",
+     "original": "order-flow.html",
+     "bytes": 25203
+    }
+   ],
+   "primary": "output/order-flow.html",
+   "base": "results/mermaid-redraw/mermaid-redraw__diagram-design-import-mermaid__opus__high/"
+  },
+  {
    "id": "prototype__auto__opus__high",
    "prompt": "prototype",
    "variant": "auto",
@@ -2061,6 +2421,444 @@
     "jsErrors": []
    },
    "base": "results/prototype/prototype__effective-html-prototype__opus__high/"
+  },
+  {
+   "id": "prototype__taste-skill__opus__high",
+   "prompt": "prototype",
+   "variant": "taste-skill",
+   "variantLabel": "taste-skill · design-taste-frontend",
+   "invoke": "taste-skill:taste-skill",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 1,
+   "plugins": [
+    {
+     "id": "taste-skill",
+     "repo": "https://github.com/Leonxlnx/taste-skill",
+     "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+    }
+   ],
+   "claudeVersion": "2.1.337",
+   "startedAt": "2026-12-07T01:16:00.028Z",
+   "skillsAvailable": [
+    "taste-skill:taste-skill"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 24,
+    "Read": 11,
+    "PowerShell": 1,
+    "Write": 2,
+    "ToolSearch": 1,
+    "TaskStop": 1,
+    "Edit": 1
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "taste-skill@?"
+   ],
+   "finishedAt": "2026-12-07T01:42:54.300Z",
+   "wallMs": 1614272,
+   "exitCode": 0,
+   "durationMs": 1612556,
+   "durationApiMs": 587474,
+   "numTurns": 43,
+   "costUsd": 3.0809638,
+   "usage": {
+    "input": 70,
+    "output": 68374,
+    "cacheRead": 3210019,
+    "cacheWrite": 133900
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 70,
+     "outputTokens": 68374,
+     "cacheReadInputTokens": 3210019,
+     "cacheCreationInputTokens": 133900,
+     "webSearchRequests": 0,
+     "costUSD": 3.0809638,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 17588,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 133900,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/dot-taste-skill/build.json",
+     "original": ".taste-skill/build.json",
+     "bytes": 222
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-01-hero-fill.jpg",
+     "original": ".taste-skill/gate/consistency/1440-01-hero-fill.jpg",
+     "bytes": 58537
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-02-flush.jpg",
+     "original": ".taste-skill/gate/consistency/1440-02-flush.jpg",
+     "bytes": 17392
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-03-flush.jpg",
+     "original": ".taste-skill/gate/consistency/1440-03-flush.jpg",
+     "bytes": 12162
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-04-overlap-text.jpg",
+     "original": ".taste-skill/gate/consistency/1440-04-overlap-text.jpg",
+     "bytes": 15953
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-05-cta.jpg",
+     "original": ".taste-skill/gate/consistency/1440-05-cta.jpg",
+     "bytes": 13914
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-06-copy-headline.jpg",
+     "original": ".taste-skill/gate/consistency/1440-06-copy-headline.jpg",
+     "bytes": 12551
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-07-copy-headline.jpg",
+     "original": ".taste-skill/gate/consistency/1440-07-copy-headline.jpg",
+     "bytes": 12551
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-08-off-grid.jpg",
+     "original": ".taste-skill/gate/consistency/1440-08-off-grid.jpg",
+     "bytes": 5616
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-09-section-gaps.jpg",
+     "original": ".taste-skill/gate/consistency/1440-09-section-gaps.jpg",
+     "bytes": 61702
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-10-section-gaps.jpg",
+     "original": ".taste-skill/gate/consistency/1440-10-section-gaps.jpg",
+     "bytes": 45026
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-11-one-screen.jpg",
+     "original": ".taste-skill/gate/consistency/1440-11-one-screen.jpg",
+     "bytes": 25270
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-12-assumed.jpg",
+     "original": ".taste-skill/gate/consistency/1440-12-assumed.jpg",
+     "bytes": 8526
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-rhythm-01-hero-screen.jpg",
+     "original": ".taste-skill/gate/consistency/1440-rhythm-01-hero-screen.jpg",
+     "bytes": 63632
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-rhythm-02-section-height.jpg",
+     "original": ".taste-skill/gate/consistency/1440-rhythm-02-section-height.jpg",
+     "bytes": 11416
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-rhythm-03-container-edges.jpg",
+     "original": ".taste-skill/gate/consistency/1440-rhythm-03-container-edges.jpg",
+     "bytes": 76355
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/1440-rhythm-04-row-lines.jpg",
+     "original": ".taste-skill/gate/consistency/1440-rhythm-04-row-lines.jpg",
+     "bytes": 34882
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/390-01-hero-fill.jpg",
+     "original": ".taste-skill/gate/consistency/390-01-hero-fill.jpg",
+     "bytes": 60789
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/390-02-overlap-text.jpg",
+     "original": ".taste-skill/gate/consistency/390-02-overlap-text.jpg",
+     "bytes": 15538
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/390-03-heading-scale.jpg",
+     "original": ".taste-skill/gate/consistency/390-03-heading-scale.jpg",
+     "bytes": 10133
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/rendered.html",
+     "original": ".taste-skill/gate/consistency/rendered.html",
+     "bytes": 248026
+    },
+    {
+     "path": "output/dot-taste-skill/gate/consistency/report.json",
+     "original": ".taste-skill/gate/consistency/report.json",
+     "bytes": 19637
+    },
+    {
+     "path": "output/dot-taste-skill/gate-blocks.json",
+     "original": ".taste-skill/gate-blocks.json",
+     "bytes": 84
+    },
+    {
+     "path": "output/dot-taste-skill/gate-run2.txt",
+     "original": ".taste-skill/gate-run2.txt",
+     "bytes": 6954
+    },
+    {
+     "path": "output/dot-taste-skill/gate.json",
+     "original": ".taste-skill/gate.json",
+     "bytes": 28172
+    },
+    {
+     "path": "output/dot-taste-skill/history.json",
+     "original": ".taste-skill/history.json",
+     "bytes": 100
+    },
+    {
+     "path": "output/dot-taste-skill/waivers.json",
+     "original": ".taste-skill/waivers.json",
+     "bytes": 652
+    },
+    {
+     "path": "output/index.html",
+     "original": "index.html",
+     "bytes": 242266
+    },
+    {
+     "path": "output/shots/d1440-1-detail.png",
+     "original": "shots/d1440-1-detail.png",
+     "bytes": 289852
+    },
+    {
+     "path": "output/shots/d1440-2-dates-empty.png",
+     "original": "shots/d1440-2-dates-empty.png",
+     "bytes": 111610
+    },
+    {
+     "path": "output/shots/d1440-2b-dates-error.png",
+     "original": "shots/d1440-2b-dates-error.png",
+     "bytes": 114194
+    },
+    {
+     "path": "output/shots/d1440-2c-dates-range.png",
+     "original": "shots/d1440-2c-dates-range.png",
+     "bytes": 131097
+    },
+    {
+     "path": "output/shots/d1440-2d-cross-toast.png",
+     "original": "shots/d1440-2d-cross-toast.png",
+     "bytes": 126147
+    },
+    {
+     "path": "output/shots/d1440-3-confirm.png",
+     "original": "shots/d1440-3-confirm.png",
+     "bytes": 122899
+    },
+    {
+     "path": "output/shots/d1440-3b-confirm-error.png",
+     "original": "shots/d1440-3b-confirm-error.png",
+     "bytes": 129091
+    },
+    {
+     "path": "output/shots/d1440-4-done.png",
+     "original": "shots/d1440-4-done.png",
+     "bytes": 121616
+    },
+    {
+     "path": "output/shots/d1440-5-detail-requested.png",
+     "original": "shots/d1440-5-detail-requested.png",
+     "bytes": 287466
+    },
+    {
+     "path": "output/shots/d1440-6-sheet.png",
+     "original": "shots/d1440-6-sheet.png",
+     "bytes": 254856
+    },
+    {
+     "path": "output/shots/d1440-7-detail-scrolled.png",
+     "original": "shots/d1440-7-detail-scrolled.png",
+     "bytes": 133803
+    },
+    {
+     "path": "output/shots/m320-1-detail.png",
+     "original": "shots/m320-1-detail.png",
+     "bytes": 630976
+    },
+    {
+     "path": "output/shots/m320-2-dates-empty.png",
+     "original": "shots/m320-2-dates-empty.png",
+     "bytes": 67213
+    },
+    {
+     "path": "output/shots/m320-2b-dates-error.png",
+     "original": "shots/m320-2b-dates-error.png",
+     "bytes": 71258
+    },
+    {
+     "path": "output/shots/m320-2c-dates-range.png",
+     "original": "shots/m320-2c-dates-range.png",
+     "bytes": 111004
+    },
+    {
+     "path": "output/shots/m320-2d-cross-toast.png",
+     "original": "shots/m320-2d-cross-toast.png",
+     "bytes": 93316
+    },
+    {
+     "path": "output/shots/m320-3-confirm.png",
+     "original": "shots/m320-3-confirm.png",
+     "bytes": 113284
+    },
+    {
+     "path": "output/shots/m320-3b-confirm-error.png",
+     "original": "shots/m320-3b-confirm-error.png",
+     "bytes": 94860
+    },
+    {
+     "path": "output/shots/m320-4-done.png",
+     "original": "shots/m320-4-done.png",
+     "bytes": 109221
+    },
+    {
+     "path": "output/shots/m320-5-detail-requested.png",
+     "original": "shots/m320-5-detail-requested.png",
+     "bytes": 626189
+    },
+    {
+     "path": "output/shots/m320-6-sheet.png",
+     "original": "shots/m320-6-sheet.png",
+     "bytes": 527266
+    },
+    {
+     "path": "output/shots/m320-7-detail-scrolled.png",
+     "original": "shots/m320-7-detail-scrolled.png",
+     "bytes": 77759
+    },
+    {
+     "path": "output/shots/m390-1-detail.png",
+     "original": "shots/m390-1-detail.png",
+     "bytes": 926652
+    },
+    {
+     "path": "output/shots/m390-2-dates-empty.png",
+     "original": "shots/m390-2-dates-empty.png",
+     "bytes": 96702
+    },
+    {
+     "path": "output/shots/m390-2b-dates-error.png",
+     "original": "shots/m390-2b-dates-error.png",
+     "bytes": 95743
+    },
+    {
+     "path": "output/shots/m390-2c-dates-range.png",
+     "original": "shots/m390-2c-dates-range.png",
+     "bytes": 147778
+    },
+    {
+     "path": "output/shots/m390-2d-cross-toast.png",
+     "original": "shots/m390-2d-cross-toast.png",
+     "bytes": 127824
+    },
+    {
+     "path": "output/shots/m390-3-confirm.png",
+     "original": "shots/m390-3-confirm.png",
+     "bytes": 144158
+    },
+    {
+     "path": "output/shots/m390-3b-confirm-error.png",
+     "original": "shots/m390-3b-confirm-error.png",
+     "bytes": 135861
+    },
+    {
+     "path": "output/shots/m390-4-done.png",
+     "original": "shots/m390-4-done.png",
+     "bytes": 139751
+    },
+    {
+     "path": "output/shots/m390-5-detail-requested.png",
+     "original": "shots/m390-5-detail-requested.png",
+     "bytes": 918489
+    },
+    {
+     "path": "output/shots/m390-6-sheet.png",
+     "original": "shots/m390-6-sheet.png",
+     "bytes": 775483
+    },
+    {
+     "path": "output/shots/m390-7-detail-scrolled.png",
+     "original": "shots/m390-7-detail-scrolled.png",
+     "bytes": 129771
+    }
+   ],
+   "primary": "output/index.html",
+   "shots": [
+    {
+     "file": "output/index.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 900,
+     "errors": []
+    },
+    {
+     "file": "output/dot-taste-skill/gate/consistency/rendered.html",
+     "thumb": "shots/1.jpg",
+     "full": "shots/1.full.jpg",
+     "height": 900,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "adc67f4cd8",
+    "file": "output/index.html",
+    "files": 1,
+    "passed": 6,
+    "total": 6,
+    "items": [
+     {
+      "id": "item",
+      "label": "물건 정보 (드릴·3,000원·보증금 30,000원·목수아빠)",
+      "ok": true
+     },
+     {
+      "id": "steps",
+      "label": "4단계 화면",
+      "ok": true
+     },
+     {
+      "id": "calendar",
+      "label": "12월 달력",
+      "ok": true
+     },
+     {
+      "id": "amounts",
+      "label": "금액 항목 (대여료·보증금·총액)",
+      "ok": true
+     },
+     {
+      "id": "back",
+      "label": "뒤로 가기",
+      "ok": true
+     },
+     {
+      "id": "validation",
+      "label": "날짜 미선택 안내",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "jsErrors": []
+   },
+   "base": "results/prototype/prototype__taste-skill__opus__high/"
   },
   {
    "id": "wireframe__auto__opus__high",

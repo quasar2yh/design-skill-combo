@@ -1,0 +1,62 @@
+gate: checking index.html (software); this takes a few minutes on a CPU Chrome
+gate: 18 FAIL open
+  FAIL hero-fill        div.stage > aside.guide "이웃 물건 대여 요청, 네 화면으로"  [1440]
+       the next section shows on the first screen: it starts at 197px on a 900px screen (the hero ends at -17px)
+       fix: let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load
+  FAIL flush            button#reset "처음부터 다시 보기"  [1440]
+       aside.guide and div.device run together: -623px between their content, on one ground
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL flush            div#phone "9:41 모음 보쉬 충전 전동드릴 세트 1 / 3 목 목수아빠 망원동 동"  [1440]
+       div.device and aside.facts run together: -462px between their content, on one ground
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL nav              (the first screen)  [1440]
+       no nav bar across the top of the first screen (a header with the brand, the section links and the main action)
+       fix: make the nav one bar from the content's left edge to its right edge, with every link and action inside it
+  FAIL cta              a.skip  [1440, 390]
+       the hero has no button (the nav's does not count)
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  FAIL cta              div.stage > aside.facts "프로토타입 기준 오늘 2026년 12월 3일 (목) 대여료 하루 3,00"  [1440]
+       the last section before the footer ends with no button
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  FAIL moment-none      (the page)  [1440]
+       a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)
+       fix: deal one (moments.mjs pick --page software) and mount it in its own section
+  FAIL hero-screen      a.skip "프로토타입으로 건너뛰기"  [1440]
+       the hero ends at -17px on a 900px screen, 917px above the fold: it ends at the fold, 1px either way (SR-1)
+       fix: make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter
+  FAIL hero-screen      div.stage "모음 Moeum 이웃 물건 대여 요청,네 화면으로 폰 화면을 직접 눌러 "  [1440]
+       900px of the next section shows on the first screen (from 0px on a 900px screen): nothing below the hero shows at load (SR-1)
+       fix: end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)
+  FAIL section-height   a.skip "프로토타입으로 건너뛰기"  [1440]
+       the section starts at -60px, 60px above the screen grid (0 x 900px): sections start on whole screens (SR-2)
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL container-edges  div.stage "모음 Moeum 이웃 물건 대여 요청,네 화면으로 폰 화면을 직접 눌러 "  [1440]
+       the content of section 2 runs 229px from the left and 219px from the right (read from its outermost blocks: no .wrap): 229 and 219px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px
+       fix: use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone
+  FAIL container-edges  a.skip "프로토타입으로 건너뛰기"  [1440]
+       a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  h2#t-detail "보쉬 충전 전동드릴 세트"  [1440]
+       the h2 starts 344px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  div.stage > aside.guide > div.guide-brand > small "Moeum"  [1440]
+       1 text block starts on a left line at x 316, 87px from the container's left: text starts on the container's left, or on one split line (x 652, 737, 822) (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  ol#steps > li:nth-of-type(1) "1물건 상세"  [1440]
+       4 text blocks start on a left line at x 241, 12px from the container's left: text starts on the container's left, or on one split line (x 652, 737, 822) (also "2대여 기간 선택", "3요청 확인", "4요청 완료") (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL hero-fill        div.stage > div.device "보쉬 충전 전동드릴 세트"  [390]
+       the next section shows on the first screen: it starts at 6px on a 844px screen (the hero ends at -17px)
+       fix: let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load
+  FAIL heading-scale    div.sheet-top > div.item-head > div.price > strong "3,000원"  [390]
+       the figure "3,000원" is set at 26px, larger than the section headings (h2 23px)
+       fix: set figures at the h2 size or under: a stat reads as data, not as the heading
+  FAIL container        page  [1440, 390]
+       no .wrap
+       fix: put the content in one .wrap
+  WAIVED overlap-text section#s-detail > footer.bottombar "대여 기간 선택하기": The bottom action bar sits below the scrolling body in a flex column of an app screen; the text it 'covers' is scrolled content clipped by its own scroller, not overlapped.
+  WAIVED section-height div#slides "물건 사진 3장, 옆으로 넘겨 보기": Horizontal scroll-snap belongs to the in-app swipe gallery, not to page sections; the page itself never snaps.
+  WAIVED row-lines div#slides "물건 사진 3장, 옆으로 넘겨 보기": Swipeable photo gallery of a mobile app detail screen, with counter and dots; the brief asks for a mobile app prototype, not a marketing page.
+  11 WARN (not blocking), first: copy-headline div.stage > aside.guide > h1 "이웃 물건 대여 요; off-grid ol#steps > li:nth-of-type(2) > b "2"; section-gaps div.stage > aside.guide / div.stage > di; section-gaps div.stage > div.device / div.stage > asi; photo-credit (the page text)
+A FAIL you judge false: add {"check": "<id>", "target": "<its where, enough to name that one finding>", "reason": "<why, 12+ characters>"} to .taste-skill/waivers.json (one finding each, 5 at most, never for kit-edited or checker-gaming); it goes in your report. Never edit the kit's files or hide the page from the checker.
+GATE: FAIL 18 (round 2 of 3)
