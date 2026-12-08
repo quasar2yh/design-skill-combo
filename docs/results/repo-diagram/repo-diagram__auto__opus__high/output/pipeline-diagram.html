@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>design-skill-combo · 프롬프트 한 개가 갤러리에 오르기까지</title>
+<style>
+:root{
+  --bg:#f6f5f1; --paper:#fff; --ink:#1c1c1a; --ink2:#4d4d47; --ink3:#86867e; --line:#dcdbd3;
+  --ext:#5a3fc0; --ext-bg:#f3f0fc; --ext-line:#a796e3;
+  --cfg:#b86e00; --cfg-bg:#fff7ea; --cfg-line:#e5bd7a;
+  --prm:#23855a; --pkg:#5f6672; --note:#9a9a92;
+  --gen:#12745a; --gen-bg:#eaf5f0; --gen-line:#8ec6b0;
+  --bad:#b3261e;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  --sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+code,.mono{font-family:var(--mono);font-size:.92em}
+a{color:var(--ext)}
+.wrap{max-width:1500px;margin:0 auto;padding:0 28px}
+.wide{max-width:1840px;margin:0 auto;padding:0 20px}
+header.top{padding:34px 28px 18px}
+header.top .eyebrow{font:600 12px/1 var(--mono);letter-spacing:.06em;color:var(--ink3);text-transform:uppercase}
+header.top h1{font-size:28px;line-height:1.25;margin:10px 0 8px;letter-spacing:-.02em}
+header.top p{margin:0;max-width:980px;color:var(--ink2)}
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:18px 30px;margin:18px 0 6px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--ink2)}
+.legend .grp{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.legend .grp>b{font-size:11.5px;color:var(--ink3);font-weight:600;margin-right:2px}
+.sw{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.sw.ext{background:var(--ext-bg);border:1.5px dashed var(--ext-line)}
+.sw.code{background:#fff;border:1.5px solid var(--ink)}
+.sw.cfg{background:var(--cfg-bg);border:1.5px solid var(--cfg-line)}
+.sw.gen{background:var(--gen-bg);border:1.5px solid var(--gen-line)}
+.sw.tmp{background:repeating-linear-gradient(135deg,var(--gen-bg) 0 4px,#d7ece3 4px 6px);border:1.5px dashed var(--gen)}
+.sw.abs{background:#fff;border:1.5px dashed #b9b8b0}
+.ln{display:inline-block;width:26px;height:0;border-top:2px solid;vertical-align:4px;margin-right:6px}
+.hint{font-size:12.5px;color:var(--ink3);margin:6px 2px 10px}
+/* stage */
+.stage-outer{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;overflow-y:hidden}
+#stage{position:relative}
+#canvas{position:absolute;left:0;top:0;width:1770px;height:1090px;transform-origin:0 0}
+#canvas svg{position:absolute;inset:0;overflow:visible}
+.band{position:absolute;border-radius:10px}
+.band.ext{left:8px;top:62px;width:1754px;height:190px;background:linear-gradient(#f6f3fe,#f8f6fe);border:1px dashed #cfc5f0}
+.band-label{position:absolute;font:600 11.5px/1 var(--sans);letter-spacing:.02em}
+.colhead{position:absolute;top:10px}
+.colhead b{display:block;font-size:14.5px;letter-spacing:-.01em}
+.colhead span{display:block;font:11.5px/1.4 var(--mono);color:var(--ink3);margin-top:2px}
+.colhead.cmd b{font-family:var(--mono);font-size:13.5px}
+.colhead .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:700 11.5px/1 var(--sans);margin-right:6px;vertical-align:1px}
+/* nodes */
+.node{position:absolute;border-radius:9px;padding:7px 10px 5px;display:flex;flex-direction:column;gap:2px;overflow:hidden;cursor:pointer;
+  font-size:11.2px;line-height:1.4;color:var(--ink2);transition:opacity .15s, box-shadow .15s;outline:none}
+.node:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.node:focus-visible{box-shadow:0 0 0 3px #9db7ff}
+.node .tag{font:600 10px/1.2 var(--sans);letter-spacing:.03em;text-transform:none;display:flex;gap:6px;align-items:center}
+.node .ttl{font:700 12.6px/1.3 var(--mono);color:var(--ink);word-break:break-all}
+.node .ttl.sans{font-family:var(--sans);font-size:13.3px;word-break:keep-all}
+.node>*{flex-shrink:0}
+.node .bd p{margin:0 0 2px}
+.node ul,.node ol{margin:0;padding-left:15px}
+.node li{margin:0 0 1px}
+.node .ev{font:10px/1.3 var(--mono);color:var(--ink3);border-top:1px dotted var(--line);padding-top:3px;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .ev::before{content:"근거 ";font-family:var(--sans);font-weight:600}
+.node code{font-size:10.4px;color:var(--ink)}
+.k-ext{background:var(--ext-bg);border:1.5px dashed var(--ext-line)}
+.k-ext .tag{color:var(--ext)}
+.k-code{background:#fff;border:1.5px solid var(--ink)}
+.k-code .tag{color:var(--ink)}
+.k-cfg{background:var(--cfg-bg);border:1.5px solid var(--cfg-line)}
+.k-cfg .tag{color:var(--cfg)}
+.k-gen{background:var(--gen-bg);border:1.5px solid var(--gen-line)}
+.k-gen .tag{color:var(--gen)}
+.k-tmp{background:repeating-linear-gradient(135deg,#eef7f3 0 7px,#e3f1ea 7px 9px);border:1.5px dashed var(--gen)}
+.k-tmp .tag{color:var(--gen)}
+.absent{border-style:dashed!important;border-color:#b9b8b0!important;background:#fbfbf9!important}
+.badge{font:600 9.5px/1 var(--sans);padding:2px 5px;border-radius:4px;border:1px solid var(--bad);color:var(--bad);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{font:10.3px/1.35 var(--mono);padding:0 5px;border-radius:4px;background:rgba(0,0,0,.05);color:var(--ink);white-space:nowrap}
+.rd{display:inline-block;font:600 9.5px/1.5 var(--sans);padding:0 5px;border-radius:4px;color:#fff;margin-right:3px;vertical-align:1px}
+.rd.cfg{background:var(--cfg)} .rd.prm{background:var(--prm)} .rd.pkg{background:var(--pkg)} .rd.note{background:var(--note)}
+.rd.gen{background:var(--gen)} .rd.ext{background:var(--ext)}
+.reads{font-size:10.8px;line-height:1.5}
+.lib{position:absolute;border-radius:9px;background:#fff;border:1.5px solid var(--ink);padding:9px 12px;display:flex;gap:14px;align-items:center;cursor:pointer}
+.lib .ttl{font:700 12.6px/1.3 var(--mono);white-space:nowrap}
+.lib .sub{font-size:11.3px;color:var(--ink2);white-space:nowrap}
+/* edges */
+.edge{fill:none;stroke-width:1.7;transition:opacity .15s}
+.halo{fill:none;stroke:#fff;stroke-width:6;stroke-linejoin:round}
+.e-flow{stroke:var(--ink)} .e-ext{stroke:var(--ext)} .e-extd{stroke:var(--ext);stroke-dasharray:5 4}
+.e-cfg{stroke:var(--cfg)} .e-prm{stroke:var(--prm)} .e-pkg{stroke:var(--pkg)} .e-note{stroke:var(--note);stroke-dasharray:5 4}
+.elabel{position:absolute;transform:translate(-50%,-50%);font:600 10.3px/1 var(--sans);padding:3px 6px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--ink2);white-space:nowrap;pointer-events:none;transition:opacity .15s}
+.elabel.ext{color:var(--ext);border-color:#d6cdf5}
+.elabel code{font-size:10px}
+/* focus mode */
+#canvas.focus .node:not(.on),#canvas.focus .lib:not(.on){opacity:.28}
+#canvas.focus .eg:not(.on){opacity:.08}
+#canvas.focus .elabel:not(.on){opacity:.15}
+#canvas.focus .node.sel{box-shadow:0 0 0 3px #1c1c1a33}
+.eg.on .edge{stroke-width:2.6}
+/* info */
+#info{margin:12px 0 0;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;min-height:64px;font-size:14px}
+#info h3{margin:0 0 6px;font-size:15px}
+#info .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#info h4{margin:4px 0 4px;font-size:12px;color:var(--ink3);font-weight:600}
+#info ul{margin:0;padding-left:18px}
+#info li{margin:2px 0}
+#info .empty{color:var(--ink3)}
+/* sections */
+section.doc{margin:38px 0}
+section.doc h2{font-size:20px;letter-spacing:-.01em;margin:0 0 4px}
+section.doc>p.lead{margin:0 0 16px;color:var(--ink2)}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+ol.steps li{counter-increment:s;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px 12px;font-size:14px;color:var(--ink2)}
+ol.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 12px/1 var(--sans);margin-right:8px}
+ol.steps li b{color:var(--ink)}
+ol.steps .src{display:block;margin-top:8px;font:11.5px/1.4 var(--mono);color:var(--ink3)}
+table.io{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px}
+table.io th,table.io td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+table.io th{font-size:12px;color:var(--ink3);background:#fafaf7;font-weight:600}
+table.io td:first-child{white-space:nowrap}
+table.io td code{font-size:12px}
+ul.facts{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.facts li{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--ink2)}
+ul.facts li.ok{border-left-color:var(--gen)}
+ul.facts .src{font:11.5px var(--mono);color:var(--ink3);margin-left:6px}
+footer{padding:20px 0 50px;color:var(--ink3);font-size:12.5px}
+@media (max-width:820px){#info .cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <div class="eyebrow">design-skill-combo · 구조와 데이터 흐름</div>
+  <h1>프롬프트 하나가 실행되어 웹 갤러리에 오르기까지</h1>
+  <p><code>prompts/&lt;id&gt;.md</code> 한 개가 <code>npm run setup → bench → shots → site → serve</code>를 거쳐 <code>docs/index.html</code> 갤러리 카드가 되기까지, 각 스크립트가 무엇을 읽고 무엇을 만들어 다음 단계로 넘기는지 그렸습니다. 모든 상자와 화살표는 저장소의 실제 파일·함수·설정 키에서 가져왔고, 상자 아래에 근거 위치(<code>파일:줄</code>)를 적었습니다.</p>
+  <div class="legend">
+    <div class="grp"><b>상자</b>
+      <span><i class="sw ext"></i>외부 (다른 저장소 · CLI · 브라우저)</span>
+      <span><i class="sw code"></i>저장소 안 코드</span>
+      <span><i class="sw cfg"></i>저장소 안 설정 · 입력</span>
+      <span><i class="sw gen"></i>생성물 (저장소 안)</span>
+      <span><i class="sw tmp"></i>생성물 (저장소 밖 임시 폴더)</span>
+      <span><i class="sw abs"></i>코드가 참조하지만 지금 폴더에 없음</span>
+    </div>
+    <div class="grp"><b>화살표</b>
+      <span><i class="ln" style="border-color:var(--ink)"></i>파일 · 데이터 전달</span>
+      <span><i class="ln" style="border-color:var(--ext)"></i>외부 호출</span>
+      <span><i class="ln" style="border-color:var(--cfg)"></i>bench.config.json 읽기</span>
+      <span><i class="ln" style="border-color:var(--prm)"></i>prompts 읽기</span>
+      <span><i class="ln" style="border-color:var(--pkg)"></i>package.json 읽기</span>
+      <span><i class="ln" style="border-color:var(--note);border-top-style:dashed"></i>선택 입력</span>
+    </div>
+  </div>
+  <div class="hint">상자를 누르면 그 상자로 들어오고 나가는 흐름만 남고, 아래에 무엇을 읽고 무엇을 넘기는지 정리됩니다. 빈 곳을 누르면 원래대로 돌아갑니다.</div>
+</header>
+
+<main>
+<div class="wide">
+<div class="stage-outer"><div id="stage"><div id="canvas">
+  <div class="band ext"></div>
+  <div class="band-label" style="left:22px;top:70px;color:var(--ext)">저장소 밖 — 외부에서 가져오거나 실행하는 것</div>
+  <svg id="edges" width="1770" height="1090"></svg>
+
+  <!-- column heads (package.json "scripts") -->
+  <div class="colhead" style="left:20px"><b>입력 · 설정</b><span>저장소 안의 파일</span></div>
+  <div class="colhead cmd" style="left:280px"><b><i class="n">1</i>npm run setup</b><span>node scripts/setup-skills.mjs</span></div>
+  <div class="colhead cmd" style="left:580px"><b><i class="n">2</i>npm run bench</b><span>node scripts/run.mjs --preset … | --prompt … --variants …</span></div>
+  <div class="colhead cmd" style="left:1000px"><b><i class="n">3</i>npm run shots</b><span>node scripts/shots.mjs</span></div>
+  <div class="colhead cmd" style="left:1270px"><b><i class="n">4</i>npm run site</b><span>build-site.mjs &amp;&amp; summary.mjs</span></div>
+  <div class="colhead cmd" style="left:1520px"><b><i class="n">5</i>npm run serve</b><span>node scripts/serve.mjs → 브라우저</span></div>
+
+  <!-- ============ EXTERNAL ============ -->
+  <div class="node k-ext" id="ext-github" tabindex="0">
+    <div class="tag">외부 · GitHub 저장소 · 커밋 고정</div>
+    <div class="ttl sans">스킬 저장소 5개</div>
+    <div class="bd"><div class="chips"><span class="chip">plannotator/effective-html</span><span class="chip">tt-a1i/archify</span><span class="chip">cathrynlavery/diagram-design</span><span class="chip">nicobailon/visual-explainer</span><span class="chip">Leonxlnx/taste-skill</span></div>
+    </div>
+    <div class="ev">bench.config.json:3–39</div>
+  </div>
+  <div class="node k-ext" id="ext-git" tabindex="0">
+    <div class="tag">외부 · CLI</div>
+    <div class="ttl">git</div>
+    <div class="bd"><div class="chips"><span class="chip">init -q</span><span class="chip">remote add origin &lt;repo&gt;</span><span class="chip">rev-parse HEAD</span><span class="chip">fetch -q --depth 1 origin &lt;commit&gt;</span><span class="chip">checkout -q --force FETCH_HEAD</span></div></div>
+    <div class="ev">scripts/setup-skills.mjs:13–35</div>
+  </div>
+  <div class="node k-ext" id="ext-claude" tabindex="0">
+    <div class="tag">외부 · CLI</div>
+    <div class="ttl">Claude Code CLI · claude</div>
+    <div class="bd">
+      <p><b>찾기</b> <code>findClaude()</code>: <code>$CLAUDE_BIN</code> → <code>where/which claude</code> → VS Code·Cursor 확장의 <code>native-binary</code></p>
+      <p><b>인자</b> <code>buildArgs()</code>: <code>-p</code> 프롬프트(<code>invoke</code>면 <code>/&lt;invoke&gt;</code> 앞에) · <code>--model models[m]</code> · <code>--effort</code> · <code>--output-format stream-json</code> · <code>--setting-sources project</code> · <code>--settings</code> · <code>--plugin-dir</code>×n 외</p>
+    </div>
+    <div class="ev">scripts/lib.mjs:30–55 · scripts/run.mjs:199–221, 285</div>
+  </div>
+  <div class="node k-ext" id="ext-pw" tabindex="0">
+    <div class="tag">외부 · devDependency + 브라우저</div>
+    <div class="ttl">playwright-core</div>
+    <div class="bd"><p><b>→ 시스템 Chrome / Edge</b></p><p><code>chromium.launch({channel})</code>을 <code>chrome</code> → <code>msedge</code> → <code>chromium</code> 순서로 시도</p></div>
+    <div class="ev">shots.mjs:9, 16–21, 40 · package.json:19–21</div>
+  </div>
+  <div class="node k-ext" id="ext-cdn" tabindex="0">
+    <div class="tag">외부 · CDN</div>
+    <div class="ttl sans">Pretendard 웹폰트</div>
+    <div class="ev">docs/index.html:8</div>
+  </div>
+  <div class="node k-ext" id="ext-issues" tabindex="0">
+    <div class="tag">외부 · GitHub</div>
+    <div class="ttl sans">이슈 작성 링크 (투표 공유)</div>
+    <div class="ev">docs/index.html:435</div>
+  </div>
+  <div class="node k-ext" id="ext-viewer" tabindex="0">
+    <div class="tag">외부 · 브라우저</div>
+    <div class="ttl sans">사용자 브라우저</div>
+    <div class="bd"><p><code>http://localhost:4173/</code> 접속</p><p>투표 → <code>localStorage</code> <code>dsb-votes-v1</code></p><p><code>file://</code>로 열면 <code>fetch</code> 실패 → serve 안내</p></div>
+    <div class="ev">serve.mjs:2, 25 · index.html:380, 533</div>
+  </div>
+
+  <!-- ============ INPUTS ============ -->
+  <div class="node k-cfg" id="c-pkg" tabindex="0">
+    <div class="tag">설정</div>
+    <div class="ttl">package.json</div>
+    <div class="bd"><p><code>scripts</code> 5개 = 위 ①–⑤ 명령</p><p><code>repository</code> → 갤러리 repoUrl</p></div>
+    <div class="ev">package.json:8–21</div>
+  </div>
+  <div class="node k-cfg absent" id="c-notes" tabindex="0">
+    <div class="tag">입력 · 선택 <span class="badge">현재 없음</span></div>
+    <div class="ttl">notes/&lt;id&gt;.md</div>
+    <div class="ev">build-site.mjs:25–26</div>
+  </div>
+  <div class="node k-cfg" id="c-prompts" tabindex="0">
+    <div class="tag">입력</div>
+    <div class="ttl">prompts/&lt;id&gt;.md</div>
+    <div class="bd"><p>현재 <code>wireframe.md</code>뿐. 첫 줄 = 갤러리 제목</p><p>presets의 <code>diagram</code>·<code>prototype</code>은 없음</p></div>
+    <div class="ev">lib.mjs:13, 20–28</div>
+  </div>
+  <div class="node k-cfg" id="c-config" tabindex="0">
+    <div class="tag">설정</div>
+    <div class="ttl">bench.config.json</div>
+    <div class="bd"><ul>
+      <li><code>skills</code> 5개 — repo · commit · pluginDir · wrap</li>
+      <li><code>variants</code> 9개 — plugins · invoke</li>
+      <li><code>models</code> → 모델 ID · <code>efforts</code> low…max</li>
+      <li><code>presets</code> skills · models · effort · standard · prototype</li>
+      <li><code>run</code> 40분 · $25 · 동시 3 · 도구 허용/차단 · settings</li></ul></div>
+    <div class="ev">bench.config.json · lib.mjs:16–18</div>
+  </div>
+  <div class="node k-cfg absent" id="c-fixtures" tabindex="0">
+    <div class="tag">입력 · 선택 <span class="badge">현재 없음</span></div>
+    <div class="ttl">fixtures/&lt;prompt-id&gt;/</div>
+    <div class="ev">run.mjs:135–142</div>
+  </div>
+
+  <!-- ============ SCRIPTS ============ -->
+  <div class="node k-code" id="s-setup" tabindex="0">
+    <div class="tag">저장소 안 코드</div>
+    <div class="ttl">scripts/setup-skills.mjs</div>
+    <div class="bd">
+      <p class="reads"><span class="rd cfg">config</span><code>skills.&lt;id&gt;</code> · 옵션 <code>--only</code></p>
+      <ul><li>HEAD ≠ commit이면 fetch · checkout</li>
+      <li>플러그인 폴더 다시 만들기: <code>wrap</code>이 있으면(archify) <code>plugin.json</code> 생성 + skills 복사, 없으면 <code>pluginDir</code> 통째 복사(.git 제외)</li></ul>
+    </div>
+    <div class="ev">setup-skills.mjs:9–55</div>
+  </div>
+  <div class="node k-code" id="s-run" tabindex="0">
+    <div class="tag">저장소 안 코드 · 핵심</div>
+    <div class="ttl">scripts/run.mjs</div>
+    <div class="bd">
+      <p class="reads"><span class="rd cfg">config</span><code>presets · variants · models · efforts · run</code> <span class="rd prm">prompts</span><code>loadPrompt(id)</code> <span class="rd gen">.cache</span><code>plugins/&lt;p&gt;</code> 존재 확인</p>
+      <ol>
+        <li>매트릭스: <code>--preset</code> → <code>expandPreset()</code> 또는 <code>--prompt/--variants/--models/--efforts</code> → <code>runId()</code> = <code>prompt__variant__model__effort</code></li>
+        <li>이미 <code>meta.json</code>이 <code>status:"ok"</code>면 건너뜀 (<code>--force</code>)</li>
+        <li><code>runCell()</code>: 작업 폴더 비우기 → <code>seedFixture()</code> → settings.json → <code>buildArgs()</code> → <code>spawn(claude)</code>, <code>timeoutMinutes</code> 넘으면 <code>killTree()</code></li>
+        <li><code>handle()</code>: stream-json의 init · tool_use · rate_limit_event · result → 지표</li>
+        <li><code>collectOutputs()</code> · <code>pickPrimary()</code> · <code>cleanEvent()</code> · <code>scrub()</code> → 결과 폴더</li>
+        <li><code>worker()</code> × concurrency, 사용 한도(limit)면 남은 실행 중단</li>
+      </ol>
+    </div>
+    <div class="ev">run.mjs:38–96, 228–359 · 41</div>
+  </div>
+  <div class="node k-code" id="s-shots" tabindex="0">
+    <div class="tag">저장소 안 코드</div>
+    <div class="ttl">scripts/shots.mjs</div>
+    <div class="bd">
+      <p class="reads"><span class="rd gen">results</span><code>*/*/meta.json</code>의 files · primary. <code>m.shots</code>가 있으면 건너뜀 (<code>--force</code> · <code>--only</code>)</p>
+      <ul><li>실행마다 HTML 최대 8개 (primary 먼저, <code>*.src.html</code> 제외)</li>
+      <li><code>file://</code>로 열고 2초 대기 → 첫 화면 + 전체(최대 9000px) 캡처, <code>pageerror</code> 기록</li></ul>
+    </div>
+    <div class="ev">shots.mjs:12–75</div>
+  </div>
+  <div class="node k-code" id="s-build" tabindex="0">
+    <div class="tag">저장소 안 코드</div>
+    <div class="ttl">scripts/build-site.mjs</div>
+    <div class="bd reads">
+      <p><span class="rd cfg">config</span><code>variants · skills · models · efforts · site?.repoUrl</code></p>
+      <p><span class="rd prm">prompts</span><code>listPrompts() · loadPrompt()</code></p>
+      <p><span class="rd pkg">package</span><code>repository</code> <span class="rd note">notes</span>있으면</p>
+      <p><span class="rd gen">results</span>모든 <code>meta.json</code> + <code>base</code></p>
+    </div>
+    <div class="ev">build-site.mjs:7–45</div>
+  </div>
+  <div class="node k-code" id="s-summary" tabindex="0">
+    <div class="tag">저장소 안 코드</div>
+    <div class="ttl">scripts/summary.mjs</div>
+    <div class="bd"><p>프롬프트별 표 (변형·모델·effort·상태·스킬·시간·비용·턴·출력 토큰·HTML 수)를 만들어 README에 넣음. <code>--print</code>면 출력만</p></div>
+    <div class="ev">summary.mjs:10–44</div>
+  </div>
+  <div class="node k-code" id="s-serve" tabindex="0">
+    <div class="tag">저장소 안 코드</div>
+    <div class="ttl">scripts/serve.mjs</div>
+    <div class="bd"><p><code>createServer</code>: <code>DOCS = ROOT/docs</code>, 폴더면 <code>index.html</code>, <code>..</code> 거부, 확장자별 content-type</p><p>포트 4173 (<code>--port</code>)</p></div>
+    <div class="ev">serve.mjs:8–25</div>
+  </div>
+  <div class="node k-code" id="s-gallery" tabindex="0">
+    <div class="tag">저장소 안 코드 · 브라우저에서 실행</div>
+    <div class="ttl">docs/index.html</div>
+    <div class="bd">
+      <p><code>fetch("results/index.json")</code> → <code>DATA</code>, <code>RUNS</code></p>
+      <div class="chips" style="margin:3px 0"><span class="chip">갤러리</span><span class="chip">나란히 비교</span><span class="chip">지표 표</span><span class="chip">블라인드 평가</span></div>
+      <ul>
+        <li>카드 썸네일 <code>r.base + shot.thumb</code></li>
+        <li>실제 페이지 <code>iframe r.base + primary</code> (1440px 기준 축소)</li>
+        <li>상세 창: <code>response.md</code> · <code>command.txt</code> fetch, <code>transcript.jsonl</code> · <code>meta.json</code> 링크</li>
+        <li>필터: 비교 축 프리셋 · 스킬 구성 · 모델 · effort</li>
+        <li>상태는 URL 해시 <code>p · view · sel · preset</code></li>
+      </ul>
+    </div>
+    <div class="ev">docs/index.html:157–533</div>
+  </div>
+
+  <!-- ============ GENERATED ============ -->
+  <div class="node k-gen" id="a-src" tabindex="0">
+    <div class="tag">생성물 · 저장소 안 (.cache)</div>
+    <div class="ttl">.cache/src/&lt;id&gt;/</div>
+    <div class="bd"><p>고정 커밋으로 체크아웃한 원본 (<code>SRC_DIR</code>)</p></div>
+    <div class="ev">lib.mjs:8–9 · setup-skills.mjs:24–35</div>
+  </div>
+  <div class="node k-gen" id="a-plugins" tabindex="0">
+    <div class="tag">생성물 · 저장소 안 (.cache)</div>
+    <div class="ttl">.cache/plugins/&lt;id&gt;/</div>
+    <div class="bd"><p><code>--plugin-dir</code>로 넘길 플러그인 폴더 (<code>PLUGIN_DIR</code>). <code>.claude-plugin/plugin.json</code>이나 <code>skills/</code>가 없으면 run.mjs가 “npm run setup” 요구</p></div>
+    <div class="ev">lib.mjs:10 · run.mjs:89–92</div>
+  </div>
+  <div class="node k-tmp" id="a-work" tabindex="0">
+    <div class="tag">생성물 · 저장소 밖 (임시)</div>
+    <div class="ttl">WORK_DIR</div>
+    <div class="bd">
+      <p><code>$BENCH_WORK_DIR</code> 또는 <code>os.tmpdir()/design-skill-bench</code> — 실행이 다른 결과·하네스를 못 읽게 밖에 둠</p>
+      <ul>
+        <li><code>&lt;run-id&gt;/</code> 빈 작업 폴더 = Claude의 cwd (fixture + Claude가 만든 파일)</li>
+        <li><code>&lt;run-id&gt;.settings.json</code> ← <code>run.settings</code></li>
+        <li><code>&lt;run-id&gt;.raw.jsonl</code> ← stdout 원본</li>
+      </ul>
+    </div>
+    <div class="ev">lib.mjs:11–12 · run.mjs:231–242</div>
+  </div>
+  <div class="node k-gen" id="a-results" tabindex="0">
+    <div class="tag">생성물 · 저장소 안 (docs/)</div>
+    <div class="ttl">docs/results/&lt;prompt&gt;/&lt;run-id&gt;/</div>
+    <div class="bd"><ul>
+      <li><code>meta.json</code> 지표 · files · primary · status</li>
+      <li><code>response.md</code> 마지막 응답</li>
+      <li><code>transcript.jsonl</code> cleanEvent + scrub</li>
+      <li><code>command.txt</code> 실행 명령</li>
+      <li><code>output/…</code> fixture 그대로인 파일 제외, 20MB 초과 skip, 텍스트는 경로 scrub, <code>.폴더</code>→<code>dot-폴더</code></li>
+    </ul></div>
+    <div class="ev">run.mjs:131–167, 306–330</div>
+  </div>
+  <div class="node k-gen" id="a-shots" tabindex="0">
+    <div class="tag">생성물 · 저장소 안 (docs/)</div>
+    <div class="ttl">…/&lt;run-id&gt;/shots/</div>
+    <div class="bd"><p><code>&lt;i&gt;.jpg</code> (1440×900, q78) · <code>&lt;i&gt;.full.jpg</code> (q72, ≤9000px)</p><p><code>meta.json</code>에 <code>shots[]</code> {file, thumb, full, height, errors}를 다시 씀</p></div>
+    <div class="ev">shots.mjs:47–73</div>
+  </div>
+  <div class="node k-gen" id="a-index" tabindex="0">
+    <div class="tag">생성물 · 저장소 안 (docs/)</div>
+    <div class="ttl">docs/results/index.json</div>
+    <div class="bd"><p>prompts · variants · skills · models · efforts · runs[] + generatedAt · repoUrl</p></div>
+    <div class="ev">build-site.mjs:34–44</div>
+  </div>
+  <div class="node k-cfg absent" id="a-readme" tabindex="0">
+    <div class="tag">저장소 안 문서 <span class="badge">현재 없음</span></div>
+    <div class="ttl">README.md</div>
+    <div class="bd"><p><code>&lt;!-- RESULTS:START/END --&gt;</code> 사이를 교체. 없으면 <code>readFileSync</code> 실패</p></div>
+    <div class="ev">summary.mjs:40–43</div>
+  </div>
+
+  <div class="lib" id="lib" tabindex="0">
+    <div><div class="ttl">scripts/lib.mjs</div><div class="sub">모든 스크립트가 import하는 경로 상수 · 헬퍼</div></div>
+    <div class="chips"><span class="chip">ROOT</span><span class="chip">CACHE = .cache</span><span class="chip">SRC_DIR</span><span class="chip">PLUGIN_DIR</span><span class="chip">WORK_DIR</span><span class="chip">PROMPT_DIR = prompts</span><span class="chip">RESULTS_DIR = docs/results</span><span class="chip">loadConfig()</span><span class="chip">loadPrompt()</span><span class="chip">listPrompts()</span><span class="chip">findClaude()</span><span class="chip">claudeVersion()</span><span class="chip">parseArgs()</span><span class="chip">list()</span><span class="chip">runId()</span></div>
+  </div>
+  <div id="labels"></div>
+</div></div></div>
+
+<div id="info"><div class="empty">상자를 눌러 보세요. 예: <b>scripts/run.mjs</b>를 누르면 읽는 설정·프롬프트·플러그인과, 넘기는 작업 폴더·결과 폴더가 정리됩니다.</div></div>
+</div>
+<div class="wrap">
+
+<section class="doc">
+  <h2>한 프롬프트가 지나가는 길</h2>
+  <p class="lead">다이어그램을 왼쪽에서 오른쪽으로 읽은 순서입니다.</p>
+  <ol class="steps">
+    <li><b>스킬 준비</b> — <code>setup-skills.mjs</code>가 <code>bench.config.json</code>의 <code>skills</code>마다 외부 GitHub 저장소를 <code>git fetch --depth 1</code>로 고정 커밋만 받아 <code>.cache/src/&lt;id&gt;</code>에 두고, Claude Code가 읽을 수 있는 플러그인 폴더 <code>.cache/plugins/&lt;id&gt;</code>를 만듭니다.<span class="src">setup-skills.mjs:22–55</span></li>
+    <li><b>실행 목록 만들기</b> — <code>run.mjs</code>가 <code>--preset</code>(→ <code>config.presets</code>) 또는 직접 준 축으로 prompt × variant × model × effort 조합을 펼치고 <code>runId()</code>로 이름을 붙입니다. 이미 성공한 실행은 <code>meta.json</code>을 보고 건너뜁니다.<span class="src">run.mjs:38–87 · lib.mjs:74–76</span></li>
+    <li><b>격리된 실행</b> — 실행마다 저장소 밖 <code>WORK_DIR/&lt;run-id&gt;/</code>를 비워 만들고(fixture가 있으면 복사), <code>config.run.settings</code>를 <code>&lt;run-id&gt;.settings.json</code>으로 쓴 뒤 <code>claude -p …</code>를 그 폴더에서 띄웁니다. variant의 플러그인만 <code>--plugin-dir</code>로 넘기고 <code>--setting-sources project</code>로 사용자 설정을 막습니다.<span class="src">run.mjs:199–243, 285</span></li>
+    <li><b>스트림 수집</b> — stdout의 stream-json을 <code>&lt;run-id&gt;.raw.jsonl</code>에 그대로 쓰면서 <code>handle()</code>이 사용 스킬, 도구 호출 수, 사용 한도, 최종 <code>result</code>(시간·비용·토큰)를 모읍니다.<span class="src">run.mjs:245–316</span></li>
+    <li><b>결과 정리</b> — 작업 폴더의 새 파일을 <code>collectOutputs()</code>가 <code>docs/results/&lt;prompt&gt;/&lt;run-id&gt;/output/</code>으로 복사하며 경로를 지우고, <code>pickPrimary()</code>가 대표 HTML을 고릅니다. 트랜스크립트·명령·응답·<code>meta.json</code>도 같은 폴더에 씁니다.<span class="src">run.mjs:144–167, 317–331</span></li>
+    <li><b>스크린샷</b> — <code>shots.mjs</code>가 각 <code>meta.json</code>의 HTML 파일을 Playwright로 시스템 Chrome/Edge에서 열어 <code>shots/&lt;i&gt;.jpg</code>, <code>&lt;i&gt;.full.jpg</code>를 찍고 <code>meta.json</code>의 <code>shots</code>에 기록합니다.<span class="src">shots.mjs:23–75</span></li>
+    <li><b>사이트 데이터</b> — <code>build-site.mjs</code>가 모든 <code>meta.json</code>과 프롬프트·설정·<code>package.json</code>을 합쳐 <code>docs/results/index.json</code>을 만들고, <code>summary.mjs</code>가 그 파일로 README 표를 갱신합니다.<span class="src">build-site.mjs:8–45 · summary.mjs:10–44</span></li>
+    <li><b>갤러리</b> — <code>serve.mjs</code>가 <code>docs/</code>를 4173 포트로 내보내면, 브라우저의 <code>docs/index.html</code>이 <code>results/index.json</code>을 받아 카드(썸네일)·나란히 비교(iframe)·지표 표·블라인드 평가를 그립니다.<span class="src">serve.mjs:8–25 · index.html:522–533</span></li>
+  </ol>
+</section>
+
+<section class="doc">
+  <h2>스크립트별 읽기 → 쓰기</h2>
+  <p class="lead">다이어그램의 화살표를 표로 옮긴 것입니다. 모든 스크립트는 경로와 설정을 <code>scripts/lib.mjs</code>에서 가져옵니다.</p>
+  <table class="io">
+    <thead><tr><th>스크립트 (npm 명령)</th><th>읽는 것</th><th>부르는 외부 도구</th><th>만들어 넘기는 것</th><th>다음 단계</th></tr></thead>
+    <tbody>
+      <tr><td><code>setup-skills.mjs</code><br><small>npm run setup</small></td><td><code>bench.config.json</code> → <code>skills</code></td><td>git, GitHub 스킬 저장소 5개</td><td><code>.cache/src/&lt;id&gt;/</code>, <code>.cache/plugins/&lt;id&gt;/</code></td><td>run.mjs (<code>--plugin-dir</code>)</td></tr>
+      <tr><td><code>run.mjs</code><br><small>npm run bench</small></td><td><code>bench.config.json</code> → presets · variants · models · efforts · run<br><code>prompts/&lt;id&gt;.md</code>, <code>fixtures/&lt;id&gt;/</code>(선택), <code>.cache/plugins/</code>, 기존 <code>meta.json</code></td><td>Claude Code CLI (<code>claude</code>)</td><td><code>WORK_DIR/&lt;run-id&gt;/</code>, <code>.settings.json</code>, <code>.raw.jsonl</code> →<br><code>docs/results/&lt;prompt&gt;/&lt;run-id&gt;/</code> meta.json · response.md · transcript.jsonl · command.txt · output/</td><td>shots.mjs, build-site.mjs</td></tr>
+      <tr><td><code>shots.mjs</code><br><small>npm run shots</small></td><td><code>docs/results/*/*/meta.json</code>, <code>output/*.html</code></td><td>playwright-core + Chrome/Edge/Chromium</td><td><code>shots/&lt;i&gt;.jpg</code>, <code>shots/&lt;i&gt;.full.jpg</code>, <code>meta.json</code>의 <code>shots</code></td><td>build-site.mjs, docs/index.html</td></tr>
+      <tr><td><code>build-site.mjs</code><br><small>npm run site</small></td><td>모든 <code>meta.json</code>, <code>prompts/*.md</code>, <code>notes/&lt;id&gt;.md</code>(선택), <code>bench.config.json</code>, <code>package.json</code></td><td>—</td><td><code>docs/results/index.json</code></td><td>summary.mjs, docs/index.html</td></tr>
+      <tr><td><code>summary.mjs</code><br><small>npm run site</small></td><td><code>docs/results/index.json</code>, <code>README.md</code></td><td>—</td><td><code>README.md</code> RESULTS 블록</td><td>—</td></tr>
+      <tr><td><code>serve.mjs</code><br><small>npm run serve</small></td><td><code>docs/**</code></td><td>사용자 브라우저 (HTTP :4173)</td><td>HTTP 응답</td><td>docs/index.html</td></tr>
+      <tr><td><code>docs/index.html</code><br><small>브라우저에서 실행</small></td><td><code>results/index.json</code>, 각 실행의 <code>shots/</code> · <code>output/</code> · <code>response.md</code> · <code>command.txt</code></td><td>Pretendard CDN, GitHub 이슈 링크</td><td>화면 + <code>localStorage["dsb-votes-v1"]</code></td><td>—</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="doc">
+  <h2>지금 폴더 기준으로 확인한 점</h2>
+  <p class="lead">다이어그램에 점선 회색 상자로 표시한 부분의 근거입니다.</p>
+  <ul class="facts">
+    <li class="ok"><code>.cache/</code>, <code>docs/results/</code>는 아직 없습니다. 각각 <code>npm run setup</code>, <code>npm run bench</code>가 만드는 생성물입니다.<span class="src">lib.mjs:8–14</span></li>
+    <li><code>prompts/</code>에는 <code>wireframe.md</code>만 있습니다. <code>presets</code>의 <code>skills</code>·<code>models</code>·<code>effort</code>·<code>prototype</code>이 부르는 <code>diagram</code>, <code>prototype</code> 프롬프트는 없어서, 해당 실행은 <code>loadPrompt()</code>에서 “Prompt … not found” 오류가 나고 <code>crash</code>로 기록됩니다.<span class="src">bench.config.json:96–111 · lib.mjs:20–24 · run.mjs:345–346</span></li>
+    <li><code>README.md</code>가 없어서 <code>npm run site</code>의 두 번째 단계인 <code>summary.mjs</code>는 <code>readFileSync(README.md)</code>에서 실패합니다. <code>index.json</code>은 그 전에 이미 써지므로 갤러리에는 영향이 없습니다.<span class="src">package.json:16 · summary.mjs:40–41</span></li>
+    <li class="ok"><code>fixtures/</code>, <code>notes/</code>는 없어도 됩니다. 코드가 <code>existsSync</code>로 확인하고 건너뜁니다.<span class="src">run.mjs:139 · build-site.mjs:26</span></li>
+  </ul>
+</section>
+
+<footer>근거로 쓴 파일: package.json · bench.config.json · prompts/wireframe.md · scripts/lib.mjs · scripts/setup-skills.mjs · scripts/run.mjs · scripts/shots.mjs · scripts/build-site.mjs · scripts/summary.mjs · scripts/serve.mjs · docs/index.html</footer>
+</div>
+</main>
+
+<script>
+// ---------- geometry: [x, y, w, h] ----------
+const G = {
+  "ext-github":[20,94,220,150], "ext-git":[280,94,220,150], "ext-claude":[580,94,380,150], "ext-pw":[1000,94,230,150],
+  "ext-cdn":[1270,94,210,70], "ext-issues":[1270,174,210,70], "ext-viewer":[1520,94,230,150],
+  "c-pkg":[20,344,220,102], "c-notes":[20,456,220,70], "c-prompts":[20,536,220,118], "c-config":[20,664,220,212], "c-fixtures":[20,886,220,70],
+  "s-setup":[280,344,220,185], "s-run":[580,344,380,297], "s-shots":[1000,344,230,200], "s-build":[1270,344,210,192],
+  "s-summary":[1270,688,210,132], "s-serve":[1520,344,230,140], "s-gallery":[1520,520,230,330],
+  "a-src":[280,565,220,100], "a-plugins":[280,686,220,147], "a-work":[580,660,170,276], "a-results":[790,660,170,276],
+  "a-shots":[1000,572,230,134], "a-index":[1270,556,210,116], "a-readme":[1270,836,210,104],
+  "lib":[20,995,1730,78],
+};
+for (const [id, [x, y, w, h]] of Object.entries(G)) Object.assign(document.getElementById(id).style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+const L = (id) => G[id][0], T = (id) => G[id][1], R = (id) => G[id][0] + G[id][2], B = (id) => G[id][1] + G[id][3], MY = (id) => G[id][1] + G[id][3] / 2;
+
+// ---------- edges ----------
+// k: flow | ext | extd | cfg | prm | pkg | note ; d = description shown in the info panel ; lab = [text, x, y]
+const LANE = { pkg: [248, 272], note: [256, 288], prm: [264, 304], cfg: [272, 320] };
+const lane = (src, k, dropX, to) => [[R(src), MY(src)], [LANE[k][0], MY(src)], [LANE[k][0], LANE[k][1]], [dropX, LANE[k][1]], [dropX, T(to)]];
+const E = [
+  // config / input reads
+  { from: "c-pkg", to: "s-build", k: "pkg", pts: lane("c-pkg", "pkg", 1330, "s-build"), d: "package.json의 <code>repository</code>를 repoUrl로 (config.site.repoUrl이 없을 때)", ev: "build-site.mjs:30–32" },
+  { from: "c-notes", to: "s-build", k: "note", pts: lane("c-notes", "note", 1315, "s-build"), d: "<code>notes/&lt;id&gt;.md</code>가 있으면 prompts[].notes로 (갤러리의 ‘관찰 노트’)", ev: "build-site.mjs:25–26" },
+  { from: "c-prompts", to: "s-run", k: "prm", pts: lane("c-prompts", "prm", 616, "s-run"), d: "<code>loadPrompt(cell.prompt)</code> → <code>claude -p</code>에 넘길 텍스트 (<code>--text --id</code>면 run.mjs가 먼저 이 파일을 씀)", ev: "run.mjs:41, 229" },
+  { from: "c-prompts", to: "s-build", k: "prm", pts: lane("c-prompts", "prm", 1300, "s-build"), d: "<code>listPrompts()</code> 중 결과가 있는 것만, 첫 줄을 title로", ev: "build-site.mjs:20–28" },
+  { from: "c-config", to: "s-setup", k: "cfg", pts: lane("c-config", "cfg", 300, "s-setup"), d: "<code>skills.&lt;id&gt;</code>: repo · commit · pluginDir · wrap", ev: "setup-skills.mjs:10, 22" },
+  { from: "c-config", to: "s-run", k: "cfg", pts: lane("c-config", "cfg", 600, "s-run"), d: "<code>presets · variants · models · efforts · run</code> (concurrency, timeoutMinutes, maxBudgetUsd, appendSystemPrompt, allowedTools, disallowedTools, settings)", ev: "run.mjs:23–31, 45–77, 199–221" },
+  { from: "c-config", to: "s-build", k: "cfg", pts: lane("c-config", "cfg", 1285, "s-build"), d: "<code>variants · skills · models · efforts</code> (+ <code>site?.repoUrl</code>)", ev: "build-site.mjs:30, 38–41" },
+  { from: "c-fixtures", to: "a-work", k: "note", pts: [[R("c-fixtures"), MY("c-fixtures")], [L("a-work"), MY("c-fixtures")]], lab: ["seedFixture()", 405, MY("c-fixtures")], d: "<code>seedFixture()</code>: 작업 폴더로 <code>cpSync</code>, sha1을 기억해 바뀌지 않은 입력은 결과에서 제외", ev: "run.mjs:135–147" },
+  // external
+  { from: "ext-github", to: "ext-git", k: "ext", pts: [[R("ext-github"), 167], [L("ext-git"), 167]], d: "<code>git fetch --depth 1 origin &lt;commit&gt;</code> — 고정 커밋만 받음", ev: "setup-skills.mjs:33" },
+  { from: "s-setup", to: "ext-git", k: "ext", pts: [[390, T("s-setup")], [390, B("ext-git")]], lab: ["spawnSync(\"git\")", 390, 256], d: "<code>spawnSync(\"git\", …)</code>: init · remote add · rev-parse HEAD · fetch · checkout", ev: "setup-skills.mjs:13–35" },
+  { from: "s-run", to: "ext-claude", k: "ext", pts: [[700, T("s-run")], [700, B("ext-claude")]], lab: ["spawn · cwd=작업 폴더", 700, 256], d: "<code>spawn(CLAUDE, buildArgs(), { cwd: work })</code>, 시간 초과 시 <code>killTree()</code>", ev: "run.mjs:285, 297" },
+  { from: "ext-claude", to: "s-run", k: "ext", pts: [[880, B("ext-claude")], [880, T("s-run")]], lab: ["stdout stream-json", 880, 256], d: "stdout stream-json을 줄 단위로 <code>handle()</code>: init(skills·model·plugins), assistant tool_use(Skill·Agent 집계), rate_limit_event, result(시간·비용·토큰)", ev: "run.mjs:257–301" },
+  { from: "s-shots", to: "ext-pw", k: "ext", pts: [[1050, T("s-shots")], [1050, B("ext-pw")]], lab: ["chromium.launch", 1050, 256], d: "<code>chromium.launch({ channel })</code> → <code>newContext</code> 1440×900", ev: "shots.mjs:16–21, 39–40" },
+  { from: "ext-pw", to: "s-shots", k: "ext", pts: [[1180, B("ext-pw")], [1180, T("s-shots")]], lab: ["screenshot()", 1180, 256], d: "<code>page.goto(file://…)</code> → <code>page.screenshot()</code> 두 장, <code>pageerror</code> 수집", ev: "shots.mjs:50–64" },
+  { from: "ext-viewer", to: "s-serve", k: "ext", both: true, pts: [[1635, B("ext-viewer")], [1635, T("s-serve")]], lab: ["HTTP localhost:4173", 1635, 292], d: "브라우저 GET ⇄ <code>docs/</code> 파일 응답", ev: "serve.mjs:17–25" },
+  { from: "s-gallery", to: "ext-cdn", k: "extd", pts: [[L("s-gallery"), 540], [1500, 540], [1500, MY("ext-cdn")], [R("ext-cdn"), MY("ext-cdn")]], d: "<code>&lt;link rel=stylesheet&gt;</code> cdn.jsdelivr.net Pretendard", ev: "docs/index.html:8" },
+  { from: "s-gallery", to: "ext-issues", k: "extd", pts: [[L("s-gallery"), 556], [1492, 556], [1492, MY("ext-issues")], [R("ext-issues"), MY("ext-issues")]], d: "블라인드 평가 투표를 <code>${repoUrl}/issues/new</code>로 공유하는 링크 (repoUrl이 있을 때)", ev: "docs/index.html:435" },
+  // main flow
+  { from: "s-setup", to: "a-src", k: "flow", pts: [[390, B("s-setup")], [390, T("a-src")]], lab: ["git checkout", 390, 547], d: "<code>checkout --force FETCH_HEAD</code> (cwd = .cache/src/&lt;id&gt;)", ev: "setup-skills.mjs:24–35" },
+  { from: "a-src", to: "a-plugins", k: "flow", pts: [[390, B("a-src")], [390, T("a-plugins")]], lab: ["cpSync · wrap", 390, 676], d: "wrap 없음: <code>pluginDir</code> 복사(.git 제외) / wrap 있음: <code>.claude-plugin/plugin.json</code> 생성 + skills 복사", ev: "setup-skills.mjs:42–53" },
+  { from: "a-plugins", to: "s-run", k: "flow", pts: [[R("a-plugins"), 745], [515, 745], [515, 572], [L("s-run"), 572]], d: "존재 확인 후 <code>--plugin-dir .cache/plugins/&lt;p&gt;</code>로 Claude Code에 전달", ev: "run.mjs:89–92, 219" },
+  { from: "ext-claude", to: "a-work", k: "ext", pts: [[L("ext-claude"), 200], [560, 200], [560, 790], [L("a-work"), 790]], d: "Claude Code가 cwd(작업 폴더)에 결과 파일을 씀", ev: "run.mjs:285 (cwd: work)" },
+  { from: "s-run", to: "a-work", k: "flow", pts: [[665, B("s-run")], [665, T("a-work")]], lab: ["작업 폴더 준비", 665, 649], d: "<code>rmSync</code>·<code>mkdirSync</code>, <code>&lt;id&gt;.settings.json</code>, <code>&lt;id&gt;.raw.jsonl</code> 스트림", ev: "run.mjs:231–242" },
+  { from: "s-run", to: "a-results", k: "flow", pts: [[875, B("s-run")], [875, T("a-results")]], lab: ["결과 기록", 875, 649], d: "<code>meta.json</code> · <code>response.md</code> · <code>transcript.jsonl</code> · <code>command.txt</code>", ev: "run.mjs:315, 325–330" },
+  { from: "a-work", to: "a-results", k: "flow", pts: [[R("a-work"), 840], [L("a-results"), 840]], d: "<code>collectOutputs()</code>: output/으로 복사 + <code>scrub()</code>, <code>pickPrimary()</code>로 대표 HTML 선택. raw.jsonl → <code>cleanEvent()</code> → transcript.jsonl", ev: "run.mjs:144–167, 321–328" },
+  { from: "a-results", to: "s-shots", k: "flow", pts: [[R("a-results"), 700], [980, 700], [980, 490], [L("s-shots"), 490]], d: "<code>meta.json</code>의 files · primary로 캡처할 HTML 결정", ev: "shots.mjs:23–46" },
+  { from: "s-shots", to: "a-shots", k: "flow", pts: [[1115, B("s-shots")], [1115, T("a-shots")]], lab: ["jpg 저장 · meta.shots", 1115, 558], d: "<code>shots/&lt;i&gt;.jpg</code> · <code>&lt;i&gt;.full.jpg</code> 저장, <code>meta.json</code>을 shots와 함께 다시 씀", ev: "shots.mjs:47–73" },
+  { from: "a-shots", to: "s-build", k: "flow", pts: [[R("a-shots"), 640], [1250, 640], [1250, 470], [L("s-build"), 470]], d: "모든 <code>meta.json</code>(스크린샷 정보 포함)을 <code>runs[]</code>로, <code>base = results/&lt;prompt&gt;/&lt;id&gt;/</code>", ev: "build-site.mjs:8–18" },
+  { from: "s-build", to: "a-index", k: "flow", pts: [[1375, B("s-build")], [1375, T("a-index")]], lab: ["writeFileSync", 1375, 546], d: "<code>writeFileSync(docs/results/index.json)</code>", ev: "build-site.mjs:44" },
+  { from: "a-index", to: "s-summary", k: "flow", pts: [[1375, B("a-index")], [1375, T("s-summary")]], d: "<code>JSON.parse(readFileSync(index.json))</code>", ev: "summary.mjs:10" },
+  { from: "s-summary", to: "a-readme", k: "flow", pts: [[1375, B("s-summary")], [1375, T("a-readme")]], d: "<code>&lt;!-- RESULTS:START --&gt;…&lt;!-- RESULTS:END --&gt;</code> 사이를 표로 교체", ev: "summary.mjs:40–43" },
+  { from: "a-index", to: "s-gallery", k: "flow", pts: [[R("a-index"), 596], [L("s-gallery"), 596]], lab: ["fetch", 1500, 582], d: "<code>fetch(\"results/index.json\")</code> → DATA · RUNS", ev: "docs/index.html:522–523" },
+  { from: "a-shots", to: "s-gallery", k: "flow", pts: [[1190, B("a-shots")], [1190, 952], [1610, 952], [1610, B("s-gallery")]], lab: ["썸네일 · 전체 스크린샷", 1400, 952], d: "카드 썸네일 <code>shot.thumb</code>, 비교 ‘스크린샷’ 모드 <code>shot.full</code>", ev: "docs/index.html:168, 239, 294–295" },
+  { from: "a-results", to: "s-gallery", k: "flow", pts: [[900, B("a-results")], [900, 968], [1700, 968], [1700, B("s-gallery")]], lab: ["iframe(primary) · response.md · command.txt · transcript · meta", 1150, 968], d: "<code>iframe r.base + primary</code>, 상세 창에서 <code>response.md</code> · <code>command.txt</code> fetch, transcript.jsonl · meta.json 링크", ev: "docs/index.html:255, 296, 453, 486–490" },
+  { from: "s-gallery", to: "s-serve", k: "flow", pts: [[1635, T("s-gallery")], [1635, B("s-serve")]], lab: ["readFileSync(docs/…)", 1635, 502], d: "serve.mjs가 <code>docs/</code> 아래 파일(이 페이지와 results/**)을 읽어 응답", ev: "serve.mjs:20–24" },
+];
+
+// ---------- draw ----------
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("edges");
+const COLORS = { flow: "#1c1c1a", ext: "#5a3fc0", extd: "#5a3fc0", cfg: "#b86e00", prm: "#23855a", pkg: "#5f6672", note: "#9a9a92" };
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  defs.insertAdjacentHTML("beforeend", `<marker id="ar-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="${c}"/></marker>`);
+}
+svg.append(defs);
+function roundPath(pts, r = 7) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x, y] = pts[i];
+    if (i < pts.length - 1) {
+      const [px, py] = pts[i - 1], [nx, ny] = pts[i + 1];
+      const d1 = Math.hypot(x - px, y - py), d2 = Math.hypot(nx - x, ny - y);
+      const rr = Math.min(r, d1 / 2, d2 / 2);
+      const ax = x - ((x - px) / d1) * rr, ay = y - ((y - py) / d1) * rr;
+      const bx = x + ((nx - x) / d2) * rr, by = y + ((ny - y) / d2) * rr;
+      d += ` L${ax},${ay} Q${x},${y} ${bx},${by}`;
+    } else d += ` L${x},${y}`;
+  }
+  return d;
+}
+const labelsEl = document.getElementById("labels");
+// draw config lanes first so flow edges sit on top
+const order = (e) => ({ cfg: 0, prm: 0, pkg: 0, note: 0, extd: 1, ext: 2, flow: 3 })[e.k];
+E.map((e, i) => Object.assign(e, { i })).sort((a, b) => order(a) - order(b)).forEach((e) => {
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "eg");
+  const d = roundPath(e.pts);
+  const halo = document.createElementNS(NS, "path"); halo.setAttribute("d", d); halo.setAttribute("class", "halo");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", "edge e-" + e.k);
+  p.setAttribute("marker-end", `url(#ar-${e.k})`);
+  if (e.both) p.setAttribute("marker-start", `url(#ar-${e.k})`);
+  g.append(halo, p); svg.append(g); e.g = g;
+  if (e.lab) {
+    const el = document.createElement("div");
+    el.className = "elabel" + (e.k.startsWith("ext") ? " ext" : "");
+    el.textContent = e.lab[0];
+    el.style.left = e.lab[1] + "px"; el.style.top = e.lab[2] + "px";
+    labelsEl.append(el); e.lb = el;
+  }
+});
+
+// ---------- scale to fit ----------
+const canvas = document.getElementById("canvas"), stage = document.getElementById("stage");
+function fit() {
+  const avail = stage.parentElement.clientWidth;
+  const s = Math.max(0.62, Math.min(1, avail / 1770));
+  canvas.style.transform = `scale(${s})`;
+  stage.style.width = 1770 * s + "px"; stage.style.height = 1090 * s + "px";
+}
+addEventListener("resize", fit); fit();
+
+// ---------- focus / info ----------
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const NAME = (id) => { const el = document.getElementById(id); return esc((el.querySelector(".ttl")?.textContent || id).trim()); };
+const info = document.getElementById("info");
+const defaultInfo = info.innerHTML;
+const LIB_USERS = "setup-skills.mjs (PLUGIN_DIR · SRC_DIR · loadConfig · parseArgs · list), run.mjs (PLUGIN_DIR · RESULTS_DIR · ROOT · WORK_DIR · claudeVersion · findClaude · list · listPrompts · loadConfig · loadPrompt · parseArgs · runId), shots.mjs (RESULTS_DIR · parseArgs), build-site.mjs (RESULTS_DIR · ROOT · listPrompts · loadConfig · loadPrompt), summary.mjs (RESULTS_DIR · ROOT · parseArgs), serve.mjs (ROOT · parseArgs)";
+function select(id) {
+  const nodes = canvas.querySelectorAll(".node, .lib");
+  nodes.forEach((n) => n.classList.remove("on", "sel"));
+  E.forEach((e) => { e.g.classList.remove("on"); e.lb?.classList.remove("on"); });
+  if (!id) { canvas.classList.remove("focus"); info.innerHTML = defaultInfo; return; }
+  canvas.classList.add("focus");
+  const me = document.getElementById(id); me.classList.add("on", "sel");
+  const ins = E.filter((e) => e.to === id), outs = E.filter((e) => e.from === id);
+  for (const e of [...ins, ...outs]) {
+    e.g.classList.add("on"); e.lb?.classList.add("on");
+    document.getElementById(e.from).classList.add("on"); document.getElementById(e.to).classList.add("on");
+  }
+  const li = (e, other) => `<li><b>${NAME(other)}</b> — ${e.d} <span class="mono" style="color:var(--ink3);font-size:11.5px">${e.ev}</span></li>`;
+  const ev = esc(me.querySelector(".ev")?.textContent || "");
+  if (id === "lib") {
+    info.innerHTML = `<h3>scripts/lib.mjs</h3><p style="margin:0">화살표 대신 공용 모듈로 표시했습니다. 각 스크립트가 import하는 이름: ${LIB_USERS}.</p>`;
+    nodes.forEach((n) => n.classList.add("on"));
+    return;
+  }
+  info.innerHTML = `<h3>${NAME(id)} <span class="mono" style="font-weight:400;color:var(--ink3);font-size:12px">근거 ${ev}</span></h3>
+    <div class="cols"><div><h4>들어오는 것 · 읽는 것</h4>${ins.length ? `<ul>${ins.map((e) => li(e, e.from)).join("")}</ul>` : '<div class="empty">없음</div>'}</div>
+    <div><h4>나가는 것 · 넘기는 것</h4>${outs.length ? `<ul>${outs.map((e) => li(e, e.to)).join("")}</ul>` : '<div class="empty">없음</div>'}</div></div>`;
+}
+let current = null;
+canvas.addEventListener("click", (ev) => {
+  const n = ev.target.closest(".node, .lib");
+  current = n && n.id !== current ? n.id : null;
+  select(current);
+});
+canvas.addEventListener("keydown", (ev) => {
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches(".node, .lib")) { ev.preventDefault(); current = ev.target.id === current ? null : ev.target.id; select(current); }
+  if (ev.key === "Escape") { current = null; select(null); }
+});
+
+for (const ev of canvas.querySelectorAll(".ev")) ev.title = "근거: " + ev.textContent;
+if (location.hash.startsWith("#node=")) { current = location.hash.slice(6); if (document.getElementById(current)) select(current); else current = null; }
+// layout self-check: record nodes whose content overflows their box
+document.body.dataset.overflow = [...canvas.querySelectorAll(".node")].filter((n) => n.scrollHeight > n.clientHeight + 1).map((n) => n.id + ":" + (n.scrollHeight - n.clientHeight)).join(",");
+</script>
+</body>
+</html>

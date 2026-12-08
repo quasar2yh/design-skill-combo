@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ko" data-register="blueprint">
+<head>
+<title>한끼배달 배차: 가장 가까운 라이더가 아니라 점수 1위부터 30초씩 묻는다</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+body{word-break:keep-all}
+.ve-svg .t{fill:var(--text);font-size:14px}
+.ve-svg .td{fill:var(--text-dim);font-size:14px}
+.ve-svg .b{font-weight:600}
+.ve-svg .ta{text-anchor:start}
+.ve-svg .tm{text-anchor:middle}
+.ve-svg .te{text-anchor:end}
+.ve-svg .num,.ve-svg .tm.num{font-variant-numeric:tabular-nums}
+.ve-svg .ph{fill:var(--text);font-size:16px;font-weight:600;text-anchor:start}
+.ve-svg .ring1{fill:color-mix(in oklch,var(--accent) 7%,transparent);stroke:var(--border-bright);stroke-width:1.5}
+.ve-svg .ring2{fill:none;stroke:var(--border-bright);stroke-width:1;stroke-dasharray:4 5}
+.ve-svg .ring2.on{stroke-dasharray:none;stroke-width:1.5}
+.ve-svg .store rect{fill:var(--text)}
+.ve-svg .store path{stroke:var(--bg);stroke-width:2;fill:none}
+.ve-svg .pin circle{fill:var(--bg);stroke:var(--text);stroke-width:1.5}
+.ve-svg .pin text{fill:var(--text);font-size:14px;font-weight:600;text-anchor:middle}
+.ve-svg .pin.out circle{stroke:var(--text-dim);stroke-dasharray:3 3}
+.ve-svg .pin.out text{fill:var(--text-dim)}
+.ve-svg .solid{fill:var(--bg);stroke:var(--text);stroke-width:1.5}
+.ve-svg .badge{fill:var(--accent);font-size:14px;font-weight:700;text-anchor:middle}
+.ve-svg .sx{fill:var(--risk);font-size:14px;font-weight:600}
+.ve-svg .sok{fill:var(--ok);font-size:14px;font-weight:700}
+.ve-svg .offer{fill:none;stroke:var(--accent);stroke-width:2.5}
+.ve-svg .acc{fill:var(--accent);stroke:var(--accent);stroke-width:1.5}
+.ve-svg .acc-t{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle}
+.ve-svg .rk{fill:var(--text);font-size:14px;font-weight:600;text-anchor:start;font-variant-numeric:tabular-nums}
+.ve-svg .sbar{fill:var(--text-dim)}
+.ve-svg .sbar.top{fill:var(--accent)}
+.ve-svg .dbar{fill:none;stroke:var(--text-dim);stroke-width:1.5}
+.ve-svg .dbar.out{stroke-dasharray:4 3}
+.ve-svg .orow{fill:none;stroke:var(--accent);stroke-width:1.5}
+.ve-svg .seg{stroke-width:1.5}
+.ve-svg .seg.dec{fill:color-mix(in oklch,var(--risk) 16%,var(--bg));stroke:var(--risk)}
+.ve-svg .seg.nores{fill:none;stroke:var(--risk);stroke-dasharray:4 3}
+.ve-svg .seg.pend{fill:none;stroke:var(--accent);stroke-dasharray:4 3}
+.ve-svg .seg.ok{fill:var(--accent);stroke:var(--accent)}
+.ve-svg .tbar{fill:none;stroke:var(--border-bright);stroke-width:1.5}
+.ve-svg .tfill{fill:var(--accent)}
+.ve-svg .zoom{fill:none;stroke:var(--border-bright);stroke-width:1;stroke-dasharray:3 4}
+.ve-svg .mark{fill:none;stroke:var(--text-dim);stroke-width:1;stroke-dasharray:2 3}
+.ve-svg .w1{fill:var(--accent)}
+.ve-svg .w2{fill:color-mix(in oklch,var(--accent) 68%,var(--bg))}
+.ve-svg .w3{fill:color-mix(in oklch,var(--accent) 42%,var(--bg))}
+.ve-svg .w4{fill:color-mix(in oklch,var(--accent) 22%,var(--bg))}
+.ve-svg .lead-l{fill:none;stroke:var(--border-bright);stroke-width:1;stroke-dasharray:3 3}
+.ve-svg .n-risk .sh{stroke:var(--risk)}
+.ve-mini .r1{fill:none;stroke:var(--border-bright);stroke-width:1.5}
+.ve-mini .r1.off{stroke-dasharray:3 3}
+.ve-mini .r2{fill:none;stroke:var(--border-bright);stroke-width:1;stroke-dasharray:3 4}
+.ve-mini .r2.st{stroke:var(--st);stroke-width:2;stroke-dasharray:none}
+.ve-mini .sq{fill:var(--text)}
+.ve-mini .mp{fill:var(--bg);stroke:var(--text);stroke-width:1.5}
+.ve-mini .mp.st{fill:var(--st);stroke:var(--st)}
+.ve-mini .mx{stroke:var(--st);stroke-width:2;fill:none}
+.ve-mini .tb{fill:none;stroke:var(--border-bright);stroke-width:1.5}
+.ve-mini .tf{fill:var(--st)}
+.ve-mini .ml{fill:var(--text);font-size:14px;text-anchor:start}
+.ve-mini .md{fill:var(--text-dim);font-size:14px;text-anchor:start}
+.ve-mini .ms{fill:var(--st);font-size:14px;font-weight:600;text-anchor:start}
+.sc{padding:var(--s-4);min-width:780px}
+.sc-ctl{display:flex;gap:var(--s-2);flex-wrap:wrap;margin-bottom:var(--s-4)}
+.sc-ctl button{font:inherit;font-size:var(--t-small);padding:var(--s-1) var(--s-3);border:1px solid var(--border-bright);border-radius:var(--r-1);background:transparent;color:var(--text);cursor:pointer;transition:background var(--fast) var(--ease)}
+.sc-ctl button[aria-pressed="true"]{background:var(--accent-dim);border-color:var(--accent)}
+.sc-g{display:grid;grid-template-columns:3rem 8rem repeat(4,minmax(0,1fr)) minmax(0,1.4fr);column-gap:var(--s-4);align-items:center}
+.sc-hd{padding-bottom:var(--s-2);border-bottom:1px solid var(--border-bright);font-size:var(--t-small);color:var(--text-dim);align-items:end}
+.sc-hd b{display:block;color:var(--text);font-weight:600}
+.sc-hd .w{font-variant-numeric:tabular-nums}
+.sc-rows{position:relative;height:256px}
+.sc-row{position:absolute;left:0;right:0;top:0;height:64px;border-bottom:1px solid var(--border);transition:transform var(--slow) var(--ease)}
+.sc-row .rk{font-weight:700;font-variant-numeric:tabular-nums}
+.sc-row.top .rk{color:var(--accent)}
+.who{display:flex;align-items:center;gap:var(--s-2)}
+.who .pl{flex:none;width:28px;height:28px;border:1.5px solid var(--text);border-radius:50%;display:grid;place-items:center;font-weight:600}
+.who small{color:var(--text-dim);font-size:var(--t-small);line-height:1.25}
+.f .tp{display:flex;justify-content:space-between;gap:var(--s-2);font-size:var(--t-small);font-variant-numeric:tabular-nums}
+.f .tp b{font-weight:600}
+.trk{height:6px;margin-top:var(--s-1);background:var(--border);border-radius:var(--r-1);overflow:hidden}
+.trk i{display:block;height:100%;background:var(--text-dim);transform-origin:0 50%}
+.f.off .tp,.f.off .tp b{color:var(--text-dim)}
+.f.off .trk i{background:var(--border-bright)}
+.tot{display:flex;align-items:center;gap:var(--s-2)}
+.tot .trk{flex:1;height:14px;margin:0}
+.tot .trk i{transition:transform var(--slow) var(--ease)}
+.tot b{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
+.sc-row.top .tot .trk i{background:var(--accent)}
+.sc-say{margin:var(--s-4) 0 0;max-width:65ch}
+.formula{font-variant-numeric:tabular-nums}
+@media print{.sc-ctl{display:none}}
+</style>
+</head>
+<body>
+<nav class="ve-toc" aria-label="Sections"><div><a href="#run">예시 주문</a><a href="#score">점수</a><a href="#edge">예외</a><a href="#rules">규칙과 가정</a></div><span class="pos"></span></nav>
+<main>
+<header>
+  <p class="eyebrow">한끼배달 · 배차 규칙</p>
+  <h1>가까운 순이 아니라 <span class="num">점수 1위</span>부터, 30초씩 차례로 묻는다</h1>
+  <p class="lead">한끼배달은 주문마다 라이더 후보에게 점수를 매긴다. 점수는 거리, 픽업 대기, 들고 있는 배달 수, 수락률을 합친 값이다. <b>3명이 연속으로 거절하면 반경을 넓히고, 10분 안에 못 찾으면 전액 환불한다.</b></p>
+  <p class="meta">가상 서비스 · 예시 주문과 라이더 숫자는 설명을 위해 만든 값</p>
+</header>
+
+<figure id="fig-loop">
+  <div class="frame"><svg class="ve-svg" viewBox="0 0 1000 320" aria-label="주문 하나가 지나는 배차 고리: 후보 찾기, 점수 매기기, 1위부터 30초씩 제안, 거절 세기. 3명째 거절이면 반경을 넓혀 다시 찾고, 수락하면 배정, 10분이 지나면 환불.">
+    <rect class="ve-bnd" x="20" y="28" width="725" height="282" rx="6"/>
+    <text class="ve-bnd-t" x="32" y="50">주문 후 10분 안</text>
+    <path class="ve-e" d="M230 104H280"/><text class="ve-el" x="255" y="95">후보</text>
+    <path class="ve-e" d="M470 104H520"/><text class="ve-el" x="495" y="95">순위</text>
+    <path class="ve-e is-hot" d="M710 104H830"/><text class="ve-el" x="788" y="95">수락</text>
+    <path class="ve-e" d="M590 138V220"/><text class="ve-el l" x="582" y="176">거절·무응답</text>
+    <path class="ve-e" d="M640 220V138"/><text class="ve-el r" x="648" y="184">1·2명째</text>
+    <path class="ve-e" d="M520 254H135V138"/><text class="ve-el" x="330" y="245">3명째: 반경 넓혀 다시 찾기</text>
+    <path class="ve-e" d="M745 254H830"/><text class="ve-el" x="788" y="245">10분 초과</text>
+    <path class="lead-l" d="M455 138V184"/>
+    <rect class="w1" x="60" y="184" width="176" height="16"/>
+    <rect class="w2" x="236" y="184" width="132" height="16"/>
+    <rect class="w3" x="368" y="184" width="88" height="16"/>
+    <rect class="w4" x="456" y="184" width="44" height="16"/>
+    <text class="t ta" x="62" y="176">거리 40%</text>
+    <text class="t ta" x="238" y="176">픽업 대기 30%</text>
+    <text class="t ta" x="370" y="176">배달 수 20%</text>
+    <text class="t ta" x="506" y="197">수락률 10%</text>
+    <g class="ve-n"><rect class="sh" x="40" y="70" width="190" height="68" rx="6"/><text x="135" y="98">① 후보 찾기</text><text class="sub" x="135" y="120">1.5 km, 없으면 3 km</text></g>
+    <g class="ve-n is-key"><rect class="sh" x="280" y="70" width="190" height="68" rx="6"/><text x="375" y="98">② 점수 매기기</text><text class="sub" x="375" y="120">4가지 항목의 가중합</text></g>
+    <g class="ve-n"><rect class="sh" x="520" y="70" width="190" height="68" rx="6"/><text x="615" y="98">③ 1위부터 제안</text><text class="sub" x="615" y="120">한 명당 30초 응답 대기</text></g>
+    <g class="ve-n"><rect class="sh" x="520" y="220" width="190" height="68" rx="6"/><text x="615" y="248">④ 거절 수 세기</text><text class="sub" x="615" y="270">연속 거절 1·2·3명째</text></g>
+    <g class="ve-n"><rect class="sh" x="830" y="70" width="160" height="68" rx="6"/><text x="910" y="98">배정 완료</text><text class="sub" x="910" y="120">라이더가 가게로 출발</text></g>
+    <g class="ve-n n-risk"><rect class="sh" x="830" y="220" width="160" height="68" rx="6"/><text x="910" y="248">알림 + 전액 환불</text><text class="sub" x="910" y="270">배정 실패</text></g>
+  </svg></div>
+  <figcaption><span class="fig-n"></span>주문은 이 고리를 돈다: 찾고, 점수를 매기고, 1위부터 30초씩 묻는다. 3명째 거절이면 처음으로 돌아가고, 10분이 지나면 환불로 빠진다.</figcaption>
+</figure>
+
+<section id="run">
+  <p class="ve-label caps">예시 주문</p>
+  <h2>B·D·C가 거절하자 반경을 넓혔고, 새로 찾은 E가 1분 5초에 수락했다</h2>
+  <p>주문 #1027은 을지로 국밥집에서 나왔다. 대기 중인 라이더는 5명이다. 아래 재생 버튼으로 한 단계씩 넘겨 본다.</p>
+  <figure class="ve-steps" id="fig-run">
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 1000 600" aria-label="주문 #1027의 배차 과정. 왼쪽은 가게 주변 지도, 오른쪽은 후보 순위와 제안 기록, 10분 한도 막대.">
+      <text class="t ta b" x="24" y="36">을지로 국밥집 주변 · 주문 #1027</text>
+      <circle class="ring2" cx="270" cy="320" r="250"/>
+      <text class="td tm" x="270" y="62">3 km (넓힐 때)</text>
+      <circle class="ring2 on" cx="270" cy="320" r="250" data-s="7"/>
+      <circle class="ring1" cx="270" cy="320" r="125" data-s="2"/>
+      <g class="ve-dim" data-s="2"><path class="ext" d="M145 308V332"/><path class="ln" d="M145 320H270M141 324l8-8"/><text x="207" y="314">1.5 km</text></g>
+      <g class="ve-dim" data-s="7"><path class="ext" d="M20 308V332"/><path class="ln" d="M20 320H145M16 324l8-8M141 324l8-8"/><text x="82" y="314">+1.5 km</text></g>
+      <circle class="ve-tok" data-s="4" r="5" style="offset-path: path('M270 320L245 277')"/>
+      <circle class="ve-tok" data-s="5" r="5" style="offset-path: path('M270 320L341 249')"/>
+      <circle class="ve-tok" data-s="6" r="5" style="offset-path: path('M270 320L232.5 385')"/>
+      <circle class="ve-tok" data-s="8" r="5" style="offset-path: path('M270 320L370 493'); --dur: 1300ms"/>
+      <g class="ve-at" data-s="7"><path class="ve-e" d="M207 428L145 536"/><text class="t ta" x="186" y="500">3 km로 넓힘</text></g>
+      <path class="ve-e is-hot" data-s="9" d="M364.5 483.5L276 330.4"/>
+      <text class="t ta" data-s="9" x="346" y="446">픽업하러 이동</text>
+      <circle class="ve-tok" data-s="9" r="5" style="offset-path: path('M370 493L270 320'); --dur: 1400ms"/>
+      <g class="store"><rect x="261" y="311" width="18" height="18" rx="2"/><path d="M261 317H279"/></g>
+      <text class="td tm" x="270" y="306">가게</text>
+      <g class="ve-at" data-s="1"><text class="t ta b" x="290" y="300">0:00 주문 접수</text></g>
+
+      <g class="pin" data-s="2"><circle cx="288" cy="338" r="11"/><text x="288" y="343">A</text></g>
+      <text class="td ta num" data-s="2" x="304" y="343">300 m</text>
+      <g class="pin" data-s="2"><circle cx="245" cy="277" r="11"/><text x="245" y="282">B</text></g>
+      <text class="td te num" data-s="2" x="221" y="282">600 m</text>
+      <g class="pin" data-s="2"><circle cx="232.5" cy="385" r="11"/><text x="232.5" y="390">C</text></g>
+      <text class="td ta num" data-s="2" x="254" y="390">900 m</text>
+      <g class="pin" data-s="2"><circle cx="341" cy="249" r="11"/><text x="341" y="254">D</text></g>
+      <text class="td te num" data-s="2" x="320" y="254">1.2 km</text>
+      <g class="pin out" data-s="2"><circle cx="370" cy="493" r="11"/><text x="370" y="498">E</text></g>
+      <text class="td te num" data-s="2" x="347" y="498">2.4 km</text>
+      <g class="ve-at" data-s="2 3 4 5 6"><text class="td tm" x="370" y="528">범위 밖</text></g>
+      <g data-s="7"><circle class="solid" cx="370" cy="493" r="11"/><text class="t tm b" x="370" y="498">E</text></g>
+
+      <g class="ve-at" data-s="3 4 5 6"><text class="badge" x="245" y="254">1위</text><text class="badge" x="341" y="283">2위</text><text class="badge" x="232" y="362">3위</text><text class="badge" x="365" y="343">4위</text></g>
+      <g class="ve-at" data-s="8 9"><text class="badge" x="402" y="498">1위</text><text class="badge" x="365" y="343">2위</text></g>
+      <text class="sx ta" data-s="4" x="268" y="282">✕ 거절</text>
+      <text class="sx tm" data-s="5" x="341" y="301">✕ 무응답</text>
+      <text class="sx tm" data-s="6" x="232" y="419">✕ 거절</text>
+      <g class="ve-at" data-s="4"><circle class="offer" cx="245" cy="277" r="17"/></g>
+      <g class="ve-at" data-s="5"><circle class="offer" cx="341" cy="249" r="17"/></g>
+      <g class="ve-at" data-s="6"><circle class="offer" cx="232.5" cy="385" r="17"/></g>
+      <g class="ve-at" data-s="8"><circle class="offer" cx="370" cy="493" r="17"/></g>
+      <g data-s="9"><circle class="acc" cx="370" cy="493" r="11"/><text class="acc-t" x="370" y="498">E</text><text class="sok tm" x="370" y="528">✓ 수락</text></g>
+
+      <path class="ve-axis" d="M548 24V580"/>
+
+      <g class="ve-vals">
+        <text class="ph" data-s="1" x="580" y="40">주문 접수 · 후보를 찾기 전</text>
+        <text class="ph" data-s="2" x="580" y="40">후보 4명 · 1.5 km 안 · 가까운 순</text>
+        <text class="ph" data-s="3" x="580" y="40">점수 순위 · 가까운 순과 다르다</text>
+        <text class="ph" data-s="4" x="580" y="40">1위 B에게 제안 → 12초 만에 거절</text>
+        <text class="ph" data-s="5" x="580" y="40">2위 D에게 제안 → 30초 무응답</text>
+        <text class="ph" data-s="6" x="580" y="40">3위 C에게 제안 → 8초 만에 거절</text>
+        <text class="ph" data-s="7" x="580" y="40">3명 연속 거절 → 3 km에서 다시 찾기</text>
+        <text class="ph" data-s="8" x="580" y="40">새 점수 순위 · 1위 E에게 제안</text>
+        <text class="ph" data-s="9" x="580" y="40">E 수락 · 배정 완료</text>
+      </g>
+
+      <g class="ve-at" data-s="2">
+        <text class="rk" x="580" y="89">1</text><g class="pin"><circle cx="630" cy="84" r="12"/><text x="630" y="89">A</text></g><rect class="dbar" x="656" y="76" width="20" height="16"/><text class="td ta num" x="682" y="89">300 m</text>
+        <text class="rk" x="580" y="143">2</text><g class="pin"><circle cx="630" cy="138" r="12"/><text x="630" y="143">B</text></g><rect class="dbar" x="656" y="130" width="40" height="16"/><text class="td ta num" x="702" y="143">600 m</text>
+        <text class="rk" x="580" y="197">3</text><g class="pin"><circle cx="630" cy="192" r="12"/><text x="630" y="197">C</text></g><rect class="dbar" x="656" y="184" width="60" height="16"/><text class="td ta num" x="722" y="197">900 m</text>
+        <text class="rk" x="580" y="251">4</text><g class="pin"><circle cx="630" cy="246" r="12"/><text x="630" y="251">D</text></g><rect class="dbar" x="656" y="238" width="80" height="16"/><text class="td ta num" x="742" y="251">1.2 km</text>
+      </g>
+      <g class="ve-at" data-s="2 3 4 5 6">
+        <text class="td ta" x="580" y="305">–</text><g class="pin out"><circle cx="630" cy="300" r="12"/><text x="630" y="305">E</text></g><rect class="dbar out" x="656" y="292" width="160" height="16"/><text class="td ta num" x="822" y="305">2.4 km</text><text class="td ta" x="890" y="305">범위 밖</text>
+      </g>
+      <g class="ve-at" data-s="3 4 5 6">
+        <text class="rk" x="580" y="89">1위</text><g class="pin"><circle cx="630" cy="84" r="12"/><text x="630" y="89">B</text></g><rect class="sbar top" x="656" y="76" width="139.4" height="16"/><text class="t ta num b" x="801" y="89">82점</text>
+        <text class="rk" x="580" y="143">2위</text><g class="pin"><circle cx="630" cy="138" r="12"/><text x="630" y="143">D</text></g><rect class="sbar" x="656" y="130" width="137.7" height="16"/><text class="t ta num" x="800" y="143">81점</text>
+        <text class="rk" x="580" y="197">3위</text><g class="pin"><circle cx="630" cy="192" r="12"/><text x="630" y="197">C</text></g><rect class="sbar" x="656" y="184" width="119" height="16"/><text class="t ta num" x="781" y="197">70점</text>
+        <text class="rk" x="580" y="251">4위</text><g class="pin"><circle cx="630" cy="246" r="12"/><text x="630" y="251">A</text></g><rect class="sbar" x="656" y="238" width="98.6" height="16"/><text class="t ta num" x="761" y="251">58점</text>
+        <g class="ve-at" data-s="3"><text class="td ta" x="890" y="251">가장 가까움</text></g>
+        <text class="sx ta" data-s="4" x="890" y="89">✕ 거절</text>
+        <text class="sx ta" data-s="5" x="890" y="143">✕ 무응답</text>
+        <text class="sx ta" data-s="6" x="890" y="197">✕ 거절</text>
+      </g>
+      <g class="ve-at" data-s="7">
+        <text class="td ta" x="580" y="89">–</text><g class="pin"><circle cx="630" cy="84" r="12"/><text x="630" y="89">A</text></g><rect class="dbar" x="656" y="76" width="20" height="16"/><text class="td ta num" x="682" y="89">300 m</text>
+        <text class="td ta" x="580" y="143">–</text><g class="pin"><circle cx="630" cy="138" r="12"/><text x="630" y="143">E</text></g><rect class="dbar" x="656" y="130" width="160" height="16"/><text class="td ta num" x="822" y="143">2.4 km</text><text class="t ta b" x="890" y="143">새 후보</text>
+      </g>
+      <g class="ve-at" data-s="8 9">
+        <text class="rk" x="580" y="89">1위</text><g class="pin"><circle cx="630" cy="84" r="12"/><text x="630" y="89">E</text></g><rect class="sbar top" x="656" y="76" width="113.9" height="16"/><text class="t ta num b" x="776" y="89">67점</text>
+        <text class="rk" x="580" y="143">2위</text><g class="pin"><circle cx="630" cy="138" r="12"/><text x="630" y="143">A</text></g><rect class="sbar" x="656" y="130" width="98.6" height="16"/><text class="t ta num" x="761" y="143">58점</text>
+        <g class="ve-at" data-s="8"><text class="t ta b" x="890" y="89">제안 중</text></g>
+        <text class="sok ta" data-s="9" x="890" y="89">✓ 수락</text>
+      </g>
+      <g class="ve-at" data-s="7 8 9">
+        <g class="pin out"><circle cx="630" cy="192" r="12"/><text x="630" y="197">B</text></g><text class="td ta" x="656" y="197">거절함 · 이 주문에서 제외</text>
+        <g class="pin out"><circle cx="630" cy="246" r="12"/><text x="630" y="251">D</text></g><text class="td ta" x="656" y="251">거절함 · 이 주문에서 제외</text>
+        <g class="pin out"><circle cx="630" cy="300" r="12"/><text x="630" y="305">C</text></g><text class="td ta" x="656" y="305">거절함 · 이 주문에서 제외</text>
+      </g>
+      <g class="ve-at" data-s="4"><rect class="orow" x="570" y="62" width="410" height="44" rx="4"/></g>
+      <g class="ve-at" data-s="5"><rect class="orow" x="570" y="116" width="410" height="44" rx="4"/></g>
+      <g class="ve-at" data-s="6"><rect class="orow" x="570" y="170" width="410" height="44" rx="4"/></g>
+      <g class="ve-at" data-s="8 9"><rect class="orow" x="570" y="62" width="410" height="44" rx="4"/></g>
+
+      <text class="t ta" x="580" y="373">연속 거절</text>
+      <rect class="ve-slot" x="660" y="356" width="24" height="24" rx="3"/>
+      <rect class="ve-slot" x="690" y="356" width="24" height="24" rx="3"/>
+      <rect class="ve-slot" x="720" y="356" width="24" height="24" rx="3"/>
+      <g class="ve-at" data-s="4 5 6"><rect class="ve-slot is-on" x="660" y="356" width="24" height="24" rx="3"/></g>
+      <g class="ve-at" data-s="5 6"><rect class="ve-slot is-on" x="690" y="356" width="24" height="24" rx="3"/></g>
+      <g class="ve-at" data-s="6"><rect class="ve-slot is-on" x="720" y="356" width="24" height="24" rx="3"/></g>
+      <g class="ve-vals">
+        <text class="t ta num" data-s="1" x="760" y="373">0 / 3</text>
+        <text class="t ta num" data-s="4" x="760" y="373">1 / 3</text>
+        <text class="t ta num" data-s="5" x="760" y="373">2 / 3</text>
+        <text class="sx ta num" data-s="6" x="760" y="373">3 / 3 → 반경 넓힘</text>
+        <text class="t ta num" data-s="7" x="760" y="373">0 / 3 · 새로 셈</text>
+      </g>
+
+      <text class="t ta b" x="580" y="408">제안 기록 · 처음 75초 확대</text>
+      <path class="ve-axis" d="M590 450H970M590 450v5M665 450v5M740 450v5M815 450v5M890 450v5M965 450v5"/>
+      <text class="ve-axis-t" x="590" y="470">0:00</text><text class="ve-axis-t" x="665" y="470">0:15</text><text class="ve-axis-t" x="740" y="470">0:30</text><text class="ve-axis-t" x="815" y="470">0:45</text><text class="ve-axis-t" x="890" y="470">1:00</text><text class="ve-axis-t" x="965" y="470">1:15</text>
+      <g data-s="4"><rect class="seg dec" x="605" y="430" width="60" height="20"/><text class="t tm b" x="635" y="445">B</text><text class="sx tm num" x="635" y="424">12초</text></g>
+      <g data-s="5"><rect class="seg nores" x="665" y="430" width="150" height="20"/><text class="t tm b" x="740" y="445">D</text><text class="sx tm num" x="740" y="424">30초 무응답</text></g>
+      <g data-s="6"><rect class="seg dec" x="815" y="430" width="40" height="20"/><text class="t tm b" x="835" y="445">C</text><text class="sx tm num" x="835" y="424">8초</text></g>
+      <g data-s="7"><path class="mark" d="M857 400V450"/><text class="td tm" x="900" y="392">3 km 재검색</text></g>
+      <g class="ve-at" data-s="8"><rect class="seg pend" x="860" y="430" width="55" height="20"/><text class="t tm b" x="887" y="445">E</text></g>
+      <g data-s="9"><rect class="seg ok" x="860" y="430" width="55" height="20"/><text class="acc-t" x="887" y="445">E</text><text class="sok tm num" x="887" y="424">11초</text></g>
+
+      <path class="zoom" d="M590 528V482M638 528L970 482"/>
+      <text class="td te" x="970" y="516">10분 한도</text>
+      <rect class="tbar" x="590" y="528" width="380" height="18"/>
+      <g class="ve-at" data-s="1"><rect class="tfill" x="590" y="528" width="1" height="18"/></g>
+      <g class="ve-at" data-s="2"><rect class="tfill" x="590" y="528" width="1" height="18"/></g>
+      <g class="ve-at" data-s="3"><rect class="tfill" x="590" y="528" width="1.3" height="18"/></g>
+      <g class="ve-at" data-s="4"><rect class="tfill" x="590" y="528" width="9.5" height="18"/></g>
+      <g class="ve-at" data-s="5"><rect class="tfill" x="590" y="528" width="28.5" height="18"/></g>
+      <g class="ve-at" data-s="6 7"><rect class="tfill" x="590" y="528" width="33.6" height="18"/></g>
+      <g class="ve-at" data-s="8"><rect class="tfill" x="590" y="528" width="34.2" height="18"/></g>
+      <g class="ve-at" data-s="9"><rect class="tfill" x="590" y="528" width="41.2" height="18"/></g>
+      <g class="ve-vals">
+        <text class="t ta num b" data-s="1" x="590" y="572">경과 0:00</text>
+        <text class="t ta num b" data-s="2" x="590" y="572">경과 0:01</text>
+        <text class="t ta num b" data-s="3" x="590" y="572">경과 0:02</text>
+        <text class="t ta num b" data-s="4" x="590" y="572">경과 0:15</text>
+        <text class="t ta num b" data-s="5" x="590" y="572">경과 0:45</text>
+        <text class="t ta num b" data-s="6" x="590" y="572">경과 0:53</text>
+        <text class="t ta num b" data-s="7" x="590" y="572">경과 0:53</text>
+        <text class="t ta num b" data-s="8" x="590" y="572">경과 0:54</text>
+        <text class="t ta num b" data-s="9" x="590" y="572">경과 1:05 · 남은 시간 8:55</text>
+      </g>
+      <text class="td te num" x="970" y="572">10:00 넘으면 환불</text>
+    </svg></div>
+    <div class="ve-player">
+      <ol class="ve-cap">
+        <li data-n="1/9">0:00 · 주문 #1027이 들어온다. 10분 타이머가 시작된다.</li>
+        <li data-n="2/9">0:01 · 가게 반경 1.5 km 안의 대기 라이더 A–D 4명이 후보가 된다. 2.4 km의 E는 범위 밖이다.</li>
+        <li data-n="3/9">0:02 · 4가지 점수를 합쳐 순위를 정한다. 가장 가까운 A(300 m)는 픽업 대기 8분 때문에 4위가 된다.</li>
+        <li data-n="4/9">0:03–0:15 · 1위 B(82점)에게 제안한다. B가 12초 만에 거절한다. 연속 거절 1명.</li>
+        <li data-n="5/9">0:15–0:45 · 2위 D(81점)에게 제안한다. 30초 동안 응답이 없어 거절로 센다. 연속 거절 2명.</li>
+        <li data-n="6/9">0:45–0:53 · 3위 C(70점)도 8초 만에 거절한다. 연속 거절이 3명이 된다.</li>
+        <li data-n="7/9">0:53 · 4위 A에게 묻지 않고 반경을 3 km로 넓혀 다시 찾는다. 후보는 A와 새로 잡힌 E다.</li>
+        <li data-n="8/9">0:54 · 다시 점수를 매긴다. E(67점)가 A(58점)보다 높아서 E에게 제안한다.</li>
+        <li data-n="9/9">1:05 · E가 11초 만에 수락한다. 배정 완료. 10분 한도 중 1분 5초를 썼다.</li>
+      </ol>
+      <button data-go="-1" aria-label="이전 단계">←</button>
+      <button data-play>재생</button>
+      <input type="range" min="1" max="9" value="9" aria-label="단계">
+      <button data-go="1" aria-label="다음 단계">→</button>
+    </div>
+    <figcaption><span class="fig-n"></span>예시 주문 하나가 규칙 1–5를 모두 지난다: 제안은 거리순이 아니라 점수순으로 가고, 3명째 거절에서 반경이 넓어진다.</figcaption>
+  </figure>
+</section>
+
+<section id="score">
+  <p class="ve-label caps">점수</p>
+  <h2>가장 가까운 A는 점수로 4위가 된다</h2>
+  <p>각 항목을 0–100점으로 바꾼 뒤 비중을 곱해 더한다. A는 가게에서 300 m 거리지만, 도착 후 음식을 8분 기다려야 하고 이미 배달 1건을 들고 있다. 버튼을 눌러 거리만 볼 때와 비교한다.</p>
+  <figure id="fig-score">
+    <div class="frame"><div class="sc" id="sc">
+      <div class="sc-ctl"></div>
+      <div class="sc-g sc-hd">
+        <span>순위</span>
+        <span>라이더</span>
+        <span><b>가게까지 거리</b><span class="w" data-w="d">× 40%</span></span>
+        <span><b>예상 픽업 대기</b><span class="w" data-w="w">× 30%</span></span>
+        <span><b>들고 있는 배달</b><span class="w" data-w="l">× 20%</span></span>
+        <span><b>최근 수락률</b><span class="w" data-w="a">× 10%</span></span>
+        <span><b>합계</b>100점 만점</span>
+      </div>
+      <div class="sc-rows">
+        <div class="sc-g sc-row top" data-r="B" style="transform:translateY(0px)">
+          <span class="rk">1위</span>
+          <span class="who"><span class="pl">B</span><small>가까운 순 2위</small></span>
+          <span class="f" data-f="d"><span class="tp"><span>600 m</span><b>+32</b></span><span class="trk"><i style="transform:scaleX(.8)"></i></span></span>
+          <span class="f" data-f="w"><span class="tp"><span>3분</span><b>+21</b></span><span class="trk"><i style="transform:scaleX(.7)"></i></span></span>
+          <span class="f" data-f="l"><span class="tp"><span>0건</span><b>+20</b></span><span class="trk"><i style="transform:scaleX(1)"></i></span></span>
+          <span class="f" data-f="a"><span class="tp"><span>90%</span><b>+9</b></span><span class="trk"><i style="transform:scaleX(.9)"></i></span></span>
+          <span class="tot"><span class="trk"><i style="transform:scaleX(.82)"></i></span><b>82</b></span>
+        </div>
+        <div class="sc-g sc-row" data-r="D" style="transform:translateY(64px)">
+          <span class="rk">2위</span>
+          <span class="who"><span class="pl">D</span><small>가까운 순 4위</small></span>
+          <span class="f" data-f="d"><span class="tp"><span>1,200 m</span><b>+24</b></span><span class="trk"><i style="transform:scaleX(.6)"></i></span></span>
+          <span class="f" data-f="w"><span class="tp"><span>0분</span><b>+30</b></span><span class="trk"><i style="transform:scaleX(1)"></i></span></span>
+          <span class="f" data-f="l"><span class="tp"><span>0건</span><b>+20</b></span><span class="trk"><i style="transform:scaleX(1)"></i></span></span>
+          <span class="f" data-f="a"><span class="tp"><span>70%</span><b>+7</b></span><span class="trk"><i style="transform:scaleX(.7)"></i></span></span>
+          <span class="tot"><span class="trk"><i style="transform:scaleX(.81)"></i></span><b>81</b></span>
+        </div>
+        <div class="sc-g sc-row" data-r="C" style="transform:translateY(128px)">
+          <span class="rk">3위</span>
+          <span class="who"><span class="pl">C</span><small>가까운 순 3위</small></span>
+          <span class="f" data-f="d"><span class="tp"><span>900 m</span><b>+28</b></span><span class="trk"><i style="transform:scaleX(.7)"></i></span></span>
+          <span class="f" data-f="w"><span class="tp"><span>2분</span><b>+24</b></span><span class="trk"><i style="transform:scaleX(.8)"></i></span></span>
+          <span class="f" data-f="l"><span class="tp"><span>1건</span><b>+10</b></span><span class="trk"><i style="transform:scaleX(.5)"></i></span></span>
+          <span class="f" data-f="a"><span class="tp"><span>80%</span><b>+8</b></span><span class="trk"><i style="transform:scaleX(.8)"></i></span></span>
+          <span class="tot"><span class="trk"><i style="transform:scaleX(.7)"></i></span><b>70</b></span>
+        </div>
+        <div class="sc-g sc-row" data-r="A" style="transform:translateY(192px)">
+          <span class="rk">4위</span>
+          <span class="who"><span class="pl">A</span><small>가까운 순 1위</small></span>
+          <span class="f" data-f="d"><span class="tp"><span>300 m</span><b>+36</b></span><span class="trk"><i style="transform:scaleX(.9)"></i></span></span>
+          <span class="f" data-f="w"><span class="tp"><span>8분</span><b>+6</b></span><span class="trk"><i style="transform:scaleX(.2)"></i></span></span>
+          <span class="f" data-f="l"><span class="tp"><span>1건</span><b>+10</b></span><span class="trk"><i style="transform:scaleX(.5)"></i></span></span>
+          <span class="f" data-f="a"><span class="tp"><span>60%</span><b>+6</b></span><span class="trk"><i style="transform:scaleX(.6)"></i></span></span>
+          <span class="tot"><span class="trk"><i style="transform:scaleX(.58)"></i></span><b>58</b></span>
+        </div>
+      </div>
+      <p class="sc-say" aria-live="polite">4가지를 합치면 B가 1위(82점)다. 가장 가까운 A는 픽업 대기 8분과 배달 1건 때문에 4위(58점)로 내려간다.</p>
+    </div></div>
+    <figcaption><span class="fig-n"></span>같은 4명이라도 비중이 순위를 정한다: 거리만 보면 A가 1위, 4가지를 합치면 A는 4위다. 작은 막대는 항목 점수(0–100), +숫자는 비중을 곱한 점수다.</figcaption>
+  </figure>
+  <details>
+    <summary>점수 환산식과 5명 전체 값 (예시용 가정)</summary>
+    <p class="formula">합계 = 거리 점수 × 0.4 + 대기 점수 × 0.3 + 배달 점수 × 0.2 + 수락률 × 0.1</p>
+    <p class="formula">거리 점수 = 100 − 거리(m) ÷ 30 · 대기 점수 = 100 − 대기(분) × 10 · 배달 점수 = 100 − 50 × 들고 있는 건수</p>
+    <div class="ve-table"><table>
+      <thead><tr><th>라이더</th><th class="num">거리</th><th class="num">거리 점수</th><th class="num">픽업 대기</th><th class="num">대기 점수</th><th class="num">들고 있는 배달</th><th class="num">배달 점수</th><th class="num">수락률</th><th class="num">합계</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td class="num">300 m</td><td class="num">90</td><td class="num">8분</td><td class="num">20</td><td class="num">1건</td><td class="num">50</td><td class="num">60%</td><td class="num">58</td></tr>
+        <tr><td>B</td><td class="num">600 m</td><td class="num">80</td><td class="num">3분</td><td class="num">70</td><td class="num">0건</td><td class="num">100</td><td class="num">90%</td><td class="num"><b>82</b></td></tr>
+        <tr><td>C</td><td class="num">900 m</td><td class="num">70</td><td class="num">2분</td><td class="num">80</td><td class="num">1건</td><td class="num">50</td><td class="num">80%</td><td class="num">70</td></tr>
+        <tr><td>D</td><td class="num">1,200 m</td><td class="num">60</td><td class="num">0분</td><td class="num">100</td><td class="num">0건</td><td class="num">100</td><td class="num">70%</td><td class="num">81</td></tr>
+        <tr><td>E <small>3 km 확장 후</small></td><td class="num">2,400 m</td><td class="num">20</td><td class="num">0분</td><td class="num">100</td><td class="num">0건</td><td class="num">100</td><td class="num">90%</td><td class="num">67</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+</section>
+
+<section id="edge">
+  <p class="ve-label caps">예외</p>
+  <h2>막히면 두 길로 빠진다: 반경을 넓히거나, 10분 뒤 환불한다</h2>
+  <figure id="fig-cases">
+    <div class="cases">
+      <div class="case" data-st="ok">
+        <span class="chip ok">정상</span>
+        <h3>첫 제안에 수락</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="1.5 km 안의 1위 라이더가 바로 수락한다">
+          <circle class="r2" cx="56" cy="64" r="54"/><circle class="r1" cx="56" cy="64" r="30"/>
+          <rect class="sq" x="49" y="57" width="14" height="14" rx="2"/>
+          <circle class="mp st" cx="76" cy="44" r="8"/>
+          <text class="ms" x="128" y="44">1위 수락</text>
+          <rect class="tb" x="128" y="72" width="96" height="12"/><rect class="tf" x="128" y="72" width="2" height="12"/>
+          <text class="md" x="128" y="108">0:15 / 10분</text>
+        </svg>
+      </div>
+      <div class="case" data-st="warn">
+        <span class="chip warn">규칙 1</span>
+        <h3>1.5 km 안에 0명</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="1.5 km 안에 후보가 없으면 바로 3 km에서 찾는다">
+          <circle class="r2 st" cx="56" cy="64" r="54"/><circle class="r1 off" cx="56" cy="64" r="30"/>
+          <rect class="sq" x="49" y="57" width="14" height="14" rx="2"/>
+          <circle class="mp" cx="100" cy="40" r="8"/><circle class="mp" cx="22" cy="98" r="8"/>
+          <text class="md" x="128" y="44">1.5 km: 0명</text>
+          <text class="ms" x="128" y="76">→ 3 km 검색</text>
+        </svg>
+      </div>
+      <div class="case" data-st="warn">
+        <span class="chip warn">규칙 5</span>
+        <h3>3명 연속 거절</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="3명이 연속으로 거절하면 반경을 넓혀 다시 찾는다">
+          <circle class="r2 st" cx="56" cy="64" r="54"/><circle class="r1" cx="56" cy="64" r="30"/>
+          <rect class="sq" x="49" y="57" width="14" height="14" rx="2"/>
+          <path class="mx" d="M70 38l10 10M80 38l-10 10M28 50l10 10M38 50l-10 10M58 82l10 10M68 82l-10 10"/>
+          <text class="md" x="128" y="44">거절 3 / 3</text>
+          <text class="ms" x="128" y="76">→ 3 km 재검색</text>
+        </svg>
+      </div>
+      <div class="case" data-st="risk">
+        <span class="chip risk">규칙 6</span>
+        <h3>10분 안에 배정 못 함</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="10분이 지나도 배정되지 않으면 고객에게 알리고 전액 환불한다">
+          <circle class="r2" cx="56" cy="64" r="54"/><circle class="r1" cx="56" cy="64" r="30"/>
+          <rect class="sq" x="49" y="57" width="14" height="14" rx="2"/>
+          <text class="md" x="128" y="44">10:00 도달</text>
+          <rect class="tb" x="128" y="58" width="96" height="12"/><rect class="tf" x="128" y="58" width="96" height="12"/>
+          <text class="ms" x="128" y="96">고객 알림</text>
+          <text class="ms" x="128" y="116">+ 전액 환불</text>
+        </svg>
+      </div>
+    </div>
+    <figcaption><span class="fig-n"></span>같은 지도에서 바뀌는 부분만 색이 있다: 두 경우는 바깥 3 km 원으로, 마지막 경우는 꽉 찬 10분 막대로 끝난다.</figcaption>
+  </figure>
+</section>
+
+<section id="rules">
+  <p class="ve-label caps">규칙과 가정</p>
+  <h2>규칙 6개는 숫자 4개로 정해진다: 1.5 km, 30초, 3명, 10분</h2>
+  <div class="ve-table"><table>
+    <thead><tr><th>규칙</th><th>정하는 숫자</th><th>예시 주문 #1027에서</th></tr></thead>
+    <tbody>
+      <tr><td>1. 후보 찾기</td><td class="num">1.5 km → 3 km</td><td>0:01 · A–D 4명. E는 범위 밖 <span class="chip ok">작동</span></td></tr>
+      <tr><td>2. 점수 매기기</td><td class="num">40 · 30 · 20 · 10%</td><td>B 82 &gt; D 81 &gt; C 70 &gt; A 58 <span class="chip ok">작동</span></td></tr>
+      <tr><td>3. 1위에게 제안</td><td class="num">30초</td><td>0:03 · B에게 먼저 <span class="chip ok">작동</span></td></tr>
+      <tr><td>4. 다음 순위로</td><td class="num">거절 또는 30초 무응답</td><td>B 거절 → D 무응답 → C <span class="chip ok">작동</span></td></tr>
+      <tr><td>5. 반경 넓혀 재검색</td><td class="num">3명 연속</td><td>0:53 · 3 km에서 E 추가 <span class="chip ok">작동</span></td></tr>
+      <tr><td>6. 알림과 환불</td><td class="num">10분</td><td>1:05에 배정 · 8:55 남음 <span class="chip warn">미발동</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout">
+    <p><span class="chip warn">가정</span> 규칙에 적히지 않은 부분은 이렇게 채웠다.</p>
+    <ol>
+      <li>30초 무응답도 거절 1명으로 센다(규칙 4와 5를 같은 기준으로 읽음).</li>
+      <li>이미 거절한 라이더에게는 같은 주문을 다시 제안하지 않는다.</li>
+      <li>반경을 넓혀 다시 찾으면 점수를 새로 매기고, 연속 거절 수를 0으로 되돌린다.</li>
+      <li>3 km보다 넓히는 규칙은 없다. 3 km에서도 막히면 10분 한도에서 환불한다.</li>
+      <li>점수 환산식(0–100점)은 이 설명을 위한 예시다.</li>
+    </ol>
+  </div>
+</section>
+</main>
+<script>
+(() => {
+  const root = document.getElementById('sc');
+  if (!root) return;
+  const items = { A:{d:90,w:20,l:50,a:60}, B:{d:80,w:70,l:100,a:90}, C:{d:70,w:80,l:50,a:80}, D:{d:60,w:100,l:100,a:70} };
+  const modes = {
+    real: { label:'한끼배달 점수 (40·30·20·10)', w:{d:.4,w:.3,l:.2,a:.1}, say:'4가지를 합치면 B가 1위(82점)다. 가장 가까운 A는 픽업 대기 8분과 배달 1건 때문에 4위(58점)로 내려간다.' },
+    near: { label:'거리만 볼 때 (100·0·0·0)', w:{d:1,w:0,l:0,a:0}, say:'거리만 보면 가장 가까운 A(300 m)가 1위다. 하지만 A는 가게에서 음식을 8분 기다리고, 이미 배달 1건을 들고 있다.' }
+  };
+  const model = (m) => {
+    const W = modes[m].w;
+    return Object.entries(items).map(([k, v]) => {
+      const parts = { d:v.d*W.d, w:v.w*W.w, l:v.l*W.l, a:v.a*W.a };
+      return { k, parts, total: Object.values(parts).reduce((s, x) => s + x, 0) };
+    }).sort((x, y) => y.total - x.total);
+  };
+  const say = root.querySelector('.sc-say');
+  const ctl = root.querySelector('.sc-ctl');
+  const buttons = {};
+  const apply = (m) => {
+    const W = modes[m].w;
+    root.querySelectorAll('.sc-hd .w').forEach(el => { el.textContent = '× ' + Math.round(W[el.dataset.w] * 100) + '%'; });
+    model(m).forEach((r, i) => {
+      const row = root.querySelector('.sc-row[data-r="' + r.k + '"]');
+      row.style.transform = 'translateY(' + (i * 64) + 'px)';
+      row.classList.toggle('top', i === 0);
+      row.querySelector('.rk').textContent = (i + 1) + '위';
+      row.querySelectorAll('.f').forEach(f => {
+        const key = f.dataset.f;
+        f.querySelector('b').textContent = '+' + Math.round(r.parts[key]);
+        f.classList.toggle('off', W[key] === 0);
+      });
+      row.querySelector('.tot b').textContent = Math.round(r.total);
+      row.querySelector('.tot i').style.transform = 'scaleX(' + (r.total / 100) + ')';
+    });
+    Object.entries(buttons).forEach(([k, b]) => b.setAttribute('aria-pressed', String(k === m)));
+    say.textContent = modes[m].say;
+  };
+  Object.entries(modes).forEach(([k, v]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = v.label;
+    b.addEventListener('click', () => apply(k));
+    buttons[k] = b;
+    ctl.appendChild(b);
+  });
+  apply('real');
+})();
+</script>
+</body>
+</html>

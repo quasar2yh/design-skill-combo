@@ -101,10 +101,14 @@ const pathForms = (p) => {
   const fwd = p.replace(/\\/g, "/");
   return [...new Set([p, fwd, p.replace(/\\/g, "\\\\"), encodeURI("file:///" + fwd).replace("file:///", ""), fwd.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`)])];
 };
+// Claude Code names its per-folder session store after the path with every other character turned into "-"
+// (C:\Users\me\x → C--Users-me-x), which the forms above do not catch.
+const mangle = (p) => p.replace(/[^A-Za-z0-9]/g, "-");
 const REPLACEMENTS = [
   ...pathForms(WORK_DIR).map((f) => [f, "<work>"]),
   ...pathForms(ROOT).map((f) => [f, "<bench>"]),
   ...pathForms(HOME).map((f) => [f, "~"]),
+  [mangle(HOME), mangle(join(dirname(HOME), "user"))],
 ].sort((a, b) => b[0].length - a[0].length);
 
 function scrub(text) {
@@ -116,12 +120,15 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const TEXT_EXT = new Set([".html", ".htm", ".md", ".json", ".css", ".js", ".mjs", ".svg", ".txt", ".csv", ".yaml", ".yml"]);
 const SKIP_DIRS = new Set([".claude", "node_modules", ".git"]);
+// taste-skill's QA loop keeps a Chrome profile and pools of downloaded candidate photos (~200 MB a run) that the page
+// never uses; its reports and screenshots next to them are kept.
+const SKIP_SCRATCH = /^\.taste-skill[\\/](chrome-[^\\/]*|cand\d*)$/;
 const MAX_FILE = 20 * 1024 * 1024;
 
 function walk(dir, base = dir, acc = []) {
   for (const ent of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, ent.name);
-    if (ent.isDirectory()) { if (!SKIP_DIRS.has(ent.name)) walk(full, base, acc); }
+    if (ent.isDirectory()) { if (!SKIP_DIRS.has(ent.name) && !SKIP_SCRATCH.test(relative(base, full))) walk(full, base, acc); }
     else if (ent.isFile()) acc.push(relative(base, full));
   }
   return acc;

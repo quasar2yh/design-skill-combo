@@ -57,6 +57,8 @@ for (const { m, dir, file } of metas) {
       const full = `shots/${i}.full.jpg`;
       await page.screenshot({ path: join(dir, thumb), type: "jpeg", quality: 78 });
       // Sections that fade in on scroll stay invisible in a full-page capture unless the page has been scrolled.
+      // With `scroll-behavior: smooth` each scrollTo below would only start an animation the next one cuts short.
+      await page.addStyleTag({ content: "html, body { scroll-behavior: auto !important; }" });
       await page.evaluate(async () => {
         const h = Math.min(document.documentElement.scrollHeight, 20000);
         for (let y = 0; y < h; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
