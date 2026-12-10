@@ -1,5 +1,4 @@
-// Shared data, state and views for the gallery proposals. Each proposal page builds its own shell (navigation,
-// filters, layout) and mounts the views from here, so the three designs differ only in how they show state.
+// Data, state and views of the gallery. index.html builds the shell (sidebar, filters, tray) and mounts the views from here.
 export const $ = (s, el = document) => el.querySelector(s);
 export const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -55,7 +54,7 @@ export const S = { prompt: null, view: "gallery", f: { variant: new Set(), model
 export function onRender(fn) { renderFn = fn; }
 export function render() { writeHash(); renderFn(); }
 
-export async function load(root = "../") {
+export async function load(root = "") {
   ROOT = root;
   DATA = await fetch(root + "results/index.json").then((r) => r.json());
   RUNS = DATA.runs;
@@ -369,6 +368,36 @@ export function renderBlind(v) {
     h("button", { class: "btn btn-primary", onclick: () => vote("b") }, "B가 낫다 →"),
     h("button", { class: "btn btn-ghost", onclick: () => vote(null) }, "건너뛰기")));
   syncScroll(grid, () => syncOn);
+  v.append(voteBoard(mine));
+}
+function leaderboard() {
+  const by = {};
+  for (const v of votes().filter((v) => v.prompt === S.prompt)) {
+    for (const [id, side] of [[v.a, "a"], [v.b, "b"]]) {
+      const s = (by[id] ||= { n: 0, w: 0, t: 0 });
+      s.n++; if (v.winner === "tie") s.t++; else if (v.winner === side) s.w++;
+    }
+  }
+  return Object.entries(by).map(([id, s]) => ({ r: RUNS.find((r) => r.id === id), ...s, score: (s.w + s.t / 2) / s.n })).filter((x) => x.r).sort((a, b) => b.score - a.score || b.n - a.n);
+}
+function voteBoard(mine) {
+  const lb = leaderboard();
+  const board = h("section", { class: "board", "aria-label": "내 투표 순위" }, h("h3", {}, "내 투표 순위 (이 브라우저에만 저장)"));
+  if (!lb.length) { board.append(h("p", { class: "fine" }, "아직 투표가 없습니다.")); return board; }
+  board.append(h("div", { class: "table-wrap" }, h("table", { class: "data" },
+    h("thead", {}, h("tr", {}, ["순위", "스킬 구성", "모델", "effort", "비교 수", "승", "무", "승률"].map((t) => h("th", { scope: "col" }, t)))),
+    h("tbody", {}, lb.map((x, i) => h("tr", {}, h("td", {}, i + 1), h("td", {}, variantLabel(x.r.variant)), h("td", {}, modelName(x.r)), h("td", {}, x.r.effort),
+      h("td", { class: "num" }, x.n), h("td", { class: "num" }, x.w), h("td", { class: "num" }, x.t), h("td", { class: "num" }, Math.round(x.score * 100) + "%")))))));
+  const payload = JSON.stringify({ prompt: S.prompt, votes: mine.map(({ a, b, winner }) => ({ a, b, winner })) });
+  const copied = h("span", { class: "fine", role: "status" });
+  const fence = "`".repeat(3);
+  const body = `블라인드 평가 결과입니다.\n\n${fence}json\n${payload.slice(0, 6000)}\n${fence}`;
+  board.append(h("div", { class: "row-actions board-actions" },
+    DATA.repoUrl ? h("a", { class: "btn btn-primary", target: "_blank", rel: "noopener", href: `${DATA.repoUrl}/issues/new?${new URLSearchParams({ title: `[votes] ${S.prompt} · ${mine.length}표`, labels: "votes", body })}` }, "GitHub 이슈로 투표 공유") : null,
+    h("button", { class: "btn", onclick: () => navigator.clipboard.writeText(payload).then(() => { copied.textContent = "복사했습니다"; }) }, "투표 JSON 복사"),
+    h("button", { class: "btn btn-ghost", onclick: () => { if (confirm("이 프롬프트의 투표를 모두 지울까요?")) { localStorage.setItem(VOTE_KEY, JSON.stringify(votes().filter((x) => x.prompt !== S.prompt))); render(); } } }, "투표 초기화"),
+    copied));
+  return board;
 }
 document.addEventListener("keydown", (e) => {
   if (S.view !== "blind" || document.querySelector("dialog[open]") || e.target.closest?.("input,select,textarea")) return;
@@ -393,6 +422,7 @@ export function openDetail(id) {
     h("button", { class: "btn btn-sm", onclick: () => dlg.close() }, "닫기"));
   drawTabs();
   const resp = h("div", { class: "pre" }, "불러오는 중…");
+  const cmd = h("div", { class: "pre" }, "불러오는 중…");
   const tools = Object.entries(r.toolCounts || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ×${n}`).join(", ") || "–";
   const side = h("div", { class: "detail-side" },
     h("p", { class: "eyebrow" }, `${categoryOf(r.prompt)?.label ?? ""} › ${promptName(r.prompt)}`),
@@ -403,16 +433,18 @@ export function openDetail(id) {
       h("dt", {}, "시간"), h("dd", {}, fmtTime(r.durationMs ?? r.wallMs)),
       h("dt", {}, "비용"), h("dd", {}, fmtCost(r.costUsd) + " (API 환산)"),
       h("dt", {}, "턴"), h("dd", {}, r.numTurns ?? "–"),
-      h("dt", {}, "토큰"), h("dd", {}, `입력 ${fmtK(r.usage?.input)} · 출력 ${fmtK(r.usage?.output)}`),
+      h("dt", {}, "토큰"), h("dd", {}, `입력 ${fmtK(r.usage?.input)} · 출력 ${fmtK(r.usage?.output)} · 캐시 읽기 ${fmtK(r.usage?.cacheRead)} · 캐시 쓰기 ${fmtK(r.usage?.cacheWrite)}`),
       h("dt", {}, "도구 호출"), h("dd", {}, tools),
       h("dt", {}, "Claude Code"), h("dd", {}, r.claudeVersion)),
     r.checks ? h("h3", {}, `요구 항목 ${r.checks.passed}/${r.checks.total}`) : null,
     r.checks ? h("ul", { class: "checks" }, r.checks.items.map((i) => h("li", { class: i.ok ? "ok" : "no" }, h("span", { "aria-hidden": "true" }, i.ok ? "✓" : "✗"), " ", i.label))) : null,
     h("h3", {}, "모델의 마지막 응답"), resp,
+    h("h3", {}, "실행 명령"), cmd,
     h("p", { class: "fine" }, h("a", { href: runUrl(r, "transcript.jsonl"), target: "_blank", rel: "noopener" }, "트랜스크립트"), " · ", h("a", { href: runUrl(r, "meta.json"), target: "_blank", rel: "noopener" }, "meta.json"), " · ", h("a", { href: runUrl(r, "command.txt"), target: "_blank", rel: "noopener" }, "실행 명령")));
   dlg.replaceChildren(h("div", { class: "detail-grid" }, h("div", { class: "detail-main" }, tabs, frame), side));
   dlg.showModal();
   fetch(runUrl(r, "response.md")).then((x) => x.ok ? x.text() : "(응답 없음)").then((t) => { resp.textContent = t || "(빈 응답)"; }).catch(() => { resp.textContent = "(불러오지 못함)"; });
+  fetch(runUrl(r, "command.txt")).then((x) => x.ok ? x.text() : "–").then((t) => { cmd.textContent = t; }).catch(() => { cmd.textContent = "–"; });
 }
 
 export function miniMarkdown(src) {

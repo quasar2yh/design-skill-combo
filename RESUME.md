@@ -15,15 +15,14 @@
 - `auto`가 고른 스킬: 와이어프레임·프로토타입·데이터 차트 `plannotator-effective-html:html`, 다이어그램 `diagram-design:diagram-design`, Mermaid `diagram-design:import-mermaid`, 설명 페이지 `archify:archify`(안내 문서만 읽고 HTML은 직접 씀), 랜딩 `taste-skill:taste-skill`, 저장소 다이어그램은 스킬을 부르지 않음.
 - 하네스 변경: [checks/](checks/)에 `landing`·`explainer`·`repo-diagram` 검사 추가, `run.mjs`가 taste-skill의 크롬 프로필·후보 사진 폴더를 결과에 복사하지 않음, `shots.mjs`가 `scroll-behavior: smooth` 페이지도 끝까지 스크롤한 뒤 전체 캡처.
 
-### 갤러리 개선 (사용자 선택 대기)
+### 갤러리 개선 (2026-12-10 반영)
 
-- 사용자가 지적한 문제: 지금 어떤 페이지를 보는지, 어떤 필터가 켜지고 꺼졌는지 알기 어렵고, 비교하려면 스크롤을 여러 번 해야 함. 메뉴를 분류로 묶고("UX/UI 설계: 와이어프레임·프로토타입·랜딩 / 설계도: 아키텍처·코드 구조·Mermaid / 설명·데이터: 규칙 설명·데이터 차트") "다시 그리기", "복잡한" 같은 말을 메뉴에서 빼기.
-- 시안 3개를 [docs/proposals/](docs/proposals/index.html)에 만들었습니다. 셋 다 같은 데이터·상태 모듈(`core.js`)과 공통 스타일(`base.css`)을 쓰고 화면 구성만 다릅니다.
-  - A 사이드바 작업대 (밝은 본·초록): 분류별 사이드바, 체크 칩 필터와 상태 줄, 아래 비교 트레이
-  - B 목록과 큰 미리보기 (밝은 회색·파랑): 위쪽 분류별 버튼 메뉴, 왼쪽 목록 + 오른쪽 실제 페이지, ↑↓ 이동, 필터 팝오버와 "숨김 ×" 칩
-  - C 비교 작업대 (어두운 green-black-bone): 2단 탭, 결과를 나란히 띄운 작업대 + 아래 필름스트립(최대 4칸)
-- 사용자가 고르면(또는 섞으라고 하면) 그 구성을 `docs/index.html`에 옮기고 `docs/proposals/`를 지웁니다. 분류(`CATEGORIES`)와 짧은 이름(`PROMPT_NAMES`)은 `core.js`에 있습니다.
-- taste-skill(`design-taste-frontend`)은 회사 웹사이트용 규칙(히어로, 사진, finish gate)이라 비교 도구에는 배정 팔레트·글꼴, 모션 시간, 포커스 링, 보라색 금지 같은 시스템 부분만 적용했습니다.
+- 사용자 지적: 지금 어떤 페이지를 보는지, 어떤 필터가 켜지고 꺼졌는지 알기 어렵고, 비교하려면 스크롤을 여러 번 해야 함. 메뉴를 분류로 묶고 "다시 그리기", "복잡한" 같은 말을 메뉴에서 빼기.
+- 시안 세 개(사이드바 작업대 / 목록과 큰 미리보기 / 비교 작업대) 중 사용자가 A "사이드바 작업대"를 골라 `docs/index.html`에 반영했고 시안 폴더는 지웠습니다.
+  - 구조: `docs/index.html`(사이드바·필터·비교 트레이 화면) + `docs/gallery.js`(데이터·상태·보기) + `docs/gallery.css`(공통 스타일)
+  - 분류(`CATEGORIES`)와 메뉴 이름(`PROMPT_NAMES`)은 `gallery.js` 맨 위에 있습니다. 새 프롬프트를 추가하면 여기에 넣습니다 (빠지면 "기타" 분류로 보입니다).
+  - 상태 줄이 "N / M개 표시 · 숨김: …"과 방금 한 동작을 보여 주고, 비교·블라인드 화면은 오른쪽 패널을 닫은 넓은 화면으로 시작합니다.
+  - taste-skill(`design-taste-frontend`)은 회사 웹사이트용 규칙이라 배정 팔레트·모션 시간·포커스 링 같은 시스템 부분만 적용했습니다.
 
 ### README 번역
 
@@ -77,4 +76,4 @@ npm run serve
 
 ## 새 세션에 붙여넣을 프롬프트
 
-> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고 이어서 진행해줘. 갤러리 개선 시안(`docs/proposals/`) 중 내가 고른 것을 `docs/index.html`에 반영하고, 사용 한도가 막 풀린 시점이면 남은 taste-skill 랜딩 2개(`--timeout 120`)를 단독으로 돌려줘. 스크린샷·요구 항목 검사·갤러리·비교 이미지를 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.
+> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고 이어서 진행해줘. 사용 한도가 막 풀린 시점이면 남은 taste-skill 랜딩 2개(`--timeout 120`)를 단독으로 돌려줘. 스크린샷·요구 항목 검사·갤러리·비교 이미지를 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.
