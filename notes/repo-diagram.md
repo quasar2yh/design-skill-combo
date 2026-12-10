@@ -1,8 +1,9 @@
-**잠정 관찰** — 5개 조건 중 2개만 끝났습니다 (2026-12-08). archify, diagram-design, visual-explainer는 아직 결과가 없습니다.
+다섯 결과를 [정답](https://github.com/quasar2yh/design-skill-combo/blob/main/fixtures/README.md)과 상자·화살표 하나씩 대조했고, 결과가 근거로 단 `파일:줄`은 고정 사본(`fixtures/repo-diagram/`)에서 몇 개씩 직접 확인했습니다.
 
-두 결과를 [정답](https://github.com/quasar2yh/design-skill-combo/blob/main/fixtures/README.md)과 상자·화살표 하나씩 대조했고, 결과가 "현재 폴더에서 확인한 점"으로 적은 내용도 고정 사본(`fixtures/repo-diagram/`)에서 직접 확인했습니다.
-
-- **두 결과 모두 정답의 흐름을 빠짐없이 그렸고, 없는 것을 지어내지 않았습니다**: 스크립트 7개, `.cache/src` → `.cache/plugins`, 저장소 밖 작업 폴더, `claude` CLI 실행(`--plugin-dir`·`--settings`·stream-json), `meta.json`·`transcript.jsonl`·`command.txt`·`response.md`·`output/`, playwright-core로 찍는 스크린샷, `index.json` → `docs/index.html`, README 표까지 맞습니다. 외부 요소로는 정답의 셋(GitHub 스킬 저장소, Claude Code CLI, Chrome/Edge) 외에 갤러리 코드에 실제로 있는 Pretendard 웹폰트와 GitHub 이슈 투표 링크도 찾아 넣었습니다. 상자마다 근거 위치(`파일:줄`)를 달았습니다.
-- **고정 사본의 빈틈까지 읽었습니다**: 둘 다 사본에 `README.md`가 없어 `summary.mjs`가 실패한다는 점과, `prompts/`에 wireframe만 있어 다른 프롬프트는 실행이 멈춘다는 점을 짚었고, 그런 경로는 점선 상자로 따로 표시했습니다. 모두 사본에서 사실로 확인했습니다.
+- **다섯 결과 모두 정답의 흐름을 그렸고, 코드에 없는 것을 지어내지 않았습니다**: `.cache/src` → `.cache/plugins`, 저장소 밖 작업 폴더, `claude` CLI 실행(`--plugin-dir`·stream-json), `meta.json`·`output/`, playwright-core 스크린샷, `index.json` → `docs/index.html`까지 맞습니다. 다섯 모두 고정 사본에 `README.md`가 없어 `summary.mjs`가 실패한다는 점을 짚었습니다.
 - **모델만 (Opus `high`)**: 12.5분 · $2.88. 번호 붙은 흐름 12개, 마우스를 올리면 연결이 강조되는 그림, 단계별 표(읽는 것 → 만드는 것 → 근거)가 있습니다. 그림이 1440px보다 넓어 오른쪽 끝("npm run serve", 사용자 브라우저)은 가로로 스크롤해야 보입니다.
-- **auto**: 17.3분 · $4.19로 더 오래 걸리고 비쌌습니다. 스킬 다섯 개가 설치돼 있었지만 어느 스킬도 부르지 않았습니다. 단계 다섯 칸으로 나눈 그림이 1440px 안에 들어오고, 8단계 읽기 안내와 스크립트별 읽기 → 쓰기 표를 붙였습니다. 상자 하나에서 `git fetch` 명령 글자가 잘립니다.
+- **auto**: 17.3분 · $4.19로 가장 오래 걸리고 비쌌습니다. 스킬 다섯 개가 설치돼 있었지만 어느 스킬도 부르지 않았습니다. 단계 다섯 칸으로 나눈 그림이 1440px 안에 들어오고, 8단계 읽기 안내와 스크립트별 읽기 → 쓰기 표를 붙였습니다. 상자 하나에서 `git fetch` 명령 글자가 잘립니다.
+- **archify**: 12.0분 · $2.69로 가장 쌌습니다. 상자 20개를 자동 배치한 확대·축소 가능한 그림에 경로 강조, 렌즈, 내보내기 메뉴가 붙고, 아래에 실행 순서 · 외부와 저장소 구분 · 분기 조건 세 칸과 상자 목록이 있습니다. 요구 항목이 8/10인 이유는 `lib.mjs`와 `meta.json`·`transcript.jsonl` 같은 파일 이름을 상자를 눌러야 열리는 상세 패널에만 적었기 때문입니다. 정보 자체는 HTML 안에 있고 맞지만, 첫 화면 그림만 보면 스크립트가 6개로 보입니다. 페이지 맨 아래에 "Archify가 도움이 되었다면 Star 누르기" 홍보 줄이 들어가고, 결과 폴더에 후보 JSON과 검증용 HTML까지 27개 파일이 남았습니다.
+- **diagram-design**: 11.9분 · $3.35. 흐름을 ① 생성(프롬프트 → `docs/results`)과 ② 게시(`docs/results` → 웹 갤러리) 두 그림으로 나누고, 상자마다 `파일:줄`을 달았습니다. 그 아래 "파일 핸드오프 표"가 파일·폴더마다 만드는 쪽, 읽는 쪽, 근거 줄을 적습니다. 확인한 인용(`shots.mjs:16-21`의 Chrome → Edge → Chromium 순서, `lib.mjs:20` loadPrompt, `lib.mjs:31` findClaude)은 모두 맞았습니다. "그리지 않은 것 · 없는 것" 칸에 사본에 없는 파일을 따로 적었습니다. 1440px 안에 들어옵니다.
+- **visual-explainer**: 13.6분 · $3.16. 위쪽 고정 메뉴(전체 흐름 · 단계별 입출력 · run.mjs 한 번 · 결과 폴더 · 갤러리 · 빠진 경로)로 6788px 페이지를 나눴고, 그림 위에 열 제목(읽는 입력 · 스크립트 · 만드는 산출물 · 외부)을 붙였습니다. 갤러리의 블라인드 투표 저장 키(`dsb-votes`)까지 찾았습니다. 제목의 "스크립트 다섯 개"는 npm 명령 다섯 단계를 센 것이고, 실제 스크립트 파일은 그림에 7개 다 나옵니다. 1440px에서 그림 오른쪽 열(Claude Code CLI, 작업 폴더 상자)이 틀 밖으로 잘리고, 페이지가 가로로 4px 넘칩니다.
+- **정리**: 정확도는 다섯이 비슷했고, 차이는 보여 주는 방식에서 났습니다. 근거를 표로 가장 촘촘히 남긴 것은 diagram-design, 그림을 직접 만지며 따라가기 좋은 것은 archify(대신 첫 화면 정보가 적음), 한 페이지 읽을거리로는 visual-explainer였습니다.

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프롬프트 한 줄이 웹 갤러리에 뜨기까지 — design-skill-combo 구조와 데이터 흐름</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-paper-2: #ececec;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-soft: #5a6580;
+      --color-rule: rgba(45,49,66,0.12);
+      --color-accent: #bf4520;
+      --color-accent-tint: rgba(191,69,32,0.08);
+      --color-link: #2e5aa8;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); padding: 3rem 2rem; line-height: 1.55; }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .header { margin-bottom: 2rem; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.75rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1.15; margin-bottom: 0.6rem; }
+    .subtitle { font-size: 1rem; color: var(--color-muted); max-width: 72ch; }
+    code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+
+    .steps { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1.5rem 0 0; font-family: var(--font-mono); font-size: 0.78rem; color: var(--color-muted); }
+    .steps span.s { background: #fff; border: 1px solid var(--color-rule); border-radius: 4px; padding: 0.25rem 0.55rem; color: var(--color-ink); }
+    .steps span.s b { font-weight: 500; color: var(--color-soft); margin-right: 0.35rem; }
+    .steps .arr { color: var(--color-soft); }
+    .steps .src { margin-left: 0.5rem; color: var(--color-soft); }
+
+    section.fig { margin-top: 2.75rem; }
+    section.fig h2 { font-family: var(--font-serif); font-weight: 400; font-size: 1.6rem; margin-bottom: 0.3rem; }
+    section.fig p.lede { color: var(--color-muted); font-size: 0.92rem; max-width: 90ch; margin-bottom: 1rem; }
+    .diagram-container { overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+
+    h2.sec { font-family: var(--font-serif); font-weight: 400; font-size: 1.6rem; margin: 3rem 0 0.4rem; }
+    p.sec-lede { color: var(--color-muted); font-size: 0.92rem; margin-bottom: 1rem; max-width: 90ch; }
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--color-rule); border-radius: 6px; }
+    table { border-collapse: collapse; width: 100%; min-width: 980px; font-size: 0.82rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--color-rule); }
+    th { font-family: var(--font-sans); font-weight: 600; font-size: 0.75rem; color: var(--color-soft); background: var(--color-paper); }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-family: var(--font-mono); letter-spacing: 0; font-size: 0.78rem; color: var(--color-ink); white-space: nowrap; }
+    td.ev { font-family: var(--font-mono); font-size: 0.74rem; color: var(--color-soft); white-space: nowrap; }
+    td .k { display: inline-block; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; border: 1px solid var(--color-rule); border-radius: 2px; padding: 0 0.3rem; margin-right: 0.35rem; color: var(--color-soft); }
+    td .k.ext { color: var(--color-link); border-color: rgba(46,90,168,0.35); }
+    tr.group td { background: var(--color-paper); font-family: var(--font-sans); font-weight: 600; font-size: 0.78rem; color: var(--color-muted); white-space: normal; }
+
+    .cards { display: grid; grid-template-columns: 1.15fr 1fr 0.9fr; gap: 1rem; margin-top: 1rem; }
+    @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+    .card { background: #fff; border: 1px solid var(--color-rule); border-radius: 6px; padding: 1.25rem; }
+    .card .eyebrow { margin-bottom: 0.5rem; }
+    .card-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; padding-bottom: 0.8rem; border-bottom: 1px solid rgba(45,49,66,0.08); }
+    .card-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .card-dot.coral { background: var(--color-accent); } .card-dot.link { background: var(--color-link); } .card-dot.muted { background: var(--color-muted); }
+    .card h3 { font-size: 0.9rem; font-weight: 600; }
+    .card ul { list-style: none; color: var(--color-muted); font-size: 0.82rem; }
+    .card li { margin-bottom: 0.45rem; padding-left: 0.9rem; position: relative; }
+    .card li::before { content: '—'; position: absolute; left: 0; color: rgba(45,49,66,0.25); font-size: 0.75rem; }
+    .card li .ev { font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-soft); }
+
+    .footer { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(45,49,66,0.10); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--color-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <p class="eyebrow">Architecture · design-skill-combo · 2026-12-10</p>
+    <h1>프롬프트 한 줄이 웹 갤러리에 뜨기까지</h1>
+    <p class="subtitle"><code>prompts/&lt;id&gt;.md</code> 하나가 Claude Code로 실행되고, 스크린샷·인덱스를 거쳐 <code>docs/index.html</code> 갤러리에 보이기까지 — 어떤 스크립트가 무엇을 읽고 무엇을 넘기는지. 모든 상자와 화살표는 저장소 코드의 실제 이름이며, 상자 오른쪽 위의 <code>파일:줄</code>이 근거입니다.</p>
+    <div class="steps" aria-label="npm 스크립트 실행 순서">
+      <span class="s"><b>1</b>npm run setup</span><span class="arr">→</span>
+      <span class="s"><b>2</b>npm run bench</span><span class="arr">→</span>
+      <span class="s"><b>3</b>npm run shots</span><span class="arr">→</span>
+      <span class="s"><b>4</b>npm run site</span><span class="arr">→</span>
+      <span class="s"><b>5</b>npm run serve</span>
+      <span class="src">package.json "scripts" · run.mjs:363 안내 문구</span>
+    </div>
+  </div>
+
+  <section class="fig">
+    <h2>① 생성 — 프롬프트에서 <span class="mono">docs/results</span>까지</h2>
+    <p class="lede"><code>setup-skills.mjs</code>가 고정 커밋의 스킬 저장소를 플러그인 폴더로 만들고, <code>run.mjs</code>가 실행 조합마다 저장소 밖 임시 폴더에서 <code>claude -p</code>를 띄운 뒤, 그 결과를 실행 결과 폴더로 옮겨 적습니다.</p>
+    <div class="diagram-container">
+<svg viewBox="0 0 1280 624" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="prompt-to-gallery-title prompt-to-gallery-desc">
+<title id="prompt-to-gallery-title">① 프롬프트 → docs/results 생성 흐름</title>
+<desc id="prompt-to-gallery-desc">run.mjs가 bench.config.json과 prompts를 읽고, setup-skills.mjs가 GitHub에서 받아 만든 플러그인 폴더와 함께 Claude Code CLI를 저장소 밖 작업 폴더에서 실행한 뒤, 결과를 docs/results/&lt;prompt&gt;/&lt;run-id&gt;/에 기록하는 흐름.</desc>
+<defs>
+  <marker id="f1-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="f1-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  <marker id="f1-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<!-- zones -->
+<rect x="272" y="48" width="724" height="152" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.14)" stroke-width="0.8"/>
+<rect x="284" y="52" width="104" height="16" rx="2" fill="#f5f5f5"/>
+<text x="336" y="64" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">외부에서 가져옴</text>
+<rect x="1012" y="48" width="244" height="152" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.14)" stroke-width="0.8"/>
+<rect x="1024" y="52" width="144" height="16" rx="2" fill="#f5f5f5"/>
+<text x="1096" y="64" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">저장소 밖 · 임시 폴더</text>
+<rect x="20" y="224" width="1236" height="320" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.14)" stroke-width="0.8"/>
+<rect x="32" y="228" width="220" height="16" rx="2" fill="#f5f5f5"/>
+<text x="142" y="240" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">이 저장소 (design-skill-combo)</text>
+<!-- arrows (drawn before boxes) -->
+<!-- GitHub -> setup -->
+<path d="M382,176 V256" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#f1-arrow-link)"/>
+<!-- config -> setup -->
+<path d="M220,288 H292" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f1-arrow)"/>
+<!-- setup -> plugins -->
+<path d="M472,304 H544" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f1-arrow)"/>
+<!-- plugins -> run -->
+<path d="M634,352 V424" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f1-arrow)"/>
+<!-- config -> run -->
+<path d="M220,320 H248 Q256,320 256,328 V448 Q256,456 264,456 H544" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f1-arrow)"/>
+<!-- prompts -> run -->
+<path d="M220,488 H544" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f1-arrow)"/>
+<!-- run -> claude -->
+<path d="M724,440 H848 Q856,440 856,432 V176" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#f1-arrow-link)"/>
+<!-- claude stdout -> run -->
+<path d="M916,176 V460 Q916,468 908,468 H724" fill="none" stroke="#2e5aa8" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#f1-arrow-link)"/>
+<!-- run -> results -->
+<path d="M724,496 H1032" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f1-arrow)"/>
+<!-- claude writes into cwd -->
+<path d="M976,128 H1032" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#f1-arrow-link)"/>
+<!-- workspace -> results -->
+<path d="M1136,176 V256" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f1-arrow)"/>
+<!-- arrow labels -->
+<rect x="390" y="206" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="420" y="215" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">git fetch</text>
+<rect x="234" y="268" width="44" height="12" rx="2" fill="#f5f5f5"/>
+<text x="256" y="277" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">skills</text>
+<rect x="486" y="284" width="44" height="12" rx="2" fill="#f5f5f5"/>
+<text x="508" y="293" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">cpSync</text>
+<rect x="642" y="382" width="76" height="12" rx="2" fill="#f5f5f5"/>
+<text x="680" y="391" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">--plugin-dir</text>
+<rect x="356" y="436" width="88" height="12" rx="2" fill="#f5f5f5"/>
+<text x="400" y="445" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">variants · run</text>
+<rect x="368" y="496" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="400" y="505" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">loadPrompt</text>
+<rect x="788" y="382" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="818" y="391" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">claude -p</text>
+<rect x="924" y="382" width="68" height="12" rx="2" fill="#f5f5f5"/>
+<text x="958" y="391" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">stream-json</text>
+<rect x="848" y="504" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="878" y="513" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">meta.json</text>
+<rect x="990" y="108" width="28" height="12" rx="2" fill="#f5f5f5"/>
+<text x="1004" y="117" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">cwd</text>
+<rect x="1144" y="206" width="88" height="12" rx="2" fill="#f5f5f5"/>
+<text x="1188" y="215" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">collectOutputs</text>
+<!-- nodes -->
+<!-- node: GitHub 스킬 저장소 -->
+<rect x="292" y="80" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="292" y="80" width="180" height="96" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="300" y="88" width="56" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="328" y="97" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EXT · GIT</text>
+<text x="464" y="97" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">setup-skills.mjs:33</text>
+<text x="382" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">GitHub 스킬 저장소</text>
+<text x="382" y="138" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">skills.&lt;id&gt;.repo @ commit</text>
+<text x="382" y="152" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">fetch --depth 1 · checkout</text>
+<text x="382" y="166" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">→ .cache/src/&lt;id&gt;/</text>
+<!-- node: Claude Code CLI -->
+<rect x="796" y="80" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="796" y="80" width="180" height="96" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="804" y="88" width="56" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="832" y="97" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EXT · CLI</text>
+<text x="968" y="97" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">lib.mjs:31</text>
+<text x="886" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Claude Code CLI</text>
+<text x="886" y="138" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">findClaude(): $CLAUDE_BIN</text>
+<text x="886" y="152" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">→ PATH → .vscode ext</text>
+<text x="886" y="166" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">--output-format stream-json</text>
+<!-- node: 실행 작업 폴더 -->
+<rect x="1032" y="80" width="208" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="1032" y="80" width="208" height="96" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="1040" y="88" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="1060" y="97" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">TMPDIR</text>
+<text x="1232" y="97" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">lib.mjs:12</text>
+<text x="1136" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">실행 작업 폴더</text>
+<text x="1136" y="138" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">WORK_DIR/&lt;run-id&gt;/</text>
+<text x="1136" y="152" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">os.tmpdir()/design-skill-bench</text>
+<text x="1136" y="166" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">seedFixture(fixtures/&lt;p&gt;/)</text>
+<!-- node: bench.config.json -->
+<rect x="40" y="256" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="256" width="180" height="96" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<rect x="48" y="264" width="40" height="12" rx="2" fill="none" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
+<text x="68" y="273" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">CONFIG</text>
+<text x="212" y="273" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">lib.mjs:16</text>
+<text x="130" y="296" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">bench.config.json</text>
+<text x="130" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">skills · variants · models</text>
+<text x="130" y="328" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">efforts · presets · run</text>
+<!-- node: prompts/<id>.md -->
+<rect x="40" y="424" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="424" width="180" height="96" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<rect x="48" y="432" width="40" height="12" rx="2" fill="none" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
+<text x="68" y="441" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">PROMPT</text>
+<text x="212" y="441" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">lib.mjs:20</text>
+<text x="130" y="464" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">prompts/&lt;id&gt;.md</text>
+<text x="130" y="482" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">loadPrompt · listPrompts</text>
+<text x="130" y="496" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">--id --text → new .md</text>
+<!-- node: setup-skills.mjs -->
+<rect x="292" y="256" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="292" y="256" width="180" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="300" y="264" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="320" y="273" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">SCRIPT</text>
+<text x="464" y="273" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">setup-skills.mjs:22</text>
+<text x="382" y="296" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">setup-skills.mjs</text>
+<text x="382" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">npm run setup</text>
+<text x="382" y="328" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">wrap ? plugin.json : cpSync</text>
+<!-- node: 플러그인 폴더 -->
+<rect x="544" y="256" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="544" y="256" width="180" height="96" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="552" y="264" width="56" height="12" rx="2" fill="none" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+<text x="580" y="273" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">GENERATED</text>
+<text x="716" y="273" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">lib.mjs:10</text>
+<text x="634" y="296" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">플러그인 폴더</text>
+<text x="634" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">.cache/plugins/&lt;id&gt;/</text>
+<text x="634" y="328" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">.claude-plugin/plugin.json</text>
+<!-- node: run.mjs -->
+<rect x="544" y="424" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="544" y="424" width="180" height="96" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+<rect x="552" y="432" width="40" height="12" rx="2" fill="none" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+<text x="572" y="441" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">SCRIPT</text>
+<text x="716" y="441" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">run.mjs:228</text>
+<text x="634" y="464" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">run.mjs</text>
+<text x="634" y="482" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">npm run bench</text>
+<text x="634" y="496" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">prompt×variant×model×effort</text>
+<text x="634" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">runCell → buildArgs → spawn</text>
+<!-- node: 실행 결과 폴더 -->
+<rect x="1032" y="256" width="208" height="264" rx="6" fill="#f5f5f5"/>
+<rect x="1032" y="256" width="208" height="264" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="1040" y="264" width="56" height="12" rx="2" fill="none" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+<text x="1068" y="273" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">GENERATED</text>
+<text x="1232" y="273" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">run.mjs:330</text>
+<text x="1044" y="296" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">실행 결과 폴더</text>
+<text x="1044" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">docs/results/&lt;prompt&gt;/&lt;run-id&gt;/</text>
+<text x="1044" y="336" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">├ meta.json</text>
+<text x="1044" y="350" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">├ transcript.jsonl</text>
+<text x="1044" y="364" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">├ command.txt</text>
+<text x="1044" y="378" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">├ response.md</text>
+<text x="1044" y="392" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">└ output/</text>
+<text x="1044" y="414" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">status · cost · usage · files</text>
+<text x="1044" y="428" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">primary: index.html &gt; newest</text>
+<text x="1044" y="508" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">→ ② 게시 단계로</text>
+<!-- callouts + legend -->
+<text x="40" y="88" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif">실행 폴더는 일부러 저장소</text>
+<text x="40" y="108" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif">밖 tmpdir에 만든다 — 한</text>
+<text x="40" y="128" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif">실행이 다른 결과나 하니스를</text>
+<text x="40" y="148" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif">읽지 못하게. (lib.mjs:11)</text>
+<line x1="40" y1="572" x2="1240" y2="572" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="596" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">LEGEND</text>
+<rect x="112" y="587" width="16" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="134" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">외부</text>
+<rect x="186" y="587" width="16" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="208" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">스크립트</text>
+<rect x="284" y="587" width="16" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<text x="306" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">설정·입력</text>
+<rect x="390" y="587" width="16" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="412" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">생성 산출물</text>
+<rect x="508" y="587" width="16" height="10" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="530" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">임시(저장소 밖)</text>
+<rect x="654" y="587" width="16" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="676" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">중심 스크립트</text>
+<line x1="784" y1="592" x2="808" y2="592" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f1-arrow)"/>
+<text x="816" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">파일 흐름</text>
+<line x1="900" y1="592" x2="924" y2="592" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#f1-arrow-link)"/>
+<text x="932" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">외부 호출</text>
+<line x1="1016" y1="592" x2="1040" y2="592" stroke="#2e5aa8" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#f1-arrow-link)"/>
+<text x="1048" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">반환(stdout)</text>
+</svg>
+    </div>
+  </section>
+
+  <section class="fig">
+    <h2>② 게시 — <span class="mono">docs/results</span>에서 웹 갤러리까지</h2>
+    <p class="lede"><code>shots.mjs</code>가 결과 HTML을 실제 브라우저로 찍어 같은 폴더에 되돌려 놓고, <code>build-site.mjs</code>가 모든 <code>meta.json</code>을 <code>index.json</code> 하나로 모읍니다. 갤러리는 이 파일을 <code>fetch</code>하므로 <code>serve.mjs</code>(또는 정적 호스팅)로 열어야 합니다.</p>
+    <div class="diagram-container">
+<svg viewBox="0 0 1280 624" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="prompt-to-gallery-publish-title prompt-to-gallery-publish-desc">
+<title id="prompt-to-gallery-publish-title">② docs/results → 웹 갤러리 게시 흐름</title>
+<desc id="prompt-to-gallery-publish-desc">shots.mjs가 Chrome/Edge로 결과 HTML을 스크린샷하고, build-site.mjs가 모든 meta.json과 설정을 모아 index.json을 만들면, serve.mjs가 docs/를 내보내고 웹 갤러리가 index.json과 결과 폴더를 불러오는 흐름.</desc>
+<defs>
+  <marker id="f2-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="f2-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  <marker id="f2-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<!-- zones -->
+<rect x="272" y="48" width="984" height="152" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.14)" stroke-width="0.8"/>
+<rect x="284" y="52" width="104" height="16" rx="2" fill="#f5f5f5"/>
+<text x="336" y="64" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">외부에서 가져옴</text>
+<rect x="20" y="224" width="1236" height="320" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.14)" stroke-width="0.8"/>
+<rect x="32" y="228" width="220" height="16" rx="2" fill="#f5f5f5"/>
+<text x="142" y="240" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">이 저장소 (design-skill-combo)</text>
+<!-- arrows (drawn before boxes) -->
+<!-- results -> shots -->
+<path d="M220,288 H292" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f2-arrow)"/>
+<!-- shots -> results (write back) -->
+<path d="M292,320 H220" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f2-arrow)"/>
+<!-- shots -> chrome -->
+<path d="M382,256 V176" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#f2-arrow-link)"/>
+<!-- results -> gallery -->
+<path d="M220,376 H1092 Q1100,376 1100,368 V352" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f2-arrow)"/>
+<!-- results -> build-site -->
+<path d="M220,400 H626 Q634,400 634,408 V424" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f2-arrow)"/>
+<!-- inputs -> build-site -->
+<path d="M472,472 H544" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f2-arrow)"/>
+<!-- build-site -> index.json -->
+<path d="M724,472 H796" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f2-arrow)"/>
+<!-- index.json -> gallery -->
+<path d="M976,472 H1164 Q1172,472 1172,464 V352" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f2-arrow)"/>
+<!-- gallery files -> serve -->
+<path d="M1032,304 H976" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f2-arrow)"/>
+<!-- serve -> browser -->
+<path d="M886,256 V136 Q886,128 894,128 H1032" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#f2-arrow-link)"/>
+<!-- arrow labels -->
+<rect x="224" y="268" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="256" y="277" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">meta.files</text>
+<rect x="234" y="328" width="44" height="12" rx="2" fill="#f5f5f5"/>
+<text x="256" y="337" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">shots/</text>
+<rect x="390" y="206" width="80" height="12" rx="2" fill="#f5f5f5"/>
+<text x="430" y="215" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">launch · goto</text>
+<rect x="590" y="356" width="88" height="12" rx="2" fill="#f5f5f5"/>
+<text x="634" y="365" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">iframe output/</text>
+<rect x="226" y="408" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="256" y="417" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">meta.json</text>
+<rect x="476" y="452" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="508" y="461" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">loadConfig</text>
+<rect x="738" y="452" width="44" height="12" rx="2" fill="#f5f5f5"/>
+<text x="760" y="461" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">runs[]</text>
+<rect x="1180" y="404" width="48" height="12" rx="2" fill="#f5f5f5"/>
+<text x="1204" y="413" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">fetch()</text>
+<rect x="986" y="284" width="36" height="12" rx="2" fill="#f5f5f5"/>
+<text x="1004" y="293" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">docs/</text>
+<rect x="931" y="108" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="963" y="117" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">HTTP :4173</text>
+<!-- nodes -->
+<!-- node: Chrome · Edge -->
+<rect x="292" y="80" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="292" y="80" width="180" height="96" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="300" y="88" width="72" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="336" y="97" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EXT · BROWSER</text>
+<text x="464" y="97" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">shots.mjs:16</text>
+<text x="382" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Chrome · Edge</text>
+<text x="382" y="138" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">playwright-core</text>
+<text x="382" y="152" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">chrome → msedge → chromium</text>
+<text x="382" y="166" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">viewport 1440×900</text>
+<!-- node: 보는 사람의 브라우저 -->
+<rect x="1032" y="80" width="208" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="1032" y="80" width="208" height="96" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="1040" y="88" width="72" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="1076" y="97" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EXT · BROWSER</text>
+<text x="1232" y="97" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">serve.mjs:2</text>
+<text x="1136" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">보는 사람의 브라우저</text>
+<text x="1136" y="138" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">http://localhost:4173/</text>
+<text x="1136" y="152" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">file:// cannot fetch JSON</text>
+<!-- node: 실행 결과 폴더 -->
+<rect x="40" y="256" width="180" height="264" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="256" width="180" height="264" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="48" y="264" width="56" height="12" rx="2" fill="none" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+<text x="76" y="273" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">GENERATED</text>
+<text x="212" y="273" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">run.mjs:144</text>
+<text x="52" y="296" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">실행 결과 폴더</text>
+<text x="52" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">docs/results/</text>
+<text x="52" y="328" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">&lt;prompt&gt;/&lt;run-id&gt;/</text>
+<text x="52" y="350" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">├ meta.json</text>
+<text x="52" y="364" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">├ output/</text>
+<text x="52" y="378" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">├ response.md</text>
+<text x="52" y="392" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">├ command.txt</text>
+<text x="52" y="406" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">├ transcript.jsonl</text>
+<text x="52" y="420" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="start">└ shots/</text>
+<text x="52" y="508" fill="#5a6580" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="start">← ①에서 · 실행마다</text>
+<!-- node: shots.mjs -->
+<rect x="292" y="256" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="292" y="256" width="180" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="300" y="264" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="320" y="273" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">SCRIPT</text>
+<text x="464" y="273" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">shots.mjs:56</text>
+<text x="382" y="296" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">shots.mjs</text>
+<text x="382" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">npm run shots</text>
+<text x="382" y="328" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">shots/&lt;i&gt;.jpg · .full.jpg</text>
+<text x="382" y="342" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">writes meta.shots[]</text>
+<!-- node: 설정 · 프롬프트 -->
+<rect x="292" y="424" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="292" y="424" width="180" height="96" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<rect x="300" y="432" width="40" height="12" rx="2" fill="none" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
+<text x="320" y="441" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">CONFIG</text>
+<text x="464" y="441" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">build-site.mjs:21</text>
+<text x="382" y="464" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">설정 · 프롬프트</text>
+<text x="382" y="482" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">bench.config.json</text>
+<text x="382" y="496" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">prompts/*.md · notes/&lt;id&gt;.md</text>
+<text x="382" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">package.json repository</text>
+<!-- node: build-site.mjs -->
+<rect x="544" y="424" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="544" y="424" width="180" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="552" y="432" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="572" y="441" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">SCRIPT</text>
+<text x="716" y="441" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">build-site.mjs:9</text>
+<text x="634" y="464" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">build-site.mjs</text>
+<text x="634" y="482" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">npm run site</text>
+<text x="634" y="496" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">meta.json ×N → runs[]</text>
+<text x="634" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">variants · skills · models</text>
+<!-- node: index.json -->
+<rect x="796" y="424" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="796" y="424" width="180" height="96" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="804" y="432" width="56" height="12" rx="2" fill="none" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+<text x="832" y="441" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">GENERATED</text>
+<text x="968" y="441" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">build-site.mjs:44</text>
+<text x="886" y="464" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">index.json</text>
+<text x="886" y="482" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">docs/results/index.json</text>
+<text x="886" y="496" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">prompts · runs · repoUrl</text>
+<!-- node: serve.mjs -->
+<rect x="796" y="256" width="180" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="796" y="256" width="180" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="804" y="264" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="824" y="273" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">SCRIPT</text>
+<text x="968" y="273" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">serve.mjs:17</text>
+<text x="886" y="296" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">serve.mjs</text>
+<text x="886" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">npm run serve</text>
+<text x="886" y="328" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">createServer → docs/</text>
+<text x="886" y="342" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">--port ?? 4173</text>
+<!-- node: 웹 갤러리 -->
+<rect x="1032" y="256" width="208" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="1032" y="256" width="208" height="96" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+<rect x="1040" y="264" width="20" height="12" rx="2" fill="none" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+<text x="1050" y="273" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+<text x="1232" y="273" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="end">index.html:522</text>
+<text x="1136" y="296" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">웹 갤러리</text>
+<text x="1136" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">docs/index.html</text>
+<text x="1136" y="328" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">gallery · compare · table · blind</text>
+<text x="1136" y="342" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">response.md · command.txt</text>
+<!-- callouts + legend -->
+<text x="40" y="88" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif">shots.mjs는 meta.json에</text>
+<text x="40" y="108" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif">shots 필드를 덧써서</text>
+<text x="40" y="128" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif">결과 폴더로 되돌려준다.</text>
+<text x="40" y="148" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif">(shots.mjs:73)</text>
+<line x1="40" y1="572" x2="1240" y2="572" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="596" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">LEGEND</text>
+<rect x="112" y="587" width="16" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="134" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">외부</text>
+<rect x="186" y="587" width="16" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="208" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">스크립트</text>
+<rect x="284" y="587" width="16" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<text x="306" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">설정·입력</text>
+<rect x="390" y="587" width="16" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="412" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">생성 산출물</text>
+<rect x="508" y="587" width="16" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="530" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">최종 화면</text>
+<line x1="614" y1="592" x2="638" y2="592" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#f2-arrow)"/>
+<text x="646" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">파일 흐름</text>
+<line x1="730" y1="592" x2="754" y2="592" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#f2-arrow-link)"/>
+<text x="762" y="596" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">외부 호출</text>
+</svg>
+    </div>
+  </section>
+
+  <h2 class="sec">파일 핸드오프 표</h2>
+  <p class="sec-lede">다이어그램의 화살표를 파일 단위로 풀어 쓴 표입니다. <span class="mono">&lt;p&gt;</span>=prompt id, <span class="mono">&lt;id&gt;</span>=run id(<code>runId()</code>: <code>prompt__variant__model__effort[__rN]</code>, lib.mjs:74). <span class="mono">EXT</span> 표시는 저장소 밖에서 가져오는 것입니다.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>파일 · 폴더</th><th>만드는 쪽</th><th>읽는 쪽 (무엇을)</th><th>근거</th></tr></thead>
+      <tbody>
+        <tr class="group"><td colspan="4">입력 — 사람이 관리하는 것</td></tr>
+        <tr><td>bench.config.json</td><td>사람이 편집</td><td><code>setup-skills.mjs</code>: <code>skills</code> · <code>run.mjs</code>: <code>variants</code>, <code>models</code>, <code>efforts</code>, <code>presets</code>, <code>run</code> · <code>build-site.mjs</code>: <code>variants</code>, <code>skills</code>, <code>models</code>, <code>efforts</code>, <code>site.repoUrl</code></td><td class="ev">lib.mjs:16 loadConfig</td></tr>
+        <tr><td>prompts/&lt;p&gt;.md</td><td>사람, 또는 <code>run.mjs --id … --text …</code></td><td><code>run.mjs</code>: 프롬프트 본문 (<code>loadPrompt</code>) · <code>build-site.mjs</code>: 첫 줄을 title로</td><td class="ev">lib.mjs:20 · run.mjs:39–43</td></tr>
+        <tr><td>fixtures/&lt;p&gt;/</td><td>사람 (선택, 현재 저장소엔 없음)</td><td><code>run.mjs seedFixture</code>: 작업 폴더에 복사, 해시를 기록해 바뀌지 않은 입력은 결과에서 제외</td><td class="ev">run.mjs:137–142</td></tr>
+        <tr><td>notes/&lt;p&gt;.md</td><td>사람 (선택, 현재 저장소엔 없음)</td><td><code>build-site.mjs</code>: <code>prompts[].notes</code> → 갤러리 노트 상자</td><td class="ev">build-site.mjs:25–26</td></tr>
+        <tr><td>package.json</td><td>사람이 편집</td><td>npm 스크립트 정의 · <code>build-site.mjs</code>: <code>repository</code> → <code>repoUrl</code></td><td class="ev">build-site.mjs:31–32</td></tr>
+        <tr class="group"><td colspan="4">외부에서 가져오는 것</td></tr>
+        <tr><td style="font-family:var(--font-sans)"><span class="k ext">EXT</span>스킬 GitHub 저장소</td><td>—</td><td><code>setup-skills.mjs</code>: <code>git init</code> → <code>fetch --depth 1 origin &lt;commit&gt;</code> → <code>checkout FETCH_HEAD</code></td><td class="ev">setup-skills.mjs:25–35</td></tr>
+        <tr><td style="font-family:var(--font-sans)"><span class="k ext">EXT</span>Claude Code CLI</td><td>—</td><td><code>findClaude()</code>: <code>$CLAUDE_BIN</code> → <code>where/which claude</code> → <code>~/.vscode|.cursor/extensions/anthropic.claude-code-*</code> · <code>run.mjs</code>가 <code>spawn</code></td><td class="ev">lib.mjs:31–50 · run.mjs:285</td></tr>
+        <tr><td style="font-family:var(--font-sans)"><span class="k ext">EXT</span>Chrome · Edge</td><td>—</td><td><code>shots.mjs</code>: <code>playwright-core</code>의 <code>chromium.launch({ channel })</code>, chrome → msedge → chromium 순</td><td class="ev">shots.mjs:16–21</td></tr>
+        <tr><td style="font-family:var(--font-sans)"><span class="k ext">EXT</span>보는 사람의 브라우저</td><td>—</td><td><code>serve.mjs</code>가 <code>docs/</code>를 <code>localhost:4173</code>로 제공 (file://에서는 index.json fetch 불가)</td><td class="ev">serve.mjs:2–25</td></tr>
+        <tr class="group"><td colspan="4">① 생성 단계의 중간 산출물</td></tr>
+        <tr><td>.cache/src/&lt;id&gt;/</td><td><code>setup-skills.mjs</code> (고정 commit checkout)</td><td><code>setup-skills.mjs</code>: <code>pluginDir</code> 복사 또는 <code>wrap.skills</code> 복사</td><td class="ev">lib.mjs:9 · setup-skills.mjs:24</td></tr>
+        <tr><td>.cache/plugins/&lt;id&gt;/</td><td><code>setup-skills.mjs</code>: <code>cpSync</code>, <code>wrap</code>이면 <code>.claude-plugin/plugin.json</code> 생성</td><td><code>run.mjs</code>: 존재 확인 후 <code>--plugin-dir</code>로 CLI에 전달 (변형의 <code>plugins</code>만)</td><td class="ev">setup-skills.mjs:42–53 · run.mjs:89–92, 219</td></tr>
+        <tr><td>&lt;WORK_DIR&gt;/&lt;id&gt;/</td><td><code>runCell</code>: <code>rmSync</code> → <code>mkdirSync</code> → <code>seedFixture</code>; 이후 Claude Code가 이 cwd에 결과물 작성</td><td><code>collectOutputs</code>: 입력과 해시가 같은 파일은 빼고 복사</td><td class="ev">lib.mjs:12 · run.mjs:231–236, 285</td></tr>
+        <tr><td>&lt;WORK_DIR&gt;/&lt;id&gt;.settings.json</td><td><code>run.mjs</code>: <code>config.run.settings</code> 그대로</td><td>Claude Code <code>--settings</code></td><td class="ev">run.mjs:239–240, 211</td></tr>
+        <tr><td>&lt;WORK_DIR&gt;/&lt;id&gt;.raw.jsonl</td><td><code>run.mjs</code>: CLI stdout(stream-json) 원본</td><td><code>cleanEvent</code> → <code>transcript.jsonl</code></td><td class="ev">run.mjs:241, 325–328</td></tr>
+        <tr class="group"><td colspan="4">docs/results/&lt;p&gt;/&lt;id&gt;/ — ①과 ②를 잇는 핸드오프 폴더</td></tr>
+        <tr><td>meta.json</td><td><code>run.mjs</code> (status, cost, usage, toolCounts, skillCalls, files, primary …) · <code>shots.mjs</code>가 <code>shots</code> 필드 추가</td><td><code>run.mjs</code>: status가 ok면 재실행 생략 · <code>shots.mjs</code> · <code>build-site.mjs</code> · 갤러리 링크</td><td class="ev">run.mjs:79–83, 330 · shots.mjs:73</td></tr>
+        <tr><td>output/…</td><td><code>collectOutputs</code>: 텍스트는 <code>scrub()</code>로 경로 치환, 점 폴더는 <code>dot-</code>로 개명</td><td><code>shots.mjs</code>: file:// 로 열기 · 갤러리 <code>iframe</code></td><td class="ev">run.mjs:131, 144–160</td></tr>
+        <tr><td>response.md · command.txt</td><td><code>run.mjs</code>: 마지막 응답 · 실행한 CLI 명령</td><td>갤러리 상세 창 (<code>fetch</code>)</td><td class="ev">run.mjs:315, 329 · index.html:489–490</td></tr>
+        <tr><td>transcript.jsonl</td><td><code>run.mjs</code>: 정리된 이벤트 로그</td><td>갤러리 상세 창 링크</td><td class="ev">run.mjs:328 · index.html:486</td></tr>
+        <tr><td>shots/&lt;i&gt;.jpg · &lt;i&gt;.full.jpg</td><td><code>shots.mjs</code> (1440×900, HTML 최대 8개)</td><td>갤러리 썸네일 · 비교 보기</td><td class="ev">shots.mjs:13, 40, 56–63 · index.html:168</td></tr>
+        <tr class="group"><td colspan="4">② 게시 단계의 산출물</td></tr>
+        <tr><td>docs/results/index.json</td><td><code>build-site.mjs</code>: <code>generatedAt</code>, <code>repoUrl</code>, <code>prompts</code>, <code>variants</code>, <code>skills</code>, <code>models</code>, <code>efforts</code>, <code>runs</code>(각 run에 <code>base</code> 경로)</td><td>갤러리 <code>fetch("results/index.json")</code> · <code>summary.mjs</code></td><td class="ev">build-site.mjs:34–44 · index.html:522</td></tr>
+        <tr><td>README.md</td><td><code>summary.mjs</code>: <code>RESULTS:START/END</code> 마커 사이 표 교체 (<code>npm run site</code>의 두 번째 명령)</td><td>— (갤러리 경로 밖이라 다이어그램에서는 생략)</td><td class="ev">summary.mjs:40–43</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <p class="eyebrow">run.mjs · one run</p>
+      <div class="card-header"><span class="card-dot coral"></span><h3>run.mjs가 지키는 규칙</h3></div>
+      <ul>
+        <li>실행 목록은 <code>--preset</code>(<code>presets</code> 재귀 펼침) 또는 <code>--prompt/--variants/--models/--efforts</code>로 만든 곱집합 <span class="ev">run.mjs:45–77</span></li>
+        <li>CLI 인자: <code>--setting-sources project</code>, <code>--strict-mcp-config</code>, <code>--permission-mode acceptEdits</code>, <code>--max-budget-usd</code>, 변형에 <code>invoke</code>가 있으면 <code>/스킬명</code>을 프롬프트 앞에 붙임 <span class="ev">run.mjs:199–220</span></li>
+        <li><code>timeoutMinutes</code>가 지나면 <code>killTree</code>, 사용 한도(<code>rate_limit_event</code> rejected)를 만나면 남은 실행을 시작하지 않음 <span class="ev">run.mjs:274–281, 297, 352–356</span></li>
+        <li><code>primary</code>는 <code>index.html</code> 우선, 없으면 가장 최근 HTML (<code>.src.html</code> 제외) <span class="ev">run.mjs:162–167</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="eyebrow">external vs repo</p>
+      <div class="card-header"><span class="card-dot link"></span><h3>경계 읽는 법</h3></div>
+      <ul>
+        <li>파란 화살표 = 저장소 밖 프로그램과 주고받음 (git, <code>claude</code>, Chrome/Edge, HTTP)</li>
+        <li><code>.cache/</code>와 <code>docs/results/</code>는 저장소 루트(<code>ROOT</code>) 아래에 생기는 생성물 <span class="ev">lib.mjs:7–14</span></li>
+        <li>작업 폴더만 <code>os.tmpdir()</code>(또는 <code>$BENCH_WORK_DIR</code>) 아래, 즉 저장소 밖 <span class="ev">lib.mjs:12</span></li>
+        <li>공개 전 <code>scrub()</code>이 작업 폴더·저장소·홈 경로를 <code>&lt;work&gt;</code>, <code>&lt;bench&gt;</code>, <code>~</code>로 바꿈 <span class="ev">run.mjs:104–114</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="eyebrow">snapshot scope</p>
+      <div class="card-header"><span class="card-dot muted"></span><h3>그리지 않은 것 · 없는 것</h3></div>
+      <ul>
+        <li><code>fixtures/</code>, <code>notes/</code>, <code>README.md</code>, <code>.cache/</code>, <code>docs/results/</code>는 코드가 참조하지만 지금 작업 폴더에는 없음</li>
+        <li><code>summary.mjs</code> → README.md는 갤러리로 가는 길이 아니어서 표에만 적음</li>
+        <li>GitHub Pages는 run.mjs:130 주석에만 등장 — 배포 스크립트는 저장소에 없어 그리지 않음</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>design-skill-combo · 구조와 데이터 흐름 · 근거: scripts/*.mjs, bench.config.json, package.json, docs/index.html</span>
+    <span>diagram-design · default skin</span>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,868 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "design-skill-combo: 프롬프트 1개 → 웹 갤러리까지의 구조와 데이터 흐름",
+    "locale": "ko",
+    "output": ".archify/architecture-prompt-to-gallery-20261210-094012/prompt-to-gallery.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/quasar2yh/design-skill-combo",
+      "revision": "0c4175c57fc481b81d8dba4d89af0e53a6a73c72",
+      "link_mode": "local-only"
+    },
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "외부: 다른 저장소 · CLI · 브라우저"
+        },
+        "backend": {
+          "label": "이 저장소의 스크립트 (scripts/*.mjs)"
+        },
+        "database": {
+          "label": "읽고 쓰는 설정 · 파일 · 폴더"
+        },
+        "frontend": {
+          "label": "이 저장소의 갤러리 페이지"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "promptFile",
+      "type": "database",
+      "label": "prompts/<id>.md",
+      "sublabel": "loadPrompt(id)",
+      "explanation": "프롬프트 본문. scripts/lib.mjs의 loadPrompt(id)가 prompts/<id>.md를 읽어 trim한 문자열을 돌려준다. run.mjs는 이를 claude -p 텍스트로, build-site.mjs는 listPrompts()/loadPrompt()로 갤러리용 title·text로 쓴다. run.mjs --id <id> --text \"…\"를 주면 run.mjs가 이 파일을 새로 써 넣는다.",
+      "sources": [
+        {
+          "path": "prompts/wireframe.md",
+          "line": 1,
+          "end_line": 10,
+          "label": "프롬프트 예시"
+        },
+        {
+          "path": "scripts/lib.mjs",
+          "line": 20,
+          "end_line": 28,
+          "label": "loadPrompt · listPrompts"
+        },
+        {
+          "path": "scripts/run.mjs",
+          "line": 39,
+          "end_line": 43,
+          "label": "--text → prompts/<id>.md"
+        }
+      ],
+      "pos": [
+        80,
+        398
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "benchConfig",
+      "type": "database",
+      "label": "bench.config.json",
+      "sublabel": "skills · variants · run",
+      "explanation": "loadConfig()가 읽는 단일 설정. skills.*: repo·commit·pluginDir/wrap(setup용). variants.*: plugins·invoke(어떤 플러그인을 싣고 어떤 /스킬로 호출할지). models: 별칭→모델 ID. efforts·presets: 실행 행렬. run: timeoutMinutes·maxBudgetUsd·concurrency·appendSystemPrompt·allowedTools·disallowedTools·settings.",
+      "sources": [
+        {
+          "path": "bench.config.json",
+          "line": 3,
+          "end_line": 39,
+          "label": "skills (repo@commit)"
+        },
+        {
+          "path": "bench.config.json",
+          "line": 41,
+          "end_line": 111,
+          "label": "variants · models · presets"
+        },
+        {
+          "path": "bench.config.json",
+          "line": 113,
+          "end_line": 124,
+          "label": "run 옵션"
+        }
+      ],
+      "pos": [
+        80,
+        300
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "fixtures",
+      "type": "database",
+      "label": "fixtures/<prompt>/",
+      "sublabel": "있을 때만 복사",
+      "tag": "현재 없음",
+      "explanation": "seedFixture()는 fixtures/<prompt-id>/가 존재할 때만 그 내용을 빈 작업 폴더로 복사하고, 파일 해시를 기억해 변경되지 않은 입력이 결과물로 수집되지 않게 한다. 이 작업 폴더 스냅숏에는 fixtures/ 폴더가 없다.",
+      "sources": [
+        {
+          "path": "scripts/run.mjs",
+          "line": 135,
+          "end_line": 142,
+          "label": "seedFixture()"
+        }
+      ],
+      "pos": [
+        80,
+        500
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "setupScript",
+      "type": "backend",
+      "label": "setup-skills.mjs",
+      "sublabel": "npm run setup",
+      "explanation": "config.skills를 돌며 .cache/src/<id>에 git init + remote add, HEAD가 pinned commit과 다르면 git fetch --depth 1 origin <commit> 후 checkout --force FETCH_HEAD. 그다음 .cache/plugins/<id>를 지우고 다시 만든다: wrap이 있으면 .claude-plugin/plugin.json을 생성하고 wrap.skills 폴더만 skills/로 복사, 없으면 pluginDir를 .git 제외하고 통째로 복사.",
+      "sources": [
+        {
+          "path": "scripts/setup-skills.mjs",
+          "line": 22,
+          "end_line": 38,
+          "label": "clone @ pinned commit"
+        },
+        {
+          "path": "scripts/setup-skills.mjs",
+          "line": 40,
+          "end_line": 55,
+          "label": "plugin dir 생성"
+        },
+        {
+          "path": "package.json",
+          "line": 12,
+          "end_line": 18,
+          "label": "npm scripts"
+        }
+      ],
+      "pos": [
+        380,
+        180
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "pluginCache",
+      "type": "database",
+      "label": ".cache/plugins/<id>/",
+      "sublabel": "plugin.json + skills/",
+      "tag": "생성물",
+      "explanation": "lib.mjs의 CACHE = <repo>/.cache, SRC_DIR = .cache/src, PLUGIN_DIR = .cache/plugins. run.mjs는 변형에 필요한 플러그인의 .claude-plugin/plugin.json 또는 skills/가 없으면 'npm run setup'을 하라며 중단한다.",
+      "sources": [
+        {
+          "path": "scripts/lib.mjs",
+          "line": 8,
+          "end_line": 10,
+          "label": "CACHE · SRC_DIR · PLUGIN_DIR"
+        },
+        {
+          "path": "scripts/run.mjs",
+          "line": 89,
+          "end_line": 92,
+          "label": "설치 여부 확인"
+        }
+      ],
+      "pos": [
+        750,
+        180
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "runScript",
+      "type": "backend",
+      "label": "run.mjs",
+      "sublabel": "npm run bench",
+      "emphasis": true,
+      "explanation": "presets 또는 --prompt/--variants/--models/--efforts로 행렬을 만들고, meta.json status가 ok인 셀은 --force 없이는 건너뛴다. 셀마다 작업 폴더를 비우고 fixture를 복사, <run-id>.settings.json을 쓰고 buildArgs()로 claude 인자를 만들어 spawn한다. stdout stream-json을 raw.jsonl에 기록하며 skill 호출·도구 수·rate limit을 집계하고, timeoutMinutes가 지나면 프로세스 트리를 kill한다. 끝나면 collectOutputs()·pickPrimary()·cleanEvent()·scrub()으로 결과 폴더를 쓴다. concurrency만큼 worker가 병렬 실행된다.",
+      "sources": [
+        {
+          "path": "scripts/run.mjs",
+          "line": 38,
+          "end_line": 96,
+          "label": "행렬 · 건너뛰기 · findClaude"
+        },
+        {
+          "path": "scripts/run.mjs",
+          "line": 228,
+          "end_line": 301,
+          "label": "runCell: spawn · stream-json"
+        },
+        {
+          "path": "scripts/run.mjs",
+          "line": 303,
+          "end_line": 331,
+          "label": "결과 파일 쓰기"
+        }
+      ],
+      "pos": [
+        380,
+        320
+      ],
+      "size": [
+        180,
+        130
+      ]
+    },
+    {
+      "id": "workDir",
+      "type": "database",
+      "label": "WORK_DIR/<run-id>/",
+      "sublabel": "OS 임시 · 격리 폴더",
+      "tag": "저장소 밖",
+      "explanation": "WORK_DIR = $BENCH_WORK_DIR 또는 tmpdir()/design-skill-bench. 실행이 다른 실행 결과나 하네스를 읽지 못하도록 저장소 밖에 둔다. 셀마다 <run-id>/ 폴더(claude의 cwd)와 함께 형제 파일 <run-id>.settings.json(config.run.settings)과 <run-id>.raw.jsonl(원본 stream-json)이 생긴다.",
+      "sources": [
+        {
+          "path": "scripts/lib.mjs",
+          "line": 11,
+          "end_line": 12,
+          "label": "WORK_DIR"
+        },
+        {
+          "path": "scripts/run.mjs",
+          "line": 230,
+          "end_line": 242,
+          "label": "폴더 · settings · raw.jsonl"
+        }
+      ],
+      "pos": [
+        1020,
+        440
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "claudeCli",
+      "type": "external",
+      "label": "Claude Code CLI",
+      "sublabel": "claude -p · stream-json",
+      "tag": "외부 CLI",
+      "explanation": "findClaude(): $CLAUDE_BIN → PATH의 where/which claude → ~/.vscode·~/.cursor 확장의 native-binary 순으로 찾는다. buildArgs()가 넘기는 인자: -p (/invoke + 프롬프트), --model, --effort, --setting-sources project, --strict-mcp-config, --settings <run-id>.settings.json, --permission-mode acceptEdits, --max-budget-usd, --append-system-prompt, --allowed-tools/--disallowed-tools, 변형의 플러그인마다 --plugin-dir .cache/plugins/<p>.",
+      "sources": [
+        {
+          "path": "scripts/lib.mjs",
+          "line": 30,
+          "end_line": 55,
+          "label": "findClaude · claudeVersion"
+        },
+        {
+          "path": "scripts/run.mjs",
+          "line": 199,
+          "end_line": 221,
+          "label": "buildArgs()"
+        },
+        {
+          "path": "scripts/run.mjs",
+          "line": 285,
+          "end_line": 298,
+          "label": "spawn(cwd=work)"
+        }
+      ],
+      "pos": [
+        1020,
+        300
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "skillRepos",
+      "type": "external",
+      "label": "스킬 GitHub 저장소 ×5",
+      "sublabel": "repo @ 고정 commit",
+      "tag": "외부 저장소",
+      "explanation": "effective-html, archify, diagram-design, visual-explainer, taste-skill. 각 항목은 40자리 commit으로 고정돼 재현 가능한 실행을 보장한다(config의 $comment).",
+      "sources": [
+        {
+          "path": "bench.config.json",
+          "line": 2,
+          "end_line": 39,
+          "label": "repo · commit · license"
+        }
+      ],
+      "pos": [
+        750,
+        20
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "gitCli",
+      "type": "external",
+      "label": "git CLI",
+      "sublabel": "fetch --depth 1",
+      "tag": "외부 CLI",
+      "sources": [
+        {
+          "path": "scripts/setup-skills.mjs",
+          "line": 13,
+          "end_line": 17,
+          "label": "git() = spawnSync"
+        },
+        {
+          "path": "scripts/setup-skills.mjs",
+          "line": 24,
+          "end_line": 35,
+          "label": "fetch · checkout"
+        }
+      ],
+      "pos": [
+        380,
+        20
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "resultsDir",
+      "type": "database",
+      "label": "docs/results/<prompt>/<run-id>/",
+      "sublabel": "meta.json · output/",
+      "emphasis": true,
+      "explanation": "collectOutputs(): 작업 폴더의 새/변경 파일을 output/으로 복사(.claude·node_modules·.git 제외, 20MB 초과는 skip, 텍스트 파일은 scrub()으로 경로·홈 이름 치환, .archify 같은 점 폴더는 dot-archify로 개명). pickPrimary()가 대표 HTML(index.html 우선, 그다음 최신)을 meta.primary로 정한다. transcript.jsonl은 cleanEvent()로 서명·init 필드 제거, tool 출력 8000자 제한.",
+      "sources": [
+        {
+          "path": "scripts/run.mjs",
+          "line": 130,
+          "end_line": 167,
+          "label": "collectOutputs · pickPrimary"
+        },
+        {
+          "path": "scripts/run.mjs",
+          "line": 169,
+          "end_line": 196,
+          "label": "cleanEvent()"
+        },
+        {
+          "path": "scripts/lib.mjs",
+          "line": 14,
+          "end_line": 14,
+          "label": "RESULTS_DIR"
+        }
+      ],
+      "pos": [
+        340,
+        620
+      ],
+      "size": [
+        260,
+        64
+      ]
+    },
+    {
+      "id": "shotsScript",
+      "type": "backend",
+      "label": "shots.mjs",
+      "sublabel": "npm run shots",
+      "explanation": "docs/results/*/*/meta.json 중 m.shots가 없는 실행만(--force면 전부, --only로 필터) 처리. meta.files의 HTML을 primary 우선으로 최대 8개 열어 2초 기다린 뒤 shots/<i>.jpg(1440×900)와 shots/<i>.full.jpg(최대 9000px)를 저장하고 pageerror를 기록, meta.shots를 덧붙여 meta.json을 다시 쓴다.",
+      "sources": [
+        {
+          "path": "scripts/shots.mjs",
+          "line": 23,
+          "end_line": 37,
+          "label": "대상 meta.json 수집"
+        },
+        {
+          "path": "scripts/shots.mjs",
+          "line": 42,
+          "end_line": 75,
+          "label": "캡처 · meta.shots 기록"
+        }
+      ],
+      "pos": [
+        750,
+        620
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "chrome",
+      "type": "external",
+      "label": "Chrome / Edge",
+      "sublabel": "playwright-core",
+      "tag": "외부 브라우저",
+      "explanation": "시스템에 설치된 chrome → msedge → chromium 채널 순으로 실행을 시도한다. playwright-core는 package.json의 devDependency.",
+      "sources": [
+        {
+          "path": "scripts/shots.mjs",
+          "line": 9,
+          "end_line": 21,
+          "label": "launch()"
+        },
+        {
+          "path": "package.json",
+          "line": 19,
+          "end_line": 21,
+          "label": "playwright-core"
+        }
+      ],
+      "pos": [
+        1020,
+        620
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "buildSite",
+      "type": "backend",
+      "label": "build-site.mjs",
+      "sublabel": "npm run site ①",
+      "explanation": "모든 docs/results/<prompt>/<id>/meta.json을 읽어 base 경로를 붙이고, 실행이 있는 프롬프트만 loadPrompt()로 title(첫 줄)·text를 넣는다. notes/<id>.md가 있으면 notes로 넣고, config.site.repoUrl 또는 package.json repository로 repoUrl을 정한다. config의 variants·skills·models·efforts도 함께 담는다.",
+      "sources": [
+        {
+          "path": "scripts/build-site.mjs",
+          "line": 7,
+          "end_line": 32,
+          "label": "meta · prompts · notes · repoUrl"
+        },
+        {
+          "path": "scripts/build-site.mjs",
+          "line": 34,
+          "end_line": 45,
+          "label": "index 객체 쓰기"
+        }
+      ],
+      "pos": [
+        380,
+        770
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "indexJson",
+      "type": "database",
+      "label": "docs/results/index.json",
+      "sublabel": "runs · prompts · variants",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "scripts/build-site.mjs",
+          "line": 34,
+          "end_line": 45,
+          "label": "index.json 구조"
+        }
+      ],
+      "pos": [
+        370,
+        910
+      ],
+      "size": [
+        200,
+        64
+      ]
+    },
+    {
+      "id": "summaryScript",
+      "type": "backend",
+      "label": "summary.mjs",
+      "sublabel": "npm run site ②",
+      "sources": [
+        {
+          "path": "scripts/summary.mjs",
+          "line": 9,
+          "end_line": 37,
+          "label": "index.json → 마크다운 표"
+        },
+        {
+          "path": "package.json",
+          "line": 16,
+          "end_line": 16,
+          "label": "site = build-site && summary"
+        }
+      ],
+      "pos": [
+        80,
+        910
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "readme",
+      "type": "database",
+      "label": "README.md",
+      "sublabel": "RESULTS 마커 사이",
+      "tag": "현재 없음",
+      "explanation": "summary.mjs가 README.md를 읽어 RESULTS 마커 사이를 결과 표로 바꿔 쓴다(--print면 출력만). 이 작업 폴더 스냅숏에는 README.md가 없어, 그대로 실행하면 readFileSync에서 실패한다.",
+      "sources": [
+        {
+          "path": "scripts/summary.mjs",
+          "line": 39,
+          "end_line": 44,
+          "label": "README.md 갱신"
+        }
+      ],
+      "pos": [
+        80,
+        1050
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "serveScript",
+      "type": "backend",
+      "label": "serve.mjs",
+      "sublabel": "npm run serve",
+      "explanation": "갤러리가 results/index.json을 fetch하므로 file://로는 열 수 없어 로컬 HTTP 서버가 필요하다. docs/ 아래 파일을 확장자별 content-type으로 응답하고, 폴더 요청은 index.html로, '..'이 든 경로는 400으로 막는다. --port로 포트 변경.",
+      "sources": [
+        {
+          "path": "scripts/serve.mjs",
+          "line": 1,
+          "end_line": 25,
+          "label": "createServer(docs/)"
+        }
+      ],
+      "pos": [
+        380,
+        1050
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "gallery",
+      "type": "frontend",
+      "label": "docs/index.html",
+      "sublabel": "갤러리 · 비교 · 블라인드",
+      "emphasis": true,
+      "explanation": "로드 시 fetch(\"results/index.json\")으로 DATA/RUNS를 채우고 render()한다. 카드 썸네일은 r.base + shots[].thumb, '새 탭'·iframe은 r.base + r.primary, 상세 대화상자는 r.base + response.md·command.txt를 fetch하고 transcript.jsonl·meta.json을 링크한다. 블라인드 평가 결과는 repoUrl이 있으면 GitHub 이슈 작성 링크로 공유한다.",
+      "sources": [
+        {
+          "path": "docs/index.html",
+          "line": 522,
+          "end_line": 533,
+          "label": "fetch results/index.json"
+        },
+        {
+          "path": "docs/index.html",
+          "line": 237,
+          "end_line": 257,
+          "label": "card(): 썸네일 · primary"
+        },
+        {
+          "path": "docs/index.html",
+          "line": 448,
+          "end_line": 490,
+          "label": "openDetail(): iframe · md"
+        }
+      ],
+      "pos": [
+        750,
+        1050
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "viewerBrowser",
+      "type": "external",
+      "label": "사용자 브라우저",
+      "sublabel": "localhost:4173",
+      "tag": "외부 브라우저",
+      "sources": [
+        {
+          "path": "scripts/serve.mjs",
+          "line": 2,
+          "end_line": 2,
+          "label": "file:// 불가 → serve"
+        },
+        {
+          "path": "scripts/serve.mjs",
+          "line": 25,
+          "end_line": 25,
+          "label": "Gallery URL 출력"
+        }
+      ],
+      "pos": [
+        380,
+        1190
+      ],
+      "size": [
+        180,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "이 저장소 (design-skill-combo)",
+      "wraps": [
+        "promptFile",
+        "benchConfig",
+        "fixtures",
+        "setupScript",
+        "pluginCache",
+        "runScript",
+        "resultsDir",
+        "shotsScript",
+        "buildSite",
+        "indexJson",
+        "summaryScript",
+        "readme",
+        "serveScript",
+        "gallery"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "저장소 밖 · OS 임시 폴더",
+      "wraps": [
+        "workDir"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "cfg-to-setup",
+      "from": "benchConfig",
+      "to": "setupScript",
+      "label": "skills.*"
+    },
+    {
+      "id": "setup-to-git",
+      "from": "setupScript",
+      "to": "gitCli",
+      "label": "spawnSync git"
+    },
+    {
+      "id": "git-fetch",
+      "from": "gitCli",
+      "to": "skillRepos",
+      "label": "fetch <commit>"
+    },
+    {
+      "id": "setup-to-cache",
+      "from": "setupScript",
+      "to": "pluginCache",
+      "label": "plugin dir 생성"
+    },
+    {
+      "id": "prompt-to-run",
+      "from": "promptFile",
+      "to": "runScript",
+      "label": "-p 프롬프트",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cfg-to-run",
+      "from": "benchConfig",
+      "to": "runScript",
+      "label": "variants·models·run"
+    },
+    {
+      "id": "fixture-to-run",
+      "from": "fixtures",
+      "to": "runScript",
+      "label": "seedFixture",
+      "variant": "dashed"
+    },
+    {
+      "id": "run-to-work",
+      "from": "runScript",
+      "to": "workDir",
+      "label": "폴더·settings.json"
+    },
+    {
+      "id": "run-spawn-claude",
+      "from": "runScript",
+      "to": "claudeCli",
+      "label": "spawn(buildArgs)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cache-to-claude",
+      "from": "pluginCache",
+      "to": "claudeCli",
+      "label": "--plugin-dir"
+    },
+    {
+      "id": "claude-writes-work",
+      "from": "claudeCli",
+      "to": "workDir",
+      "label": "결과물 작성",
+      "variant": "emphasis"
+    },
+    {
+      "id": "claude-stream",
+      "from": "claudeCli",
+      "to": "runScript",
+      "label": "stream-json"
+    },
+    {
+      "id": "work-collect",
+      "from": "workDir",
+      "to": "runScript",
+      "label": "collectOutputs"
+    },
+    {
+      "id": "run-to-results",
+      "from": "runScript",
+      "to": "resultsDir",
+      "label": "meta·output 쓰기",
+      "variant": "emphasis"
+    },
+    {
+      "id": "results-to-shots",
+      "from": "resultsDir",
+      "to": "shotsScript",
+      "label": "meta.files"
+    },
+    {
+      "id": "shots-to-chrome",
+      "from": "shotsScript",
+      "to": "chrome",
+      "label": "screenshot"
+    },
+    {
+      "id": "shots-to-results",
+      "from": "shotsScript",
+      "to": "resultsDir",
+      "label": "shots/·meta.shots"
+    },
+    {
+      "id": "results-to-build",
+      "from": "resultsDir",
+      "to": "buildSite",
+      "label": "meta.json 전체",
+      "variant": "emphasis"
+    },
+    {
+      "id": "prompt-to-build",
+      "from": "promptFile",
+      "to": "buildSite",
+      "label": "title · text"
+    },
+    {
+      "id": "cfg-to-build",
+      "from": "benchConfig",
+      "to": "buildSite",
+      "label": "variants · skills"
+    },
+    {
+      "id": "build-to-index",
+      "from": "buildSite",
+      "to": "indexJson",
+      "label": "writeFileSync",
+      "variant": "emphasis"
+    },
+    {
+      "id": "index-to-summary",
+      "from": "indexJson",
+      "to": "summaryScript",
+      "label": "runs"
+    },
+    {
+      "id": "summary-to-readme",
+      "from": "summaryScript",
+      "to": "readme",
+      "label": "표 교체"
+    },
+    {
+      "id": "index-to-serve",
+      "from": "indexJson",
+      "to": "serveScript",
+      "label": "index.json",
+      "variant": "emphasis"
+    },
+    {
+      "id": "results-to-serve",
+      "from": "resultsDir",
+      "to": "serveScript",
+      "label": "output/·shots/"
+    },
+    {
+      "id": "gallery-to-serve",
+      "from": "gallery",
+      "to": "serveScript",
+      "label": "index.html"
+    },
+    {
+      "id": "serve-to-browser",
+      "from": "serveScript",
+      "to": "viewerBrowser",
+      "label": "HTTP :4173",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "실행 순서 (package.json scripts)",
+      "items": [
+        "npm run setup → setup-skills.mjs: 고정 commit의 스킬 저장소를 .cache/plugins/<id>로",
+        "npm run bench → run.mjs: 셀마다 Claude Code를 격리 폴더에서 실행하고 docs/results/<prompt>/<run-id>/에 저장",
+        "npm run shots → shots.mjs: 결과 HTML을 Chrome으로 캡처해 shots/와 meta.shots 추가",
+        "npm run site → build-site.mjs가 index.json을 만들고 summary.mjs가 README 표를 갱신",
+        "npm run serve → serve.mjs가 docs/를 :4173으로 제공, 브라우저에서 docs/index.html 갤러리 열람"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "외부 vs 이 저장소",
+      "items": [
+        "외부: 스킬 GitHub 저장소 5개, git CLI, Claude Code CLI, Chrome/Edge(playwright-core), 사용자 브라우저",
+        "저장소 밖 로컬: WORK_DIR(OS 임시 폴더) — 실행이 하네스와 다른 결과를 못 보게 분리",
+        "이 저장소: prompts/, bench.config.json, scripts/*.mjs, docs/index.html, 그리고 생성되는 .cache/·docs/results/"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "분기 조건",
+      "items": [
+        "run.mjs: meta.json status가 ok인 셀은 --force 없이 건너뜀, 사용 한도(rejected)를 만나면 남은 셀을 시작하지 않음",
+        "shots.mjs: meta.shots가 이미 있으면 --force 없이 건너뜀",
+        "fixtures/<prompt>/, notes/<id>.md는 있을 때만 읽음 — 이 스냅숏에는 둘 다 없음",
+        "README.md도 이 스냅숏에 없어 summary.mjs(--print 제외)는 그대로면 실패"
+      ]
+    }
+  ]
+}

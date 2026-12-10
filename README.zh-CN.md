@@ -1,0 +1,178 @@
+# Design Skill Combo
+
+[한국어](README.md) · [English](README.en.md) · **简体中文** · [日本語](README.ja.md)
+
+**一个基准测试工具：用 Claude Code 运行同一个提示词，只改变技能（skill）、模型和 effort，再把结果并排比较。**
+
+[打开结果画廊](https://quasar2yh.github.io/design-skill-combo/) · [详细结果](RESULTS.md)（韩语）
+
+提示词、画廊界面和结果笔记都是韩语，本页只翻译 README。
+
+![用各个技能运行图表提示词的结果对比](docs/compare/diagram.jpg)
+
+## 功能
+
+- **三类变体**：只用模型的 `baseline`；装好所有技能、让模型自己挑选的 `auto`；以及用 `/插件:技能` 强制调用某个技能的技能变体。全部在相同条件下运行。
+- **隔离的运行环境**：每次运行都从一个空的临时文件夹开始，运行者自己的技能、插件、MCP 和 CLAUDE.md 都不会带入，只加载该变体指定的插件。技能固定到提交 SHA。
+- **自动采集**：每次运行把耗时、费用（按 API 单价换算）、轮次与 token、模型实际调用的技能、生成的文件和完整对话记录写入 `meta.json`，并用浏览器给结果 HTML 截图。
+- **需求项检查**：把提示词要求的项目写成正则表达式，工具会在渲染后的页面上找出缺失项、被截断的文字和 JS 错误。
+- **对比画廊**：缩略图画廊、最多 4 个结果并排的实时对比、指标表，以及隐藏名称的盲测 A/B 投票（投票通过 GitHub issue 共享），发布在 GitHub Pages 上。
+- **可续跑**：已成功的运行会被跳过；因用量上限而停止的运行会被记录下来，用同一条命令即可重跑。
+
+## 对比图
+
+每一格是结果 HTML 的首屏（1440px），上方标注耗时、费用和通过的需求项数。在画廊里可以打开完整页面亲手操作。
+
+**线框图**：虚构的社区物品租借服务"모음（Moeum）"的 3 套移动端方案
+
+![线框图对比](docs/compare/wireframe.jpg)
+
+**原型**：可以直接点击的"모음"租借申请流程移动端原型
+
+![原型对比](docs/compare/prototype.jpg)
+
+<details>
+<summary><b>代码结构 · 规则说明 · Mermaid · 数据图表 · 模型与 effort 对比</b></summary>
+
+![代码结构图对比](docs/compare/repo-diagram.jpg)
+
+![规则说明页对比](docs/compare/explainer.jpg)
+
+![Mermaid 对比](docs/compare/mermaid-redraw.jpg)
+
+![数据图表对比](docs/compare/data-chart.jpg)
+
+![图表：模型与 effort 对比](docs/compare/diagram-models.jpg)
+
+![线框图：模型与 effort 对比](docs/compare/wireframe-models.jpg)
+
+</details>
+
+## 结果摘要
+
+共 8 个提示词、44 次运行（落地页的 taste-skill 和 `auto` 两次尚未跑完）。每个条件只运行一次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
+
+- 几乎所有运行都满足了全部需求项；我们重新验算过数字的数据图表和说明页也全部正确。技能改变的与其说是内容，不如说是**呈现方式**（布局、风格，以及流程播放器、方案切换之类的设计）。
+- `auto` 会自己挑选合适的技能（图表 → diagram-design，Mermaid → import-mermaid，说明页 → archify，落地页 → taste-skill，其余 → effective-html）。在仓库结构图上它没有调用任何技能。
+- 不用技能的 Sonnet `high` 和 Opus `low` 比 Opus `high` 的技能运行便宜、快好几倍，同时几乎满足了全部需求项。
+
+## 安装并亲自运行
+
+### 1. 准备
+
+- Node.js 20 及以上、git
+- 已登录的 [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI。如果 `claude` 不在 PATH 中，请用 `CLAUDE_BIN` 指定路径（VS Code 扩展自带的二进制文件会被自动找到）。
+- 用于截图的 Chrome 或 Edge
+
+### 2. 安装
+
+```bash
+git clone https://github.com/quasar2yh/design-skill-combo.git
+cd design-skill-combo
+npm ci
+npm run setup          # 按固定提交拉取 5 个技能，并在 .cache/plugins/ 中构建为插件
+```
+
+### 3. 运行
+
+```bash
+# 预览将要运行的内容
+npm run bench -- --preset standard --dry-run
+
+# 默认矩阵 18 次（比较技能、模型、effort；以 Opus 为主，耗时和用量都不小）
+npm run bench -- --preset standard
+
+# 只跑想要的组合
+npm run bench -- --prompt diagram --variants baseline,archify,diagram-design --models opus,sonnet --efforts high
+
+# 用自己的提示词（先保存为 prompts/<id>.md 再运行）
+npm run bench -- --id coffee-landing --text "为一个虚构的咖啡订阅服务做一个 HTML 落地页" --variants baseline,auto,taste-skill
+
+# 同一条件重复 3 次，观察波动
+npm run bench -- --prompt wireframe --variants baseline --repeat 3
+```
+
+中途停止后，再次运行同一条命令即可：已成功的运行会跳过，其余继续。
+
+### 4. 查看结果
+
+```bash
+npm run shots          # 结果 HTML 截图 + 需求项检查
+npm run site           # 更新画廊数据（docs/results/index.json）和 RESULTS.md 表格
+npm run compare        # 更新 README 用的对比图（docs/compare/*.jpg）
+npm run serve          # 在 http://localhost:4173 查看画廊
+```
+
+### 选项
+
+| 选项 | 默认值 | 说明 |
+|---|---|---|
+| `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、按提示词命名的预设） |
+| `--prompt` | 全部提示词 | `prompts/` 中的文件名（不含扩展名） |
+| `--variants` | `baseline` | `bench.config.json` 中 `variants` 的键 |
+| `--models` | `opus` | `opus`、`sonnet`、`haiku`、`fable` |
+| `--efforts` | `high` | `low`、`medium`、`high`、`xhigh`、`max` |
+| `--repeat` | 1 | 同一条件的重复次数 |
+| `--concurrency` | 3 | 同时运行的数量 |
+| `--timeout` | 40 | 每次运行的时间上限（分钟） |
+| `--budget` | 25 | 每次运行的费用上限（美元，`--max-budget-usd`） |
+| `--force` | – | 已成功的结果也重新运行 |
+
+### 添加技能
+
+在 `bench.config.json` 的 `skills` 中填写仓库和提交，在 `variants` 中添加变体，然后运行 `npm run setup`。
+
+```jsonc
+"skills": {
+  "my-skill": { "repo": "https://github.com/me/my-skill", "commit": "<sha>", "pluginDir": ".", "pluginName": "my-skill", "license": "MIT" }
+},
+"variants": {
+  "my-skill": { "label": "my-skill", "plugins": ["my-skill"], "invoke": "my-skill:my-skill" }
+}
+```
+
+如果仓库里没有 `.claude-plugin/plugin.json`，只有 `SKILL.md` 文件夹，就用 `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }` 代替 `pluginDir`，工具会自动生成清单（archify 就是这样配置的）。
+
+### 添加需求项
+
+在 [`checks/<提示词>.json`](checks/) 中，为每一项写上要在渲染文字中查找的正则表达式。`all` 中的模式全部匹配即为通过。
+
+```json
+{ "requirements": [
+  { "id": "clients", "label": "三种客户端", "all": ["고객\\s*앱", "사장님", "라이더\\s*앱"] }
+] }
+```
+
+需要输入文件的提示词，可以把文件放在 [`fixtures/<提示词>/`](fixtures/) 中，运行时会复制到运行文件夹。
+
+## 默认包含的技能
+
+| 技能 | 仓库 @ 提交 | 特点 |
+|---|---|---|
+| effective-html | [plannotator/effective-html @ `5ce160a`](https://github.com/plannotator/effective-html/tree/5ce160a3e76dc1c0f9301f8a1903704ec607636a) | 面向单文件 HTML 产出物的技能集（`html` 路由 + 线框图、原型、图表专用技能） |
+| archify | [tt-a1i/archify @ `3dccf81`](https://github.com/tt-a1i/archify/tree/3dccf81688933b5a019b2487c806ccf2c54e840b) | JSON 中间表示 → 经过校验的交互式图表 HTML |
+| diagram-design | [cathrynlavery/diagram-design @ `8a6398c`](https://github.com/cathrynlavery/diagram-design/tree/8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6) | 编辑排版风格的 HTML/SVG 图表，可导入 Mermaid 等 |
+| visual-explainer | [nicobailon/visual-explainer @ `916b212`](https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521) | 以图为主的说明页（流程图、分步器、对比） |
+| taste-skill | [Leonxlnx/taste-skill @ `952435f`](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0) | "看不出 AI 痕迹"的网站前端，附浏览器检查关卡 |
+
+## 结果文件夹结构
+
+```
+docs/
+  index.html                         画廊（GitHub Pages）
+  compare/<prompt>.jpg               README 对比图（npm run compare）
+  results/index.json                 所有运行的摘要（npm run site）
+  results/<prompt>/<run-id>/
+    meta.json                        指标、加载/调用的技能、文件列表
+    command.txt                      实际执行的 claude 命令
+    response.md                      模型的最后一条回复
+    transcript.jsonl                 完整的流记录（本地路径和用户名已匿名化）
+    output/…                         模型生成的原始文件
+    shots/<n>.jpg, <n>.full.jpg      截图（首屏、整页）
+```
+
+要接着跑之前的实验，请参考 [RESUME.md](RESUME.md)（韩语）。
+
+## 许可
+
+工具代码使用 MIT 许可。参与比较的技能归各自作者所有，遵循各自的许可（运行时下载，不包含在本仓库中）。`docs/results/` 中的产出物是上述技能和 Claude 根据虚构提示词生成的结果。

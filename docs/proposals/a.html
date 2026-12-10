@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 A · 사이드바 작업대 — Design Skill Combo</title>
+<meta name="description" content="같은 프롬프트를 스킬·모델·effort만 바꿔 실행한 결과를 비교하는 갤러리, 사이드바 시안">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Bone ground, green-black ink, deep green action: the light side of the dealt green-black-bone palette. */
+:root{
+  --bg:#f3f2ec; --surface:#fff; --surface-2:#faf9f5; --well:#e9e8e1; --ink:#161c1a; --ink-2:#3d4643; --muted:#66706c;
+  --line:#e0dfd7; --line-2:#cfcec5; --hover:#ecebe4; --chip:#edece6;
+  --accent:#2f6b57; --accent-on:#fff; --accent-ink:#245544; --focus:#2f6b57;
+  --on-bg:#e3efe9; --on-line:#2f6b57; --on-ink:#1d4a3b;
+  --skill-bg:#e7efeb; --skill-ink:#245544; --pass-bg:#e5f2ea; --pass-ink:#1f6b45; --miss-bg:#f8e9e6; --miss-ink:#a3352a;
+  --bar:#e3ece7; --sel-row:#f0f6f2;
+  --side-w:244px; --top-h:56px; --vp-h:calc(100dvh - 196px);
+}
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100dvh}
+
+/* sidebar */
+.side{position:sticky;top:0;height:100dvh;overflow:auto;border-right:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;padding:16px 12px 14px}
+.brand{display:flex;flex-direction:column;gap:2px;padding:2px 10px 16px;text-decoration:none;color:var(--ink)}
+.brand b{font-size:16px;letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--muted)}
+.nav-group{margin:0 0 14px}
+.nav-group h2{margin:0 0 4px;padding:0 10px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.nav-group ul{list-style:none;margin:0;padding:0}
+.nav-item{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:8px;background:transparent;text-align:left;font-size:14px;color:var(--ink-2);
+  transition:background-color var(--m-out) var(--ease)}
+.nav-item .n{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nav-item:hover{background:var(--hover);transition-duration:var(--m-in)}
+.nav-item[aria-current=page]{background:var(--on-bg);color:var(--on-ink);font-weight:650}
+.nav-item[aria-current=page]::before{content:"";position:absolute;left:-12px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.nav-item[aria-current=page] .n{color:var(--on-ink)}
+.side-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.side-foot a{color:var(--ink-2);text-decoration:none}.side-foot a:hover{text-decoration:underline}
+
+/* top bar */
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;height:var(--top-h);padding:0 24px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.menu-btn{display:none}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;min-width:0}
+.crumbs .cat{color:var(--muted)}.crumbs .sep{color:var(--line-2)}.crumbs strong{font-size:16px}
+.tabs{display:flex;gap:2px;height:100%;margin-left:8px}
+.tab{position:relative;display:flex;align-items:center;gap:6px;height:100%;padding:0 12px;border:0;background:transparent;font-size:14px;color:var(--muted)}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);font-weight:650}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
+.tab .badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--accent-on);font-size:11px;font-weight:700;display:grid;place-items:center}
+.top .info-toggle{margin-left:auto}
+
+/* filters */
+.filterbar{position:sticky;top:var(--top-h);z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 24px 8px;display:flex;flex-direction:column;gap:6px}
+.frow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.frow>.lab{width:68px;flex:none;font-size:12px;color:var(--muted)}
+.fchip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px 3px 7px;border:1px solid var(--line-2);border-radius:8px;background:transparent;font-size:13px;color:var(--muted);
+  transition:background-color var(--m-out) var(--ease),border-color var(--m-out) var(--ease),transform var(--m-out) var(--ease)}
+.fchip .box{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:11px;line-height:1;color:transparent;background:var(--surface)}
+.fchip .c{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fchip[aria-checked=true]{background:var(--on-bg);border-color:var(--on-line);color:var(--on-ink);font-weight:550}
+.fchip[aria-checked=true] .box{background:var(--accent);border-color:var(--accent);color:#fff}
+.fchip[role=checkbox][aria-checked=false]{text-decoration:line-through;text-decoration-color:var(--line-2)}
+.fchip[role=radio] .box{border-radius:50%}
+.fchip[role=radio][aria-checked=true] .box{box-shadow:inset 0 0 0 3px var(--accent);background:#fff}
+@media (hover:hover) and (pointer:fine){.fchip:hover{border-color:var(--muted);transform:translateY(-1px);transition-duration:var(--m-in)}}
+.fchip:active{transform:translateY(1px) scale(.985);transition-duration:var(--m-press)}
+.fchip.custom{border-style:dashed}
+.link-btn{border:0;background:none;padding:2px 4px;font-size:12.5px;color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px}
+.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);padding-top:2px}
+.status b{font-variant-numeric:tabular-nums}
+.status .msg{color:var(--accent-ink)}
+.status .off{color:var(--miss-ink)}
+.f-more{display:none}
+
+/* content + info panel */
+.content{display:grid;grid-template-columns:minmax(0,1fr);gap:0;flex:1}
+.content.with-info{grid-template-columns:minmax(0,1fr) 380px}
+#view{padding:16px 24px 120px;min-width:0}
+.info{border-left:1px solid var(--line);background:var(--surface-2)}
+.info-in{position:sticky;top:calc(var(--top-h) + 1px);max-height:calc(100dvh - var(--top-h) - 1px);overflow:auto;padding:16px 18px 40px}
+.info h2{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em}
+.info .prompt{white-space:pre-wrap;font-size:13px;line-height:1.65;color:var(--ink-2);margin:0 0 18px}
+.info .md{font-size:13.5px;color:var(--ink-2)}
+
+/* gallery cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  transition:transform var(--m-out) var(--ease),border-color var(--m-out) var(--ease),box-shadow var(--m-out) var(--ease)}
+@media (hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);border-color:var(--line-2);box-shadow:0 10px 24px rgba(22,28,26,.08);transition-duration:180ms}}
+.card.is-sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.thumb{display:block;width:100%;aspect-ratio:16/10;border:0;padding:0;background:var(--well) center top/cover no-repeat;border-bottom:1px solid var(--line);cursor:zoom-in;position:relative}
+.thumb .sel-no{position:absolute;top:8px;left:8px;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.thumb .st{position:absolute;top:8px;right:8px;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--miss-ink);color:#fff}
+.card-body{padding:11px 13px 12px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card h3{margin:0;font-size:15px;line-height:1.35}
+.card .sub{font-size:12.5px;color:var(--muted);margin:-4px 0 0}
+.nums{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.nums b{display:block;font-size:14px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.card-actions{display:flex;gap:6px;margin-top:auto;padding-top:2px}
+.card-actions .grow{flex:1;justify-content:center}
+
+/* compare tray */
+.tray{position:fixed;left:calc(var(--side-w) + 24px);right:24px;bottom:16px;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:var(--ink);color:var(--bg);border-radius:12px;box-shadow:0 12px 32px rgba(22,28,26,.28)}
+.tray .lab{font-size:13px;white-space:nowrap}
+.tray .lab b{font-variant-numeric:tabular-nums}
+.tray ul{list-style:none;display:flex;gap:6px;margin:0;padding:0;overflow:auto;flex:1}
+.tray li{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 3px;border-radius:8px;background:rgba(255,255,255,.1);font-size:12.5px;white-space:nowrap}
+.tray li img{width:44px;height:28px;object-fit:cover;object-position:top;border-radius:5px;display:block}
+.tray li .no{font-weight:700;color:#bfe2d3}
+.tray li button{border:0;background:transparent;color:inherit;opacity:.7;font-size:16px;width:24px;height:24px;border-radius:6px}
+.tray li button:hover{opacity:1;background:rgba(255,255,255,.12)}
+.tray .btn{border-color:transparent}
+.tray .btn-primary{background:#bfe2d3;border-color:#bfe2d3;color:#10201a}
+.tray .btn-ghost{color:#c9ccc6}
+
+/* phone and tablet */
+@media (max-width:900px){
+  :root{--side-w:0px;--vp-h:calc(100dvh - 230px)}
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0;z-index:20;height:100dvh;width:100%;transform:translateX(-100%);transition:transform 200ms var(--ease)}
+  .side.open{transform:none}
+  .side .nav-item{min-height:56px;font-size:16px}
+  .menu-btn{display:inline-flex}
+  .top{padding:0 12px;gap:8px;height:auto;min-height:var(--top-h);flex-wrap:wrap}
+  .crumbs .cat,.crumbs .sep{display:none}
+  .tabs{order:3;width:100%;height:44px;margin:0;overflow-x:auto}
+  .tab{flex:none}
+  .filterbar{position:static;padding:10px 12px}
+  .filterbar:not(.open) .frow{display:none}
+  .f-more{display:inline-flex;margin-left:auto}
+  .frow>.lab{width:100%}
+  .fchip{min-height:40px}
+  #view{padding:12px 12px 120px}
+  .content.with-info{grid-template-columns:1fr}
+  .info{border-left:0;border-top:1px solid var(--line);order:-1}
+  .info-in{position:static;max-height:none}
+  .tray{left:12px;right:12px;bottom:12px;flex-wrap:wrap}
+  .tray ul{order:3;width:100%;flex:none}
+}
+</style>
+</head>
+<body>
+<a class="sr" href="#view">본문으로 건너뛰기</a>
+<div class="app">
+  <aside class="side" id="side" aria-label="프롬프트">
+    <a class="brand" href="../"><b>Design Skill Combo</b><span>같은 프롬프트 · 다른 스킬·모델·effort</span></a>
+    <nav id="nav"></nav>
+    <div class="side-foot" id="foot"></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="btn btn-sm menu-btn" id="menuBtn" aria-controls="side" aria-expanded="false">메뉴</button>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="보기"></div>
+      <button class="btn btn-sm info-toggle" id="infoBtn" aria-expanded="true">프롬프트·노트</button>
+    </header>
+    <section class="filterbar" id="filters" aria-label="필터"></section>
+    <div class="content" id="content">
+      <section id="view" aria-live="polite"></section>
+      <aside class="info" id="info" aria-label="프롬프트와 관찰 노트"><div class="info-in" id="infoIn"></div></aside>
+    </div>
+  </div>
+</div>
+<div class="tray" id="tray" hidden></div>
+
+<script type="module">
+import * as G from "./core.js";
+const { h, $, S } = G;
+let infoOpen = localStorage.getItem("dsb-a-info") !== "0" && innerWidth > 1200;
+let infoCmp = false; // the compare view starts wide; the panel opens there only on request
+const infoShown = () => (S.view === "compare" ? infoCmp : infoOpen);
+let lastMsg = "";
+let fOpen = false; // phones fold the filter rows behind one button
+
+const say = (m) => { lastMsg = m; };
+function navigation() {
+  $("#nav").replaceChildren(...G.categories().map((c) => h("div", { class: "nav-group" },
+    h("h2", { id: "g-" + c.id }, c.label),
+    h("ul", { "aria-labelledby": "g-" + c.id }, c.prompts.map((p) => h("li", {},
+      h("button", { class: "nav-item", "aria-current": p.id === S.prompt ? "page" : null, onclick: () => { lastMsg = ""; $("#side").classList.remove("open"); G.setPrompt(p.id); } },
+        p.name, h("span", { class: "n", "aria-label": `${p.count}개 결과` }, p.count))))))));
+  const cat = G.categoryOf();
+  $("#crumbs").replaceChildren(h("span", { class: "cat" }, cat?.label), h("span", { class: "sep", "aria-hidden": "true" }, "›"), h("strong", {}, G.promptName(S.prompt)));
+  document.title = `${G.promptName(S.prompt)} · ${G.VIEWS.find((v) => v.id === S.view).label} — 시안 A`;
+  $("#tabs").replaceChildren(...G.VIEWS.map((v) => h("button", { class: "tab", role: "tab", "aria-selected": v.id === S.view, onclick: () => G.setView(v.id) },
+    v.label, v.id === "compare" && S.sel.length ? h("span", { class: "badge", "aria-label": `${S.sel.length}개 담김` }, S.sel.length) : null)));
+}
+
+function filters() {
+  const box = $("#filters");
+  box.hidden = S.view === "compare";
+  if (box.hidden) return;
+  const preset = G.activePreset();
+  const chip = (attrs, label, count) => h("button", { class: "fchip", ...attrs }, h("span", { class: "box", "aria-hidden": "true" }, attrs.role === "checkbox" ? "✓" : ""), label, count != null ? h("span", { class: "c" }, count) : null);
+  const rows = [h("div", { class: "frow", role: "radiogroup", "aria-label": "비교 축" }, h("span", { class: "lab" }, "비교 축"),
+    G.usefulPresets().map((k) => chip({ role: "radio", "aria-checked": preset === k, title: G.PRESETS[k].hint, onclick: () => { say(`‘${G.PRESETS[k].label}’로 바꿈`); G.applyPreset(k); } }, G.PRESETS[k].label + (G.PRESETS[k].hint ? ` (${G.PRESETS[k].hint})` : ""))),
+    preset ? null : h("span", { class: "fchip custom", role: "radio", "aria-checked": "true", "aria-disabled": "true" }, h("span", { class: "box", "aria-hidden": "true" }), "직접 고름"))];
+  for (const row of G.filterRows()) rows.push(h("div", { class: "frow", role: "group", "aria-label": row.label }, h("span", { class: "lab" }, row.label),
+    row.items.map((it) => chip({ role: "checkbox", "aria-checked": it.on, title: it.on ? "누르면 숨김" : "누르면 다시 표시",
+      onclick: () => { say(`‘${it.name}’ ${it.on ? "숨김" : "다시 표시"}`); if (!G.toggleFilter(row.key, it.v)) { say(`${row.label}은 하나 이상 남겨야 합니다`); G.render(); } } }, it.name, it.count)),
+    row.all ? null : h("button", { class: "link-btn", onclick: () => { say(`${row.label} 모두 표시`); G.resetFilter(row.key); } }, "모두 표시")));
+  const total = G.promptRuns().length, shown = G.visibleRuns().length;
+  const off = G.filterSummary();
+  rows.push(h("div", { class: "status", role: "status" },
+    h("span", {}, h("b", {}, shown), ` / ${total}개 표시`),
+    off.length ? h("span", { class: "off" }, "· 숨김: " + off.map((o) => `${o.label} ${o.hidden.join(", ")}`).join(" · ")) : h("span", {}, "· 숨긴 것 없음"),
+    off.length ? h("button", { class: "link-btn", onclick: () => { say("필터를 모두 해제함"); G.resetFilters(); } }, "필터 모두 해제") : null,
+    lastMsg ? h("span", { class: "msg" }, "— " + lastMsg) : null,
+    h("button", { class: "btn btn-sm f-more", "aria-expanded": fOpen, "aria-controls": "filters", onclick: () => { fOpen = !fOpen; filters(); } }, fOpen ? "필터 접기" : "필터 펼치기")));
+  box.classList.toggle("open", fOpen);
+  box.replaceChildren(...rows);
+}
+
+function info() {
+  const p = G.promptOf();
+  const open = infoShown();
+  $("#content").classList.toggle("with-info", open);
+  $("#info").hidden = !open;
+  $("#infoBtn").setAttribute("aria-expanded", open);
+  $("#infoBtn").textContent = open ? "프롬프트·노트 닫기" : "프롬프트·노트 보기";
+  $("#infoBtn").classList.toggle("is-on", open);
+  $("#infoIn").replaceChildren(h("h2", {}, "프롬프트"), h("p", { class: "prompt" }, p?.text ?? ""),
+    p?.notes ? h("h2", {}, "관찰 노트") : null, p?.notes ? h("div", { class: "md", html: G.miniMarkdown(p.notes) }) : null);
+}
+
+function card(r) {
+  const thumb = G.thumbUrl(r);
+  const selNo = S.sel.indexOf(r.id) + 1;
+  return h("article", { class: "card" + (selNo ? " is-sel" : "") },
+    h("button", { class: "thumb", style: thumb ? `background-image:url("${thumb}")` : null, "aria-label": `${G.variantLabel(r.variant)} 자세히 보기`, onclick: () => G.openDetail(r.id) },
+      selNo ? h("span", { class: "sel-no", "aria-hidden": "true" }, selNo) : null,
+      r.status !== "ok" ? h("span", { class: "st" }, G.statusLabel(r)) : null),
+    h("div", { class: "card-body" },
+      h("h3", {}, G.variantLabel(r.variant)),
+      h("p", { class: "sub" }, G.runMeta(r)),
+      h("div", { class: "pills" }, G.skillTags(r, "pill"), G.checkTag(r, "pill")),
+      h("div", { class: "nums" },
+        h("span", {}, h("b", {}, G.fmtTime(r.durationMs ?? r.wallMs)), "시간"),
+        h("span", {}, h("b", {}, G.fmtCost(r.costUsd)), "비용"),
+        h("span", {}, h("b", {}, r.numTurns ?? "–"), "턴")),
+      h("div", { class: "card-actions" },
+        h("button", { class: "btn btn-sm", onclick: () => G.openDetail(r.id) }, "자세히"),
+        G.pageUrl(r) ? h("a", { class: "btn btn-sm", href: G.pageUrl(r), target: "_blank", rel: "noopener" }, "새 탭") : null,
+        h("button", { class: "btn btn-sm grow" + (selNo ? " is-on" : ""), "aria-pressed": !!selNo, disabled: !selNo && S.sel.length >= G.MAX_SEL,
+          onclick: () => G.toggleSel(r.id) }, selNo ? `✓ 비교 ${selNo}번에 담김` : S.sel.length >= G.MAX_SEL ? "4개까지 담김" : "비교 담기"))));
+}
+
+function tray() {
+  const t = $("#tray");
+  t.hidden = !S.sel.length || S.view === "compare";
+  if (t.hidden) return;
+  t.replaceChildren(h("span", { class: "lab" }, "비교에 담음 ", h("b", {}, `${S.sel.length}/${G.MAX_SEL}`)),
+    h("ul", {}, G.selRuns().map((r, i) => h("li", {}, G.thumbUrl(r) ? h("img", { src: G.thumbUrl(r), alt: "" }) : null, h("span", { class: "no" }, i + 1), G.runTitle(r),
+      h("button", { "aria-label": `${G.runTitle(r)} 빼기`, onclick: () => G.toggleSel(r.id) }, "×")))),
+    h("button", { class: "btn btn-sm btn-ghost", onclick: G.clearSel }, "비우기"),
+    h("button", { class: "btn btn-sm btn-primary", onclick: () => G.setView("compare") }, "나란히 비교 →"));
+}
+
+G.onRender(() => {
+  navigation(); filters(); info(); tray();
+  const v = $("#view"); v.replaceChildren();
+  if (S.view === "gallery") {
+    const rs = G.sortRuns(G.visibleRuns());
+    v.append(rs.length ? h("div", { class: "grid" }, rs.map(card)) : h("div", { class: "empty" }, "조건에 맞는 결과가 없습니다. ", h("button", { class: "link-btn", onclick: G.resetFilters }, "필터 모두 해제")));
+  } else if (S.view === "compare") G.renderCompare(v);
+  else if (S.view === "table") G.renderTable(v);
+  else G.renderBlind(v);
+});
+
+$("#infoBtn").addEventListener("click", () => {
+  if (S.view === "compare") infoCmp = !infoCmp;
+  else { infoOpen = !infoOpen; localStorage.setItem("dsb-a-info", infoOpen ? "1" : "0"); }
+  info();
+});
+$("#menuBtn").addEventListener("click", () => { const o = $("#side").classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded", o); });
+G.load("../").then((d) => {
+  $("#foot").replaceChildren(
+    d.repoUrl ? h("a", { href: d.repoUrl, target: "_blank", rel: "noopener" }, "GitHub 저장소") : null,
+    d.repoUrl ? h("a", { href: d.repoUrl + "#readme", target: "_blank", rel: "noopener" }, "직접 돌려보기") : null,
+    h("span", { class: "fine" }, `${G.RUNS.length}개 실행 · ${new Date(d.generatedAt).toLocaleDateString("ko-KR")}`));
+  G.render();
+}).catch((e) => { $("#view").append(h("div", { class: "empty" }, "results/index.json을 불러오지 못했습니다. 로컬에서는 npm run serve로 여세요. " + e)); });
+</script>
+</body>
+</html>

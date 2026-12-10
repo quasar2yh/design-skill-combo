@@ -1,10 +1,10 @@
 # Design Skill Combo
 
+**한국어** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
 **같은 프롬프트를 Claude Code에 스킬·모델·effort만 바꿔 실행하고, 결과물을 나란히 비교하는 벤치마크 도구입니다.**
 
 [결과 갤러리 열기](https://quasar2yh.github.io/design-skill-combo/) · [실행 결과 상세](RESULTS.md)
-
-> English summary: a small harness that runs one prompt through Claude Code in isolated workspaces with different design/diagram skills, models and effort levels, captures the HTML deliverables, screenshots, cost and timing, and publishes a comparison gallery (with blind A/B voting) on GitHub Pages.
 
 ![다이어그램 프롬프트를 스킬별로 실행한 결과 비교](docs/compare/diagram.jpg)
 
@@ -31,11 +31,13 @@
 ![프로토타입 비교](docs/compare/prototype.jpg)
 
 <details>
-<summary><b>설명 페이지 · Mermaid 다시 그리기 · 데이터 차트 · 모델과 effort 비교</b></summary>
+<summary><b>코드 구조 · 규칙 설명 · Mermaid · 데이터 차트 · 모델과 effort 비교</b></summary>
 
-![설명 페이지 비교](docs/compare/explainer.jpg)
+![코드 구조 다이어그램 비교](docs/compare/repo-diagram.jpg)
 
-![Mermaid 다시 그리기 비교](docs/compare/mermaid-redraw.jpg)
+![규칙 설명 페이지 비교](docs/compare/explainer.jpg)
+
+![Mermaid 비교](docs/compare/mermaid-redraw.jpg)
 
 ![데이터 차트 비교](docs/compare/data-chart.jpg)
 
@@ -47,7 +49,7 @@
 
 ## 결과 요약
 
-프롬프트 8개, 41회 실행했습니다 (랜딩 2개와 저장소 다이어그램 3개는 아직 진행 중). 조건별 1회 실행이라 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
+프롬프트 8개, 44회 실행했습니다 (랜딩의 taste-skill · `auto` 2개는 아직 끝나지 못함). 조건별 1회 실행이라 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
 
 - 요구 항목은 거의 모든 실행이 다 채웠고, 숫자를 다시 계산해 본 데이터 차트·설명 페이지도 모두 정확했습니다. 스킬이 바꾼 것은 내용보다 **표현 방식**(배치, 스타일, 흐름 재생기·시안 전환 같은 장치)입니다.
 - `auto`는 프롬프트에 맞는 스킬을 스스로 골랐습니다 (다이어그램 → diagram-design, Mermaid → import-mermaid, 설명 페이지 → archify, 랜딩 → taste-skill, 그 외 → effective-html). 저장소 다이어그램에서는 아무 스킬도 부르지 않았습니다.

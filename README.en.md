@@ -1,0 +1,178 @@
+# Design Skill Combo
+
+[한국어](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+**A benchmark harness that runs the same prompt through Claude Code with only the skill, model and effort changed, then puts the results side by side.**
+
+[Open the results gallery](https://quasar2yh.github.io/design-skill-combo/) · [Detailed results](RESULTS.md) (Korean)
+
+The prompts, the gallery and the result notes are written in Korean. This page translates the README only.
+
+![The diagram prompt run with each skill, side by side](docs/compare/diagram.jpg)
+
+## Features
+
+- **Three kinds of variants**: `baseline` uses the model alone, `auto` installs every skill and lets the model pick, and each skill variant forces one skill with `/plugin:skill`. All run under the same conditions.
+- **Isolated runs**: every run starts in an empty temporary folder. The runner's own skills, plugins, MCP servers and CLAUDE.md are left out; only the plugins the variant names are loaded. Skills are pinned to a commit SHA.
+- **Automatic capture**: each run records time, cost (converted at API prices), turns and tokens, the skills the model actually called, the files it wrote and the full transcript in `meta.json`, and screenshots the resulting HTML in a browser.
+- **Requirement checks**: write the items a prompt asks for as regular expressions, and the harness finds missing items, clipped text and JS errors on the rendered page.
+- **Comparison gallery**: a thumbnail gallery, live side-by-side comparison of up to four results, a metrics table and blind A/B voting with the names hidden (votes are shared through GitHub issues), published on GitHub Pages.
+- **Resumable**: runs that already succeeded are skipped; runs stopped by a usage limit are recorded and rerun by the same command.
+
+## Comparison images
+
+Each tile is the first screen (1440px) of a result's HTML, with time, cost and the number of requirements met above it. In the gallery you can open the full page and click through it.
+
+**Wireframe**: three mobile directions for "Moeum", a made-up neighbourhood rental service
+
+![Wireframe comparison](docs/compare/wireframe.jpg)
+
+**Prototype**: a clickable mobile prototype of Moeum's rental request flow
+
+![Prototype comparison](docs/compare/prototype.jpg)
+
+<details>
+<summary><b>Code structure · rules explainer · Mermaid · data chart · model and effort comparison</b></summary>
+
+![Code structure diagram comparison](docs/compare/repo-diagram.jpg)
+
+![Rules explainer comparison](docs/compare/explainer.jpg)
+
+![Mermaid comparison](docs/compare/mermaid-redraw.jpg)
+
+![Data chart comparison](docs/compare/data-chart.jpg)
+
+![Diagram: models and effort](docs/compare/diagram-models.jpg)
+
+![Wireframe: models and effort](docs/compare/wireframe-models.jpg)
+
+</details>
+
+## Summary of results
+
+8 prompts, 44 runs (2 landing-page runs, taste-skill and `auto`, have not finished yet). Each condition ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
+
+- Nearly every run met all of its requirements, and the data chart and explainer pages, whose numbers we recalculated, were all correct. What the skills changed was less the content than **the presentation**: layout, style, and devices such as flow players and direction switchers.
+- `auto` picked a fitting skill by itself (diagram → diagram-design, Mermaid → import-mermaid, explainer → archify, landing page → taste-skill, everything else → effective-html). For the repository diagram it called no skill at all.
+- Sonnet `high` and Opus `low` with no skill were several times cheaper and faster than Opus `high` skill runs, and still met nearly every requirement.
+
+## Install and run it yourself
+
+### 1. Requirements
+
+- Node.js 20 or later, git
+- The [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI, logged in. If `claude` is not on your PATH, set `CLAUDE_BIN` to its path (the binary bundled with the VS Code extension is found automatically).
+- Chrome or Edge for screenshots
+
+### 2. Install
+
+```bash
+git clone https://github.com/quasar2yh/design-skill-combo.git
+cd design-skill-combo
+npm ci
+npm run setup          # fetches the 5 skills at pinned commits and builds plugins in .cache/plugins/
+```
+
+### 3. Run
+
+```bash
+# Preview what would run
+npm run bench -- --preset standard --dry-run
+
+# The standard matrix, 18 runs (skills, models, effort; mostly Opus, so it takes time and usage)
+npm run bench -- --preset standard
+
+# Only the combinations you want
+npm run bench -- --prompt diagram --variants baseline,archify,diagram-design --models opus,sonnet --efforts high
+
+# Your own prompt (saved as prompts/<id>.md, then run)
+npm run bench -- --id coffee-landing --text "Build an HTML landing page for a made-up coffee subscription service" --variants baseline,auto,taste-skill
+
+# Repeat the same condition 3 times to see the spread
+npm run bench -- --prompt wireframe --variants baseline --repeat 3
+```
+
+If it stops halfway, run the same command again: successful runs are skipped and the rest continue.
+
+### 4. See the results
+
+```bash
+npm run shots          # screenshots of the result HTML + requirement checks
+npm run site           # rebuild the gallery data (docs/results/index.json) and the RESULTS.md table
+npm run compare        # rebuild the README comparison images (docs/compare/*.jpg)
+npm run serve          # open the gallery at http://localhost:4173
+```
+
+### Options
+
+| Option | Default | Description |
+|---|---|---|
+| `--preset` | – | A `presets` name from `bench.config.json`; several separated by commas (`standard`, `prototype`, `features`, one preset per prompt) |
+| `--prompt` | every prompt | A file name in `prompts/`, without the extension |
+| `--variants` | `baseline` | Keys of `variants` in `bench.config.json` |
+| `--models` | `opus` | `opus`, `sonnet`, `haiku`, `fable` |
+| `--efforts` | `high` | `low`, `medium`, `high`, `xhigh`, `max` |
+| `--repeat` | 1 | Runs per condition |
+| `--concurrency` | 3 | Runs at the same time |
+| `--timeout` | 40 | Time limit per run, in minutes |
+| `--budget` | 25 | Cost cap per run in USD (`--max-budget-usd`) |
+| `--force` | – | Rerun results that already succeeded |
+
+### Add a skill
+
+Add the repository and commit to `skills` in `bench.config.json`, add a variant to `variants`, then run `npm run setup`.
+
+```jsonc
+"skills": {
+  "my-skill": { "repo": "https://github.com/me/my-skill", "commit": "<sha>", "pluginDir": ".", "pluginName": "my-skill", "license": "MIT" }
+},
+"variants": {
+  "my-skill": { "label": "my-skill", "plugins": ["my-skill"], "invoke": "my-skill:my-skill" }
+}
+```
+
+If the repository has no `.claude-plugin/plugin.json` and only a `SKILL.md` folder, use `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }` in place of `pluginDir` and a manifest is generated (archify is set up this way).
+
+### Add requirement checks
+
+In [`checks/<prompt>.json`](checks/), give each item the regular expressions to find in the rendered text. An item passes when every pattern in `all` matches.
+
+```json
+{ "requirements": [
+  { "id": "clients", "label": "Three client apps", "all": ["고객\\s*앱", "사장님", "라이더\\s*앱"] }
+] }
+```
+
+Prompts that need input files can keep them in [`fixtures/<prompt>/`](fixtures/); they are copied into the run folder.
+
+## Skills included by default
+
+| Skill | Repository @ commit | What it does |
+|---|---|---|
+| effective-html | [plannotator/effective-html @ `5ce160a`](https://github.com/plannotator/effective-html/tree/5ce160a3e76dc1c0f9301f8a1903704ec607636a) | Skills for single-file HTML deliverables (an `html` router plus wireframe, prototype and diagram specialists) |
+| archify | [tt-a1i/archify @ `3dccf81`](https://github.com/tt-a1i/archify/tree/3dccf81688933b5a019b2487c806ccf2c54e840b) | JSON intermediate form → validated interactive diagram HTML |
+| diagram-design | [cathrynlavery/diagram-design @ `8a6398c`](https://github.com/cathrynlavery/diagram-design/tree/8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6) | Editorial-style HTML/SVG diagrams; imports Mermaid and others |
+| visual-explainer | [nicobailon/visual-explainer @ `916b212`](https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521) | Figure-first explainer pages (flow charts, steppers, comparisons) |
+| taste-skill | [Leonxlnx/taste-skill @ `952435f`](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0) | Website front ends that don't look AI-made, with a browser check gate |
+
+## Result folder layout
+
+```
+docs/
+  index.html                         the gallery (GitHub Pages)
+  compare/<prompt>.jpg               README comparison images (npm run compare)
+  results/index.json                 summary of every run (npm run site)
+  results/<prompt>/<run-id>/
+    meta.json                        metrics, skills loaded and called, file list
+    command.txt                      the claude command that actually ran
+    response.md                      the model's last reply
+    transcript.jsonl                 the full stream (local paths and user name anonymised)
+    output/…                         the files the model wrote, as they are
+    shots/<n>.jpg, <n>.full.jpg      screenshots (first screen, full page)
+```
+
+To pick up an earlier experiment, see [RESUME.md](RESUME.md) (Korean).
+
+## License
+
+The harness code is MIT. The compared skills belong to their authors and follow their own licenses (they are downloaded at run time and not included in this repository). The outputs in `docs/results/` were produced by those skills and Claude from made-up prompts.

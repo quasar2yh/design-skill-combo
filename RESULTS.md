@@ -5,7 +5,7 @@
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 41회 · 성공 41회 · Claude Code 2.1.337, 2.1.334. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
+실행 44회 · 성공 44회 · Claude Code 2.1.337, 2.1.334. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -77,6 +77,9 @@
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
 | [baseline](docs/results/repo-diagram/repo-diagram__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 12.5분 | $2.88 | 16 | 78.0k | 1 |
 | [auto](docs/results/repo-diagram/repo-diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | 선택 안 함 | 10/10 | 17.3분 | $4.19 | 51 | 105.4k | 1 |
+| [archify](docs/results/repo-diagram/repo-diagram__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 8/10 | 12.0분 | $2.69 | 32 | 48.5k | 3 |
+| [diagram-design](docs/results/repo-diagram/repo-diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 10/10 | 11.9분 | $3.35 | 29 | 72.9k | 1 |
+| [visual-explainer](docs/results/repo-diagram/repo-diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 10/10 | 13.6분 | $3.16 | 22 | 79.4k | 1 |
 
 ### data-chart — 가상의 음식 배달 플랫폼 "한끼배달"의 2026년 11월 정산 데이터로, 고객이 낸 돈이 어디로 나뉘어 가는지 보여주는 차트 페이지를 만들어줘.
 
@@ -101,7 +104,7 @@
 - **데이터 차트**: 다섯 변형 모두 숫자가 정확했고, 모두 생키 흐름도 + 가로 막대 + 합계 누적 막대라는 같은 구성을 골랐습니다. 스킬은 스타일과 검산 표현만 바꿨고, 모델만 쓴 실행이 3.6분 · $0.86로 가장 빠르고 쌌습니다.
 - **설명 페이지 (explainer)**: 다섯 변형 모두 라이더 점수 계산이 정확했고 (표의 값으로 직접 다시 계산), 규칙에 없는 부분을 "가정"으로 밝혔습니다. 줄거리도 모두 같았습니다 (가장 가까운 라이더가 점수로 밀리고, 3명 연속 거절 뒤 3km에서 찾은 라이더가 1분 남짓에 수락). archify가 3.1분 · $0.75로 가장 빠르고 쌌지만 결과가 숨김 폴더 `.archify/`에 저장됩니다. effective-html은 가중치 슬라이더로 순위를 직접 바꿔 보게 했고, visual-explainer는 15.8분 · $3.07로 가장 비쌌습니다. `auto`는 archify를 골랐지만 안내 문서만 읽고 HTML은 직접 썼습니다.
 - **랜딩 (4개 중 2개 완료)**: 모델만 쓴 결과와 effective-html 모두 요구 항목 10/10에 모바일까지 자연스러웠고, 둘 다 "같은 단지 이웃 · 엘리베이터로 주고받기"를 핵심 장면으로 잡았습니다. taste-skill과 (taste-skill을 고른) `auto`는 사진을 고르고 다섯 가지 화면 폭에서 검사를 반복하느라 두 번 모두 끝나지 못했습니다 (40분 제한, 그다음엔 61–63분에 사용 한도).
-- **저장소 다이어그램 (5개 중 2개 완료)**: 모델만 쓴 결과와 `auto` 모두 [정답](fixtures/README.md)의 흐름을 빠짐없이 그렸고, 코드에 없는 것은 그리지 않았으며, 고정 사본에 README가 없어 `summary.mjs`가 실패한다는 점까지 짚었습니다. `auto`는 스킬을 하나도 부르지 않았고 17.3분 · $4.19로 더 비쌌지만 그림이 1440px 안에 들어옵니다.
+- **저장소 다이어그램**: 다섯 변형 모두 [정답](fixtures/README.md)의 흐름을 그렸고, 코드에 없는 것은 그리지 않았으며, 고정 사본에 README가 없어 `summary.mjs`가 실패한다는 점까지 짚었습니다. 차이는 보여 주는 방식에서 났습니다. diagram-design은 생성·게시 두 그림과 파일별 "만드는 쪽 · 읽는 쪽 · 근거 줄" 표로 근거를 가장 촘촘히 남겼고 (인용한 줄 번호를 사본에서 확인), archify는 12.0분 · $2.69로 가장 쌌지만 파일 이름을 상자를 눌러야 열리는 패널에만 적어 요구 항목이 8/10으로 나왔습니다. visual-explainer는 그림 오른쪽 열이 1440px에서 잘립니다. `auto`는 스킬을 하나도 부르지 않았고 17.3분 · $4.19로 가장 비쌌습니다.
 - **비용 대비**: 모델만 쓴 Sonnet `high`(다이어그램 5.2분 · $0.63)와 Opus `low`(와이어프레임 1.8분 · $0.40)가 Opus `high` 스킬 실행(12–18분 · $2.3–3.7)보다 훨씬 싸면서 요구 항목은 거의 다 채웠습니다. Haiku는 다이어그램 $0.16로 겹침이 적은 배치를 냈지만, 와이어프레임에서는 시안 비교 섹션을 빠뜨렸습니다.
 
 ## 실행한 프롬프트
@@ -117,7 +120,7 @@
 | [`explainer`](prompts/explainer.md) | "한끼배달" 배차 규칙 6개를 한 페이지로 설명 (결론 먼저, 예시 주문 단계 재생, 점수가 순위를 바꾸는 모습) | `explainer` |
 | [`repo-diagram`](prompts/repo-diagram.md) | 이 하네스의 고정 사본을 읽고 프롬프트 → 갤러리까지 구조·데이터 흐름 그리기 (근거 파일 표시, [정답](fixtures/README.md)) | `repo-diagram` |
 
-`--preset features`는 뒤의 다섯 프롬프트를 묶은 것입니다. 아직 끝나지 않은 조합: `landing`의 taste-skill · `auto`, `repo-diagram`의 archify · diagram-design · visual-explainer.
+`--preset features`는 뒤의 다섯 프롬프트를 묶은 것입니다. 아직 끝나지 않은 조합: `landing`의 taste-skill · `auto` (두 번 모두 시간 제한과 사용 한도로 멈춤).
 
 `--preset standard`(18회)는 세 축으로 구성됩니다.
 

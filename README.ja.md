@@ -1,0 +1,178 @@
+# Design Skill Combo
+
+[한국어](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **日本語**
+
+**同じプロンプトを、スキル・モデル・effort だけを変えて Claude Code で実行し、結果を並べて比較するベンチマークツールです。**
+
+[結果ギャラリーを開く](https://quasar2yh.github.io/design-skill-combo/) · [実行結果の詳細](RESULTS.md)（韓国語）
+
+プロンプト、ギャラリーの画面、結果のメモは韓国語です。このページでは README だけを翻訳しています。
+
+![図のプロンプトをスキルごとに実行した結果の比較](docs/compare/diagram.jpg)
+
+## 機能
+
+- **3 種類のバリアント**：モデルだけを使う `baseline`、全スキルを入れてモデルに選ばせる `auto`、`/プラグイン:スキル` で特定のスキルを強制的に呼ぶスキルバリアントを、同じ条件で比較します。
+- **隔離された実行環境**：毎回空の一時フォルダーで実行し、実行者自身のスキル・プラグイン・MCP・CLAUDE.md は持ち込まず、バリアントが指定したプラグインだけを読み込みます。スキルはコミット SHA で固定します。
+- **自動収集**：実行ごとに所要時間、費用（API 単価で換算）、ターン数とトークン、モデルが実際に呼んだスキル、生成ファイル、全トランスクリプトを `meta.json` に残し、結果の HTML をブラウザーでスクリーンショットします。
+- **要件チェック**：プロンプトが求める項目を正規表現で書いておくと、レンダリング後の画面から抜けている項目、切れた文字、JS エラーを見つけます。
+- **比較ギャラリー**：サムネイルギャラリー、最大 4 件を並べるライブ比較、指標の表、名前を隠したブラインド A/B 評価（投票は GitHub issue で共有）を GitHub Pages で公開します。
+- **途中から再開**：成功済みの実行はスキップし、利用上限で止まった実行は記録しておき、同じコマンドで再実行します。
+
+## 比較画像
+
+各マスは結果 HTML のファーストビュー（1440px）で、上に所要時間・費用・満たした要件の数を記しています。ギャラリーではページ全体を開いて実際に操作できます。
+
+**ワイヤーフレーム**：架空のご近所レンタルサービス「모음（モウム）」のモバイル案 3 つ
+
+![ワイヤーフレームの比較](docs/compare/wireframe.jpg)
+
+**プロトタイプ**：「모음」のレンタル申請フローを実際に押して試せるモバイルプロトタイプ
+
+![プロトタイプの比較](docs/compare/prototype.jpg)
+
+<details>
+<summary><b>コード構造 · ルール説明 · Mermaid · データチャート · モデルと effort の比較</b></summary>
+
+![コード構造図の比較](docs/compare/repo-diagram.jpg)
+
+![ルール説明ページの比較](docs/compare/explainer.jpg)
+
+![Mermaid の比較](docs/compare/mermaid-redraw.jpg)
+
+![データチャートの比較](docs/compare/data-chart.jpg)
+
+![図：モデルと effort の比較](docs/compare/diagram-models.jpg)
+
+![ワイヤーフレーム：モデルと effort の比較](docs/compare/wireframe-models.jpg)
+
+</details>
+
+## 結果のまとめ
+
+プロンプト 8 個、44 回実行しました（ランディングページの taste-skill と `auto` の 2 回はまだ完了していません）。条件ごとに 1 回ずつの実行なので、優劣ではなく傾向として見てください。表とプロンプトごとの所見は [RESULTS.md](RESULTS.md) にあります。
+
+- ほぼすべての実行が要件をすべて満たし、数値を検算したデータチャートと説明ページもすべて正確でした。スキルが変えたのは内容よりも**見せ方**（レイアウト、スタイル、フロー再生やデザイン案の切り替えといった仕掛け）です。
+- `auto` はプロンプトに合うスキルを自分で選びました（図 → diagram-design、Mermaid → import-mermaid、説明ページ → archify、ランディング → taste-skill、その他 → effective-html）。リポジトリ構造図ではどのスキルも呼びませんでした。
+- スキルなしの Sonnet `high` と Opus `low` は、Opus `high` のスキル実行より数倍安く速いうえに、要件もほぼすべて満たしました。
+
+## インストールして自分で実行する
+
+### 1. 必要なもの
+
+- Node.js 20 以上、git
+- ログイン済みの [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI。`claude` が PATH にない場合は `CLAUDE_BIN` にパスを指定します（VS Code 拡張に同梱されたバイナリーは自動で見つけます）。
+- スクリーンショット用の Chrome または Edge
+
+### 2. インストール
+
+```bash
+git clone https://github.com/quasar2yh/design-skill-combo.git
+cd design-skill-combo
+npm ci
+npm run setup          # 5 つのスキルを固定コミットで取得し、.cache/plugins/ にプラグインとして構成
+```
+
+### 3. 実行
+
+```bash
+# 何が実行されるかを事前に確認
+npm run bench -- --preset standard --dry-run
+
+# 基本マトリクス 18 回（スキル・モデル・effort の比較。Opus 中心なので時間と使用量がかなりかかります）
+npm run bench -- --preset standard
+
+# 必要な組み合わせだけ
+npm run bench -- --prompt diagram --variants baseline,archify,diagram-design --models opus,sonnet --efforts high
+
+# 自分のプロンプトで（prompts/<id>.md として保存してから実行）
+npm run bench -- --id coffee-landing --text "架空のコーヒー定期便サービスのランディングページを HTML で作って" --variants baseline,auto,taste-skill
+
+# 同じ条件を 3 回繰り返してばらつきを見る
+npm run bench -- --prompt wireframe --variants baseline --repeat 3
+```
+
+途中で止まっても、同じコマンドをもう一度実行すれば成功済みの実行をスキップして続きから進みます。
+
+### 4. 結果を見る
+
+```bash
+npm run shots          # 結果 HTML のスクリーンショット + 要件チェック
+npm run site           # ギャラリーのデータ（docs/results/index.json）と RESULTS.md の表を更新
+npm run compare        # README 用の比較画像（docs/compare/*.jpg）を更新
+npm run serve          # http://localhost:4173 でギャラリーを表示
+```
+
+### オプション
+
+| オプション | 既定値 | 説明 |
+|---|---|---|
+| `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、プロンプト名ごとのプリセット） |
+| `--prompt` | すべてのプロンプト | `prompts/` のファイル名（拡張子なし） |
+| `--variants` | `baseline` | `bench.config.json` の `variants` のキー |
+| `--models` | `opus` | `opus`、`sonnet`、`haiku`、`fable` |
+| `--efforts` | `high` | `low`、`medium`、`high`、`xhigh`、`max` |
+| `--repeat` | 1 | 同じ条件の繰り返し回数 |
+| `--concurrency` | 3 | 同時実行数 |
+| `--timeout` | 40 | 1 回あたりの制限時間（分） |
+| `--budget` | 25 | 1 回あたりの費用上限（USD、`--max-budget-usd`） |
+| `--force` | – | 成功済みの結果も再実行 |
+
+### スキルを追加する
+
+`bench.config.json` の `skills` にリポジトリとコミットを、`variants` にバリアントを追加して `npm run setup` を実行します。
+
+```jsonc
+"skills": {
+  "my-skill": { "repo": "https://github.com/me/my-skill", "commit": "<sha>", "pluginDir": ".", "pluginName": "my-skill", "license": "MIT" }
+},
+"variants": {
+  "my-skill": { "label": "my-skill", "plugins": ["my-skill"], "invoke": "my-skill:my-skill" }
+}
+```
+
+リポジトリに `.claude-plugin/plugin.json` がなく `SKILL.md` のフォルダーだけの場合は、`pluginDir` の代わりに `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }` を使うとマニフェストを生成します（archify はこの方式です）。
+
+### 要件チェックを追加する
+
+[`checks/<プロンプト>.json`](checks/) に、項目ごとにレンダリング後の文字から探す正規表現を書きます。`all` のパターンがすべて一致すれば合格です。
+
+```json
+{ "requirements": [
+  { "id": "clients", "label": "クライアント 3 種", "all": ["고객\\s*앱", "사장님", "라이더\\s*앱"] }
+] }
+```
+
+入力ファイルが必要なプロンプトは、[`fixtures/<プロンプト>/`](fixtures/) に置くと実行フォルダーにコピーされます。
+
+## 標準で入っているスキル
+
+| スキル | リポジトリ @ コミット | 特徴 |
+|---|---|---|
+| effective-html | [plannotator/effective-html @ `5ce160a`](https://github.com/plannotator/effective-html/tree/5ce160a3e76dc1c0f9301f8a1903704ec607636a) | 単一 HTML の成果物向けスキル群（`html` ルーター + ワイヤーフレーム・プロトタイプ・図の専用スキル） |
+| archify | [tt-a1i/archify @ `3dccf81`](https://github.com/tt-a1i/archify/tree/3dccf81688933b5a019b2487c806ccf2c54e840b) | JSON の中間表現 → 検証済みのインタラクティブな図の HTML |
+| diagram-design | [cathrynlavery/diagram-design @ `8a6398c`](https://github.com/cathrynlavery/diagram-design/tree/8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6) | エディトリアル調の HTML/SVG 図、Mermaid などの取り込み |
+| visual-explainer | [nicobailon/visual-explainer @ `916b212`](https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521) | 図が主役の説明ページ（フロー図・ステッパー・比較） |
+| taste-skill | [Leonxlnx/taste-skill @ `952435f`](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0) | 「AI っぽくない」ウェブサイトのフロントエンド、ブラウザー検査ゲート付き |
+
+## 結果フォルダーの構成
+
+```
+docs/
+  index.html                         ギャラリー（GitHub Pages）
+  compare/<prompt>.jpg               README 用の比較画像（npm run compare）
+  results/index.json                 全実行のまとめ（npm run site）
+  results/<prompt>/<run-id>/
+    meta.json                        指標、読み込み/呼び出したスキル、ファイル一覧
+    command.txt                      実際に実行した claude コマンド
+    response.md                      モデルの最後の応答
+    transcript.jsonl                 全ストリーム（ローカルパスとユーザー名は匿名化）
+    output/…                         モデルが作ったファイルそのまま
+    shots/<n>.jpg, <n>.full.jpg      スクリーンショット（ファーストビュー、ページ全体）
+```
+
+以前の実験を続けて実行するには [RESUME.md](RESUME.md)（韓国語）を参照してください。
+
+## ライセンス
+
+ツールのコードは MIT です。比較対象のスキルは各作者のもので、それぞれのライセンスに従います（実行時にダウンロードし、このリポジトリには含めていません）。`docs/results/` の成果物は、上記のスキルと Claude が架空のプロンプトから生成したものです。

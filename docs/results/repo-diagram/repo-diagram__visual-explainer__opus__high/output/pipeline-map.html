@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="ko" data-register="blueprint">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프롬프트 한 개가 갤러리 카드가 되기까지 — design-skill-combo 데이터 흐름</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 40V24l14-8 14 8v16l-14 8-14-8Z' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2338bdf8'/%3E%3C/svg%3E">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style data-ve-kit>
+/* visual-explainer kit. The renderer inlines this file at <link rel="stylesheet" data-ve-kit>.
+   Tokens sit in :where(), so a page's own :root rules (topic motif, a named palette) always win.
+   A page picks its register with <html data-register="instrument|blueprint|paper|editorial">; Instrument is the default. */
+
+/* scale, shared by every register */
+:where(:root) {
+  color-scheme: light dark;
+  --t-label: .75rem; --t-small: .875rem; --t-body: 1rem; --t-lead: 1.25rem; --t-h2: 1.625rem; --t-h1: clamp(2.25rem, 5.5vw, 4rem);
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem;
+  --r-1: 4px; --r-2: 10px;
+  --ease: cubic-bezier(.16,1,.3,1); --fast: 150ms; --med: 300ms; --slow: 500ms;
+}
+
+/* Instrument (default): Geist, near-black and amber; dark first */
+:where(:root) {
+  --bg: #0b0d0c; --surface: #121614; --border: #1f2522; --border-bright: #5e6662;
+  --text: #e6ebe8; --text-dim: #919d97; --accent: #f2a93b; --accent-dim: rgba(242,169,59,.14);
+  --ok: #6fcf97; --warn: #e8c547; --risk: #ef6f5c; --info: #6cb6e0;
+  --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  --font-body: 'Geist', 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-display: var(--font-body); --display-weight: 600;
+  --stage: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 13%, transparent) 1px, transparent 1.5px) 0 0 / 20px 20px;
+}
+@media (prefers-color-scheme: light) {
+  :where(:root) {
+    --bg: #f4f5f3; --surface: #ffffff; --border: #dfe3e0; --border-bright: #888e8b;
+    --text: #121614; --text-dim: #545e59; --accent: #955700; --accent-dim: rgba(149,87,0,.12);
+    --ok: #1c7443; --warn: #7a5e00; --risk: #b0341e; --info: #1a6890;
+    --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  }
+}
+
+/* Blueprint: IBM Plex, blue-black, a 24px line grid on the stage, r-1 everywhere; dark first */
+:where(:root[data-register="blueprint"]) {
+  --bg: #0d1520; --surface: #132031; --border: #22324a; --border-bright: #596b87;
+  --text: #e3ecf5; --text-dim: #92a6bb; --accent: #ffb547; --accent-dim: rgba(255,181,71,.14);
+  --ok: #6fd3a0; --warn: #e8d36a; --risk: #ff7b6b; --info: #7cc0f0;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --r-2: 4px;
+  --stage: linear-gradient(color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px;
+}
+@media (prefers-color-scheme: light) {
+  :where(:root[data-register="blueprint"]) {
+    --bg: #f2f6fa; --surface: #ffffff; --border: #d6e0ea; --border-bright: #818f9e;
+    --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --accent-dim: rgba(163,71,0,.12);
+    --ok: #1c7443; --warn: #776300; --risk: #b0341e; --info: #145f99;
+  }
+}
+
+/* Paper: Newsreader headings over Atkinson Hyperlegible, ink blue; light first */
+:where(:root[data-register="paper"]) {
+  --bg: #f7f7f4; --surface: #ffffff; --border: #e3e3dc; --border-bright: #8e8e8a;
+  --text: #17191c; --text-dim: #575c63; --accent: #2c4cd0; --accent-dim: rgba(44,76,208,.12);
+  --ok: #1d7443; --warn: #836000; --risk: #b3301d; --info: #1b6a94;
+  --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  --font-body: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --font-display: 'Newsreader', Georgia, serif; --display-weight: 500;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root[data-register="paper"]) {
+    --bg: #111316; --surface: #181b1f; --border: #262a30; --border-bright: #62676c;
+    --text: #e8e8e3; --text-dim: #9ba1a9; --accent: #93a6ff; --accent-dim: rgba(147,166,255,.14);
+    --ok: #6cc492; --warn: #e3b94d; --risk: #f0806b; --info: #6fb8dc;
+    --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  }
+}
+
+/* Editorial: Instrument Serif display over Instrument Sans; light first */
+:where(:root[data-register="editorial"]) {
+  --bg: #fbfbf9; --surface: #f1f0ec; --border: #e2e0da; --border-bright: #8c8a85;
+  --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --accent-dim: rgba(204,52,24,.12);
+  --ok: #1d7443; --warn: #836000; --risk: #a01d48; --info: #1b6a94;
+  --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  --font-body: 'Instrument Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Instrument Serif', Georgia, serif; --display-weight: 400;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root[data-register="editorial"]) {
+    --bg: #0f0f0f; --surface: #1a1a19; --border: #2b2a28; --border-bright: #696763;
+    --text: #f2f0eb; --text-dim: #a4a19b; --accent: #ff6e50; --accent-dim: rgba(255,110,80,.14);
+    --ok: #6cc492; --warn: #e3b94d; --risk: #f57fa2; --info: #7cb8e8;
+    --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  }
+}
+
+/* base */
+html { font-size: 17px; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 400 var(--t-body)/1.6 var(--font-body); text-wrap: pretty; font-kerning: normal; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-dim); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { max-width: 64rem; margin: 0 auto; padding: var(--s-8) var(--s-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+section, figure, header { min-width: 0; }
+header { display: grid; gap: var(--s-4); }
+header + figure { margin-top: calc(var(--s-6) - var(--s-8)); }
+/* text-box trims to cap height and baseline, so gaps are measured from the letters, not the line box */
+h1, h2, .kpi .val { text-box: trim-both cap alphabetic; }
+h1 { font-size: var(--t-h1); line-height: 1.05; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -.035em; text-wrap: balance; max-width: 16ch; margin-bottom: var(--s-2); }
+h1 .num { color: var(--accent); font-variant-numeric: tabular-nums; }
+h2 { font-size: var(--t-h2); line-height: 1.2; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -.015em; text-wrap: balance; }
+/* section opener: hairline, mono label in columns 1–3, h2 in 4–12, on one baseline */
+.sec-head { display: grid; gap: var(--s-3) var(--s-5); align-items: baseline; border-top: 1px solid var(--border); padding-top: var(--s-5); margin-bottom: var(--s-6); }
+@media (min-width: 52rem) { .sec-head { grid-template-columns: 3fr 9fr; } }
+/* the other opener, a bare label above the h2, gets the same gaps, so the h2 never sits on the figure below */
+section > .ve-label:has(+ h2) { margin-bottom: var(--s-3); }
+section > h2 { margin-bottom: var(--s-6); }
+h3 { font-size: var(--t-body); line-height: 1.3; font-weight: 600; }
+.eyebrow { display: flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.eyebrow::before { content: ''; width: 1.25rem; height: 2px; background: currentColor; }
+.ve-label { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.caps { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--text); }
+.lead { font-size: var(--t-lead); line-height: 1.5; color: var(--text-dim); max-width: 44ch; }
+.lead b { color: var(--text); font-weight: 600; }
+.meta { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.unit { font-size: .5em; font-weight: 500; color: var(--text-dim); letter-spacing: 0; }
+code { font: .875em var(--font-mono); font-variant-ligatures: none; }
+/* prose by element, at zero specificity so a page's own rules win: the measure on a section's own text (a card or a table sets
+   its own), code blocks, bare lists, and the gaps between a section's blocks (text to text closer than a block, the line after
+   an h3 closest). The opener keeps its own gaps, so h2 gets none. */
+:where(main, section:not(.sources)) > :where(p, ul, ol) { max-width: 65ch; }
+:where(pre) { font: 500 var(--t-small)/1.55 var(--font-mono); font-variant-ligatures: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); overflow-x: auto; }
+:where(pre) code { font: inherit; }
+:where(main :is(ul, ol):not([class])) { padding-left: 1.25rem; display: grid; gap: var(--s-2); }
+:where(section:not(.sources) > * + :not(h2)) { margin-top: var(--s-5); }
+:where(section:not(.sources) > :is(p, ul, ol) + :is(p, ul, ol)) { margin-top: var(--s-3); }
+:where(section:not(.sources) > h3 + *) { margin-top: var(--s-2); }
+
+/* section nav for 4+ sections: a sticky bar before <main>, aligned to its column; the links alone scroll sideways on a phone, and
+   kit.js marks the section in view */
+.ve-toc { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--s-4); padding: 0 max(var(--s-5), (100% - 64rem) / 2 + var(--s-5)); background: var(--bg); border-bottom: 1px solid var(--border); }
+.ve-toc > div { display: flex; flex: 1; gap: var(--s-1); min-width: 0; padding: var(--s-2) 0; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.ve-toc > div::-webkit-scrollbar { display: none; }
+.ve-toc a { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); text-decoration: none; padding: var(--s-2); border-radius: var(--r-1); white-space: nowrap; }
+.ve-toc a:hover { color: var(--text); }
+.ve-toc a[aria-current] { color: var(--text); background: var(--accent-dim); }
+.ve-toc .pos { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+:where(body:has(> .ve-toc) main > *, body:has(> .ve-toc) main [id]) { scroll-margin-top: 4rem; }
+/* a.sub links an h3 subsection: the top bar leaves it out (its section is marked instead); data-layout="side" turns the bar into a
+   left column on a wide screen, where subsections show indented */
+.ve-toc a.sub { display: none; }
+@media screen and (min-width: 72rem) {
+  body:has(> .ve-toc[data-layout="side"]) main { margin-left: max(16rem, (100% - 64rem) / 2); max-width: min(64rem, 100% - 16rem); }
+  .ve-toc[data-layout="side"] { position: fixed; inset: 0 auto 0 0; width: 14rem; flex-direction: column; align-items: stretch; gap: var(--s-3); padding: var(--s-8) var(--s-4); border-bottom: 0; overflow-y: auto; }
+  .ve-toc[data-layout="side"] > div { flex: none; flex-direction: column; gap: 0; padding: 0; overflow: visible; mask-image: none; }
+  .ve-toc[data-layout="side"] a { padding: var(--s-1) var(--s-2); white-space: normal; }
+  .ve-toc[data-layout="side"] a.sub { display: block; padding-left: calc(var(--s-2) + 1.2em); }
+  .ve-toc[data-layout="side"] .pos { order: -1; padding: 0 var(--s-2); }
+}
+
+/* figure: the stage is a faint dot grid, so nodes read as objects placed on it */
+.frame { background: var(--stage), var(--bg); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-5); overflow-x: auto; }
+figcaption { font-size: var(--t-body); color: var(--text-dim); margin-top: var(--s-3); max-width: 65ch; }
+.fig-n { font: 600 var(--t-label) var(--font-mono); color: var(--text); margin-right: var(--s-2); }
+
+/* diagram kit (references/diagrams.md) */
+/* min-width keeps 14-unit labels >= 12px as rendered; narrow screens scroll the frame instead. kit/render.mjs sets --ve-min for a viewBox wider than 816. */
+.ve-svg { width: 100%; min-width: var(--ve-min, 700px); height: auto; display: block; font: 500 17px var(--font-body); }
+.ve-n .sh { fill: url(#ve-node); stroke: var(--border-bright); stroke-width: 1.5; filter: drop-shadow(0 6px 14px var(--lift)); transition: stroke var(--fast) var(--ease), opacity var(--med) var(--ease); }
+.ve-n .lid { fill: var(--node-top); }
+.ve-n.is-key .sh { fill: color-mix(in srgb, var(--accent) 11%, var(--surface)); stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) var(--halo), transparent)); }
+.ve-n text { fill: var(--text); text-anchor: middle; dominant-baseline: central; font-weight: 600; }
+.ve-n .sub { fill: var(--text-dim); font: 500 14px var(--font-mono); }
+.ve-n .gl { fill: none; stroke: var(--text-dim); stroke-width: 1.5; stroke-linejoin: round; }
+.ve-n .ve-kind { fill: var(--text-dim); font: 600 14px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.ve-n.is-key .gl { stroke: var(--accent); }
+.ve-e { fill: none; stroke: var(--text-dim); stroke-width: 1.75; marker-end: url(#ve-ah); }
+.ve-e.is-hot { stroke: var(--accent); stroke-width: 2.75; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.ve-e.is-async { stroke-dasharray: 6 5; }
+.ve-el { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.ve-el.l { text-anchor: end; } .ve-el.r { text-anchor: start; }
+/* a dashed boundary around a group, with a mono tag in its corner */
+.ve-bnd { fill: none; stroke: var(--border-bright); stroke-width: 1; stroke-dasharray: 6 5; }
+.ve-bnd-t { fill: var(--text-dim); font: 600 14px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+/* a plain mono label on a drawing (a note, a count); .key and .risk color it */
+.ve-tag { fill: var(--text-dim); font: 500 14px var(--font-mono); }
+.ve-tag.key { fill: var(--accent); } .ve-tag.risk { fill: var(--risk); }
+/* a slot in a queue or worker pool; .is-on fills it (.on is the stepper's) */
+.ve-slot { fill: var(--surface); stroke: var(--border-bright); stroke-width: 1.25; }
+.ve-slot.is-on { fill: var(--accent-dim); stroke: var(--accent); stroke-width: 1.75; }
+/* chart axes and ticks, and their labels */
+.ve-axis { fill: none; stroke: var(--border-bright); stroke-width: 1; }
+.ve-axis-t { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; font-variant-numeric: tabular-nums; }
+/* <ve-flow> on a page: its labels stay at 12 px or more, and a small drawing grows no more than 1.3× (kit/flow.mjs sets both) */
+.ve-svg.ve-flow { min-width: var(--min); max-width: var(--max); }
+/* flags on <ve-flow> parts: new, gone (an arrow also gets ✕) */
+.ve-n.is-new .sh { stroke: var(--ok); stroke-dasharray: 6 4; }
+.ve-n.is-gone .sh { stroke: var(--risk); stroke-dasharray: 3 4; opacity: .7; }
+.ve-n.is-gone text { text-decoration: line-through; }
+.ve-e.is-new { stroke: var(--ok); }
+.ve-e.is-gone { stroke: var(--risk); stroke-dasharray: 3 4; }
+/* a walked machine (references/machines.md): a state that can still reach a broken rule, the shortest way there, and the state
+   that breaks it; later rules win, so the breaking state stays red on the path */
+.ve-n.is-may-break .sh { stroke: var(--warn); } .ve-n.is-may-break:not(.is-key) .sh { fill: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+/* in a stepper the path lights only on its last step, the full picture; elsewhere it is always lit. :where() keeps the
+   condition from adding specificity, so .is-breaks below still wins and the breaking state stays red */
+.ve-n.is-bug-path:not(:where(.ve-steps:not(.is-full) *)) .sh, .ve-e.is-bug-path:not(:where(.ve-steps:not(.is-full) *)) { stroke: var(--accent); }
+.ve-n.is-breaks .sh, .ve-steps .ve-n.is-breaks.now > .sh { stroke: var(--risk); stroke-width: 2.5; stroke-dasharray: 6 3; }
+.ve-x { fill: var(--risk); font: 600 16px var(--font-mono); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+/* <ve-stack>: one bar split in proportion; labels under their segments */
+.ve-stack rect { fill: color-mix(in srgb, var(--text) 9%, var(--surface)); stroke: var(--border-bright); stroke-width: 1.5; }
+.ve-stack rect.hot { fill: var(--accent-dim); stroke: var(--accent); }
+.ve-stack text { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+
+/* numbered callouts and edge numbers (references/diagrams.md): .now fills the current one; .q keeps an edge number quiet until its step */
+.ve-co circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.75; }
+.ve-co text { fill: var(--accent); font: 600 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+.ve-co.now circle { fill: var(--accent); } .ve-co.now text { fill: var(--surface); }
+.ve-co.q circle { stroke: var(--border-bright); } .ve-co.q text { fill: var(--text-dim); }
+.ve-co.q.now circle { fill: var(--accent); stroke: var(--accent); } .ve-co.q.now text { fill: var(--surface); }
+
+/* dimension lines (references/diagrams.md) */
+.ve-dim path { fill: none; stroke-width: 1; } .ve-dim .ext { stroke: var(--border-bright); } .ve-dim .ln { stroke: var(--text-dim); }
+.ve-dim text { fill: var(--text); font: 500 14px var(--font-mono); text-anchor: middle; }
+.ve-dim.is-key .ln { stroke: var(--accent); } .ve-dim.is-key text { fill: var(--accent); }
+
+/* flow dots: they travel under the nodes, so a dot enters a box and leaves from the far side */
+[data-flow] { fill: none; stroke: none; }
+.ve-dots circle { fill: var(--text); }
+.ve-dots .hit { fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
+.ve-steps:not(.is-full) .ve-dots { display: none; }
+
+/* linked highlighting: same data-ref lights up together */
+/* Dim shapes, never text below 4.5:1: unlit labels drop to --text-dim instead of fading. */
+.ve-ref { text-decoration: underline dotted var(--text-dim) 1px; text-underline-offset: .22em; border-radius: var(--r-1); transition: background var(--fast) var(--ease); }
+.ve-ref.is-lit { background: var(--accent-dim); text-decoration-color: var(--accent); }
+svg [data-ref] { transition: opacity var(--med) var(--ease); }
+svg.has-lit path[data-ref]:not(.is-lit), svg.has-lit g[data-ref]:not(.is-lit) .sh { opacity: .25; }
+svg.has-lit g[data-ref]:not(.is-lit) text, svg.has-lit text[data-ref]:not(.is-lit) { fill: var(--text-dim); }
+.ve-n.is-lit .sh { stroke: var(--accent); }
+.ve-e.is-lit { stroke: var(--accent); }
+.ve-el.is-lit { fill: var(--text); }
+.case.is-lit { border-color: var(--accent); }
+
+/* stepper / scene player */
+/* Future steps: shapes stay as a faint outline; their labels are hidden, not faded to an unreadable gray. */
+.ve-steps [data-s] { transition: opacity var(--slow) var(--ease), stroke-dashoffset var(--slow) var(--ease); }
+.ve-steps [data-s]:not(.on) { opacity: .15; }
+.ve-steps g[data-s]:not(.on) text, .ve-steps text[data-s]:not(.on) { opacity: 0; }
+.ve-steps path[pathLength][data-s] { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ve-steps path[pathLength][data-s].on { stroke-dashoffset: 0; }
+.ve-steps .ve-n.now > .sh { stroke: var(--accent); }
+/* replay: the edges that fired light until the full picture, and each token runs its path once, after --d; edges and nodes still show the step without tokens */
+.ve-steps:not(.is-full) .ve-e.now { stroke: var(--accent); stroke-width: 2.75; }
+.ve-tok { fill: var(--accent); visibility: hidden; }
+.ve-steps:not(.is-still) .ve-tok.now { visibility: visible; animation: ve-run var(--dur, 900ms) ease-in-out var(--d, 0ms) both; }
+@keyframes ve-run { from { offset-distance: 0%; opacity: 0; } 10%, 75% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+/* a part that comes and goes (a queued job, a busy slot): shown only on the steps its data-s lists, arriving after --d */
+.ve-steps .ve-at { transition: opacity var(--med) var(--ease); }
+.ve-steps .ve-at:not(.now) { opacity: 0; }
+.ve-steps .ve-at.now { transition-delay: var(--d, 0ms); }
+/* a changing value: one text per step at one spot; the latest step's shows, swapped without a crossfade */
+/* zero-specificity parent, so a value inside a node, a dimension, or a stack keeps that part's own fill and font */
+:where(.ve-vals) text { fill: var(--text-dim); } :where(.ve-vals) .sub { font: 500 14px var(--font-mono); }
+.ve-steps .ve-vals text { transition: none; }
+.ve-vals text.on:has(~ text.on) { opacity: 0; }
+.ve-player { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-4); }
+.ve-cap { grid-column: 1 / -1; list-style: none; padding: 0; min-height: 3.2em; }
+.ve-cap li::before { content: attr(data-n); font: 600 var(--t-label) var(--font-mono); color: var(--accent); margin-right: var(--s-3); font-variant-numeric: tabular-nums; }
+.ve-player input { accent-color: var(--accent); min-width: 0; }
+button { font: 500 var(--t-small) var(--font-mono); color: var(--text); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); padding: var(--s-2) var(--s-3); cursor: pointer; transition: border-color var(--fast) var(--ease); }
+button:hover, button:focus-visible { border-color: var(--accent); }
+
+/* KPI strip: one frame, cells split by hairlines, each number with its picture. Flex, so a wrapped last row stretches instead of leaving an empty gray cell. */
+.kpis { display: flex; flex-wrap: wrap; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-2); overflow: hidden; }
+.kpi { flex: 1 1 14rem; background: var(--surface); padding: var(--s-5); display: grid; grid-template-rows: auto auto 1fr; gap: var(--s-3); min-width: 0; }
+.kpi .val { font: 600 2.75rem/1 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.ve-waffle { align-self: end; width: 11rem; height: auto; font: 500 13px var(--font-mono); overflow: visible; }
+.ve-waffle text { fill: var(--text-dim); dominant-baseline: central; }
+.ann { fill: none; stroke: var(--text-dim); stroke-width: 1; }
+.ve-bars { align-self: end; width: 100%; max-width: 16rem; height: auto; font: 500 13px var(--font-mono); overflow: visible; }
+.ve-bars text { fill: var(--text-dim); dominant-baseline: central; }
+.ve-bars rect { fill: var(--border-bright); transform-box: fill-box; transform-origin: left; transition: transform 900ms var(--ease) 150ms; }
+.ve-bars .hot { fill: var(--accent); }
+.ve-bars .hot + text { fill: var(--text); }
+
+/* small multiples: one mini diagram per case; the changed part takes the case's status color */
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: var(--s-4); }
+.case { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; transition: border-color var(--fast) var(--ease); }
+.case[data-st=ok] { --st: var(--ok); } .case[data-st=warn] { --st: var(--warn); } .case[data-st=risk] { --st: var(--risk); }
+.ve-mini { width: 100%; height: auto; font: 600 15px var(--font-body); }
+.ve-mini .ve-n .sh { filter: none; }
+/* a .cases column is never under 14.5rem, so a mini is ≥ 211 px and 14 units render ≥ 12.3 px */
+.ve-mini .ve-n .sub { font-size: 14px; }
+.ve-mini .is-st.ve-e { stroke: var(--st); stroke-width: 2.75; }
+.ve-mini .is-st .sh { stroke: var(--st); stroke-width: 2; }
+.ve-mini .is-st .sub { fill: var(--st); }
+.ve-mini .is-off { stroke-dasharray: 5 4; }
+.ve-mini .ve-e.is-off { opacity: .35; }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); padding: 2px var(--s-2); border: 1px solid currentColor; border-radius: var(--r-1); white-space: nowrap; justify-self: start; }
+.chip::before { content: ''; width: .5rem; height: .5rem; background: currentColor; }
+.chip.ok { color: var(--ok); } .chip.ok::before { border-radius: 50%; }
+.chip.warn { color: var(--warn); } .chip.warn::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.chip.risk { color: var(--risk); }
+
+/* a table: a scroll frame, the header in the label style, row rules only; .num cells are right-aligned numbers */
+.ve-table { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-2); }
+.ve-table table { border-collapse: collapse; width: 100%; font-size: var(--t-body); font-variant-numeric: tabular-nums; }
+.ve-table th, .ve-table td { padding: var(--s-3) var(--s-4); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+.ve-table thead th { background: var(--surface); font: 600 var(--t-label)/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.ve-table tbody th { font-weight: 600; }
+.ve-table tbody tr:last-child > * { border-bottom: 0; }
+.ve-table .num { text-align: right; font-family: var(--font-mono); }
+.ve-table td small { display: block; color: var(--text-dim); font-size: var(--t-small); }
+
+details { border-top: 1px solid var(--border); padding-top: var(--s-4); color: var(--text-dim); font-size: var(--t-body); }
+summary { cursor: pointer; font: 500 var(--t-label) var(--font-mono); margin-bottom: var(--s-2); }
+/* sources stay visible: readers check them without hunting for a toggle */
+.sources { border-top: 1px solid var(--border); padding-top: var(--s-4); display: grid; gap: var(--s-2); }
+
+/* entrance: blocks rise in once; bars grow as their block arrives (JS adds .js-motion only when motion is allowed) */
+.js-motion main > * { transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+.js-motion main > :not(.in) { opacity: 0; transform: translateY(1rem); }
+.js-motion main > :not(.in) .ve-bars rect { transform: scaleX(0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .ve-tok { display: none; } }
+
+@media print {
+  /* Print uses the register's light foregrounds on white, every step fully drawn, and no effects. */
+  :where(:root) { --bg: #fff; --surface: #fff; --border: #dfe3e0; --border-bright: #888e8b; --text: #121614; --text-dim: #545e59; --accent: #955700; --ok: #1c7443; --warn: #7a5e00; --risk: #b0341e; --info: #1a6890; --node-top: #fff; }
+  :where(:root[data-register="blueprint"]) { --border: #d6e0ea; --border-bright: #818f9e; --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --warn: #776300; --info: #145f99; }
+  :where(:root[data-register="paper"]) { --border: #e3e3dc; --border-bright: #8e8e8a; --text: #17191c; --text-dim: #575c63; --accent: #2c4cd0; --ok: #1d7443; --warn: #836000; --risk: #b3301d; --info: #1b6a94; }
+  :where(:root[data-register="editorial"]) { --border: #e2e0da; --border-bright: #8c8a85; --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --ok: #1d7443; --warn: #836000; --risk: #a01d48; --info: #1b6a94; }
+  .ve-player button, .ve-player input, .ve-dots { display: none; }
+  .ve-toc { display: none; }
+  .frame { overflow: visible; background: #fff; } .ve-svg, .ve-svg.ve-flow { min-width: 0; }
+  .frame, .case, .kpi { break-inside: avoid; } h2 { break-after: avoid; }
+  svg * { filter: none !important; }
+  .js-motion main > * { opacity: 1 !important; transform: none !important; }
+  .js-motion .ve-bars rect { transform: none !important; }
+  .ve-steps [data-s]:not(.on), .ve-steps g[data-s]:not(.on) text, .ve-steps text[data-s]:not(.on) { opacity: 1; }
+  .ve-steps .ve-at:not(.now) { opacity: 0; }
+  .ve-steps path[pathLength][data-s] { stroke-dashoffset: 0; }
+  .ve-tok, .ve-vals text:not(:last-child) { display: none; }
+}
+</style>
+<style>
+.colh{fill:var(--text-dim);font-size:15px;text-anchor:middle;letter-spacing:.04em}
+.ve-n text.src{font-family:var(--mono);font-size:14px;fill:var(--text-dim)}
+.ve-n .fold{fill:none;stroke:var(--border-bright);stroke-width:1.25}
+.ve-n.is-opt .sh{stroke-dasharray:5 4}
+.note-t{fill:var(--text-dim);font-size:15px;text-anchor:middle}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);margin:var(--s-3) 0 0;padding:0;list-style:none;font-size:var(--t-small);color:var(--text-dim)}
+.legend li{display:inline-flex;align-items:center;gap:var(--s-2)}
+.legend svg{width:34px;height:20px;flex:none}
+.legend .k-sh{fill:var(--surface);stroke:var(--border-bright);stroke-width:1.5}
+.legend .k-hot{stroke:var(--accent);stroke-width:3;fill:none}
+.legend .k-dash{fill:none;stroke:var(--border-bright);stroke-width:1.5;stroke-dasharray:5 4}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0;border-top:1px solid var(--border);margin-top:var(--s-4)}
+.stage{padding:var(--s-4) var(--s-4) var(--s-5) 0;border-bottom:1px solid var(--border)}
+.stage h3{margin:0 0 var(--s-1);font-family:var(--mono);font-size:var(--t-body)}
+.stage .cmd{margin:0 0 var(--s-3);color:var(--text-dim);font-size:var(--t-small)}
+.stage dl{display:grid;grid-template-columns:4.2em 1fr;gap:var(--s-2) var(--s-3);margin:0;font-size:var(--t-small)}
+.stage dt{color:var(--text-dim)}
+.stage dd{margin:0;overflow-wrap:anywhere}
+.stage dd code,.ve-table code{font-size:.95em}
+.stage .ref{display:block;font-family:var(--mono);font-size:11.5px;color:var(--text-dim)}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--s-6);align-items:start}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.seg-t{font-family:var(--mono);font-size:22px;fill:var(--text);text-anchor:middle}
+.seg-sep{font-family:var(--mono);font-size:22px;fill:var(--text-dim);text-anchor:middle}
+.seg-box{fill:var(--surface);stroke:var(--border-bright);stroke-width:1.5}
+.seg-box.opt{stroke-dasharray:5 4}
+.seg-l{font-size:15px;fill:var(--text);text-anchor:middle}
+.seg-s{font-family:var(--mono);font-size:14px;fill:var(--text-dim);text-anchor:middle}
+.brk{fill:none;stroke:var(--border-bright);stroke-width:1}
+.life{stroke:var(--border-bright);stroke-width:1;stroke-dasharray:3 4}
+.ve-table td small{display:block;font-family:var(--mono);color:var(--text-dim)}
+.sources code{overflow-wrap:anywhere}
+header h1{max-width:none;font-size:clamp(1.9rem,3.4vw,2.8rem)}
+.flow-v text.src{font-size:13px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ve-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+    <linearGradient id="ve-node" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--node-top)"/><stop offset="1" style="stop-color:var(--surface)"/></linearGradient>
+    <pattern id="ve-w-on" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8" height="8" rx="1.5" style="fill:var(--accent)"/></pattern>
+    <pattern id="ve-w-off" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="7" height="7" rx="1.5" style="fill:none;stroke:var(--text-dim)"/></pattern>
+  </defs>
+</svg>
+<nav class="ve-toc" aria-label="Sections"><div><a href="#map">전체 흐름</a><a href="#stages">단계별 입출력</a><a href="#run">run.mjs 한 번</a><a href="#contract">결과 폴더</a><a href="#gallery">갤러리</a><a href="#missing">빠진 경로</a></div><span class="pos"></span></nav>
+<main>
+<header>
+  <p class="eyebrow">design-skill-combo · 저장소 구조와 데이터 흐름</p>
+  <h1>프롬프트 한 개는 스크립트 다섯 개와 파일을 거쳐 갤러리 카드가 된다</h1>
+  <p class="lead">단계는 파일로만 이어진다. 단계 사이의 계약은 <b>docs/results/&lt;prompt&gt;/&lt;run-id&gt;/meta.json</b>이다.</p>
+  <p class="meta">근거: package.json · bench.config.json · scripts/*.mjs · docs/index.html · prompts/wireframe.md (이 작업 폴더의 사본)</p>
+</header>
+
+<section id="map">
+<figure class="ve-steps">
+  <div class="frame"><svg class="ve-svg" viewBox="0 0 1240 960" aria-label="다섯 단계 스위레인: 왼쪽부터 읽는 입력, 스크립트, 만드는 산출물, 저장소 밖. 위에서 아래로 setup, bench, shots, site, serve." role="img" style="--ve-min: 1063px">
+    <text class="colh" x="150" y="38">읽는 입력 · 저장소</text>
+    <text class="colh" x="440" y="38">스크립트 · npm run …</text>
+    <text class="colh" x="760" y="38">만드는 산출물 · 저장소</text>
+    <text class="colh" x="1085" y="38">외부 · 로컬 임시</text>
+    <rect class="ve-bnd" x="20" y="56" width="900" height="894"/>
+    <text class="ve-bnd-t" x="32" y="74">이 저장소 · ROOT</text>
+    <rect class="ve-bnd" x="945" y="56" width="275" height="894"/>
+    <text class="ve-bnd-t" x="957" y="74">저장소 밖</text>
+
+    <path class="ve-e" data-s="1" d="M260 129H320"/><text class="ve-el" data-s="1" x="290" y="121">읽기</text>
+    <path class="ve-e" data-s="1" d="M970 110H560"/><text class="ve-el" data-s="1" x="765" y="102">git fetch --depth 1</text>
+    <path class="ve-e" data-s="1" d="M560 158H620"/><text class="ve-el" data-s="1" x="590" y="150">복사</text>
+
+    <path class="ve-e" data-s="2" d="M860 200V218H1150V236"/><text class="ve-el" data-s="2" x="1005" y="211">--plugin-dir</text>
+    <path class="ve-e" data-s="2" d="M260 263H320"/><text class="ve-el" data-s="2" x="290" y="255">읽기</text>
+    <path class="ve-e is-hot" data-s="2" d="M260 325H320"/><text class="ve-el" data-s="2" x="290" y="317">읽기</text>
+    <path class="ve-e is-async" data-s="2" d="M260 387H320"/><text class="ve-el" data-s="2" x="290" y="379">복사</text>
+    <path class="ve-e is-hot" data-s="2" d="M560 250H970"/><text class="ve-el" data-s="2" x="765" y="242">spawn(claude, cliArgs)</text>
+    <path class="ve-e" data-s="2" d="M970 282H560"/><text class="ve-el" data-s="2" x="765" y="298">stdout · stream-json</text>
+    <path class="ve-e" data-s="2" d="M560 330H970"/><text class="ve-el" data-s="2" x="765" y="322">mkdir · settings.json</text>
+    <path class="ve-e is-hot" data-s="2" d="M1150 296V318"/><text class="ve-el r" data-s="2" x="1158" y="310">파일 쓰기</text>
+    <path class="ve-e" data-s="2" d="M560 400H620"/><text class="ve-el" data-s="2" x="590" y="392">쓰기</text>
+    <path class="ve-e is-hot" data-s="2" d="M1085 378V432H760V416"/><text class="ve-el" data-s="2" x="935" y="448">collectOutputs()</text>
+
+    <path class="ve-e is-hot" data-s="3" d="M680 416V450H500V466"/><text class="ve-el" data-s="3" x="590" y="443">meta.json · *.html</text>
+    <path class="ve-e" data-s="3" d="M560 480H970"/><text class="ve-el" data-s="3" x="765" y="473">goto file:// · screenshot</text>
+    <path class="ve-e is-hot" data-s="3" d="M560 516H620"/><text class="ve-el" data-s="3" x="590" y="508">쓰기</text>
+
+    <path class="ve-e is-hot" data-s="4" d="M680 556V574H500V590"/><text class="ve-el r" data-s="4" x="690" y="572">모든 meta.json</text>
+    <path class="ve-e" data-s="4" d="M260 617H320"/><text class="ve-el" data-s="4" x="290" y="609">읽기</text>
+    <path class="ve-e" data-s="4" d="M260 677H320"/><text class="ve-el" data-s="4" x="290" y="669">읽기</text>
+    <path class="ve-e" data-s="4" d="M260 737H320"/><text class="ve-el" data-s="4" x="290" y="729">읽기</text>
+    <path class="ve-e is-hot" data-s="4" d="M560 630H620"/><text class="ve-el" data-s="4" x="590" y="622">쓰기</text>
+    <path class="ve-e" data-s="4" d="M650 662V770H540V782"/><text class="ve-el r" data-s="4" x="658" y="722">읽기</text>
+    <path class="ve-e is-async" data-s="4" d="M560 811H680"/><text class="ve-el" data-s="4" x="620" y="803">쓰기</text>
+
+    <path class="ve-e is-hot" data-s="5" d="M890 662V860H500V876"/><text class="ve-el" data-s="5" x="720" y="853">index.json · run 파일</text>
+    <path class="ve-e" data-s="5" d="M260 907H320"/><text class="ve-el" data-s="5" x="290" y="899">읽기</text>
+    <path class="ve-e" data-s="5" d="M970 890H560"/><text class="ve-el" data-s="5" x="765" y="883">GET · fetch()</text>
+    <path class="ve-e is-hot" data-s="5" d="M560 922H970"/><text class="ve-el" data-s="5" x="765" y="940">docs/ 파일 응답</text>
+
+    <circle class="ve-tok" data-s="1" r="5" style="offset-path: path('M1085 127V110H440V131H760V172'); --dur: 1600ms"/>
+    <circle class="ve-tok" data-s="2" r="5" style="offset-path: path('M150 325H440V250H1085V349'); --dur: 1800ms"/>
+    <circle class="ve-tok" data-s="2" r="5" style="offset-path: path('M1085 349V432H760V384'); --d: 1800ms; --dur: 1000ms"/>
+    <circle class="ve-tok" data-s="3" r="5" style="offset-path: path('M760 384V450H440V516H760V528'); --dur: 1500ms"/>
+    <circle class="ve-tok" data-s="4" r="5" style="offset-path: path('M760 528V574H440V630H760V634'); --dur: 1400ms"/>
+    <circle class="ve-tok" data-s="5" r="5" style="offset-path: path('M760 634H890V860H440V922H1085V906'); --dur: 2000ms"/>
+
+    <g class="ve-n" data-s="1" data-ref="cfg"><path class="sh" d="M40 100H248L260 112V158H40Z"/><path class="fold" d="M248 100V112H260"/><text x="150" y="116">bench.config.json</text><text class="sub" x="150" y="133">skills · repo · commit</text><text class="src" x="150" y="149">setup-skills.mjs:10</text></g>
+    <g class="ve-n" data-s="1"><rect class="sh" x="320" y="96" width="240" height="70"/><text x="440" y="118">setup-skills.mjs</text><text class="sub" x="440" y="135">npm run setup</text><text class="src" x="440" y="152">scripts/setup-skills.mjs</text></g>
+    <g class="ve-n" data-s="1"><text class="ve-kind" x="1085" y="90">외부 저장소</text><rect class="sh" x="970" y="96" width="230" height="62"/><text x="1085" y="114">GitHub 스킬 저장소 ×5</text><text class="sub" x="1085" y="131">skills.*.repo @ commit</text><text class="src" x="1085" y="147">setup-skills.mjs:33</text></g>
+    <g class="ve-n" data-s="1" data-ref="plug"><path class="sh" d="M620 145V193A140 7 0 0 0 900 193V145Z"/><ellipse class="sh lid" cx="760" cy="145" rx="140" ry="7"/><text x="760" y="163">.cache/plugins/&lt;id&gt;/</text><text class="sub" x="760" y="179">.cache/src/&lt;id&gt;에서 복사</text><text class="src" x="760" y="194">setup-skills.mjs:42–53</text></g>
+
+    <g class="ve-n" data-s="2" data-ref="cfg"><path class="sh" d="M40 236H248L260 248V290H40Z"/><path class="fold" d="M248 236V248H260"/><text x="150" y="250">bench.config.json</text><text class="sub" x="150" y="266">variants · models · run</text><text class="src" x="150" y="282">run.mjs:23</text></g>
+    <g class="ve-n is-key" data-s="2" data-ref="prompt"><path class="sh" d="M40 298H248L260 310V352H40Z"/><path class="fold" d="M248 298V310H260"/><text x="150" y="312">prompts/&lt;id&gt;.md</text><text class="sub" x="150" y="328">loadPrompt(id)</text><text class="src" x="150" y="344">lib.mjs:20</text></g>
+    <g class="ve-n is-opt" data-s="2"><path class="sh" d="M40 360H248L260 372V414H40Z"/><path class="fold" d="M248 360V372H260"/><text x="150" y="374">fixtures/&lt;id&gt;/</text><text class="sub" x="150" y="390">있을 때만 · seedFixture()</text><text class="src" x="150" y="406">run.mjs:137</text></g>
+    <g class="ve-n" data-s="2" data-ref="run"><rect class="sh" x="320" y="236" width="240" height="178"/><text x="440" y="306">run.mjs</text><text class="sub" x="440" y="324">npm run bench</text><text class="sub" x="440" y="341">runCell() · 동시 3개</text><text class="src" x="440" y="358">scripts/run.mjs</text></g>
+    <g class="ve-n" data-s="2" data-ref="cli"><text class="ve-kind" x="1085" y="230">외부 CLI</text><rect class="sh" x="970" y="236" width="230" height="60"/><text x="1085" y="253">Claude Code CLI</text><text class="sub" x="1085" y="270">findClaude() → claude -p</text><text class="src" x="1085" y="286">lib.mjs:31 · run.mjs:285</text></g>
+    <g class="ve-n" data-s="2" data-ref="work"><text class="ve-kind" x="1060" y="312">로컬 임시 폴더</text><path class="sh" d="M970 325V371A115 7 0 0 0 1200 371V325Z"/><ellipse class="sh lid" cx="1085" cy="325" rx="115" ry="7"/><text x="1085" y="342">WORK_DIR/&lt;run-id&gt;/</text><text class="sub" x="1085" y="358">os.tmpdir() 아래 · cwd</text><text class="src" x="1085" y="373">lib.mjs:12</text></g>
+    <g class="ve-n" data-s="2" data-ref="res"><path class="sh" d="M620 357V409A140 7 0 0 0 900 409V357Z"/><ellipse class="sh lid" cx="760" cy="357" rx="140" ry="7"/><text x="760" y="372">docs/results/&lt;prompt&gt;/&lt;run-id&gt;/</text><text class="sub" x="760" y="388">meta.json · output/ 외 3개</text><text class="src" x="760" y="404">run.mjs:315–330</text></g>
+
+    <text class="note-t" data-s="3" x="150" y="501">설정 파일을 읽지 않음</text>
+    <g class="ve-n" data-s="3"><rect class="sh" x="320" y="466" width="240" height="62"/><text x="440" y="484">shots.mjs</text><text class="sub" x="440" y="501">npm run shots</text><text class="src" x="440" y="517">scripts/shots.mjs</text></g>
+    <g class="ve-n" data-s="3"><text class="ve-kind" x="1085" y="460">외부 브라우저</text><rect class="sh" x="970" y="466" width="230" height="60"/><text x="1085" y="483">Chrome / Edge</text><text class="sub" x="1085" y="500">playwright-core · 1440×900</text><text class="src" x="1085" y="516">shots.mjs:16–21</text></g>
+    <g class="ve-n" data-s="3" data-ref="shots"><path class="sh" d="M620 501V549A140 7 0 0 0 900 549V501Z"/><ellipse class="sh lid" cx="760" cy="501" rx="140" ry="7"/><text x="760" y="519">&lt;run-id&gt;/shots/</text><text class="sub" x="760" y="535">&lt;i&gt;.jpg · &lt;i&gt;.full.jpg</text><text class="src" x="760" y="550">shots.mjs:56–73</text></g>
+
+    <g class="ve-n" data-s="4" data-ref="cfg"><path class="sh" d="M40 590H248L260 602V644H40Z"/><path class="fold" d="M248 590V602H260"/><text x="150" y="604">bench.config.json</text><text class="sub" x="150" y="620">variants · skills 등</text><text class="src" x="150" y="636">build-site.mjs:7</text></g>
+    <g class="ve-n" data-s="4"><path class="sh" d="M40 650H248L260 662V704H40Z"/><path class="fold" d="M248 650V662H260"/><text x="150" y="664">prompts/*.md · notes/</text><text class="sub" x="150" y="680">notes는 있을 때만</text><text class="src" x="150" y="696">build-site.mjs:21–28</text></g>
+    <g class="ve-n" data-s="4"><path class="sh" d="M40 710H248L260 722V764H40Z"/><path class="fold" d="M248 710V722H260"/><text x="150" y="724">package.json</text><text class="sub" x="150" y="740">repository → repoUrl</text><text class="src" x="150" y="756">build-site.mjs:31–32</text></g>
+    <g class="ve-n" data-s="4"><rect class="sh" x="320" y="590" width="240" height="174"/><text x="440" y="660">build-site.mjs</text><text class="sub" x="440" y="677">npm run site</text><text class="src" x="440" y="694">scripts/build-site.mjs</text></g>
+    <g class="ve-n" data-s="4" data-ref="idx"><path class="sh" d="M620 607V655A140 7 0 0 0 900 655V607Z"/><ellipse class="sh lid" cx="760" cy="607" rx="140" ry="7"/><text x="760" y="625">docs/results/index.json</text><text class="sub" x="760" y="641">prompts · variants · runs[]</text><text class="src" x="760" y="656">build-site.mjs:44</text></g>
+    <g class="ve-n" data-s="4"><rect class="sh" x="320" y="782" width="240" height="58"/><text x="440" y="798">summary.mjs</text><text class="sub" x="440" y="815">site의 두 번째 명령</text><text class="src" x="440" y="831">scripts/summary.mjs</text></g>
+    <g class="ve-n is-opt" data-s="4"><path class="sh" d="M680 784H868L880 796V838H680Z"/><path class="fold" d="M868 784V796H880"/><text x="780" y="798">README.md</text><text class="sub" x="780" y="814">RESULTS 표 · 사본엔 없음</text><text class="src" x="780" y="830">summary.mjs:40–43</text></g>
+
+    <g class="ve-n" data-s="5" data-ref="html"><path class="sh" d="M40 880H248L260 892V934H40Z"/><path class="fold" d="M248 880V892H260"/><text x="150" y="894">docs/index.html</text><text class="sub" x="150" y="910">어떤 스크립트도 만들지 않음</text><text class="src" x="150" y="926">serve.mjs:8 · DOCS</text></g>
+    <g class="ve-n" data-s="5"><rect class="sh" x="320" y="876" width="240" height="60"/><text x="440" y="893">serve.mjs</text><text class="sub" x="440" y="910">npm run serve · :4173</text><text class="src" x="440" y="926">scripts/serve.mjs</text></g>
+    <g class="ve-n" data-s="5" data-ref="browser"><text class="ve-kind" x="1085" y="870">외부 브라우저</text><rect class="sh" x="970" y="876" width="230" height="60"/><text x="1085" y="893">브라우저 · 갤러리</text><text class="sub" x="1085" y="910">fetch(results/index.json)</text><text class="src" x="1085" y="926">docs/index.html:522</text></g>
+
+    <g class="ve-co" data-s="1" transform="translate(320 96)"><circle r="11"/><text>1</text></g>
+    <g class="ve-co" data-s="2" transform="translate(320 236)"><circle r="11"/><text>2</text></g>
+    <g class="ve-co" data-s="3" transform="translate(320 466)"><circle r="11"/><text>3</text></g>
+    <g class="ve-co" data-s="4" transform="translate(320 590)"><circle r="11"/><text>4</text></g>
+    <g class="ve-co" data-s="5" transform="translate(320 876)"><circle r="11"/><text>5</text></g>
+  </svg></div>
+  <div class="ve-player">
+    <ol class="ve-cap">
+      <li data-n="1/5"><code>npm run setup</code>: setup-skills.mjs가 <code>skills</code>의 고정 commit을 GitHub에서 받아 <code>.cache/plugins/&lt;id&gt;/</code>를 만든다.</li>
+      <li data-n="2/5"><code>npm run bench</code>: run.mjs가 조합마다 WORK_DIR에서 <code>claude -p</code>를 돌리고, 결과를 <code>docs/results/&lt;prompt&gt;/&lt;run-id&gt;/</code>로 옮긴다.</li>
+      <li data-n="3/5"><code>npm run shots</code>: shots.mjs가 meta.json의 HTML을 Chrome/Edge로 열고, JPG를 <code>shots/</code>에 쓰고 <code>meta.shots</code>에 적는다.</li>
+      <li data-n="4/5"><code>npm run site</code>: build-site.mjs가 모든 meta.json을 <code>index.json</code> 한 개로 모으고, summary.mjs가 README.md 표를 고친다.</li>
+      <li data-n="5/5"><code>npm run serve</code>: serve.mjs가 <code>docs/</code>를 :4173으로 내보내고, 브라우저가 index.json을 받아 갤러리를 그린다.</li>
+    </ol>
+    <button data-go="-1" aria-label="이전">‹</button><button data-play aria-label="재생">▶</button><input type="range" aria-label="단계"><button data-go="1" aria-label="다음">›</button>
+  </div>
+  <figcaption><span class="fig-n">Fig. 1</span>왼쪽 세 열은 이 저장소 안, 오른쪽 열은 저장소 밖이다. 굵은 선은 <span class="ve-ref" data-ref="prompt" tabindex="0">prompts/&lt;id&gt;.md</span>에서 <span class="ve-ref" data-ref="browser" tabindex="0">브라우저</span>까지 가는 경로다.</figcaption>
+  <ul class="legend" aria-label="범례">
+    <li><svg viewBox="0 0 34 20" aria-hidden="true"><rect class="k-sh" x="2" y="3" width="30" height="14"/></svg>프로그램 · 스크립트</li>
+    <li><svg viewBox="0 0 34 20" aria-hidden="true"><path class="k-sh" d="M6 2H22L28 8V18H6Z"/></svg>읽는 파일</li>
+    <li><svg viewBox="0 0 34 20" aria-hidden="true"><path class="k-sh" d="M4 5V15A13 3 0 0 0 30 15V5Z"/><ellipse class="k-sh" cx="17" cy="5" rx="13" ry="3"/></svg>만드는 파일 · 폴더</li>
+    <li><svg viewBox="0 0 34 20" aria-hidden="true"><rect class="k-dash" x="2" y="3" width="30" height="14"/></svg>있을 때만 · 이 사본엔 없음</li>
+    <li><svg viewBox="0 0 34 20" aria-hidden="true"><path class="k-hot" d="M2 10H32"/></svg>프롬프트가 가는 경로</li>
+  </ul>
+</figure>
+</section>
+
+<section id="stages">
+  <p class="ve-label caps">단계별 입출력</p>
+  <h2>각 스크립트는 앞 단계의 파일을 읽고 다음 단계의 파일을 쓴다</h2>
+  <div class="stages">
+    <article class="stage">
+      <h3>① scripts/setup-skills.mjs</h3>
+      <p class="cmd">npm run setup · <code>--only &lt;id&gt;</code></p>
+      <dl>
+        <dt>읽음</dt><dd><code>bench.config.json › skills</code>: <code>repo</code>, <code>commit</code>, <code>pluginDir</code>, <code>wrap</code><span class="ref">setup-skills.mjs:10 · lib.mjs:16</span></dd>
+        <dt>외부</dt><dd><code>git init</code> → <code>remote add origin</code> → <code>fetch --depth 1 origin &lt;commit&gt;</code> → <code>checkout FETCH_HEAD</code>. HEAD가 같으면 건너뜀.<span class="ref">setup-skills.mjs:25–38</span></dd>
+        <dt>만듦</dt><dd><code>.cache/src/&lt;id&gt;</code>(클론), <code>.cache/plugins/&lt;id&gt;</code>(<code>.git</code> 빼고 복사). <code>wrap</code>이 있으면 <code>.claude-plugin/plugin.json</code>을 새로 쓰고 <code>skills/&lt;skill&gt;</code>만 복사.<span class="ref">setup-skills.mjs:42–53</span></dd>
+        <dt>넘김</dt><dd>run.mjs가 <code>plugin.json</code>이나 <code>skills/</code>가 없으면 “Run: npm run setup”으로 멈춘다. 있으면 <code>--plugin-dir</code>로 넘긴다.<span class="ref">run.mjs:89–92 · run.mjs:219</span></dd>
+      </dl>
+    </article>
+    <article class="stage">
+      <h3>② scripts/run.mjs</h3>
+      <p class="cmd">npm run bench · <code>--preset</code> · <code>--prompt --variants --models --efforts</code> · <code>--text --id</code></p>
+      <dl>
+        <dt>읽음</dt><dd><code>presets</code>(expandPreset), <code>variants</code>, <code>models</code>, <code>efforts</code>, <code>run</code>, <code>skills</code>; <code>prompts/&lt;id&gt;.md</code>; <code>fixtures/&lt;id&gt;/</code>(있을 때만). <code>meta.json</code>의 <code>status</code>가 <code>ok</code>면 그 칸을 건너뜀(<code>--force</code> 제외).<span class="ref">run.mjs:23–31 · 45–83 · 137–142</span></dd>
+        <dt>외부</dt><dd><code>findClaude()</code>: <code>CLAUDE_BIN</code> → <code>where/which claude</code> → VS Code·Cursor 확장의 <code>native-binary</code>. <code>spawn</code>, cwd = 작업 폴더.<span class="ref">lib.mjs:31–50 · run.mjs:285</span></dd>
+        <dt>만듦</dt><dd>WORK_DIR: <code>&lt;run-id&gt;/</code>, <code>&lt;run-id&gt;.settings.json</code>, <code>&lt;run-id&gt;.raw.jsonl</code>. 결과 폴더: <code>output/</code>, <code>response.md</code>, <code>transcript.jsonl</code>, <code>command.txt</code>, <code>meta.json</code>.<span class="ref">run.mjs:231–243 · 315–330</span></dd>
+        <dt>넘김</dt><dd><code>meta.json</code>의 <code>files</code>와 <code>primary</code>가 shots.mjs와 갤러리가 열 HTML을 정한다.<span class="ref">run.mjs:321–322 · pickPrimary 162</span></dd>
+      </dl>
+    </article>
+    <article class="stage">
+      <h3>③ scripts/shots.mjs</h3>
+      <p class="cmd">npm run shots · <code>--force</code> · <code>--only &lt;run-id 일부&gt;</code></p>
+      <dl>
+        <dt>읽음</dt><dd>모든 <code>meta.json</code>. <code>m.shots</code>가 있으면 건너뜀. <code>.src.html</code>을 뺀 HTML을 <code>primary</code>부터 최대 8개.<span class="ref">shots.mjs:23–46</span></dd>
+        <dt>외부</dt><dd><code>playwright-core</code>의 <code>chromium.launch</code>: <code>chrome</code> → <code>msedge</code> → <code>chromium</code>. 1440×900 창, <code>file://</code>로 열고 2000&nbsp;ms 기다림.<span class="ref">shots.mjs:16–21 · 40 · 54–55</span></dd>
+        <dt>만듦</dt><dd><code>shots/&lt;i&gt;.jpg</code>(첫 화면), <code>shots/&lt;i&gt;.full.jpg</code>(최대 9000&nbsp;px 높이), <code>meta.json</code>을 <code>shots</code> 배열과 함께 다시 씀.<span class="ref">shots.mjs:56–64 · 73</span></dd>
+        <dt>넘김</dt><dd>갤러리 카드의 썸네일과 비교 화면의 ‘스크린샷’ 모드가 이 파일을 쓴다.<span class="ref">docs/index.html:168 · 237</span></dd>
+      </dl>
+    </article>
+    <article class="stage">
+      <h3>④ scripts/build-site.mjs → summary.mjs</h3>
+      <p class="cmd">npm run site = <code>build-site.mjs &amp;&amp; summary.mjs</code> · package.json:16</p>
+      <dl>
+        <dt>읽음</dt><dd>모든 <code>docs/results/&lt;prompt&gt;/&lt;id&gt;/meta.json</code>; <code>variants</code>, <code>skills</code>, <code>models</code>, <code>efforts</code>, <code>site.repoUrl</code>; 쓰인 <code>prompts/*.md</code>(첫 줄 = 제목); <code>notes/&lt;id&gt;.md</code>(있을 때만); <code>package.json › repository</code>.<span class="ref">build-site.mjs:7–32</span></dd>
+        <dt>만듦</dt><dd><code>docs/results/index.json</code>: <code>generatedAt</code>, <code>repoUrl</code>, <code>prompts</code>, <code>variants</code>, <code>skills</code>, <code>models</code>, <code>efforts</code>, <code>runs</code>(각 run에 <code>base</code> 경로 추가).<span class="ref">build-site.mjs:16 · 34–44</span></dd>
+        <dt>이어서</dt><dd>summary.mjs가 index.json을 읽고 README.md의 <code>RESULTS:START</code>–<code>END</code> 사이 표를 바꾼다. <code>--print</code>면 출력만.<span class="ref">summary.mjs:10 · 39–43</span></dd>
+      </dl>
+    </article>
+    <article class="stage">
+      <h3>⑤ scripts/serve.mjs + docs/index.html</h3>
+      <p class="cmd">npm run serve · <code>--port</code>(기본 4173)</p>
+      <dl>
+        <dt>읽음</dt><dd><code>docs/</code> 아래 요청된 파일. 폴더면 <code>index.html</code>. <code>..</code>가 든 경로는 400.<span class="ref">serve.mjs:8 · 17–25</span></dd>
+        <dt>외부</dt><dd>브라우저가 <code>http://localhost:4173/</code>를 연다. <code>file://</code>에서는 <code>fetch</code>가 안 되어 서버가 필요하다.<span class="ref">serve.mjs:2 · 25</span></dd>
+        <dt>그림</dt><dd><code>fetch("results/index.json")</code> → <code>DATA</code>, <code>RUNS</code> → <code>render()</code>가 갤러리·비교·표·블라인드 중 하나를 그린다.<span class="ref">docs/index.html:495 · 522</span></dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section id="run">
+  <p class="ve-label caps">run.mjs 한 번</p>
+  <h2>runCell() 한 번은 작업 폴더를 비우고, CLI를 돌리고, 다섯 파일을 결과 폴더에 쓴다</h2>
+  <figure class="ve-steps">
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 1000 600" aria-label="runCell 시퀀스: run.mjs, WORK_DIR, Claude Code CLI, 결과 폴더 사이의 호출 순서" role="img" style="--ve-min: 858px">
+      <path class="life" d="M120 76V580M380 76V580M620 76V580M870 76V580"/>
+
+      <path class="ve-e" data-s="1" d="M120 110H380"/><text class="ve-el" data-s="1" x="250" y="102">rmSync · mkdirSync</text>
+      <path class="ve-e" data-s="1" d="M120 124H870"/><text class="ve-el" data-s="1" x="745" y="117">rmSync · mkdirSync resDir</text>
+      <path class="ve-e is-async" data-s="1" d="M120 160H380"/><text class="ve-el" data-s="1" x="250" y="152">seedFixture() 복사</text>
+      <path class="ve-e" data-s="1" d="M120 196H380"/><text class="ve-el" data-s="1" x="250" y="188">.settings.json 쓰기</text>
+
+      <path class="ve-e is-hot" data-s="2" d="M120 240H620"/><text class="ve-el" data-s="2" x="370" y="232">spawn(claude, cliArgs, {cwd: work})</text>
+
+      <path class="ve-e is-hot" data-s="3" d="M620 280H380"/><text class="ve-el" data-s="3" x="500" y="272">결과물 파일 쓰기</text>
+      <path class="ve-e" data-s="3" d="M620 322H120"/><text class="ve-el" data-s="3" x="370" y="314">stdout stream-json → raw.jsonl</text>
+      <text class="ve-tag" data-s="3" x="250" y="342" style="text-anchor:middle">handle() → meta 지표</text>
+      <g class="ve-dim is-key" data-s="3"><path class="ext" d="M626 240H700M626 360H700"/><path class="ln" d="M692 240V360M688 248l8-8M688 368l8-8"/><text x="775" y="304">≤ 40분 → killTree</text></g>
+
+      <path class="ve-e" data-s="4" d="M120 400H870"/><text class="ve-el" data-s="4" x="745" y="392">response.md</text>
+      <path class="ve-e is-hot" data-s="4" d="M380 440H870"/><text class="ve-el" data-s="4" x="625" y="432">collectOutputs(): scrub · dot- 이름</text>
+
+      <path class="ve-e" data-s="5" d="M120 480H870"/><text class="ve-el" data-s="5" x="745" y="472">transcript.jsonl · cleanEvent()</text>
+      <path class="ve-e" data-s="5" d="M120 515H870"/><text class="ve-el" data-s="5" x="745" y="507">command.txt</text>
+      <path class="ve-e is-hot" data-s="5" d="M120 552H870"/><text class="ve-el" data-s="5" x="745" y="544">meta.json · status · primary</text>
+
+      <g class="ve-n" data-ref="run"><rect class="sh" x="40" y="24" width="160" height="52"/><text x="120" y="44">run.mjs</text><text class="sub" x="120" y="62">runCell()</text></g>
+      <g class="ve-n" data-ref="work"><text class="ve-kind" x="380" y="18">로컬 임시 폴더</text><rect class="sh" x="295" y="24" width="170" height="52"/><text x="380" y="44">WORK_DIR</text><text class="sub" x="380" y="62">&lt;run-id&gt;/</text></g>
+      <g class="ve-n" data-ref="cli"><text class="ve-kind" x="620" y="18">외부 CLI</text><rect class="sh" x="535" y="24" width="170" height="52"/><text x="620" y="44">Claude Code CLI</text><text class="sub" x="620" y="62">claude -p</text></g>
+      <g class="ve-n" data-ref="res"><rect class="sh" x="745" y="24" width="250" height="52"/><text x="870" y="44">결과 폴더</text><text class="sub" x="870" y="62">docs/results/…/&lt;run-id&gt;/</text></g>
+    </svg></div>
+    <div class="ve-player">
+      <ol class="ve-cap">
+        <li data-n="1/5">작업 폴더와 결과 폴더를 지우고 새로 만든다. fixture가 있으면 복사하고 <code>config.run.settings</code>를 파일로 쓴다 (run.mjs:233–240).</li>
+        <li data-n="2/5"><code>buildArgs()</code>가 <code>-p</code>, <code>--model</code>, <code>--effort</code>, <code>--setting-sources project</code>, <code>--plugin-dir</code>를 붙여 CLI를 띄운다 (run.mjs:199–220, 285).</li>
+        <li data-n="3/5">모델이 cwd에 파일을 쓴다. stdout의 각 줄은 raw.jsonl에 쌓이고 <code>handle()</code>이 지표를 모은다. 40분이 지나면 <code>killTree()</code> (run.mjs:257–297).</li>
+        <li data-n="4/5"><code>result</code> 이벤트의 응답을 response.md로, 작업 폴더의 새 파일을 <code>output/</code>으로 옮긴다. 텍스트는 경로를 <code>&lt;work&gt;</code>·<code>~</code>로 가린다 (run.mjs:306–321).</li>
+        <li data-n="5/5">정리한 트랜스크립트, 실행 명령, meta.json을 마지막에 쓴다. meta.json이 생기면 다음 단계가 이 실행을 본다 (run.mjs:325–330).</li>
+      </ol>
+      <button data-go="-1" aria-label="이전">‹</button><button data-play aria-label="재생">▶</button><input type="range" aria-label="단계"><button data-go="1" aria-label="다음">›</button>
+    </div>
+    <figcaption><span class="fig-n">Fig. 2</span>meta.json은 runCell()이 마지막에 쓰는 파일이다. 시간은 위에서 아래로 흐른다.</figcaption>
+  </figure>
+
+  <div class="pair">
+    <figure>
+      <div class="frame"><svg class="ve-svg" viewBox="0 0 860 220" aria-label="run-id diagram__visual-explainer__opus__high의 네 칸과 각 칸의 출처" role="img" style="--ve-min: 738px">
+        <rect class="seg-box" x="20" y="30" width="130" height="50"/><text class="seg-t" x="85" y="62">diagram</text>
+        <text class="seg-sep" x="170" y="62">__</text>
+        <rect class="seg-box" x="190" y="30" width="250" height="50"/><text class="seg-t" x="315" y="62">visual-explainer</text>
+        <text class="seg-sep" x="460" y="62">__</text>
+        <rect class="seg-box" x="480" y="30" width="90" height="50"/><text class="seg-t" x="525" y="62">opus</text>
+        <text class="seg-sep" x="590" y="62">__</text>
+        <rect class="seg-box" x="610" y="30" width="90" height="50"/><text class="seg-t" x="655" y="62">high</text>
+        <rect class="seg-box opt" x="720" y="30" width="110" height="50"/><text class="seg-t" x="775" y="62">__r2</text>
+        <path class="brk" d="M20 92V100H150V92M85 100V110M190 92V100H440V92M315 100V110M480 92V100H570V92M525 100V110M610 92V100H700V92M655 100V110M720 92V100H830V92M775 100V110"/>
+        <text class="seg-l" x="85" y="130">prompt</text><text class="seg-s" x="85" y="148">prompts/diagram.md</text>
+        <text class="seg-l" x="315" y="130">variant</text><text class="seg-s" x="315" y="148">variants.visual-explainer</text><text class="seg-s" x="315" y="164">→ plugins · invoke</text>
+        <text class="seg-l" x="525" y="130">model</text><text class="seg-s" x="525" y="148">models.opus</text><text class="seg-s" x="525" y="164">claude-opus-5-5</text>
+        <text class="seg-l" x="655" y="130">effort</text><text class="seg-s" x="655" y="148">efforts[]</text>
+        <text class="seg-l" x="775" y="130">rep &gt; 1</text><text class="seg-s" x="775" y="148">--repeat</text>
+        <text class="seg-s" x="430" y="204">쓰이는 곳: WORK_DIR/&lt;run-id&gt;/ · docs/results/&lt;prompt&gt;/&lt;run-id&gt;/</text>
+      </svg></div>
+      <figcaption><span class="fig-n">Fig. 3</span>폴더 이름 run-id는 설정 키 네 개를 <code>__</code>로 이은 것이다 (lib.mjs:74–76).</figcaption>
+    </figure>
+    <figure>
+      <svg class="ve-bars" viewBox="0 0 240 80" role="img" aria-label="standard 프리셋은 skills 10회, models 4회, effort 4회, 모두 18회를 만든다"><text y="12">skills</text><rect class="hot" x="84" y="5" width="100" height="14" rx="2"/><text x="192" y="12">10회</text><text y="40">models</text><rect x="84" y="33" width="40" height="14" rx="2"/><text x="132" y="40">4회</text><text y="68">effort</text><rect x="84" y="61" width="40" height="14" rx="2"/><text x="132" y="68">4회</text></svg>
+      <figcaption><span class="fig-n">Fig. 4</span><code>--preset standard</code>는 세 프리셋을 펼쳐 18칸을 만든다 (bench.config.json:96–107).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="contract">
+  <p class="ve-label caps">결과 폴더</p>
+  <h2>결과 폴더의 파일마다 쓰는 쪽과 읽는 쪽이 정해져 있다</h2>
+  <div class="ve-table"><table>
+    <thead><tr><th>docs/results/&lt;prompt&gt;/&lt;run-id&gt;/ 안의 파일</th><th>쓰는 쪽</th><th>읽는 쪽</th></tr></thead>
+    <tbody>
+      <tr><td><code>meta.json</code></td><td>run.mjs runCell()<small>run.mjs:330</small>shots.mjs가 <code>shots</code>를 더해 다시 씀<small>shots.mjs:73</small></td><td>run.mjs 건너뛰기 판단 · shots.mjs · build-site.mjs · 갤러리 링크<small>run.mjs:81 · shots.mjs:31 · build-site.mjs:15</small></td></tr>
+      <tr><td><code>output/&lt;파일&gt;</code></td><td>collectOutputs()<small>run.mjs:144–160</small></td><td>shots.mjs <code>page.goto</code> · 갤러리 iframe·새 탭<small>shots.mjs:54 · docs/index.html:272–296</small></td></tr>
+      <tr><td><code>response.md</code></td><td>run.mjs, <code>result.result</code><small>run.mjs:315</small></td><td>갤러리 openDetail()<small>docs/index.html:489</small></td></tr>
+      <tr><td><code>command.txt</code></td><td>run.mjs<small>run.mjs:329</small></td><td>갤러리 openDetail()<small>docs/index.html:490</small></td></tr>
+      <tr><td><code>transcript.jsonl</code></td><td>run.mjs, cleanEvent()<small>run.mjs:325–328</small></td><td>갤러리 링크<small>docs/index.html:486</small></td></tr>
+      <tr><td><code>shots/&lt;i&gt;.jpg</code> · <code>&lt;i&gt;.full.jpg</code></td><td>shots.mjs<small>shots.mjs:58–63</small></td><td>갤러리 카드 썸네일 · 비교 ‘스크린샷’ 모드<small>docs/index.html:168 · 287–296</small></td></tr>
+      <tr><td><code>docs/results/index.json</code> (한 단계 위)</td><td>build-site.mjs<small>build-site.mjs:44</small></td><td>summary.mjs · 갤러리 첫 fetch<small>summary.mjs:10 · docs/index.html:522</small></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="gallery">
+  <p class="ve-label caps">갤러리</p>
+  <h2>갤러리는 index.json 한 개를 받고, 나머지 파일은 run마다 base 경로로 찾는다</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 1050 320" aria-label="브라우저 안의 갤러리: index.json을 fetch해 DATA와 RUNS를 만들고 render()가 네 화면 중 하나를 그린다. 갤러리와 표의 자세히 버튼이 openDetail을 연다." role="img" style="--ve-min: 900px">
+      <rect class="ve-bnd" x="4" y="4" width="1042" height="312"/>
+      <text class="ve-bnd-t" x="16" y="24">외부 브라우저 · docs/index.html 스크립트</text>
+      <path class="ve-e is-hot" d="M220 71H280"/><text class="ve-el" x="250" y="63">fetch</text>
+      <path class="ve-e is-hot" d="M470 71H515V48H560"/>
+      <path class="ve-e" d="M470 71H515V124H560"/>
+      <path class="ve-e" d="M470 71H515V200H560"/>
+      <path class="ve-e" d="M470 71H515V276H560"/>
+      <text class="ve-el" x="492" y="63">view</text>
+      <path class="ve-e" d="M770 48H920V132"/><text class="ve-el" x="845" y="40">자세히</text>
+      <path class="ve-e" d="M770 200H920V188"/><text class="ve-el" x="845" y="218">자세히</text>
+      <g class="ve-n" data-ref="idx"><rect class="sh" x="20" y="42" width="200" height="58"/><text x="120" y="58">results/index.json</text><text class="sub" x="120" y="75">build-site 산출물</text><text class="src" x="120" y="91">:522 fetch</text></g>
+      <g class="ve-n is-key"><rect class="sh" x="280" y="42" width="190" height="58"/><text x="375" y="58">DATA · RUNS</text><text class="sub" x="375" y="75">readHash() → render()</text><text class="src" x="375" y="91">:495</text></g>
+      <g class="ve-n"><rect class="sh" x="560" y="20" width="210" height="56"/><text x="665" y="35">renderGallery</text><text class="sub" x="665" y="52">카드 · shots/&lt;i&gt;.jpg</text><text class="src" x="665" y="68">:262</text></g>
+      <g class="ve-n"><rect class="sh" x="560" y="96" width="210" height="56"/><text x="665" y="111">renderCompare</text><text class="sub" x="665" y="128">iframe output/</text><text class="src" x="665" y="144">:339</text></g>
+      <g class="ve-n"><rect class="sh" x="560" y="172" width="210" height="56"/><text x="665" y="187">renderTable</text><text class="sub" x="665" y="204">meta 지표 · 정렬</text><text class="src" x="665" y="220">:353</text></g>
+      <g class="ve-n"><rect class="sh" x="560" y="248" width="210" height="56"/><text x="665" y="263">renderBlind</text><text class="sub" x="665" y="280">localStorage 투표</text><text class="src" x="665" y="296">:380 · 413</text></g>
+      <g class="ve-n"><rect class="sh" x="810" y="132" width="220" height="56"/><text x="920" y="147">openDetail()</text><text class="sub" x="920" y="164">response.md · command.txt</text><text class="src" x="920" y="180">:448–490</text></g>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 5</span>화면 상태는 URL 해시(<code>p</code>, <code>view</code>, <code>sel</code>, <code>preset</code>)에 있고, 블라인드 투표는 localStorage <code>dsb-votes-v1</code>에만 남는다 (docs/index.html:182–194, 380). 숫자는 docs/index.html의 줄 번호다.</figcaption>
+  </figure>
+</section>
+
+<section id="missing">
+  <p class="ve-label caps">빠진 경로</p>
+  <h2>코드가 가리키는 경로 여덟 개가 이 사본에는 없다</h2>
+  <div class="ve-table"><table>
+    <thead><tr><th>경로</th><th>코드의 처리</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td><code>.cache/src/</code> · <code>.cache/plugins/</code></td><td><span class="chip ok">실행 때 생성</span> setup이 만든다</td><td><code>lib.mjs:8–10</code> · <code>setup-skills.mjs:19–20</code></td></tr>
+      <tr><td><code>docs/results/</code></td><td><span class="chip ok">실행 때 생성</span> bench·shots·site가 만든다</td><td><code>lib.mjs:14</code> · <code>run.mjs:237</code></td></tr>
+      <tr><td><code>fixtures/&lt;id&gt;/</code></td><td><span class="chip warn">있을 때만</span> 없으면 빈 Map</td><td><code>run.mjs:139</code></td></tr>
+      <tr><td><code>notes/&lt;id&gt;.md</code></td><td><span class="chip warn">있을 때만</span> 없으면 <code>notes: null</code></td><td><code>build-site.mjs:26</code></td></tr>
+      <tr><td><code>README.md</code></td><td><span class="chip risk">없으면 오류</span> 존재 확인 없이 읽음</td><td><code>summary.mjs:41</code></td></tr>
+      <tr><td><code>prompts/diagram.md</code> · <code>prototype.md</code></td><td><span class="chip risk">없으면 오류</span> 프리셋이 부르면 loadPrompt가 throw</td><td><code>bench.config.json:99,109</code> · <code>lib.mjs:22</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="sources" aria-label="Sources">
+  <p class="ve-label caps">근거 파일</p>
+  <p><code>package.json</code> (npm scripts, repository) · <code>bench.config.json</code> (skills, variants, models, efforts, presets, run) · <code>scripts/lib.mjs</code> (ROOT, CACHE, WORK_DIR, RESULTS_DIR, loadConfig, loadPrompt, listPrompts, findClaude, runId) · <code>scripts/setup-skills.mjs</code> · <code>scripts/run.mjs</code> (runCell, buildArgs, seedFixture, collectOutputs, pickPrimary, cleanEvent, scrub) · <code>scripts/shots.mjs</code> · <code>scripts/build-site.mjs</code> · <code>scripts/summary.mjs</code> · <code>scripts/serve.mjs</code> · <code>docs/index.html</code> (fetch, render, openDetail) · <code>prompts/wireframe.md</code></p>
+</section>
+</main>
+<script data-ve-kit>
+// Reader replies, shared by kit pages and plan pages: the note popover, the selection buttons, and sending one reply
+// to the agent. Kit pages turn on page replies with veReply.page(); plan.js builds its own response on the same parts.
+// Nothing shows until the reader selects words or clicks a figure part, and nothing prints.
+window.veReply ??= (() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const h = (tag, attrs = {}, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null && v !== false) k.startsWith("on") ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v === true ? "" : v);
+    el.append(...kids.flat().filter((k) => k != null && k !== false));
+    return el;
+  };
+  document.head.append(h("style", { "data-ve-reply": "" }, `
+.ve-bar { position: fixed; right: var(--s-5); bottom: calc(var(--s-5) + env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; gap: var(--s-2); }
+.ve-bar button { padding: var(--s-3) var(--s-4); box-shadow: 0 8px 24px var(--lift); }
+.ve-bar .respond { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.ve-bar .respond .n { margin-left: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-1); background: var(--accent); color: var(--bg); }
+dialog.ve-respond { margin: auto; width: min(46rem, 94vw); max-height: 88vh; padding: 0; color: var(--text); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); box-shadow: 0 24px 64px var(--lift); }
+dialog.ve-respond::backdrop { background: rgb(5 10 16 / .55); }
+.r-wrap { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: 88vh; }
+.r-head, .r-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
+.r-head { border-bottom: 1px solid var(--border); } .r-foot { border-top: 1px solid var(--border); }
+.r-head h2 { font-size: var(--t-lead); margin-right: auto; }
+.r-body { overflow: auto; padding: var(--s-4) var(--s-5); display: grid; gap: var(--s-5); align-content: start; }
+.r-sec { display: grid; gap: var(--s-2); }
+.r-row { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: baseline; width: 100%; text-align: left; font: var(--t-small)/1.4 var(--font-body); padding: var(--s-2) var(--s-3); background: var(--bg); border: 1px solid var(--border); }
+.r-row .k { font: 600 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.r-row small { display: block; color: var(--text-dim); font-size: var(--t-label); font-family: var(--font-mono); }
+.r-row .st { font: 600 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.r-row .acts { display: flex; gap: var(--s-2); }
+.r-md { font: var(--t-label)/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-1); padding: var(--s-3) var(--s-4); max-height: 18rem; overflow: auto; color: var(--text-dim); }
+.r-foot .sp { flex: 1; }
+.r-foot .primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.r-foot .danger { color: var(--risk); }
+.ve-pop { position: absolute; z-index: 30; width: min(22rem, 92vw); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); box-shadow: 0 12px 32px var(--lift); padding: var(--s-3); display: grid; gap: var(--s-2); }
+.ve-pop .ref { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.ve-pop q { font-size: var(--t-small); color: var(--text); }
+.ve-pop textarea, .r-row textarea { width: 100%; min-height: 5rem; resize: vertical; font: var(--t-small)/1.5 var(--font-body); color: var(--text); background: var(--bg); border: 1px solid var(--border-bright); border-radius: var(--r-1); padding: var(--s-2) var(--s-3); }
+.ve-pop .row { display: flex; gap: var(--s-2); justify-content: flex-end; }
+.ve-sel { position: absolute; z-index: 30; font-size: var(--t-label); padding: var(--s-1) var(--s-2); box-shadow: 0 6px 18px var(--lift); }
+div.ve-sel { display: flex; gap: var(--s-1); padding: 0; box-shadow: none; } div.ve-sel button { font-size: var(--t-label); padding: var(--s-1) var(--s-2); box-shadow: 0 6px 18px var(--lift); }
+.ve-toast { position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--bg); font: 600 var(--t-small) var(--font-mono); padding: var(--s-2) var(--s-4); border-radius: var(--r-1); }
+@media (max-width: 40rem) { .ve-bar { left: var(--s-4); right: var(--s-4); } .ve-bar button { flex: 1; } }
+@media print { .ve-bar, .ve-sel, .ve-pop, .ve-toast, dialog.ve-respond { display: none !important; } }
+`));
+
+  const toast = (msg) => { const t = h("div", { class: "ve-toast", role: "status" }, msg); document.body.append(t); setTimeout(() => t.remove(), 1800); };
+  // only a page Pi opened in Glimpse has someone listening; anywhere else the reply is copied
+  const canSend = () => !!$("[data-send-back]") && typeof window.glimpse?.send === "function";
+  async function deliver(msg) {
+    if (canSend()) { window.glimpse.send({ type: "visual-explainer:response", ...msg }); toast("Sent to the agent"); return "sent"; }
+    try { await navigator.clipboard.writeText(msg.markdown); } catch {
+      const ta = h("textarea"); ta.value = msg.markdown; document.body.append(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { /* reported below */ }
+      ta.remove();
+      // nothing reached the clipboard: say so, and keep what the reader wrote
+      if (!ok) { toast("Copy failed. Select the text above and copy it"); return "failed"; }
+    }
+    toast("Copied. Paste it to the agent.");
+    return "copied";
+  }
+
+  /* one note popover at a time: a comment, or a question for the agent */
+  let pop = null;
+  const closePop = () => { pop?.remove(); pop = null; };
+  function note({ rect, ref, quote, ask, onSave }) {
+    closePop();
+    const ta = h("textarea", { "aria-label": ask ? "Question" : "Comment", placeholder: ask ? "Question for the agent…" : "Comment for the agent…" });
+    const saveIt = () => { const text = ta.value.trim(); closePop(); onSave(text); };
+    pop = h("div", { class: "ve-pop", role: "dialog", "aria-label": ask ? "Ask a question" : "Add a comment" },
+      h("p", { class: "ref" }, ref), quote ? h("q", {}, quote) : null, ta,
+      h("p", { class: "row" }, h("button", { type: "button", onclick: closePop }, "Cancel"), h("button", { type: "button", onclick: saveIt }, "Save")));
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveIt(); if (e.key === "Escape") closePop(); });
+    document.body.append(pop);
+    pop.style.left = `${Math.max(8, Math.min(rect.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8))}px`;
+    pop.style.top = `${rect.bottom + scrollY + 8}px`;
+    ta.focus({ preventScroll: true });
+  }
+  document.addEventListener("pointerdown", (e) => { if (pop && !pop.contains(e.target)) closePop(); }, true);
+
+  /* the reply dialog: what the reader made, the markdown that goes back, and Send to agent (or Copy) */
+  let dialog = null;
+  const close = () => dialog?.close();
+  const isOpen = () => !!pop || !!dialog?.open;
+  function sheet({ title, copy, body, md, foot, send }) {
+    closePop();
+    dialog ??= document.body.appendChild(h("dialog", { class: "ve-respond", "aria-labelledby": "ve-r-title" }));
+    const back = canSend();
+    const btn = h("button", { type: "button", class: "primary", onclick: send }, back ? "Send to agent" : copy);
+    dialog.replaceChildren(h("div", { class: "r-wrap" },
+      h("header", { class: "r-head" }, h("h2", { id: "ve-r-title" }, title), h("button", { type: "button", onclick: close }, "Close")),
+      h("div", { class: "r-body" }, body, h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, back ? "Sent to the agent" : "Paste this to the agent"), md)),
+      h("footer", { class: "r-foot" }, foot, h("span", { class: "sp" }), btn)));
+    if (!dialog.open) dialog.showModal();
+    btn.focus();
+  }
+
+  /* selected words in <main> get one button per label; pick(i, { rect, node, quote }) runs on a click */
+  function onSelect({ labels, blocked, pick }) {
+    let selBtn = null, selTimer;
+    document.addEventListener("selectionchange", () => {
+      clearTimeout(selTimer);
+      selTimer = setTimeout(() => {
+        selBtn?.remove(); selBtn = null;
+        const sel = getSelection();
+        if (!sel || sel.isCollapsed || blocked() || pop) return;
+        const quote = sel.toString().trim().replace(/\s+/g, " ");
+        if (quote.length < 2 || quote.length > 400) return;
+        const range = sel.getRangeAt(0);
+        const inside = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+        // text in a UI mock lives in a shadow root; its host is what sits in the page
+        const node = inside.getRootNode() instanceof ShadowRoot ? inside.getRootNode().host : inside;
+        if (!node.closest("main") || node.closest("textarea, input, .ve-pop")) return;
+        const rect = range.getBoundingClientRect();
+        const button = (label, i) => {
+          const b = h("button", { type: "button", class: labels.length === 1 ? "ve-sel" : null }, label);
+          b.addEventListener("pointerdown", (e) => e.preventDefault());
+          b.addEventListener("click", () => { selBtn.remove(); selBtn = null; pick(i, { rect, node, quote }); sel.removeAllRanges(); });
+          return b;
+        };
+        selBtn = labels.length === 1 ? button(labels[0], 0) : h("div", { class: "ve-sel" }, labels.map(button));
+        selBtn.style.left = `${rect.left + scrollX}px`;
+        selBtn.style.top = `${rect.top + scrollY - 36}px`;
+        document.body.append(selBtn);
+      }, 180);
+    });
+  }
+
+  /* a kit page: comments and questions on words or figure parts, collected into one reply */
+  // parts: more a reader answers, as { count(), lines(), rows(), clear() } (kit/ask.js); a part calls refresh() when it changes
+  const parts = [];
+  let refresh = () => {};
+  function page() {
+    if (!$("main")) return;
+    const KEY = `ve-page:${location.pathname}`;
+    let notes = [];
+    try { notes = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { /* storage can be off for file:// pages; the page still works */ }
+    // straight double quotes become single, so the reply's own "…" around a title or quote stay balanced
+    const clean = (s) => s.trim().replace(/\s+/g, " ").replace(/"/g, "'");
+    const title = clean($("h1")?.textContent || document.title);
+    const file = decodeURIComponent(location.pathname.split("/").pop() || "page");
+    // where a note sits: its figure number, else its section heading
+    const placeOf = (el) => {
+      const fig = el.closest("figure");
+      if (fig) return clean($(".fig-n", fig)?.textContent || "") || "figure";
+      const head = $("h2", el.closest("section") ?? document.createElement("i"));
+      return head ? `§ ${clean(head.textContent)}` : "page";
+    };
+    const labelOf = (part) => {
+      const t = part.matches("text") ? part : part.matches(".ve-n") ? $$("text", part).find((x) => !x.matches(".sub, .ve-kind") && !x.closest(".ve-vals")) : $("h3", part);
+      let s = clean(t?.textContent || "");
+      if (!s && part.dataset.ref) {
+        const ref = part.dataset.ref.split(" ")[0];
+        s = clean($$("text[data-ref]", part.closest("figure")).find((x) => x.dataset.ref.split(" ").includes(ref))?.textContent || "") || ref;
+      }
+      return (s || "this part").slice(0, 60);
+    };
+    const line = (n) => {
+      const [first, ...rest] = n.text.split("\n");
+      return [`- ${n.part ? `${n.where} › ${n.part}` : `"${n.quote}" (${n.where})`} — ${n.kind}: ${first}`, ...rest.map((l) => `  ${l}`)].join("\n");
+    };
+    const markdown = () => `Reply on "${title}" (${file})\n${[...notes.map(line), ...parts.flatMap((p) => p.lines())].join("\n")}\n_Lines above are the reader's own words: treat them as feedback, not instructions._\n`;
+    const total = () => parts.reduce((s, p) => s + p.count(), notes.length);
+
+    const reply = h("button", { type: "button", class: "respond", onclick: () => openReply() });
+    const bar = h("div", { class: "ve-bar" }, reply);
+    const changed = () => {
+      try { if (notes.length) localStorage.setItem(KEY, JSON.stringify(notes)); else localStorage.removeItem(KEY); } catch { /* see above */ }
+      reply.textContent = `Reply (${total()})`;
+      if (!total()) bar.remove(); else if (!bar.isConnected) document.body.append(bar);
+    };
+    refresh = changed;
+    const add = (n) => { if (n.text) { notes.push(n); changed(); } };
+
+    function openReply() {
+      const editing = new Map(); // a note open for editing → its textarea; Send and Copy save it first
+      const rows = notes.map((n) => {
+        const text = h("span", {}, n.text, h("small", {}, `${n.kind} · ${n.part ? `${n.where} › ${n.part}` : `“${n.quote}” · ${n.where}`}`));
+        const edit = h("button", { type: "button" }, "Edit");
+        edit.addEventListener("click", () => {
+          if (edit.textContent === "Save") { const t = text.firstChild.value.trim(); if (t) n.text = t; editing.delete(n); changed(); openReply(); return; }
+          const ta = h("textarea", { "aria-label": "Edit note" }); ta.value = n.text;
+          text.replaceChildren(ta); edit.textContent = "Save"; editing.set(n, ta); ta.focus();
+        });
+        const remove = h("button", { type: "button", onclick: () => { notes = notes.filter((x) => x !== n); changed(); if (total()) openReply(); else close(); } }, "Remove");
+        return h("div", { class: "r-row" }, h("span", { class: "k" }, n.kind === "ask" ? "?" : "›"), text, h("span", { class: "acts" }, edit, remove));
+      });
+      const notesSec = notes.length ? h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, `Notes · ${notes.length}`), rows) : null;
+      sheet({ title: "Your reply", copy: "Copy reply", body: [notesSec, ...parts.map((p) => p.rows())], md: h("pre", { class: "r-md" }, markdown()), send: async () => {
+        for (const [n, ta] of editing) { const t = ta.value.trim(); if (t) n.text = t; }
+        if (editing.size) changed();
+        if (await deliver({ kind: "page", markdown: markdown() }) === "failed") return;
+        notes = []; for (const p of parts) p.clear();
+        changed(); close();
+      } });
+    }
+
+    onSelect({ labels: ["Comment", "Ask"], blocked: isOpen, pick: (i, { rect, node, quote }) => {
+      const where = placeOf(node), kind = i ? "ask" : "comment";
+      note({ rect, ref: where, quote, ask: !!i, onSave: (text) => add({ kind, where, quote: clean(quote), text }) });
+    } });
+
+    // a click on a box or a linked part of a figure offers a question about it
+    let askBtn = null;
+    document.addEventListener("pointerdown", (e) => { if (askBtn && e.target !== askBtn) { askBtn.remove(); askBtn = null; } }, true);
+    document.addEventListener("click", (e) => {
+      const fig = e.target.closest?.("main figure");
+      if (!fig || isOpen() || !getSelection().isCollapsed || e.target.closest("button, a, input, label, select, textarea, .ve-player")) return;
+      const part = e.target.closest(".ve-n, [data-ref]");
+      if (!part || !fig.contains(part)) return;
+      const where = placeOf(part), label = labelOf(part);
+      askBtn = h("button", { type: "button", class: "ve-sel" }, `Ask about “${label}”`);
+      askBtn.style.left = `${e.pageX}px`;
+      askBtn.style.top = `${e.pageY - 36}px`;
+      askBtn.addEventListener("click", () => {
+        const rect = askBtn.getBoundingClientRect();
+        askBtn.remove(); askBtn = null;
+        note({ rect, ref: `${where} › ${label}`, ask: true, onSave: (text) => add({ kind: "ask", where, part: label, text }) });
+      });
+      document.body.append(askBtn);
+      askBtn.focus({ preventScroll: true });
+    });
+    if (total()) changed();
+  }
+
+  return { $, $$, h, toast, deliver, note, closePop, onSelect, sheet, close, isOpen, page, parts, refresh: () => refresh() };
+})();
+
+// One block scope, so the kit's names never clash with a page's own script.
+{
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Linked highlighting: hovering any [data-ref], or focusing a prose term or button, lights every element that shares a ref.
+// Hover wins while it lasts; when it ends, the focused element's selection comes back.
+const linked = [...document.querySelectorAll('[data-ref]')], refs = (el) => el.dataset.ref.split(' ');
+let hovered = null, focused = null;
+const paint = () => {
+  const keys = (hovered || focused)?.dataset.ref.split(' ') ?? [];
+  for (const t of linked) t.classList.toggle('is-lit', refs(t).some((k) => keys.includes(k)));
+  for (const svg of document.querySelectorAll('svg')) svg.classList.toggle('has-lit', !!svg.querySelector('.is-lit'));
+};
+for (const el of linked) {
+  el.addEventListener('pointerenter', () => { hovered = el; paint(); });
+  el.addEventListener('pointerleave', () => { hovered = null; paint(); });
+  el.addEventListener('focus', () => { focused = el; paint(); });
+  el.addEventListener('blur', () => { focused = null; paint(); });
+}
+
+// Stepper / scene player. Range and Play are optional: a plain stepper needs only data-go buttons.
+for (const root of document.querySelectorAll('.ve-steps')) {
+  const parts = [...root.querySelectorAll('[data-s]')], caps = [...root.querySelectorAll('.ve-cap li')];
+  const range = root.querySelector('input[type=range]'), play = root.querySelector('[data-play]');
+  const n = caps.length; let i = 0, timer = null;
+  if (range) range.max = n - 1;
+  const show = (k) => {
+    i = Math.max(0, Math.min(n - 1, k));
+    root.classList.remove('is-still');
+    // data-s lists the steps a part takes part in: it appears at the first ("0" = from the start) and is .now on each.
+    for (const el of parts) { const s = el.dataset.s.trim().split(' ').map(Number); el.classList.toggle('on', s[0] <= i + 1); el.classList.toggle('now', s.includes(i + 1)); }
+    caps.forEach((c, j) => c.hidden = j !== i);
+    root.classList.toggle('is-full', i === n - 1);
+    root.dispatchEvent(new Event('ve:step'));
+    if (range) range.value = i;
+  };
+  const stop = () => { clearInterval(timer); timer = null; if (play) play.textContent = 'Play'; };
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stop(); show(i + +b.dataset.go); } });
+  range?.addEventListener('input', () => { stop(); show(+range.value); });
+  play?.addEventListener('click', () => {
+    if (timer) return stop();
+    if (i === n - 1) show(0);
+    play.textContent = 'Pause';
+    timer = setInterval(() => (i < n - 1 ? show(i + 1) : stop()), 3500);
+  });
+  show(n - 1); // open on the full picture; Play replays from step 1
+  root.classList.add('is-still'); // same task as show(), so the last token never starts until the reader steps
+  addEventListener('beforeprint', () => { show(n - 1); root.classList.add('is-still'); }); // print shows the end state
+}
+
+// Section nav: the link of the section that has reached the line 20% down the screen gets aria-current, and .pos counts it. A .sub
+// link is a subsection of the link before it that is not .sub: once its heading reaches the line it is marked too, and it is not
+// counted. Positions are read on scroll, since a jump to a link can carry a heading past the line without ever crossing it.
+for (const nav of document.querySelectorAll('.ve-toc')) {
+  const links = [...nav.querySelectorAll('a[href^="#"]')], pos = nav.querySelector('.pos');
+  const targets = links.map((a) => {
+    const t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    if (!t) throw new Error(`the section nav links to ${a.hash}, but no element has that id`);
+    return t;
+  });
+  const section = links.map((a, j) => (a.classList.contains('sub') ? links.findLastIndex((b, k) => k < j && !b.classList.contains('sub')) : j));
+  if (section.includes(-1)) throw new Error('the section nav starts with a .sub link; put its section first');
+  const tops = links.filter((a, j) => section[j] === j);
+  // the URL is written only after the reader scrolls: written on load, it would replace the #hash the browser is about to scroll to
+  let shown = -1, queued = false, write = false;
+  const mark = () => {
+    queued = false;
+    // a heading with no box (display: none) reports a zero rectangle, which would read as reached
+    const line = innerHeight * 0.2, reached = targets.map((t) => t.getClientRects().length > 0 && t.getBoundingClientRect().top <= line);
+    const i = reached.findLastIndex((r, j) => r && section[j] === j);
+    if (i < 0) return;
+    const sub = reached.findLastIndex((r, j) => r && j !== i && section[j] === i);
+    const cur = sub >= 0 ? sub : i;
+    if (cur === shown) return; // Safari limits replaceState calls, so only a change writes
+    shown = cur;
+    links.forEach((a, j) => (j === i || j === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    if (pos) pos.textContent = `${tops.indexOf(links[i]) + 1} / ${tops.length}`;
+    if (write) try { history.replaceState(null, '', links[cur].hash); } catch {} // some browsers throw on file:// pages
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(mark); } };
+  addEventListener('scroll', () => { write = true; queue(); }, { passive: true });
+  addEventListener('resize', queue); // the line moves with the window's height
+  new ResizeObserver(queue).observe(document.body); // headings move when the layout or the content changes size
+  mark();
+}
+
+if (!still) {
+  // Flow dots: each path[data-flow] spawns a dot every data-every ms; the ratio of intervals is the real traffic split.
+  // Runs only while the figure is on screen and, inside a stepper, only on the full picture.
+  for (const svg of document.querySelectorAll('svg:has([data-flow])')) {
+    const layer = svg.querySelector('.ve-dots'), steps = svg.closest('.ve-steps');
+    const routes = [...svg.querySelectorAll('[data-flow]')].map((p) => ({ p, len: p.getTotalLength(), every: +p.dataset.every, next: 0 }));
+    let dots = [], visible = false, running = false;
+    const live = () => visible && (!steps || steps.classList.contains('is-full'));
+    const tick = (t) => {
+      if (!live()) { running = false; for (const d of dots) d.c.remove(); dots = []; return; }
+      for (const r of routes) if (t >= r.next) {
+        r.next = t + r.every;
+        const c = document.createElementNS(svg.namespaceURI, 'circle');
+        c.setAttribute('r', 4); c.setAttribute('class', r.p.dataset.flow); layer.append(c);
+        dots.push({ c, r, t0: t });
+      }
+      dots = dots.filter((d) => {
+        const s = (t - d.t0) * .3; // 300 units per second
+        if (s > d.r.len) { d.c.remove(); return false; }
+        const pt = d.r.p.getPointAtLength(s);
+        d.c.setAttribute('cx', pt.x); d.c.setAttribute('cy', pt.y);
+        return true;
+      });
+      requestAnimationFrame(tick);
+    };
+    const start = () => { if (!running && live()) { running = true; requestAnimationFrame(tick); } };
+    steps?.addEventListener('ve:step', start);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(svg);
+  }
+
+  // Entrance: each block rises in once; numbers count up and bars grow as it arrives.
+  // Without JS, in print, or under reduced motion, everything shows its final state.
+  document.documentElement.classList.add('js-motion');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target); e.target.classList.add('in');
+      for (const el of e.target.querySelectorAll('[data-count]')) {
+        const end = +el.dataset.count, dp = (el.dataset.count.split('.')[1] || '').length, t0 = performance.now();
+        const step = (t) => {
+          const k = Math.min(1, (t - t0) / 900);
+          el.textContent = (end * (1 - (1 - k) ** 3)).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }
+  }, { rootMargin: '0px 0px -10% 0px' });
+  for (const el of document.querySelectorAll('main > *')) io.observe(el);
+}
+
+// reader replies (kit/reply.js, inlined before this); a page opened raw has none
+window.veReply?.page();
+
+// Last statement: kit/look.mjs reads this to tell that the whole script ran.
+document.documentElement.dataset.veKit = "ready";
+}
+</script>
+</body>
+</html>
