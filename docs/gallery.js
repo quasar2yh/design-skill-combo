@@ -85,7 +85,9 @@ export const fmtTime = (ms) => ms == null ? "–" : ms < 60000 ? `${Math.round(m
 export const fmtCost = (c) => c == null ? "–" : `$${c.toFixed(c < 0.1 ? 3 : 2)}`;
 export const fmtK = (n) => n == null ? "–" : n >= 1000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : String(n);
 export const statusLabel = (r) => r.status === "ok" ? "성공" : r.status === "limit" || r.rateLimited ? "사용 한도" : r.status === "timeout" ? "시간 초과" : "실패";
-export const htmlFiles = (r) => (r.files || []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path));
+// Same as AUX_HTML in scripts/lib.mjs: pages a skill writes for its own checks or copies from its kit.
+const AUX_HTML = /(visual-check|preview|review-\d|[./-]check\.html|snapshot|\/gate\/|(^|\/)(\.|dot-)taste-skill\/|(^|\/)assets\/.+\.html?$)/i;
+export const htmlFiles = (r) => (r.files || []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path) && (f.path === r.primary || !AUX_HTML.test(f.path)));
 export const shotFor = (r, file = r.primary) => (r.shots || []).find((s) => s.file === file && s.thumb) || (r.shots || []).find((s) => s.thumb);
 export const thumbUrl = (r) => { const s = shotFor(r); return s ? ROOT + r.base + s.thumb : null; };
 export const pageUrl = (r, file = r.primary) => file ? ROOT + r.base + file : null;
@@ -128,6 +130,19 @@ function writeHash() {
   for (const d of DIMS) if (S.f[d.key].size) p.set(d.key, [...S.f[d.key]].join(","));
   history.replaceState(null, "", "#" + p);
 }
+// The page writes its own state with replaceState, which fires no event. A hash typed into the address bar or a
+// gallery link opened in the same tab does fire hashchange: show what it names.
+addEventListener("hashchange", () => {
+  if (!DATA) return;
+  const before = S.prompt;
+  S.view = "gallery"; S.sel = []; S.focus = null;
+  for (const d of DIMS) S.f[d.key] = new Set();
+  readHash();
+  if (!DATA.prompts.some((p) => p.id === S.prompt)) S.prompt = before;
+  if (!VIEWS.some((v) => v.id === S.view)) S.view = "gallery";
+  if (S.prompt !== before) pair = null;
+  render();
+});
 
 // ---------- navigation ----------
 export function setPrompt(id) {
