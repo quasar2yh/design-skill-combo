@@ -8,10 +8,9 @@
 // sideways scroll to come into view.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join, relative, sep } from "node:path";
 import { chromium } from "playwright-core";
-import { AUX_HTML, RESULTS_DIR, ROOT, parseArgs } from "./lib.mjs";
+import { AUX_HTML, RESULTS_DIR, ROOT, parseArgs, serveStatic } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const lists = {};
@@ -45,6 +44,8 @@ for (const channel of ["chrome", "msedge", "chromium"]) {
 }
 if (!browser) throw new Error("No Chrome/Edge found.");
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const { server, url: base } = await serveStatic(RESULTS_DIR);
+const pageUrl = (dir, p) => base + relative(RESULTS_DIR, join(dir, ...p.split("/"))).split(sep).map(encodeURIComponent).join("/");
 
 for (const { m, f, dir } of todo) {
   const list = checklist(m.prompt);
@@ -60,7 +61,7 @@ for (const { m, f, dir } of todo) {
   for (const file of files.slice(0, 8)) {
     const page = await ctx.newPage();
     page.on("pageerror", (e) => jsErrors.push(`${file}: ${String(e.message).slice(0, 200)}`));
-    await page.goto(pathToFileURL(join(dir, ...file.split("/"))).href, { waitUntil: "load", timeout: 45_000 }).catch(() => {});
+    await page.goto(pageUrl(dir, file), { waitUntil: "load", timeout: 45_000 }).catch(() => {});
     await page.waitForTimeout(1500);
     const r = await page.evaluate(() => {
       const c = document.body.cloneNode(true);
@@ -113,3 +114,4 @@ for (const { m, f, dir } of todo) {
   console.log(`  ${m.checks.passed}/${m.checks.total} ${m.id}${miss.length ? `  missing: ${miss.join(", ")}` : ""}${overflowX > 4 ? `  overflowX=${overflowX}px` : ""}${clipped.length ? `  clipped=${clipped.length} (${clipped.slice(0, 3).join(" | ")})` : ""}${scrollX ? `  scrollX=${scrollX}` : ""}${jsErrors.length ? `  jsErrors=${jsErrors.length}` : ""}`);
 }
 await browser.close();
+server.close();

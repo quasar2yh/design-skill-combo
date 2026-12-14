@@ -1,32 +1,46 @@
 # 벤치마크 이어서 진행하기
 
-## 2026-12-10 체크포인트
+## 2026-12-14 체크포인트
 
-- 프롬프트 8개, 성공 44회가 갤러리에 올라가 있습니다.
-  - 기본 매트릭스 `--preset standard` 18회: 와이어프레임 8 · 다이어그램 10
+- 프롬프트 8개, 성공 49회가 갤러리에 올라가 있습니다.
+  - 기본 매트릭스 `--preset standard` 22회 중 21회: 와이어프레임 10 · 다이어그램 11
   - 프로토타입 `--preset prototype` 4회
-  - 기능별 후보 `--preset features` 22회: `mermaid-redraw` 5 · `data-chart` 5 · `explainer` 5 · `landing` 2 · `repo-diagram` 5
-- `repo-diagram` 남은 3개(archify · diagram-design · visual-explainer)를 2026-12-10에 마쳤습니다 (각 12–14분, $2.69–3.35). 다섯 결과를 [정답](fixtures/README.md)과 대조하고 인용한 줄 번호를 고정 사본에서 확인했습니다. 관찰은 [notes/repo-diagram.md](notes/repo-diagram.md)에 있습니다. archify의 요구 항목 8/10은 파일 이름을 상자를 눌러야 열리는 패널에만 적어서 생긴 것입니다.
-- 남은 조합은 2개입니다: `landing`의 taste-skill · `auto` (`auto`도 taste-skill을 고릅니다). 두 번 시도했지만 둘 다 끝나지 못했습니다.
-  1. 처음에는 40분 제한에 걸렸습니다.
-  2. `--timeout 80`으로 다시 돌렸을 때는 61–63분에 5시간 사용 한도에 걸렸습니다 (API 단가 환산 각 $10–11).
-  두 번 다 마지막 품질 관문(finish gate) 직전이었습니다. taste-skill은 사진을 내려받아 고르고 다섯 가지 화면 폭에서 레이아웃·일관성·속도 검사를 반복해서 랜딩 한 장에 한 시간이 넘게 걸립니다.
+  - 기능별 후보 `--preset features` 24회: `mermaid-redraw` 5 · `data-chart` 5 · `explainer` 5 · `landing` 4 · `repo-diagram` 5
+- 2026-12-10에 끝낸 것
+  - `landing`의 taste-skill(96.5분 · $12.63)과 `auto`(57.3분 · $8.42, taste-skill을 고름)를 `--timeout 120`으로 끝냈습니다. 둘 다 10/10입니다. 1440px과 390px으로 직접 확인한 관찰은 [notes/landing.md](notes/landing.md)에 있습니다.
+  - effort 축에 `medium`과 `max`를 더해 `standard`가 18회에서 22회가 됐습니다. 와이어프레임 `medium`(3.7분 · $0.82)과 `max`(39.1분 · $7.68), 다이어그램 `medium`(7.6분 · $1.56)을 끝냈습니다.
+  - Fable은 사용자 요청으로 모델 축에서 뺐습니다 (추가 크레딧 필요).
+- **남은 조합은 1개입니다: `diagram__baseline__opus__max`.**
+  1. 2026-12-10 첫 시도는 37.6분 · $4.94 동안 4턴에 출력 토큰 24만 개를 쓰고, 파일 없이 5시간 사용 한도에 걸렸습니다. 결과 폴더는 로컬 `work/limit-runs/`에 있습니다.
+  2. 두 번째 시도는 세션이 끝나면서 기록 없이 중단됐습니다.
+  3. 2026-12-14에 다시 돌리고 있습니다.
 - 한도로 멈춘 실행의 결과 폴더는 로컬 `work/limit-runs/`에 있습니다 (git에서 빠짐, 품질 평가에서 제외). 다시 실행하면 새로 만들어지므로 지워도 됩니다.
-- `auto`가 고른 스킬: 와이어프레임·프로토타입·데이터 차트 `plannotator-effective-html:html`, 다이어그램 `diagram-design:diagram-design`, Mermaid `diagram-design:import-mermaid`, 설명 페이지 `archify:archify`(안내 문서만 읽고 HTML은 직접 씀), 랜딩 `taste-skill:taste-skill`, 저장소 다이어그램은 스킬을 부르지 않음.
-- 하네스 변경: [checks/](checks/)에 `landing`·`explainer`·`repo-diagram` 검사 추가, `run.mjs`가 taste-skill의 크롬 프로필·후보 사진 폴더를 결과에 복사하지 않음, `shots.mjs`가 `scroll-behavior: smooth` 페이지도 끝까지 스크롤한 뒤 전체 캡처.
+- `auto`가 고른 스킬은 다음과 같습니다.
+  - 와이어프레임·프로토타입·데이터 차트: `plannotator-effective-html:html`
+  - 다이어그램: `diagram-design:diagram-design`
+  - Mermaid: `diagram-design:import-mermaid`
+  - 설명 페이지: `archify:archify` (안내 문서만 읽고 HTML은 직접 씀)
+  - 랜딩: `taste-skill:taste-skill`
+  - 저장소 다이어그램: 스킬을 부르지 않음
+
+### 하네스 변경 (2026-12-14)
+
+- **taste-skill 키트 정리**: taste-skill은 스킬 키트 `assets/`(약 38MB · 1,600여 개)를 결과 폴더에 통째로 복사합니다. `node scripts/prune-kit.mjs <run-id>`는 페이지를 다섯 가지 화면 폭에서 스크롤하며 실제로 불러오는 파일을 추적하고 결과만 보고합니다. `--apply`를 붙이면 쓰지 않는 파일을 `work/kit-copies/<run-id>/`로 옮기고 `meta.json`의 `files`와 `pruned`를 고칩니다. 누락 파일이나 JS 오류가 있으면 옮기지 않습니다. taste-skill 웹사이트 실행 뒤에는 `npm run shots` 전에 이 스크립트를 돌립니다.
+- **http로 열기**: `shots.mjs`와 `check.mjs`가 결과를 `file://` 대신 로컬 http(`lib.mjs`의 `serveStatic`)로 엽니다. ES 모듈을 쓰는 페이지는 `file://`에서 스크립트가 돌지 않기 때문입니다. `serve.mjs`도 같은 함수를 씁니다.
+- **부산물 HTML 제외**: `AUX_HTML`에 taste-skill의 `.taste-skill/` 폴더와 키트 `assets/*.html`을 더했습니다. 이제 스크린샷과 RESULTS 표의 HTML 개수가 이런 파일을 세지 않습니다.
+- **줄바꿈 유지**: `summary.mjs`가 RESULTS.md의 줄바꿈(CRLF)을 유지합니다.
 
 ### 갤러리 개선 (2026-12-10 반영)
 
-- 사용자 지적: 지금 어떤 페이지를 보는지, 어떤 필터가 켜지고 꺼졌는지 알기 어렵고, 비교하려면 스크롤을 여러 번 해야 함. 메뉴를 분류로 묶고 "다시 그리기", "복잡한" 같은 말을 메뉴에서 빼기.
-- 시안 세 개(사이드바 작업대 / 목록과 큰 미리보기 / 비교 작업대) 중 사용자가 A "사이드바 작업대"를 골라 `docs/index.html`에 반영했고 시안 폴더는 지웠습니다.
-  - 구조: `docs/index.html`(사이드바·필터·비교 트레이 화면) + `docs/gallery.js`(데이터·상태·보기) + `docs/gallery.css`(공통 스타일)
-  - 분류(`CATEGORIES`)와 메뉴 이름(`PROMPT_NAMES`)은 `gallery.js` 맨 위에 있습니다. 새 프롬프트를 추가하면 여기에 넣습니다 (빠지면 "기타" 분류로 보입니다).
-  - 상태 줄이 "N / M개 표시 · 숨김: …"과 방금 한 동작을 보여 주고, 비교·블라인드 화면은 오른쪽 패널을 닫은 넓은 화면으로 시작합니다.
-  - taste-skill(`design-taste-frontend`)은 회사 웹사이트용 규칙이라 배정 팔레트·모션 시간·포커스 링 같은 시스템 부분만 적용했습니다.
+- 사이드바 작업대 시안(A)을 `docs/index.html`에 반영했습니다. 파일 구조는 다음과 같습니다.
+  - `docs/index.html`: 사이드바·필터·비교 트레이 화면
+  - `docs/gallery.js`: 데이터·상태·보기
+  - `docs/gallery.css`: 공통 스타일
+- 분류(`CATEGORIES`)와 메뉴 이름(`PROMPT_NAMES`)은 `gallery.js` 맨 위에 있습니다. 새 프롬프트를 추가하면 여기에 넣습니다 (빠지면 "기타" 분류로 보입니다).
 
 ### README 번역
 
-README.md(한국어)에 언어 선택 줄을 넣고 [README.en.md](README.en.md) · [README.zh-CN.md](README.zh-CN.md) · [README.ja.md](README.ja.md)를 만들었습니다. README를 고치면 세 번역도 같이 고칩니다 ([AGENTS.md](AGENTS.md)).
+README.md(한국어)를 고치면 [README.en.md](README.en.md) · [README.zh-CN.md](README.zh-CN.md) · [README.ja.md](README.ja.md)도 같이 고칩니다 ([AGENTS.md](AGENTS.md)).
 
 ## 현재 상태부터 재개
 
@@ -35,22 +49,18 @@ README.md(한국어)에 언어 선택 줄을 넣고 [README.en.md](README.en.md)
 ```sh
 npm ci
 npm run setup
-npm run bench -- --preset standard,prototype,features --dry-run   # 남은 실행 2개가 보여야 합니다
+npm run bench -- --preset standard,prototype,features --dry-run   # 남은 실행 1개(diagram Opus max)가 보여야 합니다
 ```
 
-준비물은 Node.js 20 이상, Git, 로그인된 Claude Code CLI, 스크린샷용 Chrome 또는 Edge입니다. 갤러리만 열려면 `npm run serve`를 실행하고 브라우저에서 `http://localhost:4173/`을 엽니다.
+준비물은 Node.js 20 이상, Git, 로그인된 Claude Code CLI, 스크린샷용 Chrome 또는 Edge입니다. 갤러리만 열려면 `npm run serve`를 실행하고 브라우저에서 `http://127.0.0.1:4173/`을 엽니다.
 
-사용 한도에 걸리면 실행이 멈추고, 해당 결과의 `meta.json`에 `status: "limit"`과 한도가 풀리는 시각이 남습니다. 한도가 풀린 뒤 같은 명령을 다시 실행하면 성공한 결과는 건너뜁니다.
+사용 한도에 걸리면 실행이 멈추고, 해당 결과의 `meta.json`에 `status: "limit"`과 한도가 풀리는 시각이 남습니다. 한도가 풀린 뒤 같은 명령을 다시 실행하면 성공한 결과는 건너뜁니다. 세션이 끝나 중간에 멈춘 실행은 `meta.json` 없이 빈 폴더만 남습니다. 그 폴더를 지우고 다시 실행합니다.
 
-**남은 실행 — taste-skill 랜딩 2개** (실행당 1시간 이상)
-
-다른 실행과 함께 돌리면 사용 한도를 나눠 써서 끝나기 전에 멈춥니다. 5시간 한도가 막 풀린 시점에 이 둘만 돌리고, 제한 시간을 넉넉히 줍니다.
+**남은 실행: 다이어그램 Opus `max` 1개.** `max`는 생각에 토큰을 많이 써서 한 번에 40분 가까이 걸립니다. 5시간 한도가 막 풀린 시점에 이것만 돌립니다.
 
 ```sh
-npm run bench -- --preset landing --timeout 120
+npm run bench -- --preset effort --timeout 90
 ```
-
-이번에도 끝나지 않으면 더 반복하지 말고, "taste-skill 랜딩은 한 번의 사용 한도 구간 안에 끝나지 않음"으로 기록합니다. 멈춘 시점의 결과를 평가에 쓸지는 사용자와 정합니다.
 
 실행이 끝나면 다음을 차례로 실행합니다.
 
@@ -66,14 +76,13 @@ npm run serve
 ## 완료 기준
 
 1. `--dry-run`에 남은 실행이 0개로 표시되는지 확인합니다.
-2. 갤러리에서 새 결과의 HTML, 스크린샷, 요구 항목, 자동 스킬 호출과 지표를 확인합니다. 결과별로 직접 볼 것은 다음과 같습니다.
-   - landing: 1440px 갤러리 스크린샷 외에 모바일 390px 화면도 확인합니다.
+2. 갤러리에서 새 결과의 HTML, 스크린샷, 요구 항목, 지표를 확인합니다.
 3. 메모를 갱신합니다.
-   - [notes/landing.md](notes/landing.md)의 "4개 중 2개 완료" 문구를 고칩니다.
-   - RESULTS.md의 관찰과 "아직 끝나지 않은 조합" 문장, README의 결과 요약(실행 횟수, 진행 중 표시)을 고칩니다.
-   - 랜딩이 다 끝나면 README 비교 이미지 목록(네 언어 모두)에 `docs/compare/landing.jpg`를 더합니다.
+   - [notes/diagram.md](notes/diagram.md)의 Opus `max` 항목에 결과를 적습니다. `low`부터 `xhigh`까지와 비교합니다.
+   - RESULTS.md의 관찰과 "아직 끝나지 않은 조합" 문장을 고칩니다.
+   - README(네 언어)의 결과 요약에서 실행 횟수와 진행 중 표시를 고칩니다.
 4. 사용 한도로 멈춘 실행은 품질 평가에서 뺍니다. 갤러리에 올리기 전에 `work/` 같은 git 밖 폴더로 옮깁니다. `npm run site`는 `docs/results/` 안의 모든 결과를 갤러리에 넣습니다.
 
 ## 새 세션에 붙여넣을 프롬프트
 
-> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고 이어서 진행해줘. 사용 한도가 막 풀린 시점이면 남은 taste-skill 랜딩 2개(`--timeout 120`)를 단독으로 돌려줘. 스크린샷·요구 항목 검사·갤러리·비교 이미지를 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.
+> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고 이어서 진행해줘. 사용 한도가 막 풀린 시점이면 남은 다이어그램 Opus `max` 1개(`--preset effort --timeout 90`)를 단독으로 돌려줘. 스크린샷·요구 항목 검사·갤러리·비교 이미지를 갱신하고, 결과를 직접 확인해서 `notes/diagram.md`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.

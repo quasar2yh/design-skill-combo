@@ -30,6 +30,10 @@
 
 ![프로토타입 비교](docs/compare/prototype.jpg)
 
+**랜딩 페이지** — "모음"의 서비스 소개 랜딩 페이지 (데스크톱·모바일)
+
+![랜딩 페이지 비교](docs/compare/landing.jpg)
+
 <details>
 <summary><b>코드 구조 · 규칙 설명 · Mermaid · 데이터 차트 · 모델과 effort 비교</b></summary>
 
@@ -49,11 +53,13 @@
 
 ## 결과 요약
 
-프롬프트 8개, 44회 실행했습니다 (랜딩의 taste-skill · `auto` 2개는 아직 끝나지 못함). 조건별 1회 실행이라 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
+프롬프트 8개, 49회 실행했습니다 (다이어그램의 Opus `max` 1개는 아직 끝나지 못함). 조건별 1회 실행이라 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
 
 - 요구 항목은 거의 모든 실행이 다 채웠고, 숫자를 다시 계산해 본 데이터 차트·설명 페이지도 모두 정확했습니다. 스킬이 바꾼 것은 내용보다 **표현 방식**(배치, 스타일, 흐름 재생기·시안 전환 같은 장치)입니다.
 - `auto`는 프롬프트에 맞는 스킬을 스스로 골랐습니다 (다이어그램 → diagram-design, Mermaid → import-mermaid, 설명 페이지 → archify, 랜딩 → taste-skill, 그 외 → effective-html). 저장소 다이어그램에서는 아무 스킬도 부르지 않았습니다.
 - 모델만 쓴 Sonnet `high`와 Opus `low`가 Opus `high` 스킬 실행보다 몇 배 싸고 빠르면서 요구 항목은 거의 다 채웠습니다.
+- Opus effort를 `low`에서 `max`로 올리면 단계마다 시간과 비용이 대략 두 배씩 늘었지만, 요구 항목과 와이어프레임 시안 구성은 거의 같았습니다.
+- 웹사이트용 스킬인 taste-skill은 랜딩 한 장에 57–97분 · $8–13이 들었습니다. 다른 변형은 15분 · $3 안팎이었습니다.
 
 ## 설치하고 직접 돌려보기
 
@@ -78,7 +84,7 @@ npm run setup          # 스킬 5종을 고정 커밋으로 받아 .cache/plugin
 # 무엇이 돌지 미리 보기
 npm run bench -- --preset standard --dry-run
 
-# 기본 매트릭스 18회 (스킬·모델·effort 비교. Opus 위주라 시간과 사용량이 꽤 듭니다)
+# 기본 매트릭스 22회 (스킬·모델·effort 비교. Opus 위주라 시간과 사용량이 꽤 듭니다)
 npm run bench -- --preset standard
 
 # 원하는 조합만

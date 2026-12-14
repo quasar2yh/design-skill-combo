@@ -4,10 +4,9 @@
 //   node scripts/shots.mjs --force    redo all
 //   node scripts/shots.mjs --only <run-id substring>
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join, relative, sep } from "node:path";
 import { chromium } from "playwright-core";
-import { RESULTS_DIR, parseArgs } from "./lib.mjs";
+import { AUX_HTML, RESULTS_DIR, parseArgs, serveStatic } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const MAX_HTML_PER_RUN = 8;
@@ -38,10 +37,13 @@ if (!metas.length) process.exit(0);
 
 const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+// Over http, as on GitHub Pages: pages that load ES modules show nothing from file://.
+const { server, url: base } = await serveStatic(RESULTS_DIR);
+const pageUrl = (dir, p) => base + relative(RESULTS_DIR, join(dir, ...p.split("/"))).split(sep).map(encodeURIComponent).join("/");
 
 for (const { m, dir, file } of metas) {
   const html = (m.files ?? [])
-    .filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path))
+    .filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path) && (f.path === m.primary || !AUX_HTML.test(f.path)))
     .sort((a, b) => (a.path === m.primary ? -1 : b.path === m.primary ? 1 : a.path.localeCompare(b.path)))
     .slice(0, MAX_HTML_PER_RUN);
   mkdirSync(join(dir, "shots"), { recursive: true });
@@ -51,7 +53,7 @@ for (const { m, dir, file } of metas) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 300)));
     try {
-      await page.goto(pathToFileURL(join(dir, ...f.path.split("/"))).href, { waitUntil: "load", timeout: 45_000 });
+      await page.goto(pageUrl(dir, f.path), { waitUntil: "load", timeout: 45_000 });
       await page.waitForTimeout(2000);
       const thumb = `shots/${i}.jpg`;
       const full = `shots/${i}.full.jpg`;
@@ -82,3 +84,4 @@ for (const { m, dir, file } of metas) {
   writeFileSync(file, JSON.stringify(m, null, 2));
 }
 await browser.close();
+server.close();

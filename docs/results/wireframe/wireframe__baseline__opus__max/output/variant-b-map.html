@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모음 와이어프레임 · 시안 B — 지도·일정형</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .circle-btn{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--ink)}
+  .float-search{background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.08);color:var(--ink-2)}
+  .kw{position:relative;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;display:flex;justify-content:space-between;overflow:hidden}
+  .kw i{position:absolute;left:0;top:0;bottom:0;background:var(--fill-2)}
+  .kw span,.kw b{position:relative}
+  .near-row{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line-2)}
+  .spot-card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+  .spot-card.on{border:1.5px solid var(--ink)}
+  .num{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:0 0 auto}
+  .spot-card.on .num{background:var(--ink);color:#fff}
+  .time-field{border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex:1}
+  .time-field .lbl{font-size:11px;color:var(--ink-3)}
+  .next-steps{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<header class="doc-header">
+  <div class="crumbs"><a href="index.html">모음(Moeum) 모바일 웹 와이어프레임</a> › 시안 B</div>
+  <h1>시안 B · 지도·일정형 <small>가까운 것부터 찾고, 만날 시간까지 한 번에 정한다</small></h1>
+  <p class="lead">모음의 거래는 결국 <b>‘동네에서 직접 만나는 일’</b>이다. 그래서 장소와 시간을 1급 정보로 끌어올렸다. 홈은 지도 + 바텀시트, 상세는 거래 장소·가능 시간 중심, 요청은 <b>날짜 → 만남 → 확인 3단계 위저드</b>, 현황은 빌린 것·빌려준 것을 <b>하나의 주간 타임라인</b>으로 합친다.</p>
+  <div class="principles"><span>도보 시간 기준 탐색</span><span>장소·시간 = 1급 정보</span><span>한 화면에 한 결정(위저드)</span><span>역할 통합 타임라인</span></div>
+  <nav class="variant-nav">
+    <a href="index.html">개요·비교표</a>
+    <a href="variant-a-catalog.html">A 카탈로그형</a>
+    <a class="current" href="variant-b-map.html">B 지도·일정형</a>
+    <a href="variant-c-chat.html">C 상황·대화형</a>
+    <span class="spacer"></span>
+    <span class="legend-note"><i class="mk">1</i> 파란 원 = 설계 주석 (UI 아님)</span>
+    <button class="toggle-height" id="toggleH" type="button">전체 길이 펼쳐 보기</button>
+  </nav>
+</header>
+
+<main class="board">
+
+  <!-- ===================== B-① 홈 / 탐색 (지도) ===================== -->
+  <section class="screen">
+    <div class="screen-head"><span class="no">①</span><h2>홈 / 탐색</h2><span class="sub">지도 + 바텀시트 (고정 화면)</span></div>
+    <div class="phone fixed">
+      <div class="statusbar"><span>9:41</span><span class="sys"><i></i><i></i><i></i></span></div>
+      <div class="phone-body" style="overflow:hidden">
+        <div class="map">
+          <div class="road" style="left:-10px;right:-10px;top:150px;height:14px"></div>
+          <div class="road" style="top:-10px;bottom:-10px;left:206px;width:12px"></div>
+          <div class="road" style="left:-10px;right:-10px;top:250px;height:9px;transform:rotate(-6deg)"></div>
+          <div class="river" style="left:-30px;right:-30px;top:322px;height:46px;transform:rotate(-7deg)"></div>
+          <span class="map-label" style="left:224px;top:132px">망원역</span>
+          <span class="map-label" style="left:24px;top:170px">망원시장</span>
+          <span class="map-label" style="left:22px;top:300px">망원한강공원</span>
+          <div class="radius" style="left:178px;top:232px;width:236px;height:236px"></div>
+          <div class="loc-me" style="left:178px;top:232px"></div>
+          <div class="pin on" style="left:232px;top:204px">5천</div>
+          <div class="pin" style="left:118px;top:206px">3천</div>
+          <div class="pin" style="left:92px;top:262px">1.2만</div>
+          <div class="pin" style="left:270px;top:286px">9천</div>
+          <div class="pin" style="left:150px;top:300px">7천</div>
+          <div class="pin cluster" style="left:300px;top:122px">8</div>
+          <div class="pin cluster" style="left:36px;top:118px">12</div>
+          <i class="mk abs" style="left:252px;top:178px">2</i>
+          <div class="float" style="right:12px;top:256px"><span class="circle-btn">◎</span></div>
+        </div>
+
+        <div class="float" style="top:10px;left:12px;right:12px">
+          <div class="search float-search"><span class="i-search"></span><span class="grow">망원동 근처에서 찾기</span><span class="ico sm"></span></div>
+          <div class="chips mt8"><span class="chip sm on">도보 10분 이내 ▾</span><i class="mk" style="margin-left:-12px;margin-top:-6px">1</i><span class="chip sm">오늘 바로</span><span class="chip sm">공구</span><span class="chip sm">캠핑</span><span class="chip sm">육아</span></div>
+        </div>
+
+        <div class="sheet" style="height:300px">
+          <div class="grabber"></div>
+          <div class="row between px16"><div class="b">도보 10분 안에 32개 <i class="mk">3</i></div><span class="more">가까운 순 ▾</span></div>
+          <div class="px16 mt8 pb12">
+            <div class="card strong p row top gap10">
+              <div class="ph r sz88"><span>사진</span></div>
+              <div class="grow">
+                <div class="row gap4"><span class="badge solid">오늘 19시부터</span><i class="mk">4</i></div>
+                <div class="t-md b mt4 ellipsis">충전식 전동드릴 18V 풀세트</div>
+                <div class="t-sm"><b>하루 5,000원</b> · 보증금 3만원</div>
+                <div class="t-xs mute">도보 6분 · 망원역 2번 출구에서 거래</div>
+              </div>
+            </div>
+          </div>
+          <div class="near-row"><div class="ph r sz40"></div><div class="grow"><div class="t-md ellipsis">6인용 접이식 테이블</div><div class="t-xs mute">도보 4분 · 하루 3,000원 · 보증금 1.5만원</div></div></div>
+          <div class="near-row"><div class="ph r sz40"></div><div class="grow"><div class="t-md ellipsis">가정용 고압세척기</div><div class="t-xs mute">도보 8분 · 하루 9,000원 · 보증금 5만원</div></div></div>
+        </div>
+      </div>
+      <div class="phone-foot">
+        <div class="tabbar">
+          <div class="on"><span class="ico"></span>지도</div>
+          <div><span class="ico"></span>목록</div>
+          <div><span class="plus">+</span>빌려주기</div>
+          <div><span class="ico"></span>일정</div>
+          <div><span class="ico"></span>나</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h5>설계 주석</h5>
+      <ol>
+        <li><i class="mk">1</i><span>거리 필터를 km가 아닌 <b>‘도보 10분’</b>으로 — 직거래 부담을 시간으로 체감. 반경은 점선 원으로 표시.</span></li>
+        <li><i class="mk">2</i><span>핀 = 하루 대여료. 핀 위치는 집이 아니라 <b>주인이 정한 거래 장소</b> 기준(프라이버시 보호).</span></li>
+        <li><i class="mk">3</i><span>바텀시트로 지도와 목록을 동시에 — 끌어올리면 전체 목록, 핀을 누르면 해당 카드가 맨 위로.</span></li>
+        <li><i class="mk">4</i><span><b>‘오늘 19시부터’</b> 같은 즉시성 배지 — 당장 필요한 수요를 바로 연결.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== B-② 물건 상세 ===================== -->
+  <section class="screen">
+    <div class="screen-head"><span class="no">②</span><h2>물건 상세</h2><span class="sub">↕ 화면 안에서 스크롤</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="sys"><i></i><i></i><i></i></span></div>
+      <div class="phone-body">
+        <div class="map static" style="height:190px;border-bottom:1px solid var(--line)">
+          <div class="road" style="left:-10px;right:-10px;top:96px;height:12px"></div>
+          <div class="road" style="top:-10px;bottom:-10px;left:262px;width:12px"></div>
+          <span class="map-label" style="left:280px;top:112px">망원역</span>
+          <div class="route" style="left:90px;top:140px;width:160px;transform:rotate(-16deg)"></div>
+          <div class="loc-me" style="left:90px;top:140px"></div>
+          <div class="pin on" style="left:244px;top:96px">2번 출구</div>
+          <div class="float" style="top:10px;left:12px"><span class="circle-btn">‹</span></div>
+          <div class="float" style="top:10px;right:12px"><span class="circle-btn">♡</span></div>
+          <div class="float row gap4" style="left:12px;bottom:10px"><span class="badge solid">내 위치에서 도보 6분 · 400m</span><i class="mk">1</i></div>
+        </div>
+
+        <div class="section">
+          <div class="hscroll"><div class="ph r sz96"><span>사진 1</span></div><div class="ph r sz96"><span>사진 2</span></div><div class="ph r sz96"><span>사진 3</span></div><div class="ph r sz96"><span>+2</span></div></div>
+          <div class="t-xl b lh-tight mt12">충전식 전동드릴 18V 풀세트</div>
+          <div class="row mt4 gap6"><span class="t-lg xb">하루 5,000원</span><span class="mute">· 보증금 30,000원</span></div>
+          <div class="row mt10 gap8"><div class="avatar sz32"></div><div class="grow t-sm"><b>느린목수</b> · 망원2동 · ★4.9 (31)</div><span class="t-xs mute2">보통 10분 내 응답</span></div>
+        </div>
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="sec-title"><h4>만날 수 있는 시간 <i class="mk">2</i></h4><span class="more">주인이 설정</span></div>
+          <div class="avail">
+            <div></div><div class="h">월</div><div class="h">화</div><div class="h">수</div><div class="h">목</div><div class="h">금</div><div class="h">토</div><div class="h">일</div>
+            <div class="h">오전</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c y"></div><div class="c y"></div>
+            <div class="h">오후</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c y"></div><div class="c y"></div>
+            <div class="h">저녁</div><div class="c y"></div><div class="c y"></div><div class="c y"></div><div class="c y"></div><div class="c y"></div><div class="c y"></div><div class="c y"></div>
+          </div>
+          <div class="t-xs mute2 mt6">평일 저녁 7–10시 · 주말 종일 · 12월 18–20일은 예약 마감</div>
+        </div>
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="sec-title"><h4>거래 장소 후보 <i class="mk">3</i></h4></div>
+          <div class="col gap6">
+            <div class="spot-card on"><span class="num">1</span><div class="grow"><div class="t-md b">망원역 2번 출구 앞</div><div class="t-xs mute2">나에게서 도보 6분 · 주인 추천</div></div></div>
+            <div class="spot-card"><span class="num">2</span><div class="grow"><div class="t-md">망원2동 주민센터 앞</div><div class="t-xs mute2">도보 9분</div></div></div>
+            <div class="spot-card"><span class="num">3</span><div class="grow"><div class="t-md">망원한강공원 입구</div><div class="t-xs mute2">도보 14분 · 주말만</div></div></div>
+          </div>
+          <p class="t-xs mute2 mt6">주인의 집 주소는 공개되지 않아요.</p>
+        </div>
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="sec-title"><h4>이웃들이 남긴 후기 <i class="mk">4</i></h4><span class="more">★ 4.9 · 31개 ›</span></div>
+          <div class="col gap6">
+            <div class="kw"><i style="width:86%"></i><span>“약속 시간을 잘 지켜요”</span><b>18</b></div>
+            <div class="kw"><i style="width:58%"></i><span>“사용법을 친절히 알려줘요”</span><b>12</b></div>
+            <div class="kw"><i style="width:44%"></i><span>“물건 상태가 좋아요”</span><b>9</b></div>
+          </div>
+        </div>
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="sec-title"><h4>구성품·상태</h4></div>
+          <p class="t-md mute">드릴 본체 · 배터리 2 · 충전기 · 비트 24종 케이스 · 보관 가방. 손잡이에 사용감 약간 있어요(사진 3).</p>
+        </div>
+      </div>
+      <div class="phone-foot">
+        <div class="row gap10" style="padding:10px 16px">
+          <div class="grow"><div class="b">하루 5,000원</div><div class="t-xs mute2">보증금 30,000원</div></div>
+          <span class="btn primary">날짜·만남 정하기 ›</span>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h5>설계 주석</h5>
+      <ol>
+        <li><i class="mk">1</i><span>상단 지도에 <b>내 위치 → 거래 장소 도보 경로</b> — ‘얼마나 가까운가’가 첫 정보.</span></li>
+        <li><i class="mk">2</i><span>주인의 <b>만날 수 있는 시간표</b> — 요청 전에 약속이 가능한지 스스로 판단.</span></li>
+        <li><i class="mk">3</i><span>거래 장소 후보를 주인이 미리 지정 — 집 주소 노출 없이 공공장소에서 직거래.</span></li>
+        <li><i class="mk">4</i><span>후기를 <b>키워드 집계</b>로 — 시간 약속·친절 같은 직거래 품질 신호를 강조.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== B-③ 대여 요청 (위저드 1/3) ===================== -->
+  <section class="screen">
+    <div class="screen-head"><span class="no">③</span><h2>대여 요청</h2><span class="sub">3단계 위저드 중 1단계</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="sys"><i></i><i></i><i></i></span></div>
+      <div class="phone-body">
+        <div class="appbar"><span class="back">‹</span><div class="center">대여 요청</div><span class="t-sm mute2">1 / 3</span></div>
+        <div class="px16 row gap6"><div class="wizard grow"><div class="on">날짜</div><div>만남</div><div>확인</div></div><i class="mk">4</i></div>
+        <div class="row px16 gap10 mt12"><div class="ph r sz40"></div><div class="grow t-sm"><b>충전식 전동드릴 18V 풀세트</b><div class="t-xs mute2">하루 5,000원 · 보증금 30,000원 · 느린목수</div></div></div>
+
+        <div class="section">
+          <div class="t-xl xb lh-tight">언제부터 언제까지<br>필요하세요?</div>
+          <div class="chips mt12"><span class="chip on">이번 주말 (토–일)</span><span class="chip">내일 하루</span><span class="chip">3일</span><span class="chip dashed">직접 선택</span></div>
+        </div>
+
+        <div class="px16">
+          <div class="row between" style="margin-bottom:6px"><span class="t-sm b">이번 주 · 다음 주 <i class="mk">1</i></span><span class="more">달력 더 보기 ›</span></div>
+          <div class="cal-grid">
+            <div class="dow">월</div><div class="dow">화</div><div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow">토</div><div class="dow">일</div>
+            <div class="d off">7</div><div class="d off">8</div><div class="d off">9</div><div class="d today">10</div><div class="d">11</div><div class="d start"><span>12</span></div><div class="d end"><span>13</span></div>
+            <div class="d">14</div><div class="d">15</div><div class="d">16</div><div class="d">17</div><div class="d booked">18</div><div class="d booked">19</div><div class="d booked">20</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="sec-title"><h4>받는 시간 · 돌려주는 시간 <i class="mk">2</i></h4></div>
+          <div class="row gap8">
+            <div class="time-field"><div class="lbl">받기</div><div class="b t-md">12.12(토) 오전 10:00</div></div>
+            <div class="time-field"><div class="lbl">돌려주기</div><div class="b t-md">12.13(일) 오후 8:00</div></div>
+          </div>
+          <div class="t-xs mute2 mt8">토요일 받기 가능 시간</div>
+          <div class="chips mt4"><span class="chip sm on">10:00</span><span class="chip sm">11:00</span><span class="chip sm">14:00</span><span class="chip sm">16:00</span><span class="chip sm">19:00</span></div>
+          <p class="t-xs mute2 mt8">주인이 만날 수 있다고 정해 둔 시간만 보여요.</p>
+        </div>
+      </div>
+      <div class="phone-foot">
+        <div style="padding:10px 16px 8px">
+          <div class="row between t-sm"><span><b>2일</b> · 5,000원 × 2 + 수수료 500원</span><i class="mk">3</i></div>
+          <div class="costbar mt6"><i style="width:26%"></i><i class="dep" style="width:74%"></i></div>
+          <div class="row between t-xs mute mt4"><span>대여료+수수료 10,500원</span><span>보증금 30,000원 · 반납 후 환불</span></div>
+          <div class="row gap10 mt8">
+            <div class="grow"><div class="t-xs mute2">결제 예정 (수락 시)</div><div class="t-lg xb">40,500원</div></div>
+            <span class="btn primary">다음 · 만남 정하기</span>
+          </div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <div class="inset">
+      <div class="inset-label">이후 단계 미리보기</div>
+      <div class="row top gap8">
+        <div class="card p grow"><div class="t-xs mute2">2 / 3 · 만남</div><div class="t-sm b mt2">거래 장소 고르기</div><div class="t-xs mute mt4">주인이 정한 후보 3곳 중 선택 · 지도에 도보 경로 · 인상착의 메모</div></div>
+        <div class="card p grow"><div class="t-xs mute2">3 / 3 · 확인</div><div class="t-sm b mt2">금액·규칙 확인</div><div class="t-xs mute mt4">결제 수단 · 보증금 환불 시점 · 노쇼 처리 규칙 → 요청 보내기</div></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h5>설계 주석</h5>
+      <ol>
+        <li><i class="mk">1</i><span><b>‘이번 주말’ 빠른 선택 + 2주 보기</b> — 단기 대여는 대부분 2주 안. 월 달력보다 작고 빠르다. 예약 마감일은 취소선.</span></li>
+        <li><i class="mk">2</i><span>날짜와 함께 <b>받는·돌려주는 시간</b>까지 정한다. 주인이 가능한 시간만 선택지로.</span></li>
+        <li><i class="mk">3</i><span>하단 <b>금액 막대</b> — 실제 쓰는 돈(검정)과 돌려받을 보증금(빗금)의 비율을 시각화, 선택 즉시 갱신.</span></li>
+        <li><i class="mk">4</i><span><b>3단계 위저드</b>(날짜→만남→확인) — 한 화면에 한 결정만. 이후 단계는 점선 상자 참고.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== B-④ 내 대여 현황 (통합 일정) ===================== -->
+  <section class="screen">
+    <div class="screen-head"><span class="no">④</span><h2>내 대여 현황</h2><span class="sub">통합 일정 · ↕ 스크롤</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="sys"><i></i><i></i><i></i></span></div>
+      <div class="phone-body">
+        <div class="appbar"><h3>내 일정</h3><div class="seg" style="width:118px"><div class="on">주간</div><div>목록</div></div></div>
+        <div class="px16">
+          <div class="legend"><span><i class="borrow"></i>빌린 것</span><span><i class="lend"></i>빌려준 것</span><span><i class="pending"></i>수락 전</span><span class="mk">1</span></div>
+          <div class="row between mt10"><span class="mute2 t-lg">‹</span><b class="t-md">12월 7일 – 13일</b><span class="mute2 t-lg">›</span></div>
+          <div class="gantt-days mt6">
+            <div>월<b>7</b></div><div>화<b>8</b></div><div>수<b>9</b></div><div class="today">목<b>10</b></div><div>금<b>11</b></div><div>토<b>12</b></div><div>일<b>13</b></div>
+          </div>
+          <div class="gantt">
+            <div class="now" style="left:51.8%"></div>
+            <div class="lane"><div class="bar lend" style="left:28.57%;width:42.86%">고압세척기 → 하늘다람쥐</div></div>
+            <div class="lane"><div class="bar borrow" style="left:42.86%;width:42.86%">4인용 텐트 · 3일</div></div>
+            <div class="lane"><div class="bar pending" style="left:71.43%;width:28.57%">전동드릴</div></div>
+            <div class="lane"><div class="bar pending" style="left:71.43%;width:28.57%">캠핑 의자</div></div>
+          </div>
+          <div class="row gap6 t-xs mute pb12"><span class="badge">겹침</span>12일(토) 텐트 반납 · 드릴 받기 · 의자 건네기 <i class="mk">2</i></div>
+        </div>
+
+        <div class="agenda-day">오늘 · 12월 10일 (목)</div>
+        <div class="agenda">
+          <div class="time">19:00</div>
+          <div class="grow">
+            <div class="row gap6"><span class="badge solid">빌림</span><span class="t-md b">4인용 원터치 텐트 받기</span></div>
+            <div class="t-xs mute mt2">망원한강공원 입구 · 캠핑하는곰 · 도보 14분</div>
+            <div class="row gap6 mt8"><span class="btn xs ghost">길찾기</span><span class="btn xs ghost">늦어요 알리기</span><span class="btn xs">도착했어요</span><i class="mk">3</i></div>
+          </div>
+        </div>
+        <div class="agenda-day">내일 · 12월 11일 (금)</div>
+        <div class="agenda">
+          <div class="time">20:00</div>
+          <div class="grow">
+            <div class="row gap6"><span class="badge">빌려줌</span><span class="t-md b">고압세척기 돌려받기</span></div>
+            <div class="t-xs mute mt2">망원역 2번 출구 · 하늘다람쥐</div>
+            <div class="t-xs mute">반납 확인 → 보증금 50,000원 반환 → 27,000원 정산</div>
+          </div>
+        </div>
+        <div class="agenda-day">12월 12일 (토) · 일정 3개</div>
+        <div class="agenda">
+          <div class="time">10:00</div>
+          <div class="grow">
+            <div class="row gap6"><span class="badge dashed">수락 대기</span><span class="t-md b">전동드릴 받기</span></div>
+            <div class="t-xs mute mt2">망원역 2번 출구 · 느린목수 응답 기한 23시간</div>
+          </div>
+        </div>
+        <div class="agenda">
+          <div class="time">11:00</div>
+          <div class="grow">
+            <div class="row gap6"><span class="badge dashed">요청 옴</span><span class="t-md b">캠핑 의자 2개 건네기</span></div>
+            <div class="t-xs mute mt2">망원동새댁 · 2일 · 8,000원</div>
+            <div class="row gap6 mt8"><span class="btn xs ghost">거절</span><span class="btn xs primary">이 시간으로 수락</span><i class="mk">4</i></div>
+          </div>
+        </div>
+        <div class="agenda">
+          <div class="time">18:00</div>
+          <div class="grow">
+            <div class="row gap6"><span class="badge solid">빌림</span><span class="t-md b">4인용 텐트 반납</span></div>
+            <div class="t-xs mute mt2">망원한강공원 입구 · 반납 사진 3장 남기기</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-foot">
+        <div class="tabbar">
+          <div><span class="ico"></span>지도</div>
+          <div><span class="ico"></span>목록</div>
+          <div><span class="plus">+</span>빌려주기</div>
+          <div class="on"><span class="ico"></span>일정<span class="count">2</span></div>
+          <div><span class="ico"></span>나</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h5>설계 주석</h5>
+      <ol>
+        <li><i class="mk">1</i><span>빌린 것(검정)·빌려준 것(외곽선)·수락 전(빗금)을 <b>하나의 타임라인</b>에 — 역할 탭을 오가지 않는다.</span></li>
+        <li><i class="mk">2</i><span>주간 막대로 <b>일정이 겹치는 날</b>(12일 토요일 3건)을 바로 발견.</span></li>
+        <li><i class="mk">3</i><span>아래 목록은 <b>‘시간·장소·행동’</b> 단위 — 길찾기, 늦어요 알리기, 도착했어요.</span></li>
+        <li><i class="mk">4</i><span>수락 대기·요청 건도 일정 위에 올려, 수락하면 그 시간이 확정 일정으로 바뀐다.</span></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<h2 class="summary-title">시안 B 요약</h2>
+<section class="summary">
+  <div class="box"><h3>핵심 의도</h3><p>직거래 서비스의 진짜 장벽은 <b>“어디서, 언제 만나나”</b>. 장소·시간을 탐색 단계부터 드러내 약속 성사율과 이행률(노쇼·지각 감소)을 높인다.</p></div>
+  <div class="box"><h3>장점</h3><ul><li>가까운 물건이 먼저 보여 성사 확률↑</li><li>요청 단계에서 만남까지 확정 → 채팅 왕복 감소</li><li>빌린 것·빌려준 것이 겹치는 날을 한눈에</li></ul></div>
+  <div class="box"><h3>단점</h3><ul><li>지도 렌더링으로 모바일 웹 성능·데이터 부담</li><li>위치 권한 거부·물건 적은 동네에선 빈 지도</li><li>카테고리 탐색·가격 비교가 약함</li><li>위치 프라이버시 설계가 필수</li></ul></div>
+  <div class="box"><h3>잘 맞는 사용자</h3><p><b>오늘·내일 당장 필요한</b> 사용자, 도보 생활권의 1인 가구·맞벌이, 빌리기와 빌려주기를 동시에 자주 하는 헤비 유저.</p></div>
+</section>
+
+<script>
+(function(){
+  var b=document.body,t=document.getElementById('toggleH');
+  function set(on){b.classList.toggle('expanded',on);t.textContent=on?'기기 높이로 보기':'전체 길이 펼쳐 보기';}
+  t.addEventListener('click',function(){set(!b.classList.contains('expanded'));});
+  if(location.hash==='#full')set(true);
+})();
+</script>
+</body>
+</html>

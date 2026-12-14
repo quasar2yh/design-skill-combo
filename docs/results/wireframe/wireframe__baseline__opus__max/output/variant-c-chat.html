@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모음 와이어프레임 · 시안 C — 상황·대화형</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .prompt{border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;color:var(--ink-3);font-size:13.5px}
+  .sit-card{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+  .need{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+  .match{font-size:11px;font-weight:700;border:1px dashed var(--ink-2);border-radius:6px;padding:3px 8px;display:inline-block}
+  .owner-card{background:var(--fill);border-radius:14px;padding:14px}
+  .stat3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:#fff;border-radius:10px;border:1px solid var(--line-2);margin-top:10px}
+  .stat3 > div{padding:8px 0}
+  .stat3 > div + div{border-left:1px solid var(--line-2)}
+  .stat3 b{display:block;font-size:15px}
+  .stat3 span{font-size:11px;color:var(--ink-3)}
+  .check-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px dashed var(--line-2)}
+  .pinned{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line-2);background:#fff}
+  .send{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .plus-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink-2)}
+  .stars{letter-spacing:2px;font-size:18px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<header class="doc-header">
+  <div class="crumbs"><a href="index.html">모음(Moeum) 모바일 웹 와이어프레임</a> › 시안 C</div>
+  <h1>시안 C · 상황·대화형 <small>하려는 일로 찾고, 대화 속에서 약속한다</small></h1>
+  <p class="lead">사람들이 원하는 건 ‘전동드릴’이 아니라 <b>‘거실 선반 달기’</b>다. 홈은 상황(할 일) 큐레이션과 이웃의 ‘필요해요’ 글, 상세는 물건보다 <b>사람(주인)을 먼저</b>, 요청은 <b>대화방 안의 요청서 카드</b>로, 현황은 상태 목록이 아닌 <b>‘지금 해야 할 일’</b>부터 보여준다.</p>
+  <div class="principles"><span>목적(할 일) 중심 탐색</span><span>역방향 요청 ‘필요해요’</span><span>사람 먼저, 물건은 다음</span><span>대화 속 요청서</span><span>할 일 중심 현황</span></div>
+  <nav class="variant-nav">
+    <a href="index.html">개요·비교표</a>
+    <a href="variant-a-catalog.html">A 카탈로그형</a>
+    <a href="variant-b-map.html">B 지도·일정형</a>
+    <a class="current" href="variant-c-chat.html">C 상황·대화형</a>
+    <span class="spacer"></span>
+    <span class="legend-note"><i class="mk">1</i> 파란 원 = 설계 주석 (UI 아님)</span>
+    <button class="toggle-height" id="toggleH" type="button">전체 길이 펼쳐 보기</button>
+  </nav>
+</header>
+
+<main class="board">
+
+  <!-- ===================== C-① 홈 / 탐색 (상황 큐레이션) ===================== -->
+  <section class="screen">
+    <div class="screen-head"><span class="no">①</span><h2>홈 / 탐색</h2><span class="sub">↕ 화면 안에서 스크롤</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="sys"><i></i><i></i><i></i></span></div>
+      <div class="phone-body">
+        <div class="appbar"><h3>모음 <span class="t-sm mute2" style="font-weight:600">· 망원동 ▾</span></h3><span class="ico round"></span></div>
+        <div class="px16">
+          <div class="t-xxl xb lh-tight">이번 주에<br>어떤 일을 하세요?</div>
+          <div class="prompt mt12"><span class="i-search"></span><span class="grow">예) 거실에 선반 달기, 아이랑 첫 캠핑</span><i class="mk">1</i></div>
+          <div class="chips mt10" style="flex-wrap:wrap"><span class="chip sm">선반·커튼 달기</span><span class="chip sm">첫 캠핑</span><span class="chip sm">아기와 외출</span><span class="chip sm">집들이 준비</span><span class="chip sm">연말 대청소</span><span class="chip sm">집에서 영화</span></div>
+        </div>
+
+        <div class="section">
+          <div class="sec-title"><h4>이번 주말 이웃들이 많이 하는 일 <i class="mk">2</i></h4></div>
+          <div class="col gap10">
+            <div class="sit-card">
+              <div class="stack"><div class="ph r sz48"></div><div class="ph r sz48"></div><div class="ph r sz48"></div></div>
+              <div class="grow">
+                <div class="t-md b">거실에 선반 달기</div>
+                <div class="t-xs mute ellipsis">전동드릴 · 레이저 수평계 · 스터드 탐지기</div>
+                <div class="t-sm mt2"><b>3개 함께 하루 10,000원</b></div>
+                <div class="t-xs mute2">도보 10분 안에 4세트</div>
+              </div>
+              <span class="mute2">›</span>
+            </div>
+            <div class="sit-card">
+              <div class="stack"><div class="ph r sz48"></div><div class="ph r sz48"></div><div class="ph r sz48"></div></div>
+              <div class="grow">
+                <div class="t-md b">아이랑 첫 캠핑 1박</div>
+                <div class="t-xs mute ellipsis">원터치 텐트 · 캠핑 의자 2 · 랜턴 · 아이스박스</div>
+                <div class="t-sm mt2"><b>4개 함께 하루 23,000원</b></div>
+                <div class="t-xs mute2">도보 10분 안에 2세트</div>
+              </div>
+              <span class="mute2">›</span>
+            </div>
+            <div class="sit-card">
+              <div class="stack"><div class="ph r sz48"></div><div class="ph r sz48"></div><div class="ph r sz48"></div></div>
+              <div class="grow">
+                <div class="t-md b">집들이 손님맞이</div>
+                <div class="t-xs mute ellipsis">6인 접이식 테이블 · 의자 4개 · 미니 빔프로젝터</div>
+                <div class="t-sm mt2"><b>3개 함께 하루 15,000원</b></div>
+                <div class="t-xs mute2">도보 10분 안에 3세트</div>
+              </div>
+              <span class="mute2">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" style="padding-top:4px;padding-bottom:80px">
+          <div class="sec-title"><h4>이웃이 찾고 있어요 <i class="mk">3</i></h4><a class="more">전체 ›</a></div>
+          <div class="need">
+            <div class="row between"><span class="badge">구해요</span><span class="t-xs mute2">망원1동 · 20분 전</span></div>
+            <div class="t-md b mt6">토요일 하루 고압세척기 빌릴 수 있을까요?</div>
+            <div class="t-xs mute">12.12(토) 하루 · 베란다 물청소용 · 하루 10,000원 제안</div>
+            <div class="row between mt8"><span class="match">내 고압세척기가 이날 비어 있어요</span><span class="btn xs primary">빌려줄게요</span></div>
+          </div>
+          <div class="need mt8">
+            <div class="row between"><span class="badge">구해요</span><span class="t-xs mute2">합정동 · 1시간 전</span></div>
+            <div class="t-md b mt6">다음 주 제주 가족여행, 유아 카시트 필요해요</div>
+            <div class="t-xs mute">12.17(목) – 12.20(일) · 4일 · 하루 6,000원 제안</div>
+            <div class="row between mt8"><span class="t-xs mute2">응답 0 · 공유하기</span><span class="btn xs">빌려줄게요</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="fab">+ 필요해요 글쓰기 <i class="mk" style="margin-right:-6px">4</i></div>
+      <div class="phone-foot">
+        <div class="tabbar">
+          <div class="on"><span class="ico"></span>둘러보기</div>
+          <div><span class="ico"></span>대화<span class="count">2</span></div>
+          <div><span class="ico"></span>내 대여</div>
+          <div><span class="ico"></span>나</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h5>설계 주석</h5>
+      <ol>
+        <li><i class="mk">1</i><span>물건 이름 대신 <b>하려는 일</b>로 검색 — 무엇이 필요한지 모르는 사람도 시작할 수 있다.</span></li>
+        <li><i class="mk">2</i><span><b>상황별 세트</b> — 필요한 물건 묶음, 합계 하루 가격, 도보 10분 안 세트 수.</span></li>
+        <li><i class="mk">3</i><span><b>‘이웃이 찾고 있어요’</b> — 수요가 먼저 글로 올라오고 빌려줄 사람이 응답(역방향). 내 물건·일정이 맞으면 알려준다.</span></li>
+        <li><i class="mk">4</i><span>검색 결과가 없을 때 이탈 대신 <b>‘필요해요’ 글</b>로 전환 — 초기 공급 부족(콜드 스타트) 완화.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== C-② 물건 상세 (사람 먼저) ===================== -->
+  <section class="screen">
+    <div class="screen-head"><span class="no">②</span><h2>물건 상세</h2><span class="sub">↕ 화면 안에서 스크롤</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="sys"><i></i><i></i><i></i></span></div>
+      <div class="phone-body">
+        <div class="appbar"><span class="back">‹</span><span class="grow"></span><span class="t-lg mute">♡</span><span class="t-lg mute" style="margin-left:6px">⋯</span></div>
+        <div class="px16">
+          <div class="owner-card">
+            <div class="row gap10">
+              <div class="avatar sz48"></div>
+              <div class="grow">
+                <div class="row gap6"><span class="t-lg xb">느린목수</span><span class="badge soft">이웃 인증</span></div>
+                <div class="t-xs mute2">망원2동 · 모음 2년째 · 빌려주는 물건 6개</div>
+              </div>
+              <i class="mk">1</i>
+            </div>
+            <div class="stat3"><div><b>47회</b><span>빌려줬어요</span></div><div><b>★ 4.9</b><span>후기 31</span></div><div><b>10분</b><span>평균 응답</span></div></div>
+            <p class="quote mt10">“공구 좋아하는 목수 지망생이에요. 처음 쓰시는 분께는 쓰는 법도 알려드려요.”</p>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="ph r12 ar169"><span>물건 사진 1 / 5</span></div>
+          <div class="t-xl b lh-tight mt12">충전식 전동드릴 18V 풀세트</div>
+          <div class="row gap6 mt4"><span class="t-lg xb">하루 5,000원</span><span class="mute">· 보증금 30,000원</span></div>
+        </div>
+        <div class="section" style="padding-top:0">
+          <div class="sec-title"><h4>이걸로 할 수 있어요 <i class="mk">2</i></h4></div>
+          <div class="chips" style="flex-wrap:wrap"><span class="chip sm on">선반 달기</span><span class="chip sm">커튼봉 설치</span><span class="chip sm">가구 조립</span><span class="chip sm">액자 걸기</span></div>
+        </div>
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="sec-title"><h4>구성품 체크리스트 <i class="mk">3</i></h4><span class="t-xs mute2">받을 때·돌려줄 때 확인</span></div>
+          <div class="check-row"><span class="check"></span>드릴 본체</div>
+          <div class="check-row"><span class="check"></span>배터리 2개 (완충해서 드려요)</div>
+          <div class="check-row"><span class="check"></span>충전기</div>
+          <div class="check-row"><span class="check"></span>비트 24종 케이스</div>
+          <div class="check-row" style="border-bottom:0"><span class="check"></span>보관 가방</div>
+        </div>
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="sec-title"><h4>주인의 사용 팁</h4></div>
+          <p class="quote">콘크리트 벽은 해머 모드(망치 표시)로 바꾸고 6mm 비트로 먼저 구멍을 내세요. 석고보드 벽엔 앵커가 꼭 필요해요.</p>
+        </div>
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="sec-title"><h4>느린목수님 물건 함께 빌리기 <i class="mk">4</i></h4></div>
+          <div class="row gap10 pb8"><span class="check"></span><div class="ph r sz40"></div><div class="grow"><div class="t-md">레이저 수평계</div><div class="t-xs mute2">+ 하루 3,000원 · 보증금 10,000원</div></div></div>
+          <div class="row gap10"><span class="check"></span><div class="ph r sz40"></div><div class="grow"><div class="t-md">스터드 탐지기</div><div class="t-xs mute2">+ 하루 2,000원 · 보증금 10,000원</div></div></div>
+          <p class="t-xs mute2 mt8">같은 주인의 물건은 한 번 만나서 함께 받아요.</p>
+        </div>
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="sec-title"><h4>이웃 후기 31</h4><a class="more">전체 ›</a></div>
+          <p class="t-md mute">“처음 써보는 거라 걱정했는데 벽 재질 보는 법부터 알려주셨어요. 선반 4개 잘 달았습니다.”</p>
+          <div class="t-xs mute2 mt4">하늘다람쥐 · 12월 3일 · ‘선반 달기’에 사용</div>
+        </div>
+      </div>
+      <div class="phone-foot">
+        <div class="row gap10" style="padding:10px 16px">
+          <div><div class="b">하루 5,000원</div><div class="t-xs mute2">보증금 3만원</div></div>
+          <span class="btn primary grow">느린목수님과 대화로 빌리기</span>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h5>설계 주석</h5>
+      <ol>
+        <li><i class="mk">1</i><span><b>사람이 물건보다 먼저</b> — 이웃 거래에서 신뢰의 단위는 사람. 소개말·대여 횟수·응답 속도를 최상단에.</span></li>
+        <li><i class="mk">2</i><span><b>‘이걸로 할 수 있어요’</b> 태그 — 홈의 상황 탐색과 연결, 같은 용도의 다른 물건으로 이동.</span></li>
+        <li><i class="mk">3</i><span><b>구성품 체크리스트</b> — 받을 때·돌려줄 때 그대로 확인 도구가 되어 분쟁을 예방.</span></li>
+        <li><i class="mk">4</i><span><b>같은 주인 물건 묶어 빌리기</b> — 한 번 만나서 해결하고, 거래 금액도 커진다.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== C-③ 대여 요청 (대화 속 요청서) ===================== -->
+  <section class="screen">
+    <div class="screen-head"><span class="no">③</span><h2>대여 요청</h2><span class="sub">대화방 속 요청서 · ↕ 스크롤</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="sys"><i></i><i></i><i></i></span></div>
+      <div style="flex:0 0 auto;position:relative;z-index:6">
+        <div class="appbar bordered"><span class="back">‹</span><div class="avatar sz32"></div><div class="grow"><div class="b t-md">느린목수</div><div class="t-xs mute2">보통 10분 안에 답해요</div></div><span class="t-lg mute">⋯</span></div>
+        <div class="pinned"><div class="ph r sz40"></div><div class="grow"><div class="t-sm b ellipsis">충전식 전동드릴 18V 풀세트</div><div class="t-xs mute2">하루 5,000원 · 보증금 30,000원</div></div><span class="badge dashed">요청서 작성 중</span></div>
+      </div>
+      <div class="phone-body scroll-bottom">
+        <div class="chat">
+          <div class="sys">12월 10일 (목)</div>
+          <div class="bubble me">안녕하세요! 이번 주말에 거실 선반 2개 달려고 하는데 드릴 빌릴 수 있을까요?</div>
+          <div class="time me">오후 2:02</div>
+          <div class="bubble">네 가능해요 :) 토요일 오전 10시에 망원역 2번 출구 어떠세요? 일요일 저녁 8시까지만 돌려주시면 돼요.</div>
+          <div class="time">오후 2:05</div>
+          <div class="bubble me">좋아요! 요청서 보낼게요.</div>
+          <div class="time me">오후 2:06</div>
+
+          <div class="req-card">
+            <div class="hd"><span>대여 요청서</span><span class="row gap4">작성 중 <i class="mk">1</i></span></div>
+            <div class="bd">
+              <div class="blk">
+                <div class="row between"><span class="t-xs mute2">기간</span><i class="mk">2</i></div>
+                <div class="chips mt4" style="flex-wrap:wrap"><span class="chip sm on">이번 주말 (토–일)</span><span class="chip sm">토요일 하루</span><span class="chip sm dashed">직접 선택</span></div>
+                <div class="t-md b mt8">12.12(토) 10:00 받기 → 12.13(일) 20:00 돌려주기</div>
+                <div class="t-xs mute2">총 2일 · 대화에서 정한 시간으로 채웠어요</div>
+              </div>
+              <div class="blk">
+                <div class="row between"><span class="t-md"><span class="t-xs mute2">만나는 곳</span>&nbsp; <b>망원역 2번 출구 앞</b></span><span class="more">지도 ›</span></div>
+              </div>
+              <div class="blk">
+                <div class="row gap8"><span class="check"></span><span class="t-sm">레이저 수평계도 함께 빌리기 (+하루 3,000원)</span></div>
+              </div>
+              <div class="blk">
+                <div class="row between"><span class="t-xs mute2">금액</span><i class="mk">3</i></div>
+                <div class="money2 mt4">
+                  <div class="use"><div class="t-xs" style="opacity:.75">쓰는 돈</div><div class="t-lg xb">10,500원</div><div class="t-xs" style="opacity:.75">대여료 10,000 + 수수료 500</div></div>
+                  <div class="keep"><div class="t-xs mute">맡겨두는 돈 (보증금)</div><div class="t-lg xb">30,000원</div><div class="t-xs mute">돌려주면 그대로 환불</div></div>
+                </div>
+                <div class="row between mt8"><span class="t-sm">24시간 안에 수락되면 결제</span><b class="t-lg">40,500원</b></div>
+                <span class="btn primary block mt8">요청 보내기</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-foot">
+        <div class="composer"><span class="plus-btn" style="position:relative">+<i class="mk abs" style="top:-10px;left:-8px">4</i></span><div class="input">메시지 보내기</div><span class="send">↑</span></div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h5>설계 주석</h5>
+      <ol>
+        <li><i class="mk">1</i><span>대화 맥락 안의 <b>요청서 카드</b> — 일정 조율과 요청이 한 흐름. 카드는 수락·결제·받기·반납까지 상태가 갱신되는 ‘살아있는 카드’.</span></li>
+        <li><i class="mk">2</i><span>기간은 ‘이번 주말’ 같은 말로 고르고, <b>대화에서 합의한 시간이 자동 입력</b>된다.</span></li>
+        <li><i class="mk">3</i><span>금액을 <b>‘쓰는 돈’과 ‘맡겨두는 돈’</b>이라는 쉬운 말로 — 보증금을 비용으로 오해하지 않게.</span></li>
+        <li><i class="mk">4</i><span>입력창 ＋ 메뉴: 요청서·날짜 제안·사진. 빌려주는 쪽도 같은 카드로 ‘조건 제안’을 보낼 수 있다.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== C-④ 내 대여 (할 일 중심) ===================== -->
+  <section class="screen">
+    <div class="screen-head"><span class="no">④</span><h2>내 대여 현황</h2><span class="sub">할 일 중심 · ↕ 스크롤</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="sys"><i></i><i></i><i></i></span></div>
+      <div class="phone-body">
+        <div class="appbar"><h3>내 대여</h3><span class="more">지난 내역 ›</span></div>
+        <div class="px16">
+          <div class="row between"><span class="t-lg xb">지금 할 일 <span class="count" style="vertical-align:3px">3</span></span><i class="mk">1</i></div>
+          <div class="col gap8 mt8">
+            <div class="todo urgent">
+              <div class="row between"><span class="badge solid">빌려줌 · 요청 도착</span><span class="t-xs b">21시간 남음</span></div>
+              <div class="row gap10 mt8"><div class="avatar sz32"></div><div class="grow t-md"><b>망원동새댁</b>님이 <b>캠핑 의자 2개</b>를 빌리고 싶어해요</div></div>
+              <div class="t-xs mute mt4">12.12(토) – 12.13(일) · 2일 · 8,000원 받음</div>
+              <div class="btns mt8"><span class="btn xs ghost">거절</span><span class="btn xs ghost">대화</span><span class="btn xs primary">수락하기</span></div>
+            </div>
+            <div class="todo">
+              <div class="row between"><span class="badge">빌림 · 오늘 19:00</span><span class="t-xs mute2">캠핑하는곰</span></div>
+              <div class="t-md b mt8">망원한강공원 입구에서 4인용 텐트 받기</div>
+              <div class="t-xs mute mt2">받을 때 구성품 6개를 사진과 함께 확인해요</div>
+              <div class="btns mt8"><span class="btn xs ghost">길찾기</span><span class="btn xs">받았어요 · 체크리스트</span></div>
+            </div>
+            <div class="todo">
+              <div class="row between"><span class="badge">빌림 · 후기</span><span class="t-xs mute2">11.30 반납 완료</span></div>
+              <div class="t-md b mt8">봄이네님의 유아차, 어떠셨어요?</div>
+              <div class="row between mt4"><span class="stars">☆☆☆☆☆</span><span class="btn xs">후기 쓰기</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="card fill p">
+            <div class="row between"><span class="t-sm b">빌려주고 번 돈 <i class="mk">2</i></span><span class="more">정산 내역 ›</span></div>
+            <div class="t-xxl xb mt4">16,000원</div>
+            <div class="t-xs mute">12월 · 정산 예정 27,000원 (고압세척기, 12.11 반납 후)</div>
+            <div class="minibars mt10">
+              <div><i style="height:30%"></i>9월</div><div><i style="height:48%"></i>10월</div><div><i style="height:70%"></i>11월</div><div class="on"><i style="height:42%"></i>12월</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" style="padding-top:0">
+          <div class="sec-title"><h4>진행 중 <i class="mk">3</i></h4></div>
+          <div class="seg"><div class="on">빌린 것 2</div><div>빌려준 것 2</div></div>
+          <div class="row gap10 mt10"><div class="ph r sz40"></div><div class="grow"><div class="t-md b">4인용 원터치 텐트</div><div class="t-xs mute">12.10 – 12.12 · 오늘 받기 · 반납 D-2</div></div><span class="mute2">›</span></div>
+          <div class="hr" style="margin:10px 0"></div>
+          <div class="row gap10"><div class="ph r sz40"></div><div class="grow"><div class="t-md b">충전식 전동드릴 18V</div><div class="t-xs mute">12.12 – 12.13 · 수락 대기 (23시간)</div></div><span class="mute2">›</span></div>
+        </div>
+
+        <div class="section" style="padding-top:0">
+          <div class="card p row gap10" style="border-style:dashed">
+            <div class="ph r sz40"></div>
+            <div class="grow"><div class="t-sm b">이번 주 아이스박스를 찾는 이웃 4명</div><div class="t-xs mute">집에서 쉬고 있다면 1분 만에 등록해 보세요</div></div>
+            <span class="btn xs">등록</span><i class="mk">4</i>
+          </div>
+        </div>
+      </div>
+      <div class="phone-foot">
+        <div class="tabbar">
+          <div><span class="ico"></span>둘러보기</div>
+          <div><span class="ico"></span>대화<span class="count">2</span></div>
+          <div class="on"><span class="ico"></span>내 대여</div>
+          <div><span class="ico"></span>나</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h5>설계 주석</h5>
+      <ol>
+        <li><i class="mk">1</i><span>상태별 목록 대신 <b>‘지금 할 일’</b>을 맨 위에 — 수락 기한·오늘 약속·후기를 마감 순으로. 역할은 배지로 구분.</span></li>
+        <li><i class="mk">2</i><span>빌려주는 사람의 동기: <b>이번 달 수익과 정산 예정 금액</b>.</span></li>
+        <li><i class="mk">3</i><span>진행 중 목록은 역할 토글로 짧게 — 자세한 진행 상태는 대화방의 요청서 카드에서.</span></li>
+        <li><i class="mk">4</i><span>이웃 수요 신호로 <b>등록 유도</b> — 빌리는 사람을 빌려주는 사람으로 전환.</span></li>
+      </ol>
+    </div>
+  </section>
+  <script>document.querySelectorAll('.scroll-bottom').forEach(function(e){e.scrollTop=e.scrollHeight;});</script>
+</main>
+
+<h2 class="summary-title">시안 C 요약</h2>
+<section class="summary">
+  <div class="box"><h3>핵심 의도</h3><p>무엇을 빌려야 할지 모르는 사람까지 끌어들이고, <b>이웃 간 대화를 거래의 중심</b>에 둬 신뢰와 유연한 조율을 만든다. 공급이 적은 초기엔 ‘필요해요’ 글로 수요를 먼저 모은다.</p></div>
+  <div class="box"><h3>장점</h3><ul><li>초보·프로젝트형 사용자에게 친절</li><li>세트·묶음 대여로 거래 금액↑</li><li>요청글로 콜드 스타트 완화</li><li>대화 기록이 분쟁 시 근거로 남음</li></ul></div>
+  <div class="box"><h3>단점</h3><ul><li>상황·세트 큐레이션 운영 비용</li><li>주인 응답이 느리면 거래 전체가 지연</li><li>원하는 물건이 분명한 사람에겐 한 단계 우회</li><li>채팅 속 폼·상태 동기화 구현이 복잡</li></ul></div>
+  <div class="box"><h3>잘 맞는 사용자</h3><p>캠핑·이사·육아처럼 <b>할 일을 앞둔 사람</b>, 서비스 첫 방문자, 대화로 맞춰가는 걸 편하게 여기는 사용자, 적극적으로 빌려주는 공급자.</p></div>
+</section>
+
+<script>
+(function(){
+  var b=document.body,t=document.getElementById('toggleH');
+  function set(on){b.classList.toggle('expanded',on);t.textContent=on?'기기 높이로 보기':'전체 길이 펼쳐 보기';}
+  t.addEventListener('click',function(){set(!b.classList.contains('expanded'));});
+  if(location.hash==='#full')set(true);
+})();
+</script>
+</body>
+</html>

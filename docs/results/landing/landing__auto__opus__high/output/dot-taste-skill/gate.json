@@ -1,0 +1,472 @@
+{
+ "start": "2026-12-10T02:22:55.647Z",
+ "round": 0,
+ "idle": 0,
+ "errors": 0,
+ "status": "pass",
+ "history": [
+  {
+   "at": "2026-12-10T02:25:41.307Z",
+   "mode": "manual",
+   "status": "pass",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-10T02:26:22.795Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "software",
+  "category": "동네 물건 대여 앱",
+  "primary": "사전 등록하기",
+  "rounds": 3,
+  "start": "2026-12-10T02:22:55.647Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "fp": "1cea22f5c4a03f11",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "card-layout",
+    "where": "section#items > div.wrap > div.grid \"1전동드릴 하루 4,000원 보증금 30,000원 · 이번 주 23번\"",
+    "msg": "4 of 4 cards drawn one way (one panel, ground, placement and fragment): copies of one card",
+    "fix": "a card layout at most twice on a page: build the other sections another way",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "card-layout"
+    ],
+    "wheres": [
+     "section#items > div.wrap > div.grid \"1전동드릴 하루 4,000원 보증금 30,000원 · 이번 주 23번\""
+    ]
+   },
+   {
+    "check": "sparse",
+    "where": "#safety section.section.ground-inverse \"처음 보는 이웃과도 안심하고 주고받게. 보증금, 본인 인증\"",
+    "msg": "its content fills 50% of its screen; merge it or give it its visual (0.55 is the aim)",
+    "fix": "fill the section or make it a screen shorter",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "sparse"
+    ],
+    "wheres": [
+     "#safety section.section.ground-inverse \"처음 보는 이웃과도 안심하고 주고받게. 보증금, 본인 인증\""
+    ]
+   },
+   {
+    "check": "hero-lines",
+    "where": "section.hero h1",
+    "msg": "the check fills the h1 to 45 characters (this hero's maxChars in heroes.json), not the page's own: it takes 6 lines at 1440, 3 at most",
+    "fix": "the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-lines"
+    ],
+    "wheres": [
+     "section.hero h1"
+    ]
+   },
+   {
+    "check": "hero-maxchars",
+    "where": "section.hero.hero--split section.hero.hero--split \"서울 마포구 16개 동에서 먼저 열려요 마포구 이웃끼리 하\"",
+    "msg": "with a 45-character h1 (heroes.json maxChars): ends at y 874, past the fold (844): 1.04 screens tall",
+    "fix": "shorten the h1 or give the hero room for the longest headline",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-maxchars"
+    ],
+    "wheres": [
+     "section.hero.hero--split section.hero.hero--split \"서울 마포구 16개 동에서 먼저 열려요 마포구 이웃끼리 하\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "flush",
+    "where": "section#safety > div.mo-io__stage > div.mo-io__cover",
+    "msg": "its first line sits 17px under the top edge of section#safety, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "ul.app-list > li:nth-of-type(4) > span:nth-of-type(2) > span.app-name \"접이식 사다리\"",
+    "msg": "cut 6px at the bottom by the overflow of div.wrap > div.grid.grid--top > div.step.span-4:nth-of-type(1) > div.frame: a fragment run out through its panel's edge (and 1 more like it: \"3,000원 보증금 3만\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headline",
+    "where": "h1#hero-h \"마포구 이웃끼리 하루씩 빌려 쓰는 물건 대여 앱\"",
+    "msg": "\"마포구 이웃끼리 하루씩 빌려 쓰는 물건 대여 앱\": no category known to check it against (pass --category, or write the <title> as \"Name: what it is for whom\")",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#items / section#safety",
+    "msg": "uneven space at the edge of a band: 172px outside its edge, 17px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "div.wrap > div.grid.grid--top > div.frame.span-6 > img.frame__img \"photo-f78384148-960.jpg\"",
+    "msg": "6 photographs in more than one look: saturation from 0.14 to 0.45; the odd one out is photo-f78384148-960.jpg",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-credit",
+    "where": "(the page text)",
+    "msg": "1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people",
+    "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__item:nth-of-type(2) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(1) \"전동드릴 하루 4,000원부터\"",
+    "msg": "\"전동드릴 하루 4,000원부터\" opens a section headed \"이번 주 망원·합정에서 많이 빌린 물건\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__item:nth-of-type(2) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(2) \"캠핑 장비 텐트는 하루 12,000원부터\"",
+    "msg": "\"캠핑 장비 텐트는 하루 12,000원부터\" opens a section headed \"이번 주 망원·합정에서 많이 빌린 물건\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__item:nth-of-type(2) > div.nav__menu > div.wrap.grid > a.menu-card.span-4:nth-of-type(3) \"유아차 하루 6,000원부터\"",
+    "msg": "\"유아차 하루 6,000원부터\" opens a section headed \"이번 주 망원·합정에서 많이 빌린 물건\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.stage.stage--fade-b > div.at-rise.fit > div.device > p.app-note \"이웃이 수락하면 결제돼요\"",
+    "msg": "a line of div.frame fades out under its edge (\"이웃이 수락하면 결제돼요\"): drawn at a fraction of #5f625b on #fffdf8, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "ul.app-check > li:nth-of-type(3) > span > small \"내일 20:00까지, 같은 곳에서\"",
+    "msg": "a line of div.frame fades out under its edge (\"내일 20:00까지, 같은 곳에서\"): drawn at a fraction of #5f625b on #fffdf8, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#faq \"자주 묻는 질문\"",
+    "msg": "1 section over 90 words a screen outside the UI mocks (\"자주 묻는 질문\" 112); 57 words a screen across the page (512 words in 9 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav",
+    "msg": "the nav stays on screen with 5 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "split-align",
+    "where": "section#signup > div.wrap > div.grid.grid--top \"이메일 사는 동 동을 골라 주세요 공덕동 아현동 도화동 용강동 대흥동 염\"",
+    "msg": "the splits sit two ways: 3 to the top of the taller side (\"서울 마포구 16개 동에서 먼저 열려요 \", \"전동드릴 하루 4,000원 × 9번 36\", \"수수료는 얼마인가요?\"); 1 to the middle of the taller side (\"이메일 사는 동 동을 골라 주세요 공덕동\")",
+    "fix": "set every split one way: the text to the top of its visual, or every one centred on it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "header.nav > div.wrap.nav__bar > a.skip-link:nth-of-type(1) \"본문으로 건너뛰기\"",
+    "msg": "the first Tab stop is \"본문으로 건너뛰기\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"사전 등록하기\"",
+    "msg": "\"사전 등록하기\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "assumed",
+    "where": "div.grid:nth-of-type(2) > a.tile.span-3:nth-of-type(1) > div.tile__head:nth-of-type(2) > span.tile__price \"하루 4,000원\"",
+    "msg": "16 facts marked as assumed, for the report: \"하루 4,000원\", \"보증금 30,000원\", \"· 이번 주 23번\", \"하루 12,000원\", \"보증금 80,000원\", \"· 이번 주 17번\", \"하루 6,000원\", \"보증금 50,000원\", \"· 이번 주 14번\", \"하루 8,000원\" and more",
+    "fix": "list each assumed fact in the report for the client to confirm, or take it from the brief",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "form-send",
+    "where": "div.wrap > div.grid.grid--top:nth-of-type(2) > div.formcard.span-6:nth-of-type(2) > form.form \"mailto:hello@moeum.example\"",
+    "msg": "the form opens a mail to hello@moeum.example: a stand-in until the client gives its form address; list it in the report",
+    "fix": "send the form to the client's address (data-endpoint) and show the confirmation only after it answers; list a mailto stand-in in the report",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.device > ul.app-rows > li:nth-of-type(3) > span:nth-of-type(1) \"결제 예정\"",
+    "msg": "cut 3px at the bottom by the overflow of div.wrap > div.grid.grid--top > div.step.span-4:nth-of-type(2) > div.frame: a fragment run out through its panel's edge",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#how \"빌리는 방법은 세 단계예요. 앱에서 찾고, 요청하고, 단지 안에서 만나요\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#safety \"처음 보는 이웃과도 안심하고 주고받게. 보증금, 본인 인증, 파손 보상을\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#safety / section#lend",
+    "msg": "149px between these sections, -58% against the median 356px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#lend / section#faq",
+    "msg": "170px between these sections, -38% against the median 275px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#signup / footer#contact",
+    "msg": "uneven space at the edge of a band: 266px outside its edge, 90px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "div.wrap > div.grid.grid--top > div.frame.span-6 > img.frame__img \"photo-f78384148-500.jpg\"",
+    "msg": "9 photographs in more than one look: lightness from 0.28 to 0.82; saturation from 0.14 to 0.47; the odd one out is photo-f78384148-500.jpg",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-caption",
+    "where": "div.at-rise.fit > div.device > div.app-months > span:nth-of-type(1) \"7월\"",
+    "msg": "a muted 11px line of 1 row sits 22px under the picture photo-f78384148-500.jpg: it reads as a caption: \"7월\"; no caption or description under any image, render or visual (house rule)",
+    "fix": "take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "empty-area",
+    "where": "footer#contact \"마포구 출시 소식을 먼저 받아 보세요\"",
+    "msg": "40% of the section is empty: 576px of empty rows between its content, 3% beside content that covers under half the container, in its 1544px of rows (WARN over 35%, FAIL over 50%)",
+    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-stat-strip",
+    "msg": "stat strip x1",
+    "fix": "a strip only of figures the brief gives (a price, hours, a count); otherwise put each number in the sentence it proves, or leave it out (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "copy x1: \"1 / 2 / 3 / 4\"",
+    "exact": false
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 154,
+   "layout": 9
+  }
+ },
+ "open": [],
+ "waived": [
+  {
+   "check": "card-layout",
+   "where": "section#items > div.wrap > div.grid \"1전동드릴 하루 4,000원 보증금 30,000원 · 이번 주 23번\"",
+   "msg": "4 of 4 cards drawn one way (one panel, ground, placement and fragment): copies of one card",
+   "fix": "a card layout at most twice on a page: build the other sections another way",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "card-layout"
+   ],
+   "wheres": [
+    "section#items > div.wrap > div.grid \"1전동드릴 하루 4,000원 보증금 30,000원 · 이번 주 23번\""
+   ],
+   "reason": "This week's four most-rented items are one product row (drill, tent, stroller, projector): one ratio, one card per item, the way a shop row is built; no other section repeats this layout."
+  },
+  {
+   "check": "sparse",
+   "where": "#safety section.section.ground-inverse \"처음 보는 이웃과도 안심하고 주고받게. 보증금, 본인 인증\"",
+   "msg": "its content fills 50% of its screen; merge it or give it its visual (0.55 is the aim)",
+   "fix": "fill the section or make it a screen shorter",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "sparse"
+   ],
+   "wheres": [
+    "#safety section.section.ground-inverse \"처음 보는 이웃과도 안심하고 주고받게. 보증금, 본인 인증\""
+   ],
+   "reason": "The iris-opens moment keeps the h2 hidden until its disc holds it, so the check measures from the card titles down; with the heading the band's content runs from y 120 to about 770 at 1440, over 70% of the screen."
+  },
+  {
+   "check": "hero-lines",
+   "where": "section.hero h1",
+   "msg": "the check fills the h1 to 45 characters (this hero's maxChars in heroes.json), not the page's own: it takes 6 lines at 1440, 3 at most",
+   "fix": "the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-lines"
+   ],
+   "wheres": [
+    "section.hero h1"
+   ],
+   "reason": "The stress test pads the h1 to 45 characters, but a Hangul syllable is about twice as wide as a Latin letter; the page's own 24-character Korean h1 sits on 3 lines at 1440, 820, 768 and 390."
+  },
+  {
+   "check": "hero-maxchars",
+   "where": "section.hero.hero--split section.hero.hero--split \"서울 마포구 16개 동에서 먼저 열려요 마포구 이웃끼리 하\"",
+   "msg": "with a 45-character h1 (heroes.json maxChars): ends at y 874, past the fold (844): 1.04 screens tall",
+   "fix": "shorten the h1 or give the hero room for the longest headline",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-maxchars"
+   ],
+   "wheres": [
+    "section.hero.hero--split section.hero.hero--split \"서울 마포구 16개 동에서 먼저 열려요 마포구 이웃끼리 하\""
+   ],
+   "reason": "Same padding test as hero-lines: 45 Hangul syllables are about 90 Latin letters wide; the real Korean h1 keeps the hero inside one screen at every width checked."
+  }
+ ],
+ "warnCount": 28,
+ "at": "2026-12-10T02:25:41.317Z"
+}

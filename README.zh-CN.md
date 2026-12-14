@@ -31,6 +31,10 @@
 
 ![原型对比](docs/compare/prototype.jpg)
 
+**落地页**："모음"的服务介绍落地页（桌面端和移动端）
+
+![落地页对比](docs/compare/landing.jpg)
+
 <details>
 <summary><b>代码结构 · 规则说明 · Mermaid · 数据图表 · 模型与 effort 对比</b></summary>
 
@@ -50,11 +54,13 @@
 
 ## 结果摘要
 
-共 8 个提示词、44 次运行（落地页的 taste-skill 和 `auto` 两次尚未跑完）。每个条件只运行一次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
+共 8 个提示词、49 次运行（图表的 Opus `max` 一次尚未跑完）。每个条件只运行一次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
 
 - 几乎所有运行都满足了全部需求项；我们重新验算过数字的数据图表和说明页也全部正确。技能改变的与其说是内容，不如说是**呈现方式**（布局、风格，以及流程播放器、方案切换之类的设计）。
 - `auto` 会自己挑选合适的技能（图表 → diagram-design，Mermaid → import-mermaid，说明页 → archify，落地页 → taste-skill，其余 → effective-html）。在仓库结构图上它没有调用任何技能。
 - 不用技能的 Sonnet `high` 和 Opus `low` 比 Opus `high` 的技能运行便宜、快好几倍，同时几乎满足了全部需求项。
+- 把 Opus 的 effort 从 `low` 提到 `max`，每升一级耗时和费用大约翻一倍，但满足的需求项和线框图的方案构成几乎不变。
+- 面向网站的技能 taste-skill 做一张落地页要 57–97 分钟、$8–13。其他变体大约 15 分钟、$3。
 
 ## 安装并亲自运行
 
@@ -79,7 +85,7 @@ npm run setup          # 按固定提交拉取 5 个技能，并在 .cache/plugi
 # 预览将要运行的内容
 npm run bench -- --preset standard --dry-run
 
-# 默认矩阵 18 次（比较技能、模型、effort；以 Opus 为主，耗时和用量都不小）
+# 默认矩阵 22 次（比较技能、模型、effort；以 Opus 为主，耗时和用量都不小）
 npm run bench -- --preset standard
 
 # 只跑想要的组合

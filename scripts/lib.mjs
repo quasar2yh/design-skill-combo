@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { createServer } from "node:http";
+import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
@@ -75,8 +76,36 @@ export function runId({ prompt, variant, model, effort, rep }) {
   return [prompt, variant, model, effort].join("__") + (rep > 1 ? `__r${rep}` : "");
 }
 
-/** HTML a skill writes for its own QA (visual checks, previews, gate renders), not the deliverable. */
-export const AUX_HTML = /(visual-check|preview|review-\d|[./-]check\.html|snapshot|\/gate\/)/i;
+/**
+ * HTML a skill writes for its own QA (visual checks, previews, gate renders) or copies from its kit (taste-skill's
+ * `assets/starter.html`, its `.taste-skill/` working folder), not the deliverable.
+ */
+export const AUX_HTML = /(visual-check|preview|review-\d|[./-]check\.html|snapshot|\/gate\/|(^|\/)(\.|dot-)taste-skill\/|(^|\/)assets\/.+\.html?$)/i;
+
+const TYPES = {
+  ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
+  ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif",
+  ".md": "text/plain; charset=utf-8", ".jsonl": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".webm": "video/webm", ".wasm": "application/wasm",
+};
+
+/**
+ * Serve a folder over http on 127.0.0.1 (port 0 picks a free one). Pages that load ES modules or fetch files do not
+ * work from file://, so the gallery and the screenshot/check scripts open results through this.
+ */
+export function serveStatic(dir, port = 0) {
+  const server = createServer((req, res) => {
+    const p = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^([\\/])+/, "");
+    if (p.includes("..")) { res.writeHead(400).end(); return; }
+    let file = join(dir, p);
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
+    if (!existsSync(file)) { res.writeHead(404).end("not found"); return; }
+    res.writeHead(200, { "content-type": TYPES[extname(file).toLowerCase()] ?? "application/octet-stream" });
+    res.end(readFileSync(file));
+  });
+  return new Promise((ok) => server.listen(port, "127.0.0.1", () => ok({ server, url: `http://127.0.0.1:${server.address().port}/` })));
+}
 
 /**
  * Choose the deliverable to show first: the HTML the model named in its final reply, then files that are not

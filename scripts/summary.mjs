@@ -4,7 +4,7 @@
 //   node scripts/summary.mjs --print   print the markdown instead
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { RESULTS_DIR, ROOT, parseArgs } from "./lib.mjs";
+import { AUX_HTML, RESULTS_DIR, ROOT, parseArgs } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const idx = JSON.parse(readFileSync(join(RESULTS_DIR, "index.json"), "utf8"));
@@ -30,7 +30,7 @@ for (const p of idx.prompts) {
     vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant) || mOrder.indexOf(a.model) - mOrder.indexOf(b.model) || idx.efforts.indexOf(a.effort) - idx.efforts.indexOf(b.effort));
   md += `\n### ${p.id} — ${p.title}\n\n| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |\n|---|---|---|---|---|---:|---:|---:|---:|---:|---:|\n`;
   for (const r of rs) {
-    const html = (r.files ?? []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path)).length;
+    const html = (r.files ?? []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path) && !AUX_HTML.test(f.path)).length;
     const status = r.status === "ok" ? "성공" : r.rateLimited ? "사용 한도" : r.status;
     md += `| [${r.variant}](docs/${r.base}meta.json) | ${model(r)} | ${r.effort} | ${status} | ${skillCell(r)} | ${r.checks ? `${r.checks.passed}/${r.checks.total}` : "–"} | ${t(r.durationMs ?? r.wallMs)} | ${usd(r.costUsd)} | ${r.numTurns ?? "–"} | ${k(r.usage?.output)} | ${html} |\n`;
   }
@@ -39,6 +39,8 @@ for (const p of idx.prompts) {
 if (args.print) { console.log(md); process.exit(0); }
 const target = join(ROOT, "RESULTS.md");
 const src = readFileSync(target, "utf8");
-const out = src.replace(/<!-- RESULTS:START -->[\s\S]*<!-- RESULTS:END -->/, `<!-- RESULTS:START -->\n${md}\n<!-- RESULTS:END -->`);
+const table = `<!-- RESULTS:START -->\n${md}\n<!-- RESULTS:END -->`;
+// Keep the file's own line endings (a Windows checkout has CRLF) so the table does not show up as a whole-file diff.
+const out = src.replace(/<!-- RESULTS:START -->[\s\S]*<!-- RESULTS:END -->/, () => (src.includes("\r\n") ? table.replace(/\r?\n/g, "\r\n") : table));
 writeFileSync(target, out);
 console.log("RESULTS.md results table updated");

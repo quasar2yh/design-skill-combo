@@ -31,6 +31,10 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 
 ![Prototype comparison](docs/compare/prototype.jpg)
 
+**Landing page**: Moeum's service landing page, for desktop and mobile
+
+![Landing page comparison](docs/compare/landing.jpg)
+
 <details>
 <summary><b>Code structure · rules explainer · Mermaid · data chart · model and effort comparison</b></summary>
 
@@ -50,11 +54,13 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 
 ## Summary of results
 
-8 prompts, 44 runs (2 landing-page runs, taste-skill and `auto`, have not finished yet). Each condition ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
+8 prompts, 49 runs (1 diagram run, Opus `max`, has not finished yet). Each condition ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
 
 - Nearly every run met all of its requirements, and the data chart and explainer pages, whose numbers we recalculated, were all correct. What the skills changed was less the content than **the presentation**: layout, style, and devices such as flow players and direction switchers.
 - `auto` picked a fitting skill by itself (diagram → diagram-design, Mermaid → import-mermaid, explainer → archify, landing page → taste-skill, everything else → effective-html). For the repository diagram it called no skill at all.
 - Sonnet `high` and Opus `low` with no skill were several times cheaper and faster than Opus `high` skill runs, and still met nearly every requirement.
+- Raising Opus effort from `low` to `max` roughly doubled the time and cost at each step, while the requirements met and the wireframe directions stayed about the same.
+- taste-skill, a skill for websites, took 57–97 minutes and $8–13 for one landing page. The other variants took about 15 minutes and $3.
 
 ## Install and run it yourself
 
@@ -79,7 +85,7 @@ npm run setup          # fetches the 5 skills at pinned commits and builds plugi
 # Preview what would run
 npm run bench -- --preset standard --dry-run
 
-# The standard matrix, 18 runs (skills, models, effort; mostly Opus, so it takes time and usage)
+# The standard matrix, 22 runs (skills, models, effort; mostly Opus, so it takes time and usage)
 npm run bench -- --preset standard
 
 # Only the combinations you want
