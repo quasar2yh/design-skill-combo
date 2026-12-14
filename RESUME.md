@@ -2,18 +2,17 @@
 
 ## 2026-12-14 체크포인트
 
-- 프롬프트 8개, 성공 49회가 갤러리에 올라가 있습니다.
-  - 기본 매트릭스 `--preset standard` 22회 중 21회: 와이어프레임 10 · 다이어그램 11
+- **모든 조합을 한 번씩 끝냈습니다.** 프롬프트 8개, 성공 50회가 갤러리에 올라가 있습니다 (`--dry-run` 기준 남은 실행 0개).
+  - 기본 매트릭스 `--preset standard` 22회: 와이어프레임 10 · 다이어그램 12
   - 프로토타입 `--preset prototype` 4회
   - 기능별 후보 `--preset features` 24회: `mermaid-redraw` 5 · `data-chart` 5 · `explainer` 5 · `landing` 4 · `repo-diagram` 5
 - 2026-12-10에 끝낸 것
   - `landing`의 taste-skill(96.5분 · $12.63)과 `auto`(57.3분 · $8.42, taste-skill을 고름)를 `--timeout 120`으로 끝냈습니다. 둘 다 10/10입니다. 1440px과 390px으로 직접 확인한 관찰은 [notes/landing.md](notes/landing.md)에 있습니다.
   - effort 축에 `medium`과 `max`를 더해 `standard`가 18회에서 22회가 됐습니다. 와이어프레임 `medium`(3.7분 · $0.82)과 `max`(39.1분 · $7.68), 다이어그램 `medium`(7.6분 · $1.56)을 끝냈습니다.
   - Fable은 사용자 요청으로 모델 축에서 뺐습니다 (추가 크레딧 필요).
-- **남은 조합은 1개입니다: `diagram__baseline__opus__max`.**
+- 2026-12-14에 마지막 조합 `diagram__baseline__opus__max`를 끝냈습니다. 62.1분 · $10.38로 이 프롬프트에서 가장 비쌌고, 10/10입니다. 관찰은 [notes/diagram.md](notes/diagram.md)에 있습니다.
   1. 2026-12-10 첫 시도는 37.6분 · $4.94 동안 4턴에 출력 토큰 24만 개를 쓰고, 파일 없이 5시간 사용 한도에 걸렸습니다. 결과 폴더는 로컬 `work/limit-runs/`에 있습니다.
   2. 두 번째 시도는 세션이 끝나면서 기록 없이 중단됐습니다.
-  3. 2026-12-14에 다시 돌리고 있습니다.
 - 한도로 멈춘 실행의 결과 폴더는 로컬 `work/limit-runs/`에 있습니다 (git에서 빠짐, 품질 평가에서 제외). 다시 실행하면 새로 만들어지므로 지워도 됩니다.
 - `auto`가 고른 스킬은 다음과 같습니다.
   - 와이어프레임·프로토타입·데이터 차트: `plannotator-effective-html:html`
@@ -49,17 +48,17 @@ README.md(한국어)를 고치면 [README.en.md](README.en.md) · [README.zh-CN.
 ```sh
 npm ci
 npm run setup
-npm run bench -- --preset standard,prototype,features --dry-run   # 남은 실행 1개(diagram Opus max)가 보여야 합니다
+npm run bench -- --preset standard,prototype,features --dry-run   # 남은 실행 0개가 보여야 합니다
 ```
 
 준비물은 Node.js 20 이상, Git, 로그인된 Claude Code CLI, 스크린샷용 Chrome 또는 Edge입니다. 갤러리만 열려면 `npm run serve`를 실행하고 브라우저에서 `http://127.0.0.1:4173/`을 엽니다.
 
 사용 한도에 걸리면 실행이 멈추고, 해당 결과의 `meta.json`에 `status: "limit"`과 한도가 풀리는 시각이 남습니다. 한도가 풀린 뒤 같은 명령을 다시 실행하면 성공한 결과는 건너뜁니다. 세션이 끝나 중간에 멈춘 실행은 `meta.json` 없이 빈 폴더만 남습니다. 그 폴더를 지우고 다시 실행합니다.
 
-**남은 실행: 다이어그램 Opus `max` 1개.** `max`는 생각에 토큰을 많이 써서 한 번에 40분 가까이 걸립니다. 5시간 한도가 막 풀린 시점에 이것만 돌립니다.
+**다음 단계: 반복 실행.** 조건마다 1회씩만 돌렸으므로, 결론을 내리려면 차이가 커 보인 조합부터 반복합니다. Opus `max`와 taste-skill 웹사이트 실행은 한 번에 1시간 안팎이 걸리니 5시간 한도가 막 풀린 시점에 단독으로 돌립니다.
 
 ```sh
-npm run bench -- --preset effort --timeout 90
+npm run bench -- --prompt diagram --variants baseline,diagram-design --repeat 3
 ```
 
 실행이 끝나면 다음을 차례로 실행합니다.
@@ -71,18 +70,18 @@ npm run compare        # README 비교 이미지 갱신
 npm run serve
 ```
 
-결과 편차를 보려면 `npm run bench -- --prompt diagram --variants baseline,diagram-design --repeat 3`처럼 반복합니다. 반복 실행은 아직 하지 않았습니다.
+반복 실행은 아직 하지 않았습니다.
 
 ## 완료 기준
 
 1. `--dry-run`에 남은 실행이 0개로 표시되는지 확인합니다.
-2. 갤러리에서 새 결과의 HTML, 스크린샷, 요구 항목, 지표를 확인합니다.
+2. 갤러리에서 새 결과의 HTML, 스크린샷, 요구 항목, 지표를 확인합니다. taste-skill 웹사이트 실행이면 `npm run shots` 전에 `scripts/prune-kit.mjs`로 키트를 정리합니다.
 3. 메모를 갱신합니다.
-   - [notes/diagram.md](notes/diagram.md)의 Opus `max` 항목에 결과를 적습니다. `low`부터 `xhigh`까지와 비교합니다.
-   - RESULTS.md의 관찰과 "아직 끝나지 않은 조합" 문장을 고칩니다.
-   - README(네 언어)의 결과 요약에서 실행 횟수와 진행 중 표시를 고칩니다.
+   - `notes/<프롬프트>.md`에 직접 확인한 관찰을 적습니다.
+   - RESULTS.md의 관찰을 고칩니다.
+   - README(네 언어)의 결과 요약에서 실행 횟수를 고칩니다.
 4. 사용 한도로 멈춘 실행은 품질 평가에서 뺍니다. 갤러리에 올리기 전에 `work/` 같은 git 밖 폴더로 옮깁니다. `npm run site`는 `docs/results/` 안의 모든 결과를 갤러리에 넣습니다.
 
 ## 새 세션에 붙여넣을 프롬프트
 
-> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고 이어서 진행해줘. 사용 한도가 막 풀린 시점이면 남은 다이어그램 Opus `max` 1개(`--preset effort --timeout 90`)를 단독으로 돌려줘. 스크린샷·요구 항목 검사·갤러리·비교 이미지를 갱신하고, 결과를 직접 확인해서 `notes/diagram.md`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.
+> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고 이어서 진행해줘. 모든 조합을 한 번씩 끝낸 상태라, 차이가 커 보인 조합부터 `--repeat`로 반복해줘. 스크린샷·요구 항목 검사·갤러리·비교 이미지를 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.

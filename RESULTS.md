@@ -5,7 +5,7 @@
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 49회 · 성공 49회 · Claude Code 2.1.337, 2.1.334. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
+실행 50회 · 성공 50회 · Claude Code 2.1.337, 2.1.334, 2.1.341. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -30,6 +30,7 @@
 | [baseline](docs/results/diagram/diagram__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 9/10 | 7.6분 | $1.56 | 8 | 49.6k | 1 |
 | [baseline](docs/results/diagram/diagram__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 18.0분 | $3.35 | 13 | 109.8k | 1 |
 | [baseline](docs/results/diagram/diagram__baseline__opus__xhigh/meta.json) | Opus 5.5 | xhigh | 성공 | – | 10/10 | 38.7분 | $6.63 | 19 | 250.8k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__opus__max/meta.json) | Opus 5.5 | max | 성공 | – | 10/10 | 62.1분 | $10.38 | 22 | 411.9k | 1 |
 | [baseline](docs/results/diagram/diagram__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 10/10 | 5.2분 | $0.63 | 13 | 37.2k | 1 |
 | [baseline](docs/results/diagram/diagram__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 9/10 | 7.1분 | $0.16 | 5 | 98.5k | 1 |
 | [auto](docs/results/diagram/diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:diagram-design` | 10/10 | 15.1분 | $3.31 | 18 | 88.8k | 1 |
@@ -102,7 +103,7 @@
 
 아직 반복 실행 전이라 추천이 아니라 관찰입니다. 프롬프트별 자세한 메모는 [notes/](notes/)와 갤러리의 프롬프트 설명에 있습니다.
 
-- **다이어그램**: 대부분 요구 항목을 다 채웠습니다. 모델만 쓴 Opus 중에서는 `medium`(7.6분 · $1.56)이 그림을 1440px 안에 넣고 정상·실패 경로를 버튼으로 나눠 보여 줘 가장 읽기 쉬웠습니다 (범례 제목 글자가 없어 검사는 9/10). 차이는 배치와 가독성에서 납니다. archify는 겹침이 거의 없지만 글자가 작습니다. diagram-design은 정돈되어 보이지만 그림이 1440px 화면보다 넓어 가로로 스크롤해야 오른쪽 끝이 보입니다. `auto`도 같은 스킬을 골랐습니다. effective-html-diagram은 Kafka 토픽 레인과 흐름 재생기처럼 해석을 돕는 장치가 가장 많습니다.
+- **다이어그램**: 대부분 요구 항목을 다 채웠습니다. 모델만 쓴 Opus 중에서는 `medium`(7.6분 · $1.56)이 그림을 1440px 안에 넣고 정상·실패 경로를 버튼으로 나눠 보여 줘 가장 읽기 쉬웠습니다 (범례 제목 글자가 없어 검사는 9/10). `max`는 62.1분 · $10.38로 가장 비쌌습니다. 21단계 설명 패널과 단계별 재생까지 갖췄지만, 1440px에서는 오른쪽 외부 시스템 열이 잘립니다. 차이는 배치와 가독성에서 납니다. archify는 겹침이 거의 없지만 글자가 작습니다. diagram-design은 정돈되어 보이지만 그림이 1440px 화면보다 넓어 가로로 스크롤해야 오른쪽 끝이 보입니다. `auto`도 같은 스킬을 골랐습니다. effective-html-diagram은 Kafka 토픽 레인과 흐름 재생기처럼 해석을 돕는 장치가 가장 많습니다.
 - **와이어프레임**: Opus·Sonnet은 스킬과 상관없이 거의 같은 세 시안 축을 골랐습니다. 스킬은 표현 방식을 바꿨습니다. effective-html-wireframe은 시안 전환과 가정 메모를 붙였고, taste-skill은 저충실도를 지켰습니다. Opus effort를 `low`부터 `max`까지 올리면 시간과 비용이 대략 두 배씩 늘었습니다(1.8분 · $0.40 → 39.1분 · $7.68). 다섯 단계 모두 9/9였고, 올라갈수록 공통 예시·설계 주석·검증 지표 같은 문서 장치가 늘었을 뿐 시안 축은 거의 같았습니다.
 - **프로토타입**: 네 변형 모두 날짜 계산·예약 불가일·입력 검증을 제대로 구현했습니다 (직접 눌러 확인). effective-html-prototype은 막힌 날을 가로지르는 기간에 대안을 제시하고 키보드 조작·테마·실패 시나리오까지 붙여 가장 꼼꼼했고, `auto`는 7.7분 · $1.60로 가장 빨랐습니다. taste-skill은 웹사이트용 검사 기준과 충돌해 26.9분이 걸렸습니다.
 - **Mermaid 다시 그리기**: 다섯 변형 모두 연결 27개와 고리·막다른 단계를 빠짐없이 옮겼습니다 (정답과 그림을 직접 대조). diagram-design(`import-mermaid`)이 발표용으로 가장 깔끔했고, archify가 9.2분 · $1.86로 가장 빨랐으며 원본과의 일치를 스크립트로 검증했습니다. `auto`는 스스로 `import-mermaid`를 골랐습니다.
@@ -125,7 +126,7 @@
 | [`explainer`](prompts/explainer.md) | "한끼배달" 배차 규칙 6개를 한 페이지로 설명 (결론 먼저, 예시 주문 단계 재생, 점수가 순위를 바꾸는 모습) | `explainer` |
 | [`repo-diagram`](prompts/repo-diagram.md) | 이 하네스의 고정 사본을 읽고 프롬프트 → 갤러리까지 구조·데이터 흐름 그리기 (근거 파일 표시, [정답](fixtures/README.md)) | `repo-diagram` |
 
-`--preset features`는 뒤의 다섯 프롬프트를 묶은 것입니다. 아직 끝나지 않은 조합: `diagram`의 Opus `max` (첫 시도는 37.6분에 사용 한도, 두 번째는 세션 종료로 중단).
+`--preset features`는 뒤의 다섯 프롬프트를 묶은 것입니다. 모든 조합을 한 번씩 끝냈습니다 (`--dry-run` 기준 남은 실행 0개).
 
 `--preset standard`(22회)는 세 축으로 구성됩니다.
 

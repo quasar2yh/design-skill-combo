@@ -54,7 +54,7 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 
 ## Summary of results
 
-8 prompts, 49 runs (1 diagram run, Opus `max`, has not finished yet). Each condition ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
+8 prompts, 50 runs. Each condition ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
 
 - Nearly every run met all of its requirements, and the data chart and explainer pages, whose numbers we recalculated, were all correct. What the skills changed was less the content than **the presentation**: layout, style, and devices such as flow players and direction switchers.
 - `auto` picked a fitting skill by itself (diagram → diagram-design, Mermaid → import-mermaid, explainer → archify, landing page → taste-skill, everything else → effective-html). For the repository diagram it called no skill at all.
