@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한끼배달 주문 처리 아키텍처</title>
+<style>
+:root{--ink:#1b2430;--mut:#55606e;--sync:#2456b8;--async:#0b7f6b;--fail:#cf2e26;--line:#c9d0d9}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;line-height:1.5}
+header,.below{max-width:1800px;margin:auto;padding:24px 24px 0}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
+header p{margin:0;color:var(--mut);font-size:15px}
+.bar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line)}
+.bar>div{max-width:1800px;margin:auto;padding:12px 24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:6px 14px;min-height:36px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible{outline:3px solid #8db1f5;outline-offset:1px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button.r[aria-pressed=true]{background:var(--fail);border-color:var(--fail)}
+.sep{width:1px;height:24px;background:var(--line);margin:0 8px}
+#cap{font-size:15px;margin-left:8px}#cap small{color:var(--mut);margin-left:8px;font-size:13.5px}
+.wrap{overflow-x:auto;max-width:1800px;margin:auto;padding:16px 16px 0}
+svg{display:block;width:100%;min-width:1240px;height:auto;font-family:inherit}
+.z{stroke-width:1.5}.pub{fill:#fdf6e3;stroke:#d9bd74}.vpc{fill:#f7f9fb;stroke:#8793a3}.ext{fill:#f0eef5;stroke:#8d82a8;stroke-dasharray:8 5}
+.kafka{fill:#fff;stroke:#9fcfc5;stroke-width:1.5}
+.zt{font-size:15px;font-weight:700;fill:var(--ink)}.zt.ka{fill:var(--async)}.zt.rd{fill:var(--fail);font-size:14px}
+.legend{fill:#fff;stroke:var(--line);stroke-width:1.5}
+.card rect{fill:#fff;stroke:#5d6b7c;stroke-width:1.5}.cli rect{stroke:#a9862f}.gw rect{fill:#e6edfa;stroke:var(--sync)}.x rect{stroke:#8d82a8}
+.h{font-size:17px;font-weight:700;fill:var(--ink)}.t{font-size:13.5px;fill:var(--mut)}.t.dk{fill:var(--ink)}
+.db{font-size:13px;font-weight:600;fill:var(--ink)}.mono{font:12.5px Consolas,Menlo,monospace;fill:var(--mut)}
+.cyl path,.cyl ellipse{fill:#dde6f3;stroke:#48607f;stroke-width:1.4}.redis path,.redis ellipse{fill:#fbe0b8;stroke:#a5691a}.dw path,.dw ellipse{fill:#ddd6ee;stroke:#685a91}
+.ln{fill:none;stroke-width:2.2}.sync{stroke:var(--sync)}.async{stroke:var(--async);stroke-dasharray:7 4}.ln.fail{stroke:var(--fail);stroke-width:2.8}.ln.solid{stroke-dasharray:none}
+.lane{fill:#d9f0ea;stroke:#8cc7ba}.lane.lf{fill:#fde4e1;stroke:#eda29c}
+.topic{font:700 15px Consolas,Menlo,monospace;fill:#075c4e}.topic.red,.lb.red{fill:#b3221b}
+.lb{font-size:13.5px;fill:var(--ink);paint-order:stroke}.lb.gr{fill:#075c4e}
+.dot{fill:var(--async);stroke:#fff;stroke-width:1.5}.df{fill:var(--fail)}
+.badge rect{fill:var(--ink);stroke:#fff;stroke-width:2}.bf rect{fill:var(--fail)}.bt{font-size:13.5px;font-weight:700;fill:#fff}[data-go]{cursor:pointer}
+.fx{transition:opacity .15s}.fx.off{opacity:.1}
+@media(prefers-reduced-motion:reduce){.fx{transition:none}}
+.below{padding-bottom:56px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;padding-top:32px}
+h2{font-size:18px;margin:0 0 12px}h2.f{color:var(--fail)}
+ol{list-style:none;margin:0;padding:0}ol.n{columns:2;column-gap:32px}
+li{display:flex;gap:10px;font-size:15px;padding:5px 0;break-inside:avoid}li small{display:block;color:var(--mut);font-size:13px}
+.num{flex:none;min-width:26px;height:24px;border-radius:12px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:24px}
+.a .num,.b .num{border-radius:4px;background:var(--fail);min-width:30px}
+.note{grid-column:1/-1;font-size:14px;color:var(--mut);margin:0;max-width:90ch}
+@media(max-width:1000px){.below{grid-template-columns:1fr}}@media(max-width:600px){ol.n{columns:1}.bar>div{padding:8px 16px;gap:6px}.sep{display:none}button{padding:4px 10px}}
+@media print{.bar{display:none}}
+</style></head><body>
+<header><h1>한끼배달 주문 처리 아키텍처</h1><p>검은 번호 1–20이 정상 흐름, 빨간 A와 B가 실패 경로입니다. 버튼이나 그림 속 번호를 누르면 해당 구간만 강조됩니다.</p></header>
+<div class="bar"><div>
+<button data-m="" aria-pressed="true">전체</button><button data-m="n" aria-pressed="false">정상 흐름</button><button class="r" data-m="a" aria-pressed="false">실패 A: 결제 실패</button><button class="r" data-m="b" aria-pressed="false">실패 B: 라이더 미배정</button>
+<span class="sep"></span><button id="prev" aria-label="이전 단계">이전</button><button id="next" aria-label="다음 단계">다음</button><span id="cap" aria-live="polite"></span></div></div>
+<div class="wrap" tabindex="0" role="region" aria-label="아키텍처 다이어그램"><svg viewBox="16 10 1710 1302" role="img" aria-label="한끼배달 주문 처리 아키텍처. 단계별 설명은 그림 아래 목록에 있습니다.">
+<defs><marker id="mS" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2456b8"/></marker><marker id="mA" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b7f6b"/></marker><marker id="mF" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#cf2e26"/></marker></defs>
+<g><rect x="60" y="20" width="1112" height="164" rx="12" class="z pub"/>
+<text x="76" y="46" class="zt" text-anchor="start">퍼블릭 영역</text>
+<rect x="60" y="244" width="1352" height="1056" rx="12" class="z vpc"/>
+<text x="76" y="270" class="zt" text-anchor="start">내부 VPC</text>
+<rect x="1508" y="244" width="206" height="1056" rx="12" class="z ext"/>
+<text x="1526" y="270" class="zt" text-anchor="start">외부 시스템</text>
+<rect x="76" y="646" width="1320" height="426" rx="10" class="kafka"/>
+<text x="868" y="669" class="zt ka" text-anchor="start">Kafka 이벤트 버스</text>
+<text x="868" y="921" class="zt rd" text-anchor="start">실패·보상 토픽</text></g>
+<g><path d="M190 164V288" class="ln sync  fx" data-s="n1" marker-end="url(#mS)" />
+<path d="M1084 319H1188" class="ln sync  fx" data-s="n2" marker-end="url(#mS)" />
+<path d="M190 350V450" class="ln sync  fx" data-s="n3" marker-end="url(#mS)" />
+<path d="M290 512H394" class="ln sync  fx" data-s="n4" marker-end="url(#mS)" />
+<path d="M1388 474H1526" class="ln sync  fx" data-s="n7" marker-end="url(#mS)" />
+<path d="M494 164V288" class="ln sync  fx" data-s="n10" marker-end="url(#mS)" marker-start="url(#mS)"/>
+<path d="M494 350V450" class="ln sync  fx" data-s="n10" marker-end="url(#mS)" marker-start="url(#mS)"/>
+<path d="M844 512H948" class="ln sync  fx" data-s="n13" marker-end="url(#mS)" />
+<path d="M668 164V288" class="ln sync  fx" data-s="n14" marker-end="url(#mS)" marker-start="url(#mS)"/>
+<path d="M668 350V450" class="ln sync  fx" data-s="n14" marker-end="url(#mS)" marker-start="url(#mS)"/>
+<path d="M1048 164V288" class="ln sync  fx" data-s="n16" marker-end="url(#mS)" />
+<path d="M1048 350V450" class="ln sync  fx" data-s="n16" marker-end="url(#mS)" />
+<path d="M810 164V288" class="ln sync  fx" data-s="n17" marker-end="url(#mS)" />
+<path d="M810 350V450" class="ln sync  fx" data-s="n17" marker-end="url(#mS)" />
+<path d="M430 1198H570" class="ln sync  fx" data-s="n20" marker-end="url(#mS)" />
+<path d="M1110 450V399H1526" class="ln sync  fx" data-s="" marker-end="url(#mS)" />
+<path d="M1388 1198H1526" class="ln sync  fx" data-s="" marker-end="url(#mS)" />
+<path d="M1288 1254V1278H30V66H190V92" class="ln sync  fx" data-s="a5 b7" marker-end="url(#mS)" />
+<path d="M190 66H896V92" class="ln sync  fx" data-s="" marker-end="url(#mS)" />
+<path d="M494 66V92" class="ln sync  fx" data-s="" marker-end="url(#mS)" />
+<path d="M1526 514H1388" class="ln sync fail fx" data-s="a1" marker-end="url(#mF)" />
+<path d="M1388 556H1526" class="ln sync fail fx" data-s="b6" marker-end="url(#mF)" />
+<path d="M704 450V418H776V450" class="ln sync fail fx" data-s="b1" marker-end="url(#mF)" />
+<path d="M108 582V680" class="ln async  fx" data-s="n5" marker-end="url(#mA)" />
+<path d="M146 864V582" class="ln async  fx" data-s="" marker-end="url(#mA)" />
+<path d="M184 930V582" class="ln async fail fx" data-s="a3" marker-end="url(#mF)" />
+<path d="M222 976V582" class="ln async fail fx" data-s="b3" marker-end="url(#mF)" />
+<path d="M272 582V1022" class="ln async fail fx" data-s="a4 b4" marker-end="url(#mF)" />
+<path d="M440 726V582" class="ln async  fx" data-s="n9" marker-end="url(#mA)" />
+<path d="M540 582V772" class="ln async  fx" data-s="n11" marker-end="url(#mA)" />
+<path d="M680 772V582" class="ln async  fx" data-s="n12" marker-end="url(#mA)" />
+<path d="M728 582V818" class="ln async  fx" data-s="n15" marker-end="url(#mA)" />
+<path d="M774 582V864" class="ln async  fx" data-s="n18" marker-end="url(#mA)" />
+<path d="M820 582V976" class="ln async fail fx" data-s="b2" marker-end="url(#mF)" />
+<path d="M1212 680V582" class="ln async  fx" data-s="n6" marker-end="url(#mA)" />
+<path d="M1256 582V726" class="ln async  fx" data-s="n8" marker-end="url(#mA)" />
+<path d="M1300 582V930" class="ln async fail fx" data-s="a2" marker-end="url(#mF)" />
+<path d="M1345 1022V582" class="ln async fail fx" data-s="b5" marker-end="url(#mF)" />
+<path d="M330 896V1142" class="ln async  fx" data-s="n19" marker-end="url(#mA)" />
+<path d="M618 712V1142" class="ln async  fx" data-s="" marker-end="url(#mA)" />
+<path d="M1374 712V1142" class="ln async  fx" data-s="" marker-end="url(#mA)" />
+<path d="M1232 1054V1142" class="ln async fail fx" data-s="a5 b7" marker-end="url(#mF)" /></g>
+<g><rect x="90" y="680" width="1298" height="32" rx="16" class="lane "/>
+<text x="868" y="701" class="topic" text-anchor="start">order.created</text>
+<text x="1040" y="701" class="lb gr" text-anchor="start">주문 생성</text>
+<rect x="90" y="726" width="1298" height="32" rx="16" class="lane "/>
+<text x="868" y="747" class="topic" text-anchor="start">payment.approved</text>
+<text x="1040" y="747" class="lb gr" text-anchor="start">결제 승인</text>
+<rect x="90" y="772" width="1298" height="32" rx="16" class="lane "/>
+<text x="868" y="793" class="topic" text-anchor="start">order.accepted</text>
+<text x="1040" y="793" class="lb gr" text-anchor="start">가게 수락</text>
+<rect x="90" y="818" width="1298" height="32" rx="16" class="lane "/>
+<text x="868" y="839" class="topic" text-anchor="start">rider.assigned</text>
+<text x="1040" y="839" class="lb gr" text-anchor="start">라이더 배정</text>
+<rect x="90" y="864" width="1298" height="32" rx="16" class="lane "/>
+<text x="868" y="885" class="topic" text-anchor="start">delivery.completed</text>
+<text x="1040" y="885" class="lb gr" text-anchor="start">배달 완료</text>
+<rect x="90" y="930" width="1298" height="32" rx="16" class="lane lf"/>
+<text x="868" y="951" class="topic red" text-anchor="start">payment.failed</text>
+<text x="1040" y="951" class="lb red" text-anchor="start">결제 실패</text>
+<rect x="90" y="976" width="1298" height="32" rx="16" class="lane lf"/>
+<text x="868" y="997" class="topic red" text-anchor="start">dispatch.failed</text>
+<text x="1040" y="997" class="lb red" text-anchor="start">배차 타임아웃</text>
+<rect x="90" y="1022" width="1298" height="32" rx="16" class="lane lf"/>
+<text x="868" y="1043" class="topic red" text-anchor="start">order.cancelled</text>
+<text x="1040" y="1043" class="lb red" text-anchor="start">주문 취소</text></g>
+<g><g class="card cli"><rect x="90" y="92" width="200" height="72" rx="8"/><text x="106" y="120" class="h" text-anchor="start">고객 앱</text><text x="106" y="141" class="t" text-anchor="start">주문 · 결제 · 배달 조회</text></g>
+<g class="card cli"><rect x="394" y="92" width="200" height="72" rx="8"/><text x="410" y="120" class="h" text-anchor="start">가게 사장님 태블릿</text><text x="410" y="141" class="t" text-anchor="start">주문 접수 · 조리 관리</text></g>
+<g class="card cli"><rect x="644" y="92" width="504" height="72" rx="8"/><text x="660" y="120" class="h" text-anchor="start">라이더 앱</text><text x="660" y="141" class="t" text-anchor="start">배차 수락 · 위치 전송 · 배달 완료 처리</text></g>
+<g class="card gw"><rect x="90" y="288" width="994" height="62" rx="8"/><text x="106" y="316" class="h" text-anchor="start">API Gateway</text><text x="106" y="337" class="t" text-anchor="start">라우팅 · 인증 위임 · 레이트 리밋 · WebSocket 연결 유지</text></g>
+<g class="card "><rect x="1188" y="288" width="200" height="62" rx="8"/><text x="1204" y="316" class="h" text-anchor="start">인증 서비스</text><text x="1204" y="337" class="t" text-anchor="start">JWT 발급 · 검증 (auth_db)</text></g>
+<g class="card "><rect x="90" y="450" width="200" height="132" rx="8"/><text x="106" y="478" class="h" text-anchor="start">주문 서비스</text><text x="106" y="499" class="t" text-anchor="start">주문 상태 관리</text><text x="106" y="517" class="t" text-anchor="start">사가(보상) 조율</text><g class="cyl "><path d="M106 543v24a15 5 0 0 0 30 0v-24"/><ellipse cx="121" cy="543" rx="15" ry="5"/></g><text x="146" y="553" class="db" text-anchor="start">PostgreSQL</text><text x="146" y="569" class="mono" text-anchor="start">order_db</text></g>
+<g class="card "><rect x="394" y="450" width="200" height="132" rx="8"/><text x="410" y="478" class="h" text-anchor="start">가게/메뉴 서비스</text><text x="410" y="499" class="t" text-anchor="start">메뉴 · 영업 상태</text><text x="410" y="517" class="t" text-anchor="start">주문 수락</text><g class="cyl "><path d="M410 543v24a15 5 0 0 0 30 0v-24"/><ellipse cx="425" cy="543" rx="15" ry="5"/></g><text x="450" y="553" class="db" text-anchor="start">PostgreSQL</text><text x="450" y="569" class="mono" text-anchor="start">store_db</text></g>
+<g class="card "><rect x="644" y="450" width="200" height="132" rx="8"/><text x="660" y="478" class="h" text-anchor="start">배차 서비스</text><text x="660" y="499" class="t" text-anchor="start">라이더 매칭</text><text x="660" y="517" class="t" text-anchor="start">재시도 · 타임아웃</text><g class="cyl "><path d="M660 543v24a15 5 0 0 0 30 0v-24"/><ellipse cx="675" cy="543" rx="15" ry="5"/></g><text x="700" y="553" class="db" text-anchor="start">PostgreSQL</text><text x="700" y="569" class="mono" text-anchor="start">dispatch_db</text></g>
+<g class="card "><rect x="948" y="450" width="200" height="132" rx="8"/><text x="964" y="478" class="h" text-anchor="start">위치 추적 서비스</text><text x="964" y="499" class="t" text-anchor="start">실시간 좌표 수집</text><text x="964" y="517" class="t" text-anchor="start">주변 라이더 검색</text><g class="cyl redis"><path d="M964 543v24a15 5 0 0 0 30 0v-24"/><ellipse cx="979" cy="543" rx="15" ry="5"/></g><text x="1004" y="553" class="db" text-anchor="start">Redis</text><text x="1004" y="569" class="mono" text-anchor="start">rider:geo</text></g>
+<g class="card "><rect x="1188" y="450" width="200" height="132" rx="8"/><text x="1204" y="478" class="h" text-anchor="start">결제 서비스</text><text x="1204" y="499" class="t" text-anchor="start">승인 · 환불</text><text x="1204" y="517" class="t" text-anchor="start">멱등키로 중복 방지</text><g class="cyl "><path d="M1204 543v24a15 5 0 0 0 30 0v-24"/><ellipse cx="1219" cy="543" rx="15" ry="5"/></g><text x="1244" y="553" class="db" text-anchor="start">PostgreSQL</text><text x="1244" y="569" class="mono" text-anchor="start">payment_db</text></g>
+<g class="card "><rect x="230" y="1142" width="200" height="112" rx="8"/><text x="246" y="1170" class="h" text-anchor="start">정산 서비스</text><text x="246" y="1191" class="t" text-anchor="start">가게 · 라이더 정산</text><g class="cyl "><path d="M246 1215v24a15 5 0 0 0 30 0v-24"/><ellipse cx="261" cy="1215" rx="15" ry="5"/></g><text x="286" y="1225" class="db" text-anchor="start">PostgreSQL</text><text x="286" y="1241" class="mono" text-anchor="start">settlement_db</text></g>
+<g class="card "><rect x="570" y="1142" width="210" height="112" rx="8"/><text x="586" y="1170" class="h" text-anchor="start">데이터 웨어하우스</text><text x="586" y="1191" class="t" text-anchor="start">정산 · 분석 조회용</text><g class="cyl dw"><path d="M586 1215v24a15 5 0 0 0 30 0v-24"/><ellipse cx="601" cy="1215" rx="15" ry="5"/></g><text x="626" y="1225" class="db" text-anchor="start">Warehouse</text><text x="626" y="1241" class="mono" text-anchor="start">dw.orders_fact</text></g>
+<g class="card "><rect x="1188" y="1142" width="200" height="112" rx="8"/><text x="1204" y="1170" class="h" text-anchor="start">알림 서비스</text><text x="1204" y="1191" class="t" text-anchor="start">푸시 · SMS 발송</text><g class="cyl "><path d="M1204 1215v24a15 5 0 0 0 30 0v-24"/><ellipse cx="1219" cy="1215" rx="15" ry="5"/></g><text x="1244" y="1225" class="db" text-anchor="start">PostgreSQL</text><text x="1244" y="1241" class="mono" text-anchor="start">notify_db</text></g>
+<g class="card x"><rect x="1526" y="368" width="170" height="62" rx="8"/><text x="1542" y="396" class="h" text-anchor="start">지도 API</text><text x="1542" y="417" class="t" text-anchor="start">경로 · 도착 예정 시간</text></g>
+<g class="card x"><rect x="1526" y="450" width="170" height="132" rx="8"/><text x="1542" y="478" class="h" text-anchor="start">PG사</text><text x="1542" y="499" class="t" text-anchor="start">카드 승인</text><text x="1542" y="517" class="t" text-anchor="start">취소 · 환불</text></g>
+<g class="card x"><rect x="1526" y="1142" width="170" height="112" rx="8"/><text x="1542" y="1170" class="h" text-anchor="start">SMS 사업자</text><text x="1542" y="1191" class="t" text-anchor="start">문자 발송 대행</text></g></g>
+<g><g class="badge bn fx" data-s="n1" data-go="n1"><rect x="178" y="202" width="24" height="24" rx="12"/><text x="190" y="219" class="bt" text-anchor="middle">1</text></g>
+<g class="fx" data-s="n1"><text x="210" y="219" class="lb" text-anchor="start">주문 요청 (HTTPS)</text></g>
+<g class="badge bn fx" data-s="n2" data-go="n2"><rect x="1124" y="307" width="24" height="24" rx="12"/><text x="1136" y="324" class="bt" text-anchor="middle">2</text></g>
+<g class="fx" data-s="n2"><text x="1136" y="300" class="lb" text-anchor="middle">토큰 검증</text></g>
+<g class="badge bn fx" data-s="n3" data-go="n3"><rect x="178" y="386" width="24" height="24" rx="12"/><text x="190" y="403" class="bt" text-anchor="middle">3</text></g>
+<g class="fx" data-s="n3"><text x="210" y="403" class="lb" text-anchor="start">주문 생성 (gRPC)</text></g>
+<g class="badge bn fx" data-s="n4" data-go="n4"><rect x="330" y="500" width="24" height="24" rx="12"/><text x="342" y="517" class="bt" text-anchor="middle">4</text></g>
+<g class="fx" data-s="n4"><text x="342" y="474" class="lb" text-anchor="middle">메뉴·가격</text><text x="342" y="491" class="lb" text-anchor="middle">검증 (gRPC)</text></g>
+<g class="badge bn fx" data-s="n7" data-go="n7"><rect x="1412" y="462" width="24" height="24" rx="12"/><text x="1424" y="479" class="bt" text-anchor="middle">7</text></g>
+<g class="fx" data-s="n7"><text x="1442" y="466" class="lb" text-anchor="start">승인 요청</text></g>
+<g class="badge bn fx" data-s="n10" data-go="n10"><rect x="482" y="202" width="24" height="24" rx="12"/><text x="494" y="219" class="bt" text-anchor="middle">10</text></g>
+<g class="fx" data-s="n10"><text x="514" y="219" class="lb" text-anchor="start">신규 주문 · 수락</text></g>
+<g class="badge bn fx" data-s="n13" data-go="n13"><rect x="884" y="500" width="24" height="24" rx="12"/><text x="896" y="517" class="bt" text-anchor="middle">13</text></g>
+<g class="fx" data-s="n13"><text x="896" y="474" class="lb" text-anchor="middle">주변 라이더</text><text x="896" y="491" class="lb" text-anchor="middle">조회 (gRPC)</text></g>
+<g class="badge bn fx" data-s="n14" data-go="n14"><rect x="656" y="202" width="24" height="24" rx="12"/><text x="668" y="219" class="bt" text-anchor="middle">14</text></g>
+<g class="fx" data-s="n14"><text x="688" y="219" class="lb" text-anchor="start">배차 제안 · 수락</text></g>
+<g class="badge bn fx" data-s="n16" data-go="n16"><rect x="1036" y="202" width="24" height="24" rx="12"/><text x="1048" y="219" class="bt" text-anchor="middle">16</text></g>
+<g class="fx" data-s="n16"><text x="1068" y="219" class="lb" text-anchor="start">위치 전송</text></g>
+<g class="badge bn fx" data-s="n17" data-go="n17"><rect x="798" y="202" width="24" height="24" rx="12"/><text x="810" y="219" class="bt" text-anchor="middle">17</text></g>
+<g class="fx" data-s="n17"><text x="830" y="219" class="lb" text-anchor="start">배달 완료 처리</text></g>
+<g class="badge bn fx" data-s="n20" data-go="n20"><rect x="488" y="1186" width="24" height="24" rx="12"/><text x="500" y="1203" class="bt" text-anchor="middle">20</text></g>
+<g class="fx" data-s="n20"><text x="500" y="1179" class="lb" text-anchor="middle">일 배치 적재</text></g>
+<g class="fx" data-s=""><text x="1188" y="391" class="lb" text-anchor="start">경로·도착 시간 조회 (HTTPS)</text></g>
+<g class="fx" data-s=""><text x="1460" y="1189" class="lb" text-anchor="middle">SMS 요청</text></g>
+<g class="fx" data-s="a5 b7"><text x="984" y="1269" class="lb" text-anchor="middle">푸시 발송 → 고객 · 사장님 · 라이더 앱</text></g>
+<g class="fx" data-s="a5 b7"><text x="210" y="58" class="lb" text-anchor="start">푸시 수신</text></g>
+<g class="badge bf fx" data-s="a1" data-go="a1"><rect x="1412" y="502" width="30" height="24" rx="4"/><text x="1427" y="519" class="bt" text-anchor="middle">A1</text></g>
+<g class="fx" data-s="a1"><text x="1446" y="506" class="lb red" text-anchor="start">승인 거절</text></g>
+<g class="badge bf fx" data-s="b6" data-go="b6"><rect x="1412" y="544" width="30" height="24" rx="4"/><text x="1427" y="561" class="bt" text-anchor="middle">B6</text></g>
+<g class="fx" data-s="b6"><text x="1446" y="548" class="lb red" text-anchor="start">환불</text></g>
+<g class="badge bf fx" data-s="b1" data-go="b1"><rect x="725" y="406" width="30" height="24" rx="4"/><text x="740" y="423" class="bt" text-anchor="middle">B1</text></g>
+<g class="fx" data-s="b1"><text x="740" y="381" class="lb red" text-anchor="middle">30초마다 재시도</text><text x="740" y="398" class="lb red" text-anchor="middle">(최대 5분)</text></g>
+<g class="badge bn fx" data-s="n5" data-go="n5"><rect x="96" y="602" width="24" height="24" rx="12"/><text x="108" y="619" class="bt" text-anchor="middle">5</text></g>
+<g class="fx" data-s="n5"><text x="116" y="701" class="lb" text-anchor="start">주문 서비스 발행</text></g>
+<g class="fx" data-s=""><path d="M146 742V726" class="ln async solid"/><circle cx="146" cy="742" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><text x="158" y="747" class="lb" text-anchor="start">상태: 결제 완료</text></g>
+<g class="fx" data-s=""><path d="M146 788V772" class="ln async solid"/><circle cx="146" cy="788" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><text x="158" y="793" class="lb" text-anchor="start">상태: 조리 중</text></g>
+<g class="fx" data-s=""><path d="M146 834V818" class="ln async solid"/><circle cx="146" cy="834" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><text x="158" y="839" class="lb" text-anchor="start">상태: 배달 중</text></g>
+<g class="fx" data-s=""><path d="M146 880V864" class="ln async solid"/><circle cx="146" cy="880" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><text x="158" y="885" class="lb" text-anchor="start">상태: 완료</text></g>
+<g class="fx" data-s="a3"><path d="M184 946V930" class="ln fail solid"/><circle cx="184" cy="946" r="5.5" class="dot df"/></g>
+<g class="badge bf fx" data-s="a3" data-go="a3"><rect x="169" y="602" width="30" height="24" rx="4"/><text x="184" y="619" class="bt" text-anchor="middle">A3</text></g>
+<g class="fx" data-s="a3"><text x="196" y="951" class="lb red" text-anchor="start">구독 → 주문 취소</text></g>
+<g class="fx" data-s="b3"><path d="M222 992V976" class="ln fail solid"/><circle cx="222" cy="992" r="5.5" class="dot df"/></g>
+<g class="badge bf fx" data-s="b3" data-go="b3"><rect x="207" y="602" width="30" height="24" rx="4"/><text x="222" y="619" class="bt" text-anchor="middle">B3</text></g>
+<g class="fx" data-s="b3"><text x="234" y="997" class="lb red" text-anchor="start">구독 → 주문 취소</text></g>
+<g class="badge bf fx" data-s="a4 b4" data-go="a4"><rect x="243" y="602" width="58" height="24" rx="4"/><text x="272" y="619" class="bt" text-anchor="middle">A4·B4</text></g>
+<g class="fx" data-s="a4 b4"><text x="280" y="1043" class="lb red" text-anchor="start">취소 발행 (보상)</text></g>
+<g class="fx" data-s="n9"><path d="M440 742V726" class="ln async solid"/><circle cx="440" cy="742" r="5.5" class="dot "/></g>
+<g class="badge bn fx" data-s="n9" data-go="n9"><rect x="428" y="602" width="24" height="24" rx="12"/><text x="440" y="619" class="bt" text-anchor="middle">9</text></g>
+<g class="fx" data-s="n9"><text x="452" y="747" class="lb" text-anchor="start">구독 → 접수 대기</text></g>
+<g class="badge bn fx" data-s="n11" data-go="n11"><rect x="528" y="602" width="24" height="24" rx="12"/><text x="540" y="619" class="bt" text-anchor="middle">11</text></g>
+<g class="fx" data-s="n11"><text x="532" y="793" class="lb" text-anchor="end">수락 발행</text></g>
+<g class="fx" data-s="n12"><path d="M680 788V772" class="ln async solid"/><circle cx="680" cy="788" r="5.5" class="dot "/></g>
+<g class="badge bn fx" data-s="n12" data-go="n12"><rect x="668" y="602" width="24" height="24" rx="12"/><text x="680" y="619" class="bt" text-anchor="middle">12</text></g>
+<g class="fx" data-s="n12"><text x="692" y="793" class="lb" text-anchor="start">구독 → 배차 시작</text></g>
+<g class="badge bn fx" data-s="n15" data-go="n15"><rect x="716" y="602" width="24" height="24" rx="12"/><text x="728" y="619" class="bt" text-anchor="middle">15</text></g>
+<g class="fx" data-s="n15"><text x="736" y="839" class="lb" text-anchor="start">배정 발행</text></g>
+<g class="badge bn fx" data-s="n18" data-go="n18"><rect x="762" y="602" width="24" height="24" rx="12"/><text x="774" y="619" class="bt" text-anchor="middle">18</text></g>
+<g class="fx" data-s="n18"><text x="782" y="885" class="lb" text-anchor="start">완료 발행</text></g>
+<g class="badge bf fx" data-s="b2" data-go="b2"><rect x="805" y="602" width="30" height="24" rx="4"/><text x="820" y="619" class="bt" text-anchor="middle">B2</text></g>
+<g class="fx" data-s="b2"><text x="812" y="997" class="lb red" text-anchor="end">타임아웃 발행</text></g>
+<g class="fx" data-s="n6"><path d="M1212 696V680" class="ln async solid"/><circle cx="1212" cy="696" r="5.5" class="dot "/></g>
+<g class="badge bn fx" data-s="n6" data-go="n6"><rect x="1200" y="602" width="24" height="24" rx="12"/><text x="1212" y="619" class="bt" text-anchor="middle">6</text></g>
+<g class="fx" data-s="n6"><text x="1224" y="701" class="lb" text-anchor="start">구독 → 결제 시도</text></g>
+<g class="badge bn fx" data-s="n8" data-go="n8"><rect x="1244" y="602" width="24" height="24" rx="12"/><text x="1256" y="619" class="bt" text-anchor="middle">8</text></g>
+<g class="fx" data-s="n8"><text x="1264" y="747" class="lb" text-anchor="start">승인 발행</text></g>
+<g class="badge bf fx" data-s="a2" data-go="a2"><rect x="1285" y="602" width="30" height="24" rx="4"/><text x="1300" y="619" class="bt" text-anchor="middle">A2</text></g>
+<g class="fx" data-s="a2"><text x="1292" y="951" class="lb red" text-anchor="end">실패 발행</text></g>
+<g class="fx" data-s="b5"><path d="M1345 1038V1022" class="ln fail solid"/><circle cx="1345" cy="1038" r="5.5" class="dot df"/></g>
+<g class="badge bf fx" data-s="b5" data-go="b5"><rect x="1330" y="602" width="30" height="24" rx="4"/><text x="1345" y="619" class="bt" text-anchor="middle">B5</text></g>
+<g class="fx" data-s="b5"><text x="1333" y="1043" class="lb red" text-anchor="end">환불 구독</text></g>
+<g class="fx" data-s="n19"><path d="M330 880V896" class="ln async solid"/><circle cx="330" cy="880" r="5.5" class="dot "/></g>
+<g class="badge bn fx" data-s="n19" data-go="n19"><rect x="318" y="1094" width="24" height="24" rx="12"/><text x="330" y="1111" class="bt" text-anchor="middle">19</text></g>
+<g class="fx" data-s="n19"><text x="342" y="885" class="lb" text-anchor="start">구독 → 정산 집계</text></g>
+<g class="fx" data-s=""><path d="M618 696V712" class="ln async solid"/><circle cx="618" cy="696" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><path d="M618 742V758" class="ln async solid"/><circle cx="618" cy="742" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><path d="M618 788V804" class="ln async solid"/><circle cx="618" cy="788" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><path d="M618 834V850" class="ln async solid"/><circle cx="618" cy="834" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><path d="M618 880V896" class="ln async solid"/><circle cx="618" cy="880" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><text x="630" y="1111" class="lb" text-anchor="start">정상 토픽 전체 적재</text></g>
+<g class="fx" data-s=""><path d="M1374 696V712" class="ln async solid"/><circle cx="1374" cy="696" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><path d="M1374 742V758" class="ln async solid"/><circle cx="1374" cy="742" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><path d="M1374 788V804" class="ln async solid"/><circle cx="1374" cy="788" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><path d="M1374 834V850" class="ln async solid"/><circle cx="1374" cy="834" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><path d="M1374 880V896" class="ln async solid"/><circle cx="1374" cy="880" r="5.5" class="dot "/></g>
+<g class="fx" data-s=""><text x="1364" y="1111" class="lb" text-anchor="end">단계별 알림</text></g>
+<g class="fx" data-s="a5 b7"><path d="M1232 1038V1054" class="ln fail solid"/><circle cx="1232" cy="1038" r="5.5" class="dot df"/></g>
+<g class="badge bf fx" data-s="a5 b7" data-go="a5"><rect x="1203" y="1094" width="58" height="24" rx="4"/><text x="1232" y="1111" class="bt" text-anchor="middle">A5·B7</text></g>
+<g class="fx" data-s="a5 b7"><text x="1220" y="1043" class="lb red" text-anchor="end">취소 안내</text></g></g>
+<g><rect x="1204" y="20" width="510" height="194" rx="12" class="legend"/>
+<text x="1222" y="46" class="zt" text-anchor="start">범례</text>
+<path d="M1222 70H1274" class="ln sync" marker-end="url(#mS)"/>
+<text x="1288" y="75" class="t dk" text-anchor="start">동기 호출 (HTTP/gRPC)</text>
+<path d="M1222 98H1274" class="ln async" marker-end="url(#mA)"/>
+<text x="1288" y="103" class="t dk" text-anchor="start">비동기 이벤트 (Kafka)</text>
+<path d="M1222 126H1274" class="ln sync fail" marker-end="url(#mF)"/>
+<text x="1288" y="131" class="t dk" text-anchor="start">실패 경로 · 동기</text>
+<path d="M1222 154H1274" class="ln async fail" marker-end="url(#mF)"/>
+<text x="1288" y="159" class="t dk" text-anchor="start">실패 경로 · 비동기</text>
+<g class="cyl "><path d="M1233 173v24a15 5 0 0 0 30 0v-24"/><ellipse cx="1248" cy="173" rx="15" ry="5"/></g>
+<text x="1288" y="191" class="t dk" text-anchor="start">서비스 전용 저장소</text>
+<g class="badge bn"><rect x="1484" y="58" width="24" height="24" rx="12"/><text x="1496" y="75" class="bt" text-anchor="middle">1</text></g>
+<text x="1530" y="75" class="t dk" text-anchor="start">정상 흐름 순서 (1–20)</text>
+<g class="badge bf"><rect x="1481" y="86" width="30" height="24" rx="4"/><text x="1496" y="103" class="bt" text-anchor="middle">A1</text></g>
+<text x="1530" y="103" class="t dk" text-anchor="start">실패 A: 결제 실패</text>
+<g class="badge bf"><rect x="1481" y="114" width="30" height="24" rx="4"/><text x="1496" y="131" class="bt" text-anchor="middle">B1</text></g>
+<text x="1530" y="131" class="t dk" text-anchor="start">실패 B: 라이더 미배정</text>
+<rect x="1470" y="160" width="52" height="10" rx="5" class="lane"/><path d="M1496 142V160" class="ln async solid" marker-end="url(#mA)"/>
+<text x="1530" y="161" class="t dk" text-anchor="start">발행: 화살표가 토픽으로</text>
+<rect x="1470" y="182" width="52" height="14" rx="7" class="lane"/><circle cx="1496" cy="189" r="5" class="dot"/>
+<text x="1530" y="193" class="t dk" text-anchor="start">구독: 점에서 선이 출발</text></g>
+</svg></div>
+<div class="below"><section><h2>정상 흐름</h2><ol class="n"><li><span class="num">1</span><span>고객 앱이 주문을 요청한다<small>고객 앱 → API Gateway</small></span></li><li><span class="num">2</span><span>액세스 토큰을 검증한다<small>API Gateway → 인증</small></span></li><li><span class="num">3</span><span>주문을 생성한다<small>API Gateway → 주문</small></span></li><li><span class="num">4</span><span>메뉴, 가격, 영업 여부를 확인한다<small>주문 → 가게/메뉴</small></span></li><li><span class="num">5</span><span>order.created를 발행한다<small>주문 → Kafka</small></span></li><li><span class="num">6</span><span>이벤트를 받아 결제를 시작한다<small>Kafka → 결제</small></span></li><li><span class="num">7</span><span>등록된 결제수단으로 승인을 요청한다<small>결제 → PG사</small></span></li><li><span class="num">8</span><span>payment.approved를 발행한다<small>결제 → Kafka</small></span></li><li><span class="num">9</span><span>결제된 주문을 접수 대기에 올린다<small>Kafka → 가게/메뉴</small></span></li><li><span class="num">10</span><span>태블릿에 주문이 뜨고 사장님이 수락한다<small>가게/메뉴 ↔ 태블릿</small></span></li><li><span class="num">11</span><span>order.accepted를 발행한다<small>가게/메뉴 → Kafka</small></span></li><li><span class="num">12</span><span>이벤트를 받아 배차를 시작한다<small>Kafka → 배차</small></span></li><li><span class="num">13</span><span>가게 주변 라이더를 조회한다<small>배차 → 위치 추적 (Redis)</small></span></li><li><span class="num">14</span><span>라이더에게 제안하고 수락을 받는다<small>배차 ↔ 라이더 앱</small></span></li><li><span class="num">15</span><span>rider.assigned를 발행한다<small>배차 → Kafka</small></span></li><li><span class="num">16</span><span>배달하는 동안 위치를 계속 전송한다<small>라이더 앱 → 위치 추적</small></span></li><li><span class="num">17</span><span>라이더가 배달 완료를 누른다<small>라이더 앱 → 배차</small></span></li><li><span class="num">18</span><span>delivery.completed를 발행한다<small>배차 → Kafka</small></span></li><li><span class="num">19</span><span>가게와 라이더 정산을 집계한다<small>Kafka → 정산</small></span></li><li><span class="num">20</span><span>정산 결과를 하루 한 번 적재한다<small>정산 → 데이터 웨어하우스</small></span></li></ol></section><section><h2 class="f">실패 A: 결제 실패</h2><ol class="a"><li><span class="num">A1</span><span>PG사가 승인을 거절한다<small>PG사 → 결제</small></span></li><li><span class="num">A2</span><span>payment.failed를 발행한다<small>결제 → Kafka</small></span></li><li><span class="num">A3</span><span>이벤트를 받아 주문을 취소 상태로 되돌린다<small>Kafka → 주문</small></span></li><li><span class="num">A4</span><span>order.cancelled를 발행한다<small>주문 → Kafka</small></span></li><li><span class="num">A5</span><span>고객에게 결제 실패와 주문 취소를 알린다<small>Kafka → 알림 → 고객 앱</small></span></li></ol></section><section><h2 class="f">실패 B: 라이더 미배정</h2><ol class="b"><li><span class="num">B1</span><span>수락한 라이더가 없으면 30초마다 다시 찾는다 (최대 5분)<small>배차 내부 재시도</small></span></li><li><span class="num">B2</span><span>5분이 지나면 dispatch.failed를 발행한다<small>배차 → Kafka</small></span></li><li><span class="num">B3</span><span>이벤트를 받아 주문을 취소한다<small>Kafka → 주문</small></span></li><li><span class="num">B4</span><span>order.cancelled를 발행한다<small>주문 → Kafka</small></span></li><li><span class="num">B5</span><span>승인된 결제가 있으면 환불을 시작한다<small>Kafka → 결제</small></span></li><li><span class="num">B6</span><span>PG사에 전액 환불을 요청한다<small>결제 → PG사</small></span></li><li><span class="num">B7</span><span>고객에게 취소와 환불 진행을 알린다<small>Kafka → 알림 → 고객 앱</small></span></li></ol></section>
+<p class="note">동기 호출의 응답 화살표는 생략했습니다. 실패 토픽 3종(payment.failed, dispatch.failed, order.cancelled)과 재시도 간격 30초, 제한 시간 5분은 실패 경로를 구체화하려고 둔 가정값입니다.</p></div>
+<script>
+const S={"n1":["고객 앱이 주문을 요청한다","고객 앱 → API Gateway"],"n2":["액세스 토큰을 검증한다","API Gateway → 인증"],"n3":["주문을 생성한다","API Gateway → 주문"],"n4":["메뉴, 가격, 영업 여부를 확인한다","주문 → 가게/메뉴"],"n5":["order.created를 발행한다","주문 → Kafka"],"n6":["이벤트를 받아 결제를 시작한다","Kafka → 결제"],"n7":["등록된 결제수단으로 승인을 요청한다","결제 → PG사"],"n8":["payment.approved를 발행한다","결제 → Kafka"],"n9":["결제된 주문을 접수 대기에 올린다","Kafka → 가게/메뉴"],"n10":["태블릿에 주문이 뜨고 사장님이 수락한다","가게/메뉴 ↔ 태블릿"],"n11":["order.accepted를 발행한다","가게/메뉴 → Kafka"],"n12":["이벤트를 받아 배차를 시작한다","Kafka → 배차"],"n13":["가게 주변 라이더를 조회한다","배차 → 위치 추적 (Redis)"],"n14":["라이더에게 제안하고 수락을 받는다","배차 ↔ 라이더 앱"],"n15":["rider.assigned를 발행한다","배차 → Kafka"],"n16":["배달하는 동안 위치를 계속 전송한다","라이더 앱 → 위치 추적"],"n17":["라이더가 배달 완료를 누른다","라이더 앱 → 배차"],"n18":["delivery.completed를 발행한다","배차 → Kafka"],"n19":["가게와 라이더 정산을 집계한다","Kafka → 정산"],"n20":["정산 결과를 하루 한 번 적재한다","정산 → 데이터 웨어하우스"],"a1":["PG사가 승인을 거절한다","PG사 → 결제"],"a2":["payment.failed를 발행한다","결제 → Kafka"],"a3":["이벤트를 받아 주문을 취소 상태로 되돌린다","Kafka → 주문"],"a4":["order.cancelled를 발행한다","주문 → Kafka"],"a5":["고객에게 결제 실패와 주문 취소를 알린다","Kafka → 알림 → 고객 앱"],"b1":["수락한 라이더가 없으면 30초마다 다시 찾는다 (최대 5분)","배차 내부 재시도"],"b2":["5분이 지나면 dispatch.failed를 발행한다","배차 → Kafka"],"b3":["이벤트를 받아 주문을 취소한다","Kafka → 주문"],"b4":["order.cancelled를 발행한다","주문 → Kafka"],"b5":["승인된 결제가 있으면 환불을 시작한다","Kafka → 결제"],"b6":["PG사에 전액 환불을 요청한다","결제 → PG사"],"b7":["고객에게 취소와 환불 진행을 알린다","Kafka → 알림 → 고객 앱"]},K=Object.keys(S),$=q=>[...document.querySelectorAll(q)],cap=document.getElementById('cap');
+let mode='',cur=null;
+function draw(){
+  $('.fx').forEach(e=>{const s=e.dataset.s.split(' ');e.classList.toggle('off',cur?!s.includes(cur):mode?!s.some(x=>x[0]===mode):false)});
+  $('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  cap.textContent='';
+  if(cur){const b=document.createElement('b'),m=document.createElement('small');b.textContent=(cur[0]==='n'?cur.slice(1):cur.toUpperCase())+'. ';m.textContent=S[cur][1];cap.append(b,S[cur][0],m)}
+}
+$('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;cur=null;draw()});
+function go(d){if(!mode)mode='n';const l=K.filter(k=>k[0]===mode),i=cur?l.indexOf(cur)+d:(d>0?0:l.length-1);cur=l[(i+l.length)%l.length];draw();$('[data-go]').find(e=>e.dataset.s.split(' ').includes(cur)).scrollIntoView({block:'center',inline:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+document.getElementById('next').onclick=()=>go(1);document.getElementById('prev').onclick=()=>go(-1);
+$('[data-go]').forEach(e=>e.onclick=()=>{const ids=e.dataset.s.split(' '),k=ids.find(x=>x[0]===mode)||ids[0];if(cur===k)cur=null;else{cur=k;mode=k[0]}draw()});
+if(location.hash){const h=location.hash.slice(1);if(S[h]){cur=h;mode=h[0]}else if('nab'.includes(h))mode=h;draw()}
+</script></body></html>

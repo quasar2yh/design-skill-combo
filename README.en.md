@@ -54,14 +54,14 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 
 ## Summary of results
 
-8 prompts, 55 runs (54 Claude, 1 GPT). Two diagram conditions ran three times and everything else ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
+8 prompts, 61 runs (60 Claude, 1 GPT). Five diagram conditions ran three times and everything else ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
 
 - Nearly every run met all of its requirements, and the data chart and explainer pages, whose numbers we recalculated, were all correct. What the skills changed was less the content than **the presentation**: layout, style, and devices such as flow players and direction switchers.
 - `auto` picked a fitting skill by itself (diagram → diagram-design, Mermaid → import-mermaid, explainer → archify, landing page → taste-skill, everything else → effective-html). For the repository diagram it called no skill at all.
-- Sonnet `high` and Opus `low` with no skill were several times cheaper and faster than Opus `high` skill runs, and still met nearly every requirement.
-- Raising Opus effort from `low` to `max` roughly doubled the time and cost at each step, while the requirements met and the wireframe directions stayed about the same.
+- Sonnet `high` and Opus `low` with no skill were cheaper and faster than Opus `high` skill runs, and still met nearly every requirement. In the diagram runs repeated on one version, diagram-design cost 2.9 times as much as Sonnet and 1.9 times as much as Opus `low`.
+- For the wireframe, raising Opus effort from `low` to `max` roughly doubled the time and cost at each step, while the requirements met and the directions stayed about the same. In the repeated diagram runs, `low` and `medium` were nearly equal ($0.93 and $1.02 on average) and the cost doubled at `high` ($1.99).
 - taste-skill, a skill for websites, took 57–97 minutes and $8–13 for one landing page. The other variants took about 15 minutes and $3.
-- Repeating two diagram conditions gave the same kind of result each time, but in less than half the time of the first run and at 53–66% of its cost. The Claude Code version also changed in between, so treat time and cost comparisons as rough.
+- Repeating the diagram runs gave quite different times and costs from the first runs. Opus `high` took less than half the time at 53–66% of the cost, while `low` cost 19–25% more. The Claude Code version also changed in between, so compare time and cost only between runs on the same version.
 
 ## Install and run it yourself
 
