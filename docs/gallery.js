@@ -81,6 +81,7 @@ export function categories() {
 const MODEL_NAMES = { opus: "Opus", sonnet: "Sonnet", haiku: "Haiku", fable: "Fable" };
 export const modelName = (r) => { const m = /claude-(\w+)-(\d+)-(\d+)/.exec(r.modelId || ""); return m ? `${MODEL_NAMES[m[1]] || m[1]} ${m[2]}.${m[3]}` : r.model; };
 export const variantLabel = (v) => DATA.variants[v]?.label || v;
+export const runLabel = (r) => variantLabel(r.variant) + (r.rep > 1 ? ` #${r.rep}` : "");
 export const fmtTime = (ms) => ms == null ? "–" : ms < 60000 ? `${Math.round(ms / 1000)}초` : `${(ms / 60000).toFixed(1)}분`;
 export const fmtCost = (c) => c == null ? "–" : `$${c.toFixed(c < 0.1 ? 3 : 2)}`;
 export const fmtK = (n) => n == null ? "–" : n >= 1000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : String(n);
@@ -95,7 +96,7 @@ export const runUrl = (r, rel) => ROOT + r.base + rel;
 export const runTitle = (r) => {
   const p = promptRuns();
   const same = (k) => p.every((x) => x[k] === r[k]);
-  return [variantLabel(r.variant), same("model") ? null : modelName(r), same("effort") ? null : r.effort].filter(Boolean).join(" · ");
+  return [runLabel(r), same("model") ? null : modelName(r), same("effort") ? null : r.effort].filter(Boolean).join(" · ");
 };
 export const runMeta = (r) => `${modelName(r)} · effort ${r.effort}`;
 
@@ -108,6 +109,14 @@ export function checkTag(r, cls = "tag") {
 }
 export function skillTags(r, cls = "tag") {
   const out = [];
+  if (r.runner === "codex") {
+    if (r.codexInvoke) out.push(h("span", { class: `${cls} is-skill`, title: "프롬프트에서 지정한 스킬 또는 명령" }, r.codexInvoke));
+    for (const name of r.skillReads ?? []) {
+      out.push(h("span", { class: `${cls} is-skill`, title: "실행 로그에서 확인한 SKILL.md 읽기" }, `읽기 · ${name}`));
+    }
+    if (!out.length) out.push(h("span", { class: `${cls} is-none` }, r.variant === "auto" ? "읽기 기록 없음" : "스킬 없음"));
+    return out;
+  }
   if (r.invoke) out.push(h("span", { class: `${cls} is-skill`, title: "슬래시 명령으로 강제 호출" }, "/" + r.invoke.split(":").pop()));
   for (const s of new Set(r.skillCalls || [])) if (!r.invoke || !s.endsWith(r.invoke.split(":").pop())) out.push(h("span", { class: `${cls} is-skill`, title: "모델이 스스로 호출" }, "→ " + s.split(":").pop()));
   if (!out.length) out.push(h("span", { class: `${cls} is-none` }, r.variant === "auto" ? "스킬 안 부름" : "스킬 없음"));
@@ -307,7 +316,7 @@ export function renderCompare(v, { picker = true } = {}) {
   const rs = selRuns();
   const pick = picker ? h("select", { class: "add-select", "aria-label": "비교할 결과 추가", disabled: rs.length >= MAX_SEL, onchange: (e) => { if (e.target.value) toggleSel(e.target.value); } },
     h("option", { value: "" }, rs.length >= MAX_SEL ? `최대 ${MAX_SEL}개까지 비교합니다` : "＋ 결과 추가"),
-    sortRuns(promptRuns()).filter((r) => !isSel(r.id)).map((r) => h("option", { value: r.id }, `${variantLabel(r.variant)} · ${modelName(r)} · ${r.effort}`))) : null;
+    sortRuns(promptRuns()).filter((r) => !isSel(r.id)).map((r) => h("option", { value: r.id }, `${runLabel(r)} · ${modelName(r)} · ${r.effort}`))) : null;
   v.append(h("div", { class: "cmp-head" }, compareToolbar(), pick, rs.length ? h("button", { class: "btn btn-ghost", onclick: clearSel }, "선택 모두 비우기") : null));
   if (!rs.length) { v.append(h("div", { class: "empty" }, "비교할 결과를 골라 주세요. 갤러리에서 ‘비교 담기’를 누르거나 위 목록에서 고릅니다.")); return; }
   const grid = h("div", { class: "cmp", style: `grid-template-columns:repeat(${rs.length},minmax(0,1fr))` },
@@ -322,10 +331,10 @@ export function renderTable(v) {
   const rs = visibleRuns();
   const total = (r) => Object.values(r.toolCounts || {}).reduce((a, b) => a + b, 0);
   const cols = [
-    { k: "variant", t: "스킬 구성", get: (r) => order("variant").indexOf(r.variant), show: (r) => variantLabel(r.variant) },
+    { k: "variant", t: "스킬 구성", get: (r) => order("variant").indexOf(r.variant), show: runLabel },
     { k: "model", t: "모델", get: (r) => order("model").indexOf(r.model), show: modelName },
     { k: "effort", t: "effort", get: (r) => order("effort").indexOf(r.effort), show: (r) => r.effort },
-    { k: "skills", t: "사용한 스킬", get: (r) => (r.invoke || "") + (r.skillCalls || []).join(), show: (r) => h("div", { class: "pills" }, skillTags(r, "pill")) },
+    { k: "skills", t: "사용한 스킬", get: (r) => (r.codexInvoke || r.invoke || "") + (r.skillReads || r.skillCalls || []).join(), show: (r) => h("div", { class: "pills" }, skillTags(r, "pill")) },
     { k: "time", t: "시간", num: true, get: (r) => r.durationMs ?? r.wallMs, show: (r) => fmtTime(r.durationMs ?? r.wallMs) },
     { k: "cost", t: "비용", num: true, get: (r) => r.costUsd, show: (r) => fmtCost(r.costUsd) },
     { k: "turns", t: "턴", num: true, get: (r) => r.numTurns, show: (r) => r.numTurns ?? "–" },
@@ -345,7 +354,7 @@ export function renderTable(v) {
       h("td", { class: "row-actions" },
         h("button", { class: "btn btn-sm", onclick: () => openDetail(r.id) }, "자세히"),
         h("button", { class: "btn btn-sm" + (isSel(r.id) ? " is-on" : ""), "aria-pressed": isSel(r.id), onclick: () => toggleSel(r.id) }, isSel(r.id) ? "✓ 담김" : "비교 담기"))))))));
-  v.append(h("p", { class: "fine" }, "비용은 토큰 사용량을 API 단가로 환산한 참고값입니다. 시간은 Claude Code가 보고한 실행 시간입니다."));
+  v.append(h("p", { class: "fine" }, "비용은 토큰 사용량을 API 단가로 환산한 참고값입니다. 시간은 Claude Code가 보고한 실행 시간이고, GPT 실행은 벽시계 시간입니다."));
 }
 
 // ---------- blind ----------
@@ -401,7 +410,7 @@ function voteBoard(mine) {
   if (!lb.length) { board.append(h("p", { class: "fine" }, "아직 투표가 없습니다.")); return board; }
   board.append(h("div", { class: "table-wrap" }, h("table", { class: "data" },
     h("thead", {}, h("tr", {}, ["순위", "스킬 구성", "모델", "effort", "비교 수", "승", "무", "승률"].map((t) => h("th", { scope: "col" }, t)))),
-    h("tbody", {}, lb.map((x, i) => h("tr", {}, h("td", {}, i + 1), h("td", {}, variantLabel(x.r.variant)), h("td", {}, modelName(x.r)), h("td", {}, x.r.effort),
+    h("tbody", {}, lb.map((x, i) => h("tr", {}, h("td", {}, i + 1), h("td", {}, runLabel(x.r)), h("td", {}, modelName(x.r)), h("td", {}, x.r.effort),
       h("td", { class: "num" }, x.n), h("td", { class: "num" }, x.w), h("td", { class: "num" }, x.t), h("td", { class: "num" }, Math.round(x.score * 100) + "%")))))));
   const payload = JSON.stringify({ prompt: S.prompt, votes: mine.map(({ a, b, winner }) => ({ a, b, winner })) });
   const copied = h("span", { class: "fine", role: "status" });
@@ -441,16 +450,16 @@ export function openDetail(id) {
   const tools = Object.entries(r.toolCounts || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ×${n}`).join(", ") || "–";
   const side = h("div", { class: "detail-side" },
     h("p", { class: "eyebrow" }, `${categoryOf(r.prompt)?.label ?? ""} › ${promptName(r.prompt)}`),
-    h("h2", {}, variantLabel(r.variant)),
+    h("h2", {}, runLabel(r)),
     h("p", { class: "fine" }, runMeta(r)),
     h("div", { class: "pills" }, skillTags(r, "pill"), checkTag(r, "pill")),
     h("dl", { class: "kv" },
       h("dt", {}, "시간"), h("dd", {}, fmtTime(r.durationMs ?? r.wallMs)),
-      h("dt", {}, "비용"), h("dd", {}, fmtCost(r.costUsd) + " (API 환산)"),
+      h("dt", {}, "비용"), h("dd", {}, r.costUsd == null ? "–" : fmtCost(r.costUsd) + " (API 환산)"),
       h("dt", {}, "턴"), h("dd", {}, r.numTurns ?? "–"),
       h("dt", {}, "토큰"), h("dd", {}, `입력 ${fmtK(r.usage?.input)} · 출력 ${fmtK(r.usage?.output)} · 캐시 읽기 ${fmtK(r.usage?.cacheRead)} · 캐시 쓰기 ${fmtK(r.usage?.cacheWrite)}`),
       h("dt", {}, "도구 호출"), h("dd", {}, tools),
-      h("dt", {}, "Claude Code"), h("dd", {}, r.claudeVersion)),
+      h("dt", {}, r.runner === "codex" ? "Codex CLI" : "Claude Code"), h("dd", {}, r.codexVersion ?? r.claudeVersion)),
     r.checks ? h("h3", {}, `요구 항목 ${r.checks.passed}/${r.checks.total}`) : null,
     r.checks ? h("ul", { class: "checks" }, r.checks.items.map((i) => h("li", { class: i.ok ? "ok" : "no" }, h("span", { "aria-hidden": "true" }, i.ok ? "✓" : "✗"), " ", i.label))) : null,
     h("h3", {}, "모델의 마지막 응답"), resp,

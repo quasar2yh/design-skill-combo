@@ -21,7 +21,8 @@ export function loadConfig() {
 export function loadPrompt(id) {
   const file = join(PROMPT_DIR, `${id}.md`);
   if (!existsSync(file)) throw new Error(`Prompt "${id}" not found: add prompts/${id}.md`);
-  return readFileSync(file, "utf8").trim();
+  // A Windows checkout may have CRLF; every run must get the same prompt bytes.
+  return readFileSync(file, "utf8").replace(/\r\n/g, "\n").trim();
 }
 
 export function listPrompts() {

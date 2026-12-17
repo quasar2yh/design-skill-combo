@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달 · 주문 처리 아키텍처</title>
+<style>
+:root{color-scheme:light;--ink:#152b3b;--muted:#617685;--line:#dce7e9;--teal:#087e80;--orange:#d76636;--red:#bf4c52}
+*{box-sizing:border-box}body{margin:0;background:#edf3f2;color:var(--ink);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}main{max-width:1800px;margin:auto;padding:42px 36px 54px}.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--teal)}h1{font-size:36px;letter-spacing:-.05em;margin:8px 0 10px}header p{margin:0;color:var(--muted);font-size:15px}.meta{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}.badge{font-size:12px;background:#d9eae6;border:1px solid #bfdcd5;border-radius:30px;padding:8px 13px;color:#31665e;white-space:nowrap;font-weight:700}.panel{background:#fff;border:1px solid #dce8e6;border-radius:20px;box-shadow:0 12px 35px #284e4810;overflow:hidden}.panel-head{padding:23px 28px 18px;display:flex;align-items:center;justify-content:space-between;gap:20px}.panel-head h2{font-size:18px;letter-spacing:-.03em;margin:0}.panel-head p{font-size:12px;color:var(--muted);margin:5px 0 0}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#4f6672}.legend span{display:flex;align-items:center;gap:7px}.swatch{width:28px;border-top:2px solid #397b91}.swatch.event{border-top:2px dashed #d3783d}.swatch.fail{border-top:2px dashed #bf4c52}.scroll{overflow-x:auto;padding:0 18px 18px}svg{display:block;min-width:1350px;width:100%;height:auto}svg text{font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}.zone{fill:#f8fbfa;stroke:#dce9e6;stroke-width:1.5}.zone-public{fill:#f2f8f7}.zone-external{fill:#fbf7f2}.zone-title{font-size:15px;font-weight:800;fill:#43665f;letter-spacing:.04em}.zone-sub{font-size:11px;fill:#879a9b}.node{fill:#fff;stroke:#cbdedc;stroke-width:1.5}.node-ext{fill:#fff;stroke:#e3d8c9;stroke-width:1.5}.node-db{fill:#f4f8f8;stroke:#c6d8d8;stroke-width:1.3}.node-title{font-size:14px;font-weight:800;fill:#173443}.node-sub{font-size:11px;fill:#708692}.tag{font-size:10px;font-weight:800;letter-spacing:.08em;fill:#7b9697}.flow{fill:none;stroke:#3c8192;stroke-width:2;marker-end:url(#arrow)}.event-line{fill:none;stroke:#d78347;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#arrowEvent)}.bus-link{fill:none;stroke:#d78347;stroke-width:1.5;stroke-dasharray:5 5}.conn-label{font-size:10px;fill:#64808b;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.bus{fill:#fff5e9;stroke:#e7bb87;stroke-width:1.5}.topic{fill:#fff;stroke:#edcaa8}.topic-text{font:700 11px Consolas,monospace;fill:#9b542d}.sequence{border-top:1px solid #e4eeeb;background:#fbfdfc;padding:24px 28px 28px}.section-title{display:flex;gap:10px;align-items:baseline;margin-bottom:17px}.section-title h2{font-size:18px;margin:0;letter-spacing:-.03em}.section-title p{font-size:12px;color:var(--muted);margin:0}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.step{background:white;border:1px solid #dbe9e5;border-radius:12px;padding:14px;min-height:114px;position:relative}.num{display:inline-grid;place-items:center;background:#d9efea;color:#087e80;width:25px;height:25px;border-radius:50%;font-size:12px;font-weight:800;margin-bottom:9px}.step b{display:block;font-size:13px;margin-bottom:5px}.step p{font-size:11px;line-height:1.55;color:#637984;margin:0}.step code,.failure code{font-size:10px;color:#ad6335}.failures{border-top:1px solid #e4eeeb;padding:24px 28px 28px}.failure-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.failure{background:#fff8f7;border:1px solid #f0d6d3;border-left:4px solid #c65c60;border-radius:11px;padding:15px 17px}.failure strong{font-size:13px;color:#a53f48}.failure strong:before{content:"";display:inline-block;width:25px;border-top:2px dashed #bf4c52;vertical-align:middle;margin-right:8px}.failure p{font-size:12px;line-height:1.65;color:#78565a;margin:7px 0 0}.foot{font-size:11px;color:#809392;margin:15px 3px 0;line-height:1.6}@media(max-width:850px){main{padding:25px 15px}.meta,.panel-head{align-items:start;flex-direction:column}.steps{grid-template-columns:repeat(2,1fr)}.failure-grid{grid-template-columns:1fr}h1{font-size:28px}.panel-head,.sequence,.failures{padding-left:18px;padding-right:18px}}
+</style></head>
+<body><main>
+<header class="meta"><div><div class="eyebrow">System architecture / order lifecycle</div><h1>한 끼가 도착하기까지</h1><p>한끼배달의 주문 한 건이 지나가는 서비스, 이벤트와 보상 흐름</p></div><div class="badge">ARCHITECTURE OVERVIEW · 01</div></header>
+<section class="panel" aria-label="한끼배달 시스템 아키텍처">
+<div class="panel-head"><div><h2>시스템 구성과 연결</h2><p>영역별 책임과 서비스 간 통신 · 아래 순서도를 따라 주문을 추적하세요</p></div><div class="legend" aria-label="범례"><span><i class="swatch"></i> 동기 호출 · HTTP/gRPC</span><span><i class="swatch event"></i> 비동기 이벤트 · Kafka</span><span><i class="swatch fail"></i> 실패 · 보상 경로</span></div></div>
+<div class="scroll"><svg viewBox="0 0 1640 850" role="img" aria-labelledby="svgtitle svgdesc"><title id="svgtitle">한끼배달 시스템 구성도</title><desc id="svgdesc">퍼블릭 클라이언트와 API 게이트웨이, 내부 VPC의 서비스와 데이터 저장소, 외부 시스템 및 Kafka 토픽의 연결을 보여줍니다. 정상 순서와 실패 경로는 다이어그램 아래에 이어집니다.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#3c8192"/></marker><marker id="arrowEvent" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#d78347"/></marker></defs>
+<!-- boundaries -->
+<rect x="10" y="10" width="345" height="650" rx="16" class="zone zone-public"/><text x="28" y="36" class="zone-title">퍼블릭 영역</text><text x="28" y="55" class="zone-sub">CLIENTS &amp; ENTRY</text>
+<rect x="370" y="10" width="1010" height="650" rx="16" class="zone"/><text x="390" y="36" class="zone-title">내부 VPC</text><text x="390" y="55" class="zone-sub">PRIVATE SERVICES &amp; DATA</text>
+<rect x="1395" y="10" width="235" height="650" rx="16" class="zone zone-external"/><text x="1415" y="36" class="zone-title">외부 시스템</text><text x="1415" y="55" class="zone-sub">THIRD-PARTY PROVIDERS</text>
+<!-- connections, drawn behind cards -->
+<path class="flow" d="M158 143 H201"/><path class="flow" d="M158 235 H180 V158 H201"/><path class="flow" d="M158 327 H188 V174 H201"/>
+<path class="flow" d="M315 145 H408"/><path class="flow" d="M259 186 V235"/><path class="flow" d="M315 153 H337 V275 H408"/><path class="flow" d="M315 161 H329 V405 H408"/>
+<path class="flow" d="M578 145 H665"/><path class="flow" d="M578 160 H622 V275 H665"/><path class="flow" d="M578 275 H665"/><path class="flow" d="M578 405 H665"/>
+<path class="flow" d="M835 145 H1414"/><path class="flow" d="M835 405 H919 V493 H1414"/><path class="flow" d="M835 275 H932 V321 H1414"/>
+<path class="flow" d="M493 186 V208"/><path class="flow" d="M493 316 V338"/><path class="flow" d="M493 446 V468"/><path class="flow" d="M750 186 V208"/><path class="flow" d="M750 316 V338"/><path class="flow" d="M750 446 V468"/><path class="flow" d="M1130 316 V338"/><path class="flow" d="M1130 446 V468"/>
+<!-- bus connections: service-to-bus publish and bus-to-consumer arrows -->
+<path class="event-line" d="M462 186 V570 H480 V699"/><path class="event-line" d="M720 186 V559 H675 V699"/><path class="event-line" d="M462 316 V551 H865 V699"/><path class="event-line" d="M720 316 V541 H1055 V699"/>
+<path class="event-line" d="M600 699 V610 H850 V200 H780 V186"/><path class="event-line" d="M510 186 V600 H1200 V699"/><path class="event-line" d="M1245 699 V540 H1160 V446"/><path class="event-line" d="M1330 699 V530 H1160 V316"/><path class="event-line" d="M545 699 V585 H430 V316"/><path class="event-line" d="M1005 699 V560 H690 V316"/>
+<!-- clients -->
+<text x="29" y="94" class="tag">CLIENTS</text>
+<rect x="28" y="116" width="130" height="55" rx="10" class="node"/><text x="43" y="139" class="node-title">고객 앱</text><text x="43" y="157" class="node-sub">주문 · 결제 · 추적</text>
+<rect x="28" y="208" width="130" height="55" rx="10" class="node"/><text x="43" y="231" class="node-title">사장님 태블릿</text><text x="43" y="249" class="node-sub">주문 접수</text>
+<rect x="28" y="300" width="130" height="55" rx="10" class="node"/><text x="43" y="323" class="node-title">라이더 앱</text><text x="43" y="341" class="node-sub">배차 · 위치 · 완료</text>
+<rect x="201" y="116" width="114" height="70" rx="10" class="node"/><text x="216" y="142" class="node-title">API Gateway</text><text x="216" y="162" class="node-sub">라우팅 · 진입점</text>
+<rect x="201" y="235" width="114" height="55" rx="10" class="node"/><text x="216" y="258" class="node-title">인증 서비스</text><text x="216" y="276" class="node-sub">토큰 검증</text>
+<!-- services -->
+<text x="408" y="94" class="tag">DOMAIN SERVICES</text>
+<rect x="408" y="116" width="170" height="70" rx="10" class="node"/><text x="424" y="142" class="node-title">주문 서비스</text><text x="424" y="163" class="node-sub">주문 상태 · 취소</text>
+<rect x="665" y="116" width="170" height="70" rx="10" class="node"/><text x="681" y="142" class="node-title">결제 서비스</text><text x="681" y="163" class="node-sub">승인 · 환불</text>
+<rect x="408" y="246" width="170" height="70" rx="10" class="node"/><text x="424" y="272" class="node-title">가게 / 메뉴 서비스</text><text x="424" y="293" class="node-sub">메뉴 조회 · 가게 접수</text>
+<rect x="665" y="246" width="170" height="70" rx="10" class="node"/><text x="681" y="272" class="node-title">배차 서비스</text><text x="681" y="293" class="node-sub">라이더 매칭 · 재시도</text>
+<rect x="408" y="376" width="170" height="70" rx="10" class="node"/><text x="424" y="402" class="node-title">위치 추적 서비스</text><text x="424" y="423" class="node-sub">위치 수신 · 조회</text>
+<rect x="665" y="376" width="170" height="70" rx="10" class="node"/><text x="681" y="402" class="node-title">알림 서비스</text><text x="681" y="423" class="node-sub">푸시 · SMS</text>
+<rect x="1045" y="246" width="170" height="70" rx="10" class="node"/><text x="1061" y="272" class="node-title">정산 서비스</text><text x="1061" y="293" class="node-sub">배달 완료 후 정산</text>
+<rect x="1045" y="376" width="170" height="70" rx="10" class="node"/><text x="1061" y="402" class="node-title">분석 적재</text><text x="1061" y="423" class="node-sub">이벤트 수집 · 적재</text>
+<!-- data stores -->
+<rect x="408" y="208" width="170" height="28" rx="7" class="node-db"/><text x="424" y="227" class="node-sub">PostgreSQL · 주문 DB</text>
+<rect x="665" y="208" width="170" height="28" rx="7" class="node-db"/><text x="681" y="227" class="node-sub">PostgreSQL · 결제 DB</text>
+<rect x="408" y="338" width="170" height="28" rx="7" class="node-db"/><text x="424" y="357" class="node-sub">PostgreSQL · 가게 DB</text>
+<rect x="665" y="338" width="170" height="28" rx="7" class="node-db"/><text x="681" y="357" class="node-sub">PostgreSQL · 배차 DB</text>
+<rect x="408" y="468" width="170" height="28" rx="7" class="node-db"/><text x="424" y="487" class="node-sub">Redis · 실시간 라이더 위치</text>
+<rect x="665" y="468" width="170" height="28" rx="7" class="node-db"/><text x="681" y="487" class="node-sub">PostgreSQL · 알림 DB</text>
+<rect x="1045" y="338" width="170" height="28" rx="7" class="node-db"/><text x="1061" y="357" class="node-sub">PostgreSQL · 정산 DB</text>
+<rect x="1045" y="468" width="170" height="28" rx="7" class="node-db"/><text x="1061" y="487" class="node-sub">데이터 웨어하우스 · 정산/분석</text>
+<!-- external -->
+<rect x="1414" y="116" width="195" height="60" rx="10" class="node-ext"/><text x="1430" y="141" class="node-title">PG사</text><text x="1430" y="160" class="node-sub">결제 승인 · 환불</text>
+<rect x="1414" y="292" width="195" height="60" rx="10" class="node-ext"/><text x="1430" y="317" class="node-title">지도 API</text><text x="1430" y="336" class="node-sub">거리 · 경로 조회</text>
+<rect x="1414" y="464" width="195" height="60" rx="10" class="node-ext"/><text x="1430" y="489" class="node-title">SMS 사업자</text><text x="1430" y="508" class="node-sub">문자 발송</text>
+<text x="876" y="135" class="conn-label">결제 / 환불</text><text x="960" y="312" class="conn-label">매칭 거리 조회</text><text x="1004" y="485" class="conn-label">SMS 발송</text>
+<text x="29" y="587" class="node-sub">앱은 Gateway를 통해 각 서비스에 접근합니다.</text><text x="29" y="606" class="node-sub">푸시는 알림 서비스에서 고객·가게·라이더 앱으로 전달됩니다.</text>
+<!-- Kafka -->
+<rect x="370" y="683" width="1010" height="135" rx="16" class="bus"/><text x="390" y="711" class="zone-title" style="fill:#a65d32">Kafka 이벤트 버스</text><text x="390" y="731" class="zone-sub" style="fill:#aa876c">발행 / 구독 · 서비스 간 비동기 상태 전파</text>
+<rect x="390" y="755" width="160" height="36" rx="8" class="topic"/><text x="402" y="778" class="topic-text">order.created</text>
+<rect x="560" y="755" width="177" height="36" rx="8" class="topic"/><text x="572" y="778" class="topic-text">payment.approved</text>
+<rect x="747" y="755" width="170" height="36" rx="8" class="topic"/><text x="759" y="778" class="topic-text">order.accepted</text>
+<rect x="927" y="755" width="170" height="36" rx="8" class="topic"/><text x="939" y="778" class="topic-text">rider.assigned</text>
+<rect x="1107" y="755" width="190" height="36" rx="8" class="topic"/><text x="1119" y="778" class="topic-text">delivery.completed</text>
+<text x="390" y="641" class="node-sub">점선은 대표 발행·구독 연결입니다. 각 토픽의 실제 처리 순서는 아래에서 확인할 수 있습니다.</text>
+</svg></div>
+<div class="sequence"><div class="section-title"><h2>정상 주문 흐름</h2><p>번호 순서대로 읽기 · 이벤트명은 주황색으로 표시</p></div><div class="steps">
+<div class="step"><span class="num">01</span><b>메뉴 확인 및 주문</b><p>고객 앱 → Gateway → 가게/메뉴 조회 후 주문 서비스에 주문 생성 요청</p></div>
+<div class="step"><span class="num">02</span><b>주문 생성</b><p>주문 서비스가 주문을 저장하고 <code>order.created</code> 발행</p></div>
+<div class="step"><span class="num">03</span><b>결제 승인</b><p>결제 서비스가 이벤트를 받아 PG 승인 요청 후 <code>payment.approved</code> 발행</p></div>
+<div class="step"><span class="num">04</span><b>가게 접수</b><p>결제 승인 후 가게에 주문 알림. 사장님이 태블릿에서 수락하면 <code>order.accepted</code> 발행</p></div>
+<div class="step"><span class="num">05</span><b>라이더 배정</b><p>배차 서비스가 수락 이벤트를 받아 매칭하고 <code>rider.assigned</code> 발행</p></div>
+<div class="step"><span class="num">06</span><b>배정 알림</b><p>알림 서비스가 고객과 라이더에게 배정 결과를 푸시 또는 SMS로 전달</p></div>
+<div class="step"><span class="num">07</span><b>픽업 및 이동</b><p>라이더 앱이 위치를 전송하고 위치 추적 서비스가 Redis에 최신 위치 저장</p></div>
+<div class="step"><span class="num">08</span><b>배달 추적</b><p>고객 앱이 위치 추적 서비스를 조회해 라이더의 이동을 확인</p></div>
+<div class="step"><span class="num">09</span><b>배달 완료</b><p>라이더 앱에서 완료 처리 → 주문 서비스가 상태를 변경하고 <code>delivery.completed</code> 발행</p></div>
+<div class="step"><span class="num">10</span><b>정산 및 분석</b><p>완료 이벤트를 구독해 정산을 처리하고 웨어하우스에 분석 데이터를 적재</p></div>
+</div></div>
+<div class="failures"><div class="section-title"><h2>실패와 보상</h2><p>빨간 경로는 정상 흐름에서 분기됩니다</p></div><div class="failure-grid"><div class="failure"><strong>03 ↳ 결제 실패 → 주문 취소</strong><p>PG 승인 실패 → 결제 서비스가 실패를 주문 서비스에 전달 → 주문 취소 보상 트랜잭션 → 고객에게 실패 알림</p></div><div class="failure"><strong>05 ↳ 라이더 미배정 → 재시도 → 환불</strong><p>배차 실패 → 설정된 정책에 따라 재시도 → 타임아웃 시 주문 취소 → 결제 서비스가 PG에 환불 요청 → 고객에게 결과 알림</p></div></div></div>
+</section><p class="foot">개념 설계도 · 저장소 연결은 동기 접근으로 표시했습니다. 배달 완료 이후 정산·분석은 비동기로 진행됩니다.</p>
+</main></body></html>

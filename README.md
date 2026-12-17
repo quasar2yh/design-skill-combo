@@ -2,7 +2,7 @@
 
 **한국어** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-**같은 프롬프트를 Claude Code에 스킬·모델·effort만 바꿔 실행하고, 결과물을 나란히 비교하는 벤치마크 도구입니다.**
+**같은 프롬프트를 Claude Code와 Codex CLI에서 스킬·모델·effort별로 실행하고, 결과물을 나란히 비교하는 벤치마크 도구입니다.**
 
 [결과 갤러리 열기](https://quasar2yh.github.io/design-skill-combo/) · [실행 결과 상세](RESULTS.md)
 
@@ -53,7 +53,7 @@
 
 ## 결과 요약
 
-프롬프트 8개, 50회 실행했습니다. 조건별 1회 실행이라 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
+프롬프트 8개, 51회 실행했습니다 (Claude 50회 · GPT 1회). 조건별 1회 실행이라 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
 
 - 요구 항목은 거의 모든 실행이 다 채웠고, 숫자를 다시 계산해 본 데이터 차트·설명 페이지도 모두 정확했습니다. 스킬이 바꾼 것은 내용보다 **표현 방식**(배치, 스타일, 흐름 재생기·시안 전환 같은 장치)입니다.
 - `auto`는 프롬프트에 맞는 스킬을 스스로 골랐습니다 (다이어그램 → diagram-design, Mermaid → import-mermaid, 설명 페이지 → archify, 랜딩 → taste-skill, 그 외 → effective-html). 저장소 다이어그램에서는 아무 스킬도 부르지 않았습니다.
@@ -67,6 +67,7 @@
 
 - Node.js 20 이상, git
 - [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI, 로그인된 상태. `claude`가 PATH에 없으면 `CLAUDE_BIN`에 경로를 지정합니다 (VS Code 확장에 들어 있는 바이너리는 자동으로 찾습니다).
+- GPT 모델을 실행할 때는 [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) 0.176.0 이상에서 `codex login`을 실행합니다. 다른 바이너리를 쓰려면 `CODEX_BIN`에 실행 파일 경로를 지정합니다.
 - 스크린샷용 Chrome 또는 Edge
 
 ### 2. 설치
@@ -99,6 +100,15 @@ npm run bench -- --prompt wireframe --variants baseline --repeat 3
 
 중간에 멈춰도 같은 명령을 다시 실행하면 성공한 실행은 건너뛰고 이어서 돕니다.
 
+`--codex`로 설치하면 고정된 스킬 5종이 이 저장소의 `.agents/skills/design-skill-combo/`에 등록됩니다. GPT 파일럿은 GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra에서 `diagram`, `wireframe`, `data-chart`의 기준선과 지정 스킬을 `high`로 비교하는 30회 실행입니다. 전체 프리셋은 기존 프롬프트 8개와 스킬 변형을 포함한 190회 실행입니다.
+
+```bash
+npm run setup -- --codex
+npm run bench -- --preset gpt-pilot --dry-run
+npm run bench -- --preset gpt-pilot --concurrency 1
+npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
+```
+
 ### 4. 결과 보기
 
 ```bash
@@ -115,12 +125,12 @@ npm run serve          # http://localhost:4173 에서 갤러리 보기
 | `--preset` | – | `bench.config.json`의 `presets` 이름. 쉼표로 여러 개 (`standard`, `prototype`, `features`, 프롬프트 이름별 프리셋) |
 | `--prompt` | 모든 프롬프트 | `prompts/`의 파일 이름(확장자 제외) |
 | `--variants` | `baseline` | `bench.config.json`의 `variants` 키 |
-| `--models` | `opus` | `opus`, `sonnet`, `haiku`, `fable` |
+| `--models` | 프리셋 값 또는 `opus` | `bench.config.json`의 모델 ID나 `gpt` 그룹. 지정하면 프리셋의 모델을 덮어씁니다. |
 | `--efforts` | `high` | `low`, `medium`, `high`, `xhigh`, `max` |
 | `--repeat` | 1 | 같은 조건 반복 횟수 |
 | `--concurrency` | 3 | 동시 실행 수 |
 | `--timeout` | 40 | 실행당 제한 시간(분) |
-| `--budget` | 25 | 실행당 비용 상한(USD, `--max-budget-usd`) |
+| `--budget` | 25 | Claude Code 실행당 비용 상한(USD, `--max-budget-usd`) |
 | `--force` | – | 이미 성공한 결과도 다시 실행 |
 
 ### 스킬 추가하기
@@ -169,7 +179,7 @@ docs/
   results/index.json                 모든 실행 요약 (npm run site)
   results/<prompt>/<run-id>/
     meta.json                        지표, 로드/호출된 스킬, 파일 목록
-    command.txt                      실제로 실행한 claude 명령
+    command.txt                      실행한 CLI 명령
     response.md                      모델의 마지막 응답
     transcript.jsonl                 전체 스트림 (로컬 경로·사용자명 익명화)
     output/…                         모델이 만든 파일 그대로

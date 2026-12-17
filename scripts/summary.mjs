@@ -17,6 +17,11 @@ const vOrder = Object.keys(idx.variants);
 const mOrder = Object.keys(idx.models);
 
 function skillCell(r) {
+  if (r.runner === "codex") {
+    const reads = (r.skillReads ?? []).map((s) => `\`${s}\``).join(" ");
+    return [r.codexInvoke && `\`${r.codexInvoke}\``, reads && `읽기 기록 ${reads}`].filter(Boolean).join(" · ")
+      || (r.variant === "auto" ? "읽기 기록 없음" : "–");
+  }
   const parts = [];
   if (r.invoke) parts.push(`\`/${r.invoke}\``);
   const auto = [...new Set(r.skillCalls ?? [])].filter((s) => !r.invoke || !s.endsWith(r.invoke.split(":").pop()));
@@ -24,15 +29,19 @@ function skillCell(r) {
   return parts.join(" ") || (r.variant === "auto" ? "선택 안 함" : "–");
 }
 
-let md = `## 실행 결과 표\n\n실행 ${idx.runs.length}회 · 성공 ${idx.runs.filter((r) => r.status === "ok").length}회 · Claude Code ${[...new Set(idx.runs.map((r) => r.claudeVersion))].join(", ")}. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.\n`;
+const versions = [["Claude Code", "claudeVersion"], ["Codex CLI", "codexVersion"]].flatMap(([label, key]) => {
+  const found = [...new Set(idx.runs.map((r) => r[key]).filter(Boolean))];
+  return found.length ? [`${label} ${found.join(", ")}`] : [];
+});
+let md = `## 실행 결과 표\n\n실행 ${idx.runs.length}회 · 성공 ${idx.runs.filter((r) => r.status === "ok").length}회${versions.length ? ` · ${versions.join(" · ")}` : ""}. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.\n`;
 for (const p of idx.prompts) {
   const rs = idx.runs.filter((r) => r.prompt === p.id).sort((a, b) =>
-    vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant) || mOrder.indexOf(a.model) - mOrder.indexOf(b.model) || idx.efforts.indexOf(a.effort) - idx.efforts.indexOf(b.effort));
+    vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant) || mOrder.indexOf(a.model) - mOrder.indexOf(b.model) || idx.efforts.indexOf(a.effort) - idx.efforts.indexOf(b.effort) || a.rep - b.rep);
   md += `\n### ${p.id} — ${p.title}\n\n| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |\n|---|---|---|---|---|---:|---:|---:|---:|---:|---:|\n`;
   for (const r of rs) {
     const html = (r.files ?? []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path) && !AUX_HTML.test(f.path)).length;
     const status = r.status === "ok" ? "성공" : r.rateLimited ? "사용 한도" : r.status;
-    md += `| [${r.variant}](docs/${r.base}meta.json) | ${model(r)} | ${r.effort} | ${status} | ${skillCell(r)} | ${r.checks ? `${r.checks.passed}/${r.checks.total}` : "–"} | ${t(r.durationMs ?? r.wallMs)} | ${usd(r.costUsd)} | ${r.numTurns ?? "–"} | ${k(r.usage?.output)} | ${html} |\n`;
+    md += `| [${r.variant}${r.rep > 1 ? ` #${r.rep}` : ""}](docs/${r.base}meta.json) | ${model(r)} | ${r.effort} | ${status} | ${skillCell(r)} | ${r.checks ? `${r.checks.passed}/${r.checks.total}` : "–"} | ${t(r.durationMs ?? r.wallMs)} | ${usd(r.costUsd)} | ${r.numTurns ?? "–"} | ${k(r.usage?.output)} | ${html} |\n`;
   }
 }
 

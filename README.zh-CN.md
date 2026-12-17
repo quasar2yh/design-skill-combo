@@ -2,7 +2,7 @@
 
 [한국어](README.md) · [English](README.en.md) · **简体中文** · [日本語](README.ja.md)
 
-**一个基准测试工具：用 Claude Code 运行同一个提示词，只改变技能（skill）、模型和 effort，再把结果并排比较。**
+**用 Claude Code 和 Codex CLI 按不同技能、模型和 effort 运行同一个提示词，再并排比较结果。**
 
 [打开结果画廊](https://quasar2yh.github.io/design-skill-combo/) · [详细结果](RESULTS.md)（韩语）
 
@@ -54,7 +54,7 @@
 
 ## 结果摘要
 
-共 8 个提示词、50 次运行。每个条件只运行一次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
+共 8 个提示词、51 次运行（Claude 50 次，GPT 1 次）。每个条件只运行一次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
 
 - 几乎所有运行都满足了全部需求项；我们重新验算过数字的数据图表和说明页也全部正确。技能改变的与其说是内容，不如说是**呈现方式**（布局、风格，以及流程播放器、方案切换之类的设计）。
 - `auto` 会自己挑选合适的技能（图表 → diagram-design，Mermaid → import-mermaid，说明页 → archify，落地页 → taste-skill，其余 → effective-html）。在仓库结构图上它没有调用任何技能。
@@ -68,6 +68,7 @@
 
 - Node.js 20 及以上、git
 - 已登录的 [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI。如果 `claude` 不在 PATH 中，请用 `CLAUDE_BIN` 指定路径（VS Code 扩展自带的二进制文件会被自动找到）。
+- 运行 GPT 模型需要在 [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) 0.176.0 或更高版本中执行 `codex login`。可以用 `CODEX_BIN` 指定其他可执行文件。
 - 用于截图的 Chrome 或 Edge
 
 ### 2. 安装
@@ -100,6 +101,15 @@ npm run bench -- --prompt wireframe --variants baseline --repeat 3
 
 中途停止后，再次运行同一条命令即可：已成功的运行会跳过，其余继续。
 
+使用 `--codex` 安装会将 5 个固定版本的技能注册到当前仓库的 `.agents/skills/design-skill-combo/`。GPT 试运行使用 GPT-6.1 Terra、GPT-6.1 Sol、GPT-6.2 Sol、GPT-6.2 Astra 和 GPT-6.3 Astra，以 `high` effort 比较 `diagram`、`wireframe` 和 `data-chart` 的基线和指定技能，共 30 次运行。完整矩阵覆盖已有的 8 个提示词及其技能变体，共 190 次运行。
+
+```bash
+npm run setup -- --codex
+npm run bench -- --preset gpt-pilot --dry-run
+npm run bench -- --preset gpt-pilot --concurrency 1
+npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
+```
+
 ### 4. 查看结果
 
 ```bash
@@ -116,12 +126,12 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 | `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、按提示词命名的预设） |
 | `--prompt` | 全部提示词 | `prompts/` 中的文件名（不含扩展名） |
 | `--variants` | `baseline` | `bench.config.json` 中 `variants` 的键 |
-| `--models` | `opus` | `opus`、`sonnet`、`haiku`、`fable` |
+| `--models` | 预设值或 `opus` | `bench.config.json` 中的模型 ID 或 `gpt` 分组。指定后会覆盖预设的模型列表。 |
 | `--efforts` | `high` | `low`、`medium`、`high`、`xhigh`、`max` |
 | `--repeat` | 1 | 同一条件的重复次数 |
 | `--concurrency` | 3 | 同时运行的数量 |
 | `--timeout` | 40 | 每次运行的时间上限（分钟） |
-| `--budget` | 25 | 每次运行的费用上限（美元，`--max-budget-usd`） |
+| `--budget` | 25 | Claude Code 每次运行的费用上限（美元，`--max-budget-usd`） |
 | `--force` | – | 已成功的结果也重新运行 |
 
 ### 添加技能
@@ -170,7 +180,7 @@ docs/
   results/index.json                 所有运行的摘要（npm run site）
   results/<prompt>/<run-id>/
     meta.json                        指标、加载/调用的技能、文件列表
-    command.txt                      实际执行的 claude 命令
+    command.txt                      实际执行的 CLI 命令
     response.md                      模型的最后一条回复
     transcript.jsonl                 完整的流记录（本地路径和用户名已匿名化）
     output/…                         模型生成的原始文件

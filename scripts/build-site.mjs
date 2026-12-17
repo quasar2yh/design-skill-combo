@@ -39,7 +39,7 @@ const prompts = listPrompts()
   .map((id) => {
     const text = loadPrompt(id);
     const notesFile = join(ROOT, "notes", `${id}.md`);
-    const notes = existsSync(notesFile) ? readFileSync(notesFile, "utf8").trim() : null;
+    const notes = existsSync(notesFile) ? readFileSync(notesFile, "utf8").replace(/\r\n/g, "\n").trim() : null;
     return { id, title: text.split("\n")[0], text, notes };
   });
 

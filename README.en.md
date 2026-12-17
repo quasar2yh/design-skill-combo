@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-**A benchmark harness that runs the same prompt through Claude Code with only the skill, model and effort changed, then puts the results side by side.**
+**A benchmark harness that runs the same prompt in Claude Code and Codex CLI with different skills, models, and effort levels, then puts the results side by side.**
 
 [Open the results gallery](https://quasar2yh.github.io/design-skill-combo/) · [Detailed results](RESULTS.md) (Korean)
 
@@ -54,7 +54,7 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 
 ## Summary of results
 
-8 prompts, 50 runs. Each condition ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
+8 prompts, 51 runs (50 Claude, 1 GPT). Each condition ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
 
 - Nearly every run met all of its requirements, and the data chart and explainer pages, whose numbers we recalculated, were all correct. What the skills changed was less the content than **the presentation**: layout, style, and devices such as flow players and direction switchers.
 - `auto` picked a fitting skill by itself (diagram → diagram-design, Mermaid → import-mermaid, explainer → archify, landing page → taste-skill, everything else → effective-html). For the repository diagram it called no skill at all.
@@ -68,6 +68,7 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 
 - Node.js 20 or later, git
 - The [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI, logged in. If `claude` is not on your PATH, set `CLAUDE_BIN` to its path (the binary bundled with the VS Code extension is found automatically).
+- For GPT models, run `codex login` with [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) 0.176.0 or later. Set `CODEX_BIN` to choose another executable.
 - Chrome or Edge for screenshots
 
 ### 2. Install
@@ -100,6 +101,15 @@ npm run bench -- --prompt wireframe --variants baseline --repeat 3
 
 If it stops halfway, run the same command again: successful runs are skipped and the rest continue.
 
+Setup with `--codex` registers the five pinned skills in this repository’s `.agents/skills/design-skill-combo/`. The GPT pilot compares baseline and named-skill runs on `diagram`, `wireframe`, and `data-chart` at high effort across GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, and GPT-6.3 Astra. That makes 30 pilot runs. The full matrix has 190 runs across all eight prompts and their skill variants.
+
+```bash
+npm run setup -- --codex
+npm run bench -- --preset gpt-pilot --dry-run
+npm run bench -- --preset gpt-pilot --concurrency 1
+npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
+```
+
 ### 4. See the results
 
 ```bash
@@ -116,12 +126,12 @@ npm run serve          # open the gallery at http://localhost:4173
 | `--preset` | – | A `presets` name from `bench.config.json`; several separated by commas (`standard`, `prototype`, `features`, one preset per prompt) |
 | `--prompt` | every prompt | A file name in `prompts/`, without the extension |
 | `--variants` | `baseline` | Keys of `variants` in `bench.config.json` |
-| `--models` | `opus` | `opus`, `sonnet`, `haiku`, `fable` |
+| `--models` | Preset values or `opus` | Model IDs or the `gpt` group in `bench.config.json`. Overrides the preset’s model list when supplied. |
 | `--efforts` | `high` | `low`, `medium`, `high`, `xhigh`, `max` |
 | `--repeat` | 1 | Runs per condition |
 | `--concurrency` | 3 | Runs at the same time |
 | `--timeout` | 40 | Time limit per run, in minutes |
-| `--budget` | 25 | Cost cap per run in USD (`--max-budget-usd`) |
+| `--budget` | 25 | Claude Code cost cap per run in USD (`--max-budget-usd`) |
 | `--force` | – | Rerun results that already succeeded |
 
 ### Add a skill
@@ -170,7 +180,7 @@ docs/
   results/index.json                 summary of every run (npm run site)
   results/<prompt>/<run-id>/
     meta.json                        metrics, skills loaded and called, file list
-    command.txt                      the claude command that actually ran
+    command.txt                      the CLI command that ran
     response.md                      the model's last reply
     transcript.jsonl                 the full stream (local paths and user name anonymised)
     output/…                         the files the model wrote, as they are

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Run a prompt × variant × model × effort matrix through Claude Code in isolated workspaces.
+// Run a prompt × variant × model × effort matrix through Claude Code or Codex.
 //
 //   node scripts/run.mjs --preset standard
+//   node scripts/run.mjs --preset gpt-pilot
 //   node scripts/run.mjs --prompt diagram --variants baseline,archify --models opus,haiku --efforts high
 //   node scripts/run.mjs --id my-prompt --text "…" --variants baseline,auto
 //
@@ -10,14 +11,15 @@
 // and its transcript, metrics and generated files are copied to docs/results/<prompt>/<run-id>/.
 import { spawn, spawnSync } from "node:child_process";
 import {
-  copyFileSync, cpSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
+  copyFileSync, cpSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
-import { dirname, join, relative, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
   PLUGIN_DIR, RESULTS_DIR, ROOT, WORK_DIR, claudeVersion, pickPrimary, findClaude, list, listPrompts, loadConfig, loadPrompt, parseArgs, runId,
 } from "./lib.mjs";
+import { buildCodexArgs, cleanCodexEvent, codexEvents, codexIsolation, codexShellEnv, codexSkills, findCodex, stageCodexSkills } from "./codex.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const config = loadConfig();
@@ -36,8 +38,13 @@ if (args.help) {
 }
 
 // ---------- build the matrix ----------
+function validatePromptId(id) {
+  if (!/^[\w-][\w.-]*$/.test(id)) throw new Error(`Invalid prompt ID: ${id}`);
+}
+
 if (args.text) {
   if (!args.id) throw new Error("--text needs --id <prompt-id>");
+  validatePromptId(args.id);
   writeFileSync(join(ROOT, "prompts", `${args.id}.md`), String(args.text).trim() + "\n");
   args.prompt = args.id;
 }
@@ -50,12 +57,14 @@ function expandPreset(name, seen = new Set()) {
   return p.flatMap((entry) => (typeof entry === "string" ? expandPreset(entry, seen) : [entry]));
 }
 
+const modelOverride = list(args.models);
+const expandModels = (models) => models.flatMap((model) => config.modelGroups?.[model] ?? model);
 const groups = args.preset
   ? list(args.preset).flatMap((n) => expandPreset(n))
   : [{
       prompt: list(args.prompt) ?? listPrompts(),
       variants: list(args.variants) ?? ["baseline"],
-      models: list(args.models) ?? ["opus"],
+      models: ["opus"],
       efforts: list(args.efforts) ?? ["high"],
     }];
 
@@ -64,13 +73,16 @@ const seenIds = new Set();
 for (const g of groups) {
   for (const prompt of [g.prompt].flat())
     for (const variant of g.variants)
-      for (const model of g.models)
+      for (const model of expandModels(modelOverride ?? g.models))
         for (const effort of g.efforts)
           for (let rep = 1; rep <= opts.repeat; rep++) {
+            validatePromptId(prompt);
             if (!config.variants[variant]) throw new Error(`Unknown variant "${variant}"`);
             if (!config.models[model]) throw new Error(`Unknown model "${model}"`);
             if (!config.efforts.includes(effort)) throw new Error(`Unknown effort "${effort}"`);
-            const cell = { prompt, variant, model, effort, rep };
+            const runner = config.models[model].startsWith("gpt-") ? "codex" : "claude";
+            if (runner === "codex" && args.budget !== undefined) throw new Error("--budget is supported only by Claude Code.");
+            const cell = { prompt, variant, model, effort, rep, runner };
             cell.id = runId(cell);
             if (!seenIds.has(cell.id)) { seenIds.add(cell.id); cells.push(cell); }
           }
@@ -91,15 +103,27 @@ for (const c of todo)
     if (!existsSync(join(PLUGIN_DIR, p, ".claude-plugin", "plugin.json")) && !existsSync(join(PLUGIN_DIR, p, "skills")))
       throw new Error(`Plugin "${p}" is not set up. Run: npm run setup`);
 
-const CLAUDE = findClaude();
-const CLAUDE_VERSION = claudeVersion(CLAUDE);
-console.log(`Claude Code ${CLAUDE_VERSION} at ${CLAUDE}\n`);
+const runners = {};
+if (todo.some((c) => c.runner === "codex")) {
+  const codex = findCodex();
+  const login = spawnSync(codex.bin, ["login", "status"], { encoding: "utf8" });
+  if (login.status !== 0) throw new Error(`Codex CLI is not signed in. Run login with the selected executable: ${codex.bin}`);
+  const skills = new Map([...new Set(todo.filter((c) => c.runner === "codex").map((c) => c.variant))]
+    .map((variant) => [variant, codexSkills(config.variants[variant], config)]));
+  runners.codex = { ...codex, name: "Codex CLI", isolation: codexIsolation(), skills };
+}
+if (todo.some((c) => c.runner === "claude")) {
+  const bin = findClaude();
+  runners.claude = { bin, version: claudeVersion(bin), name: "Claude Code" };
+}
+for (const runner of Object.values(runners)) console.log(`${runner.name} ${runner.version} at ${runner.bin}\n`);
 
 // ---------- sanitizing ----------
 const HOME = homedir();
 const pathForms = (p) => {
   const fwd = p.replace(/\\/g, "/");
-  return [...new Set([p, fwd, p.replace(/\\/g, "\\\\"), encodeURI("file:///" + fwd).replace("file:///", ""), fwd.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`)])];
+  // Codex logs a quoted command line, so its paths are escaped twice once the event is JSON.
+  return [...new Set([p, fwd, p.replace(/\\/g, "\\\\"), p.replace(/\\/g, "\\".repeat(4)), encodeURI("file:///" + fwd).replace("file:///", ""), fwd.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`)])];
 };
 // Claude Code names its per-folder session store after the path with every other character turned into "-"
 // (C:\Users\me\x → C--Users-me-x), which the forms above do not catch.
@@ -119,7 +143,7 @@ function scrub(text) {
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const TEXT_EXT = new Set([".html", ".htm", ".md", ".json", ".css", ".js", ".mjs", ".svg", ".txt", ".csv", ".yaml", ".yml"]);
-const SKIP_DIRS = new Set([".claude", "node_modules", ".git"]);
+const SKIP_DIRS = new Set([".claude", ".agents", ".codex", "node_modules", ".git"]);
 // taste-skill's QA loop keeps a Chrome profile and pools of downloaded candidate photos (~200 MB a run) that the page
 // never uses; its reports and screenshots next to them are kept.
 const SKIP_SCRATCH = /^\.taste-skill[\\/](chrome-[^\\/]*|cand\d*)$/;
@@ -128,7 +152,11 @@ const MAX_FILE = 20 * 1024 * 1024;
 function walk(dir, base = dir, acc = []) {
   for (const ent of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, ent.name);
-    if (ent.isDirectory()) { if (!SKIP_DIRS.has(ent.name) && !SKIP_SCRATCH.test(relative(base, full))) walk(full, base, acc); }
+    if (ent.isDirectory()) {
+      if (SKIP_DIRS.has(ent.name) || SKIP_SCRATCH.test(relative(base, full))) continue;
+      if (existsSync(join(full, "Local State")) && existsSync(join(full, "Default", "Preferences"))) continue;
+      walk(full, base, acc);
+    }
     else if (ent.isFile()) acc.push(relative(base, full));
   }
   return acc;
@@ -221,34 +249,66 @@ function buildArgs(cell, promptText, settingsFile) {
 }
 
 function killTree(child) {
+  if (!child.pid) return;
   if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
   else child.kill("SIGKILL");
+}
+
+function clearRunDirectory(root, dir) {
+  if (!existsSync(dir)) return;
+  const target = realpathSync(dir);
+  const rel = relative(realpathSync(root), target);
+  if (!rel || isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`)) {
+    throw new Error(`Run directory is outside ${root}: ${target}`);
+  }
+  rmSync(resolve(dir), { recursive: true, force: true });
 }
 
 async function runCell(cell) {
   const promptText = loadPrompt(cell.prompt);
   const variant = config.variants[cell.variant];
-  const work = join(WORK_DIR, cell.id);
-  const resDir = join(RESULTS_DIR, cell.prompt, cell.id);
-  rmSync(work, { recursive: true, force: true });
-  rmSync(resDir, { recursive: true, force: true });
+  const runner = runners[cell.runner];
+  const isCodex = cell.runner === "codex";
+  mkdirSync(WORK_DIR, { recursive: true });
+  const work = isCodex ? mkdtempSync(join(WORK_DIR, `${cell.id}-`)) : join(WORK_DIR, cell.id);
+  const published = join(RESULTS_DIR, cell.prompt, cell.id);
+  const localResults = join(ROOT, "work", "codex-results", cell.prompt);
+  if (isCodex) mkdirSync(localResults, { recursive: true });
+  const resDir = isCodex ? mkdtempSync(join(localResults, `${cell.id}-`)) : published;
+  if (!isCodex) {
+    clearRunDirectory(WORK_DIR, work);
+    clearRunDirectory(RESULTS_DIR, resDir);
+  }
   mkdirSync(work, { recursive: true });
   const inputs = seedFixture(cell.prompt, work);
   mkdirSync(resDir, { recursive: true });
-
-  const settingsFile = join(WORK_DIR, `${cell.id}.settings.json`);
-  writeFileSync(settingsFile, JSON.stringify(config.run.settings, null, 2));
-  const rawFile = join(WORK_DIR, `${cell.id}.raw.jsonl`);
-  const raw = createWriteStream(rawFile);
-  const cliArgs = buildArgs(cell, promptText, settingsFile);
 
   const m = {
     id: cell.id, prompt: cell.prompt, variant: cell.variant, variantLabel: variant.label,
     invoke: variant.invoke ?? null, model: cell.model, modelId: config.models[cell.model], effort: cell.effort, rep: cell.rep,
     plugins: variant.plugins.map((p) => ({ id: p, repo: config.skills[p].repo, commit: config.skills[p].commit })),
-    claudeVersion: CLAUDE_VERSION, startedAt: new Date().toISOString(),
+    runner: cell.runner, startedAt: new Date().toISOString(),
     skillsAvailable: [], skillCalls: [], toolCounts: {}, subagents: 0, rateLimited: false,
   };
+  let cliArgs;
+  let stdinPrompt;
+  if (isCodex) {
+    const skills = runner.skills.get(cell.variant);
+    const { instruction, invocation } = stageCodexSkills(variant, skills, work);
+    m.codexVersion = runner.version;
+    m.codexInvoke = invocation;
+    m.skillsAvailable = skills.map((s) => s.name);
+    cliArgs = buildCodexArgs(cell, config, runner.isolation);
+    stdinPrompt = [instruction, promptText].filter(Boolean).join("\n\n");
+  } else {
+    m.claudeVersion = runner.version;
+    const settingsFile = join(WORK_DIR, `${cell.id}.settings.json`);
+    writeFileSync(settingsFile, JSON.stringify(config.run.settings, null, 2));
+    cliArgs = buildArgs(cell, promptText, settingsFile);
+  }
+  const rawFile = isCodex ? `${work}.raw.jsonl` : join(WORK_DIR, `${cell.id}.raw.jsonl`);
+  const raw = createWriteStream(rawFile);
+  const codex = isCodex ? codexEvents(m) : null;
   const started = Date.now();
   let buf = "";
   let result = null;
@@ -258,6 +318,7 @@ async function runCell(cell) {
     if (!line.trim()) return;
     let ev;
     try { ev = JSON.parse(line); } catch { return; }
+    if (codex) { codex.handle(ev); return; }
     if (ev.type === "system" && ev.subtype === "init") {
       m.skillsAvailable = ev.skills ?? [];
       m.modelResolved = ev.model;
@@ -282,7 +343,15 @@ async function runCell(cell) {
     if (ev.type === "result") result = ev;
   };
 
-  const child = spawn(CLAUDE, cliArgs, { cwd: work, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CLAUDE_CODE_DISABLE_TERMINAL_TITLE: "1" } });
+  const child = spawn(runner.bin, cliArgs, {
+    cwd: work, stdio: [isCodex ? "pipe" : "ignore", "pipe", "pipe"],
+    env: { ...process.env, ...(isCodex ? codexShellEnv() : { CLAUDE_CODE_DISABLE_TERMINAL_TITLE: "1" }) },
+  });
+  child.on("error", (error) => { stderr += error.message; });
+  if (child.stdin) {
+    child.stdin.on("error", (error) => { stderr += error.message; });
+    child.stdin.end(stdinPrompt);
+  }
   child.stdout.setEncoding("utf8");
   child.stdout.on("data", (d) => {
     raw.write(d);
@@ -303,6 +372,9 @@ async function runCell(cell) {
   m.finishedAt = new Date().toISOString();
   m.wallMs = Date.now() - started;
   m.exitCode = code;
+  let response = String(result?.result ?? "");
+  let ok = result && !result.is_error && result.subtype === "success" && code === 0;
+  let error = result?.subtype ? `result: ${result.subtype}. ` : "";
   if (result) {
     m.durationMs = result.duration_ms;
     m.durationApiMs = result.duration_api_ms;
@@ -312,22 +384,45 @@ async function runCell(cell) {
     m.usage = { input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0 };
     m.modelUsage = result.modelUsage ?? null;
     m.resultSubtype = result.subtype;
-    writeFileSync(join(resDir, "response.md"), scrub(String(result.result ?? "")));
   }
-  m.status = timedOut ? "timeout" : result && !result.is_error && result.subtype === "success" && code === 0 ? "ok" : m.limit ? "limit" : "error";
-  if (m.status !== "ok") m.error = scrub((result?.subtype ? `result: ${result.subtype}. ` : "") + (stderr.trim().slice(-2000) || `exit code ${code}`));
+  if (codex) {
+    const report = codex.finish(code, stderr);
+    response = report.response ?? "";
+    ok = report.ok;
+    error = report.error;
+  }
+  if (result || response) writeFileSync(join(resDir, "response.md"), scrub(response));
+  m.status = ok ? "ok" : m.limit ? "limit" : timedOut ? "timeout" : "error";
+  if (m.status !== "ok") m.error = scrub([error.trim(), stderr.trim().slice(-2000)].filter(Boolean).join("\n") || `exit code ${code}`);
 
   if (inputs.size) m.fixture = [...inputs.keys()].map((r) => r.split(sep).join("/"));
   m.files = collectOutputs(work, join(resDir, "output"), inputs);
-  m.primary = pickPrimary(m.files, String(result?.result ?? ""));
+  m.primary = pickPrimary(m.files, response);
+  if (isCodex && m.status === "ok" && !m.primary && existsSync(join(ROOT, "checks", `${cell.prompt}.json`))) {
+    m.status = "error";
+    m.error = scrub(["No HTML deliverable was generated.", stderr.trim().slice(-2000)].filter(Boolean).join("\n"));
+  }
   for (const f of m.files) delete f.mtimeMs;
 
   const cleaned = readFileSync(rawFile, "utf8").split("\n").filter(Boolean).map((l) => {
-    try { return JSON.stringify(cleanEvent(JSON.parse(l))); } catch { return null; }
+    try {
+      const ev = (isCodex ? cleanCodexEvent : cleanEvent)(JSON.parse(l));
+      return ev && JSON.stringify(ev);
+    } catch { return null; }
   }).filter(Boolean).join("\n");
   writeFileSync(join(resDir, "transcript.jsonl"), scrub(cleaned) + "\n");
-  writeFileSync(join(resDir, "command.txt"), scrub(["claude", ...cliArgs.map((x) => (/[\s"']/.test(x) ? JSON.stringify(x) : x))].join(" ")) + "\n");
+  const commandArgs = cliArgs.map((arg) => arg.startsWith("skills.config=") ? "skills.config=[…]" : arg);
+  const command = [cell.runner, ...commandArgs.map((x) => (/[\s"']/.test(x) ? JSON.stringify(x) : x))].join(" ");
+  writeFileSync(join(resDir, "command.txt"), scrub(command + (stdinPrompt ? `\n\n[stdin]\n${stdinPrompt}` : "")) + "\n");
   writeFileSync(join(resDir, "meta.json"), JSON.stringify(m, null, 2));
+  if (isCodex && m.status === "ok") {
+    mkdirSync(dirname(published), { recursive: true });
+    const previous = join(published, "meta.json");
+    if (opts.force || !existsSync(previous) || JSON.parse(readFileSync(previous, "utf8")).status !== "ok") {
+      clearRunDirectory(RESULTS_DIR, published);
+      renameSync(resDir, published);
+    }
+  }
   return m;
 }
 
@@ -336,10 +431,11 @@ const fmtMin = (ms) => `${(ms / 60000).toFixed(1)}m`;
 let next = 0;
 let done = 0;
 const summary = [];
-let limitHit = null; // once the account's usage limit rejects a run, every later run would fail too
+const limitHits = new Set();
 async function worker() {
-  while (next < todo.length && !limitHit) {
+  while (next < todo.length) {
     const cell = todo[next++];
+    if (limitHits.has(cell.runner)) continue;
     console.log(`▶ start  ${cell.id}`);
     let m;
     try { m = await runCell(cell); }
@@ -347,12 +443,13 @@ async function worker() {
     done++;
     summary.push(m);
     const skills = m.skillCalls?.length ? ` skills=[${m.skillCalls.join(", ")}]` : "";
-    console.log(`${m.status === "ok" ? "✔" : "✘"} ${m.status.padEnd(7)} ${cell.id}  ${m.wallMs ? fmtMin(m.wallMs) : ""} $${(m.costUsd ?? 0).toFixed(2)} files=${m.files?.length ?? 0}${skills}  (${done}/${todo.length})`);
+    const cost = m.costUsd == null ? "" : ` $${m.costUsd.toFixed(2)}`;
+    console.log(`${m.status === "ok" ? "✔" : "✘"} ${m.status.padEnd(7)} ${cell.id}  ${m.wallMs ? fmtMin(m.wallMs) : ""}${cost} files=${m.files?.length ?? 0}${skills}  (${done}/${todo.length})`);
     if (m.status !== "ok") console.log(`    ${String(m.error).split("\n").slice(-3).join("\n    ")}`);
-    if (m.status === "limit" && !limitHit) {
-      limitHit = m.limit;
+    if (m.status === "limit" && !limitHits.has(cell.runner)) {
+      limitHits.add(cell.runner);
       const at = m.limit?.resetsAt ? new Date(m.limit.resetsAt).toLocaleString() : "unknown";
-      console.log(`\n⏸ Usage limit (${m.limit?.type ?? "?"}) reached, resets ${at}. Not starting the remaining runs; rerun the same command after the reset.`);
+      console.log(`\n⏸ ${runners[cell.runner].name} usage limit (${m.limit?.type ?? "?"}) reached, reset: ${at}. Rerun the same command after the reset.`);
     }
   }
 }

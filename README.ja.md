@@ -2,7 +2,7 @@
 
 [한국어](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-**同じプロンプトを、スキル・モデル・effort だけを変えて Claude Code で実行し、結果を並べて比較するベンチマークツールです。**
+**同じプロンプトを Claude Code と Codex CLI でスキル・モデル・effort ごとに実行し、結果を並べて比較するベンチマークツールです。**
 
 [結果ギャラリーを開く](https://quasar2yh.github.io/design-skill-combo/) · [実行結果の詳細](RESULTS.md)（韓国語）
 
@@ -54,7 +54,7 @@
 
 ## 結果のまとめ
 
-プロンプト 8 個、50 回実行しました。条件ごとに 1 回ずつの実行なので、優劣ではなく傾向として見てください。表とプロンプトごとの所見は [RESULTS.md](RESULTS.md) にあります。
+プロンプト 8 個、51 回実行しました（Claude 50 回、GPT 1 回）。条件ごとに 1 回ずつの実行なので、優劣ではなく傾向として見てください。表とプロンプトごとの所見は [RESULTS.md](RESULTS.md) にあります。
 
 - ほぼすべての実行が要件をすべて満たし、数値を検算したデータチャートと説明ページもすべて正確でした。スキルが変えたのは内容よりも**見せ方**（レイアウト、スタイル、フロー再生やデザイン案の切り替えといった仕掛け）です。
 - `auto` はプロンプトに合うスキルを自分で選びました（図 → diagram-design、Mermaid → import-mermaid、説明ページ → archify、ランディング → taste-skill、その他 → effective-html）。リポジトリ構造図ではどのスキルも呼びませんでした。
@@ -68,6 +68,7 @@
 
 - Node.js 20 以上、git
 - ログイン済みの [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI。`claude` が PATH にない場合は `CLAUDE_BIN` にパスを指定します（VS Code 拡張に同梱されたバイナリーは自動で見つけます）。
+- GPT モデルを実行するには、[Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) 0.176.0 以降で `codex login` を実行します。別の実行ファイルは `CODEX_BIN` で指定できます。
 - スクリーンショット用の Chrome または Edge
 
 ### 2. インストール
@@ -100,6 +101,15 @@ npm run bench -- --prompt wireframe --variants baseline --repeat 3
 
 途中で止まっても、同じコマンドをもう一度実行すれば成功済みの実行をスキップして続きから進みます。
 
+`--codex` を付けてセットアップすると、固定した 5 種類のスキルがこのリポジトリの `.agents/skills/design-skill-combo/` に登録されます。GPT の試験実行では、GPT-6.1 Terra、GPT-6.1 Sol、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.3 Astra で `diagram`、`wireframe`、`data-chart` のベースラインと指定スキルを `high` effort で比較します。試験は 30 回、既存の 8 プロンプトとスキル構成を含む全体の比較は 190 回です。
+
+```bash
+npm run setup -- --codex
+npm run bench -- --preset gpt-pilot --dry-run
+npm run bench -- --preset gpt-pilot --concurrency 1
+npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
+```
+
 ### 4. 結果を見る
 
 ```bash
@@ -116,12 +126,12 @@ npm run serve          # http://localhost:4173 でギャラリーを表示
 | `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、プロンプト名ごとのプリセット） |
 | `--prompt` | すべてのプロンプト | `prompts/` のファイル名（拡張子なし） |
 | `--variants` | `baseline` | `bench.config.json` の `variants` のキー |
-| `--models` | `opus` | `opus`、`sonnet`、`haiku`、`fable` |
+| `--models` | プリセットの値、または `opus` | `bench.config.json` のモデル ID または `gpt` グループ。指定するとプリセットのモデルを上書きします。 |
 | `--efforts` | `high` | `low`、`medium`、`high`、`xhigh`、`max` |
 | `--repeat` | 1 | 同じ条件の繰り返し回数 |
 | `--concurrency` | 3 | 同時実行数 |
 | `--timeout` | 40 | 1 回あたりの制限時間（分） |
-| `--budget` | 25 | 1 回あたりの費用上限（USD、`--max-budget-usd`） |
+| `--budget` | 25 | Claude Code 1 回あたりの費用上限（USD、`--max-budget-usd`） |
 | `--force` | – | 成功済みの結果も再実行 |
 
 ### スキルを追加する
@@ -170,7 +180,7 @@ docs/
   results/index.json                 全実行のまとめ（npm run site）
   results/<prompt>/<run-id>/
     meta.json                        指標、読み込み/呼び出したスキル、ファイル一覧
-    command.txt                      実際に実行した claude コマンド
+    command.txt                      実行した CLI コマンド
     response.md                      モデルの最後の応答
     transcript.jsonl                 全ストリーム（ローカルパスとユーザー名は匿名化）
     output/…                         モデルが作ったファイルそのまま

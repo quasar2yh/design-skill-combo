@@ -1,5 +1,28 @@
 # 벤치마크 이어서 진행하기
 
+## GPT 벤치마크
+
+**상태 (2026-12-17): 30회 중 1회 완료, 29회 남음.** Codex 사용 한도에 걸려 멈췄습니다 (한도가 풀리는 시각은 12-17 21:51 KST). GPT 실행은 Codex CLI에 로그인된 환경에서 아래 `gpt-pilot` 명령으로 이어갑니다.
+
+- 끝난 것: `diagram__baseline__gpt-6.1-terra__high` (2.2분 · 10/10). 갤러리에 올렸고, 관찰은 [notes/diagram.md](notes/diagram.md)에 있습니다.
+- 한도로 멈춘 5회: 다이어그램 기준선의 `gpt-6.1-sol` · `gpt-6.2-sol` · `gpt-6.2-astra` · `gpt-6.3-astra`, 그리고 `diagram-design`의 `gpt-6.1-terra`입니다. 결과는 로컬 `work/codex-results/`에만 있고 평가에서 뺐습니다. HTML 파일이 남은 것도 있지만 실행이 끝나지 않은 상태입니다.
+- 동시 실행 5개로 돌리다가 한도에 걸려 진행 중이던 실행을 모두 잃었습니다. 이어서 돌릴 때는 `--concurrency 1`을 씁니다.
+
+`gpt` 모델 그룹은 GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra를 이 순서로 사용합니다. `gpt-pilot`은 `diagram`, `wireframe`, `data-chart`의 기준선과 지정 스킬을 `high`로 비교하는 30회 파일럿입니다. 전체 매트릭스는 프롬프트 8개에서 190회입니다. 실제 실행에는 로그인된 Codex CLI 0.176.0 이상이 필요합니다.
+
+```sh
+npm run setup -- --codex
+npm run bench -- --preset gpt-pilot --dry-run
+npm run bench -- --preset gpt-pilot --concurrency 1
+npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
+```
+
+GPT 실행이 사용 한도로 멈추면 `work/codex-results/`에 `status: "limit"`인 메타데이터가 남습니다. 한도가 풀리면 같은 명령으로 이어서 실행합니다.
+
+2026-12-17에 `.agents/skills/design-skill-combo/`에 고정 스킬 5종을 설치했습니다. 이 저장소에서 스킬 항목 12개를 확인했고, 저장소 밖과 격리된 기준선 폴더에서는 0개였습니다.
+
+권한 설정을 바꾼 뒤 Codex CLI 0.178.0에서 작업 폴더 쓰기를 확인했습니다. 작업 폴더에서 지정한 스킬을 읽을 수 있고, 전역 스킬 파일 읽기는 권한 프로필이 차단합니다. Windows PowerShell 5.1의 파이프에서 한글이 손실된 시도는 `work/codex-results/`에 보관했습니다. 프로젝트 캐시의 PowerShell 7.6.6에서 UTF-8을 검증한 뒤 다시 실행한 결과만 씁니다.
+
 ## 2026-12-14 체크포인트
 
 - **모든 조합을 한 번씩 끝냈습니다.** 프롬프트 8개, 성공 50회가 갤러리에 올라가 있습니다 (`--dry-run` 기준 남은 실행 0개).
@@ -21,6 +44,14 @@
   - 설명 페이지: `archify:archify` (안내 문서만 읽고 HTML은 직접 씀)
   - 랜딩: `taste-skill:taste-skill`
   - 저장소 다이어그램: 스킬을 부르지 않음
+
+### 하네스 변경 (2026-12-17)
+
+- **Codex 실행기**: `scripts/codex.mjs`가 Codex CLI 실행, 스킬 격리, 로그 정리를 맡습니다. `run.mjs`는 모델 ID가 `gpt-`로 시작하면 Codex로 돌립니다.
+- **상태 판정**: 정상으로 끝난 실행은 도중에 한도 경고나 거절이 있었어도 `ok`로 기록합니다.
+- **익명화**: Codex 로그처럼 역슬래시가 두 번 이스케이프된 로컬 경로도 바꿉니다.
+- **프롬프트 줄바꿈**: Windows에서 체크아웃하면 `prompts/`가 CRLF가 될 수 있어, `loadPrompt`가 LF로 바꿔 모든 실행에 같은 글자를 보냅니다.
+- **반복 실행 표시**: `--repeat` 결과는 RESULTS 표와 갤러리에서 `#2`, `#3`으로 보입니다. 비교 이미지는 첫 번째 실행만 씁니다.
 
 ### 하네스 변경 (2026-12-14)
 

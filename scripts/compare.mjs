@@ -22,6 +22,12 @@ for (const p of idx.prompts) {
   const skills = runs.filter((r) => r.model === "opus" && r.effort === "high")
     .sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
   if (skills.length > 1) sheets.push({ name: p.id, title: `${p.id} — 스킬별 (Opus · high)`, runs: skills, label: (r) => r.variant });
+  const codexModels = new Set(runs.filter((r) => r.runner === "codex").map((r) => r.model));
+  for (const id of codexModels) {
+    const high = runs.filter((r) => r.model === id && r.effort === "high")
+      .sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
+    if (high.length > 1) sheets.push({ name: `${p.id}-${id}`, title: `${p.id} — 스킬별 (${id} · high)`, runs: high, label: (r) => r.variant });
+  }
   const models = runs.filter((r) => r.variant === "baseline")
     .sort((a, b) => mOrder.indexOf(a.model) - mOrder.indexOf(b.model) || idx.efforts.indexOf(a.effort) - idx.efforts.indexOf(b.effort));
   if (models.length > 2) sheets.push({ name: `${p.id}-models`, title: `${p.id} — 모델·effort별 (스킬 없음)`, runs: models, label: (r) => `${model(r)} · ${r.effort}` });
@@ -31,8 +37,10 @@ function html({ title, runs, label }) {
   const cols = runs.length > 4 ? 3 : 2;
   const cells = runs.map((r) => {
     const img = readFileSync(join(RESULTS_DIR, "..", r.base, r.shots[0].thumb)).toString("base64");
-    const auto = r.variant === "auto" && r.skillCalls?.length ? ` → ${[...new Set(r.skillCalls)].join(", ")}` : "";
-    const stats = [r.durationMs != null && `${(r.durationMs / 60000).toFixed(1)}분`, r.costUsd != null && `$${r.costUsd.toFixed(2)}`, r.checks && `요구 항목 ${r.checks.passed}/${r.checks.total}`].filter(Boolean).join(" · ");
+    const detected = r.skillReads ?? r.skillCalls ?? [];
+    const auto = r.variant === "auto" && detected.length ? ` → ${[...new Set(detected)].join(", ")}` : "";
+    const ms = r.durationMs ?? r.wallMs;
+    const stats = [ms != null && `${(ms / 60000).toFixed(1)}분`, r.costUsd != null && `$${r.costUsd.toFixed(2)}`, r.checks && `요구 항목 ${r.checks.passed}/${r.checks.total}`].filter(Boolean).join(" · ");
     return `<figure><figcaption><b>${esc(label(r))}</b><span class="auto">${esc(auto)}</span><span class="stats">${esc(stats)}</span></figcaption><img src="data:image/jpeg;base64,${img}"></figure>`;
   }).join("");
   return `<!doctype html><meta charset="utf-8"><style>

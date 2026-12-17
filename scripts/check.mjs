@@ -18,7 +18,9 @@ const checklist = (prompt) => {
   if (!(prompt in lists)) {
     const f = join(ROOT, "checks", `${prompt}.json`);
     const raw = existsSync(f) ? readFileSync(f, "utf8") : null;
-    lists[prompt] = raw ? { ...JSON.parse(raw), hash: createHash("sha1").update(raw).digest("hex").slice(0, 10) } : null;
+    const lf = raw?.replace(/\r\n/g, "\n");
+    const hash = (text) => createHash("sha1").update(text).digest("hex").slice(0, 10);
+    lists[prompt] = lf ? { ...JSON.parse(lf), hashes: [hash(lf), hash(lf.replace(/\n/g, "\r\n"))] } : null;
   }
   return lists[prompt];
 };
@@ -31,7 +33,7 @@ for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
     if (!existsSync(f)) continue;
     const m = JSON.parse(readFileSync(f, "utf8"));
     if (m.status !== "ok" || !m.primary) continue;
-    if (!args.force && m.checks?.hash === checklist(prompt).hash && m.checks?.file === m.primary) continue;
+    if (!args.force && checklist(prompt).hashes.includes(m.checks?.hash) && m.checks?.file === m.primary) continue;
     todo.push({ m, f, dir: join(RESULTS_DIR, prompt, id) });
   }
 }
@@ -108,7 +110,7 @@ for (const { m, f, dir } of todo) {
     const forbidden = (r.none ?? []).filter((p) => count(p) > 0);
     return { id: r.id, label: r.label, ok: !missing.length && !forbidden.length, ...(missing.length ? { missing } : {}), ...(forbidden.length ? { forbidden } : {}) };
   });
-  m.checks = { hash: list.hash, file: m.primary, files: files.length, passed: items.filter((i) => i.ok).length, total: items.length, items, overflowX: Math.max(0, overflowX), clipped: clipped.length, clippedSample: clipped.slice(0, 5), scrollX, jsErrors };
+  m.checks = { hash: list.hashes[0], file: m.primary, files: files.length, passed: items.filter((i) => i.ok).length, total: items.length, items, overflowX: Math.max(0, overflowX), clipped: clipped.length, clippedSample: clipped.slice(0, 5), scrollX, jsErrors };
   writeFileSync(f, JSON.stringify(m, null, 2));
   const miss = items.filter((i) => !i.ok).map((i) => i.id);
   console.log(`  ${m.checks.passed}/${m.checks.total} ${m.id}${miss.length ? `  missing: ${miss.join(", ")}` : ""}${overflowX > 4 ? `  overflowX=${overflowX}px` : ""}${clipped.length ? `  clipped=${clipped.length} (${clipped.slice(0, 3).join(" | ")})` : ""}${scrollX ? `  scrollX=${scrollX}` : ""}${jsErrors.length ? `  jsErrors=${jsErrors.length}` : ""}`);
