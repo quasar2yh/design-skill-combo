@@ -54,13 +54,14 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 
 ## Summary of results
 
-8 prompts, 51 runs (50 Claude, 1 GPT). Each condition ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
+8 prompts, 55 runs (54 Claude, 1 GPT). Two diagram conditions ran three times and everything else ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
 
 - Nearly every run met all of its requirements, and the data chart and explainer pages, whose numbers we recalculated, were all correct. What the skills changed was less the content than **the presentation**: layout, style, and devices such as flow players and direction switchers.
 - `auto` picked a fitting skill by itself (diagram → diagram-design, Mermaid → import-mermaid, explainer → archify, landing page → taste-skill, everything else → effective-html). For the repository diagram it called no skill at all.
 - Sonnet `high` and Opus `low` with no skill were several times cheaper and faster than Opus `high` skill runs, and still met nearly every requirement.
 - Raising Opus effort from `low` to `max` roughly doubled the time and cost at each step, while the requirements met and the wireframe directions stayed about the same.
 - taste-skill, a skill for websites, took 57–97 minutes and $8–13 for one landing page. The other variants took about 15 minutes and $3.
+- Repeating two diagram conditions gave the same kind of result each time, but in less than half the time of the first run and at 53–66% of its cost. The Claude Code version also changed in between, so treat time and cost comparisons as rough.
 
 ## Install and run it yourself
 

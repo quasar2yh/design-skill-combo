@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T09:00:05.940Z",
+ "generatedAt": "2026-12-17T09:20:04.927Z",
  "repoUrl": "https://github.com/quasar2yh/design-skill-combo",
  "prompts": [
   {
@@ -12,7 +12,7 @@
    "id": "diagram",
    "title": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.",
    "text": "가상의 음식 배달 플랫폼 \"한끼배달\"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.\n\n포함할 요소:\n- 클라이언트 3종: 고객 앱, 가게 사장님 태블릿, 라이더 앱\n- 진입 계층: API Gateway, 인증 서비스\n- 마이크로서비스: 주문, 결제(외부 PG 연동), 가게/메뉴, 배차(라이더 매칭), 위치 추적, 알림(푸시/SMS), 정산\n- 비동기 이벤트 버스(Kafka)와 주요 토픽: order.created, payment.approved, order.accepted, rider.assigned, delivery.completed\n- 데이터 저장소: 서비스별 PostgreSQL, 실시간 라이더 위치용 Redis, 정산·분석용 데이터 웨어하우스\n- 실패 경로: 결제 실패 시 보상 트랜잭션(주문 취소), 라이더 미배정 시 재시도 후 타임아웃되면 고객 환불\n- 경계: 외부 시스템(PG사, 지도 API, SMS 사업자) / 내부 VPC / 퍼블릭 영역\n\n요구사항:\n- 주문 생성부터 배달 완료까지의 정상 흐름을 번호 순서대로 따라갈 수 있어야 해.\n- 실패 경로는 정상 흐름과 시각적으로 확실히 구분되어야 해.\n- 동기 호출(HTTP/gRPC)과 비동기 이벤트(Kafka)를 선 모양이나 색으로 구분하고 범례를 넣어줘.\n- 결과물은 브라우저에서 바로 열어볼 수 있는 HTML로 만들어줘.",
-   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-03 – 12-14).\n\n- **요구 항목**: 스킬을 쓴 실행은 모두 10/10이고, 모델만 쓴 Opus·Sonnet `high`도 10/10입니다. Haiku는 선 종류를 설명하는 문장은 있지만 범례가 따로 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있습니다. 그림이 1440px 화면보다 넓어서 그림 영역을 가로로 스크롤해야 오른쪽 끝이 보입니다. diagram-design은 범례 끝 몇 글자, auto는 오른쪽 외부 시스템 열이 첫 화면 밖에 있습니다.\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 스킬 실행 중에서는 가장 오래 걸렸습니다 (17.5분 · $3.65).\n- **visual-explainer**: 14단계 흐름 재생기, 12단계 순서 목록과 실패 경로(F1·F2) 설명, 배차 타임아웃을 따로 그린 두 번째 그림까지 붙였습니다. 그림이 화면보다 넓어 가로로 스크롤해야 오른쪽 외부 시스템이 보입니다.\n- **모델만 (Opus `high`)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다.\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다. Opus `xhigh`는 38.7분 · $6.63입니다. Kafka를 가운데 세로 이벤트 버스로 두고 서비스별 발행·구독 토픽과 실패 태그(F1·F2)를 붙여 구조는 체계적이지만, 글자가 작고 빽빽합니다.\n- **Opus `medium`**: 7.6분 · $1.56입니다. 퍼블릭 영역 · 내부 VPC · 외부 시스템 세 구역 안에 Kafka 토픽을 가로 레인으로 그리고, ●(발행)/○(구독)로 구분했습니다. 정상 흐름 ①–⑯과 실패 경로(결제 실패 A1–A4, 미배정 B1–B4)를 번호로 따라갈 수 있고, \"정상 흐름만 / 실패 경로만\" 버튼으로 나눠 볼 수 있습니다.\n  - 그림이 1440px 안에 들어와 가로 스크롤이 없습니다. 모델만 쓴 Opus 결과 중 가장 읽기 쉽습니다.\n  - 요구 항목 검사는 9/10입니다. 그림 위에 동기·비동기·실패·푸시 선 종류를 보여 주는 범례 줄은 있지만, \"범례\"라는 제목 글자가 없어 글자 검사만 놓쳤습니다.\n- **Opus `max`**: 62.1분 · $10.38(출력 토큰 41만 개)로, 이 프롬프트에서 가장 오래 걸리고 가장 비쌌습니다. 요구 항목은 10/10입니다.\n  - 구성: Kafka를 가로 이벤트 버스로 두고, 토픽마다 발행·구독 지점에 단계 번호를 달았습니다. 실패용 토픽 3개(payment.failed, dispatch.failed, order.cancelled)를 따로 만들었습니다.\n  - 따라가기 장치: 오른쪽 패널이 정상 흐름 21단계와 실패 경로(F1 결제 실패, F2 미배정)를 다섯 구간으로 나눠 설명합니다. 단계별 재생, 전체·정상·실패 보기, `#step=F2-4` 같은 주소 고정을 지원합니다.\n  - 그림: 선이 직각으로 정리되어 교차가 적고, 범례에 \"범례\" 제목이 있습니다.\n  - 결함: 그림(가로 1780)이 패널 옆 칸에 들어가면서 1440px에서는 오른쪽 외부 시스템 열(PG사, 지도 API, FCM, SMS)이 잘려, 옆으로 스크롤해야 보입니다.\n  - 비교: `medium`(7.6분 · $1.56)은 장치가 적지만 그림 전체가 한 화면에 보입니다. 비용은 `max`가 6.7배입니다.\n  - 이전 시도: 2026-12-10 첫 시도는 37.6분 · $4.94 동안 4턴에 출력 토큰 24만 개를 쓰고, 파일 없이 5시간 사용 한도에 걸렸습니다. 두 번째 시도는 세션이 끝나면서 중단됐습니다. 두 시도 모두 품질 평가에서 뺐습니다.\n- **GPT-6.1 Terra `high`** (Codex CLI, 2026-12-17): 2.2분 · 출력 토큰 6.9k로 이 프롬프트에서 가장 짧게 끝났습니다. 요구 항목은 10/10입니다. 비용은 Codex CLI가 알려 주지 않습니다.\n  - 그림: 퍼블릭 영역 · 내부 VPC · 외부 시스템 세 구역과 아래쪽 Kafka 버스로 나눴고, 1440px 안에 모두 들어옵니다.\n  - 흐름: 정상 흐름 10단계와 실패 경로 2개는 그림 아래 카드에 글로만 있습니다. 그림 위에는 단계 번호가 없어 선을 따라 순서를 읽을 수 없습니다.\n  - 결함: 범례에 빨간 점선 \"실패 · 보상 경로\"가 있지만 그림에는 빨간 선이 하나도 없습니다. Kafka 점선은 저장소 상자 뒤로 지나가고 한 설명 문장을 가로지릅니다. 요구 항목 검사는 글자만 보므로 이런 점을 잡지 못합니다.\n\nOpus `low`도 그림이 넓어 가로 스크롤이 필요합니다. 요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
+   "notes": "**잠정 관찰** — Opus `high`의 \"모델만\"과 diagram-design은 3회씩, 나머지 조건은 1회 실행한 결과입니다 (2026-12-03 – 12-17).\n\n**반복 실행 (2026-12-17, `#2` · `#3`)**\n\n- **모델만 (Opus `high`)**: #1 18.0분 · $3.35 · 10/10 → #2 8.4분 · $2.21 · 10/10 → #3 7.2분 · $1.78 · 10/10\n- **diagram-design**: #1 12.8분 · $2.99 · 10/10 → #2 5.4분 · $1.68 · 9/10 → #3 5.7분 · $1.78 · 10/10\n- **시간과 비용**: 두 조건 모두 반복 실행의 시간은 첫 실행의 절반 이하, 비용은 53–66%였습니다. Claude Code가 2.1.334에서 2.1.351로 바뀐 뒤 돌렸으므로, 버전 때문인지 실행마다 생기는 편차인지는 나눌 수 없습니다. 12월 초에 1회씩 돌린 다른 조건과 시간·비용을 바로 비교하면 안 됩니다.\n- **매번 같았던 것 (모델만)**: 정상 흐름 20–22단계, 실패 경로 두 갈래, 경로별 보기 버튼과 단계 이동이 세 번 모두 나왔고, 그림 전체가 1440px 안에 들어왔습니다. 새 두 결과의 버튼은 직접 눌러 확인했습니다.\n- **매번 같았던 것 (diagram-design)**: 세 번 모두 정상 흐름이 14단계이고 버튼이 없는 정적인 그림입니다. 명조체 제목, 실패에만 쓴 주황색, 서비스 상자 안에 넣은 PostgreSQL도 같았습니다.\n- **달라진 것 (모델만)**: #1은 Kafka를 세로 상자로 두어 선이 많이 겹쳤습니다. #2와 #3은 토픽마다 가로줄을 긋고 발행·구독 지점을 찍어 선을 따라가기 쉽습니다.\n- **달라진 것 (diagram-design)**: 그림 너비가 매번 다릅니다. #3은 1440px 안에 들어오지만, #2는 1584px이라 Redis와 데이터 웨어하우스가 첫 화면 밖에 있고 가로로 스크롤해야 보입니다. #2는 선과 기호 설명이 있는데 \"범례\"라는 글자가 없어 9/10입니다.\n\n- **요구 항목**: 스킬을 쓴 실행은 모두 10/10이고, 모델만 쓴 Opus·Sonnet `high`도 10/10입니다. Haiku는 선 종류를 설명하는 문장은 있지만 범례가 따로 없어 9/10입니다. Opus `low`는 저장소를 \"DB\"로만 적어 PostgreSQL이 빠졌습니다 (9/10).\n- **diagram-design**, 그리고 같은 스킬을 스스로 고른 **auto**: 에디토리얼 스타일로 정돈되어 있습니다. 그림이 1440px 화면보다 넓어서 그림 영역을 가로로 스크롤해야 오른쪽 끝이 보입니다. diagram-design은 범례 끝 몇 글자, auto는 오른쪽 외부 시스템 열이 첫 화면 밖에 있습니다.\n- **archify**: JSON 중간표현을 렌더러로 그려 선과 상자가 겹치지 않습니다. 글자가 작고, 페이지 아래에 Archify 홍보 문구가 붙습니다.\n- **effective-html-diagram**: Kafka 토픽을 레인으로 그리고 ●/○로 발행과 구독을 구분합니다. 33단계 흐름 재생기가 있습니다. 스킬 실행 중에서는 가장 오래 걸렸습니다 (17.5분 · $3.65).\n- **visual-explainer**: 14단계 흐름 재생기, 12단계 순서 목록과 실패 경로(F1·F2) 설명, 배차 타임아웃을 따로 그린 두 번째 그림까지 붙였습니다. 그림이 화면보다 넓어 가로로 스크롤해야 오른쪽 외부 시스템이 보입니다.\n- **모델만 (Opus `high`, #1)**: 20단계 인터랙티브 흐름을 만들었지만 선 교차가 많습니다. #2와 #3은 이 문제가 훨씬 덜합니다 (위 반복 실행 참고).\n- **모델·effort**: Sonnet `high`는 5.2분 · $0.63로 Opus와 비슷한 완성도입니다. Haiku `high`는 7.1분 · $0.16에 겹침이 가장 적은 단정한 배치를 냈습니다. Opus `low`는 3.8분 · $0.77로 정보량은 많지만 라벨이 겹치는 곳이 많습니다. Opus `xhigh`는 38.7분 · $6.63입니다. Kafka를 가운데 세로 이벤트 버스로 두고 서비스별 발행·구독 토픽과 실패 태그(F1·F2)를 붙여 구조는 체계적이지만, 글자가 작고 빽빽합니다.\n- **Opus `medium`**: 7.6분 · $1.56입니다. 퍼블릭 영역 · 내부 VPC · 외부 시스템 세 구역 안에 Kafka 토픽을 가로 레인으로 그리고, ●(발행)/○(구독)로 구분했습니다. 정상 흐름 ①–⑯과 실패 경로(결제 실패 A1–A4, 미배정 B1–B4)를 번호로 따라갈 수 있고, \"정상 흐름만 / 실패 경로만\" 버튼으로 나눠 볼 수 있습니다.\n  - 그림이 1440px 안에 들어와 가로 스크롤이 없습니다. 1회씩 돌렸을 때는 모델만 쓴 Opus 결과 중 가장 읽기 쉬웠지만, `high`의 #2 · #3도 비슷하게 읽기 쉽습니다.\n  - 요구 항목 검사는 9/10입니다. 그림 위에 동기·비동기·실패·푸시 선 종류를 보여 주는 범례 줄은 있지만, \"범례\"라는 제목 글자가 없어 글자 검사만 놓쳤습니다.\n- **Opus `max`**: 62.1분 · $10.38(출력 토큰 41만 개)로, 이 프롬프트에서 가장 오래 걸리고 가장 비쌌습니다. 요구 항목은 10/10입니다.\n  - 구성: Kafka를 가로 이벤트 버스로 두고, 토픽마다 발행·구독 지점에 단계 번호를 달았습니다. 실패용 토픽 3개(payment.failed, dispatch.failed, order.cancelled)를 따로 만들었습니다.\n  - 따라가기 장치: 오른쪽 패널이 정상 흐름 21단계와 실패 경로(F1 결제 실패, F2 미배정)를 다섯 구간으로 나눠 설명합니다. 단계별 재생, 전체·정상·실패 보기, `#step=F2-4` 같은 주소 고정을 지원합니다.\n  - 그림: 선이 직각으로 정리되어 교차가 적고, 범례에 \"범례\" 제목이 있습니다.\n  - 결함: 그림(가로 1780)이 패널 옆 칸에 들어가면서 1440px에서는 오른쪽 외부 시스템 열(PG사, 지도 API, FCM, SMS)이 잘려, 옆으로 스크롤해야 보입니다.\n  - 비교: `medium`(7.6분 · $1.56)은 장치가 적지만 그림 전체가 한 화면에 보입니다. 비용은 `max`가 6.7배입니다.\n  - 이전 시도: 2026-12-10 첫 시도는 37.6분 · $4.94 동안 4턴에 출력 토큰 24만 개를 쓰고, 파일 없이 5시간 사용 한도에 걸렸습니다. 두 번째 시도는 세션이 끝나면서 중단됐습니다. 두 시도 모두 품질 평가에서 뺐습니다.\n- **GPT-6.1 Terra `high`** (Codex CLI, 2026-12-17): 2.2분 · 출력 토큰 6.9k로 이 프롬프트에서 가장 짧게 끝났습니다. 요구 항목은 10/10입니다. 비용은 Codex CLI가 알려 주지 않습니다.\n  - 그림: 퍼블릭 영역 · 내부 VPC · 외부 시스템 세 구역과 아래쪽 Kafka 버스로 나눴고, 1440px 안에 모두 들어옵니다.\n  - 흐름: 정상 흐름 10단계와 실패 경로 2개는 그림 아래 카드에 글로만 있습니다. 그림 위에는 단계 번호가 없어 선을 따라 순서를 읽을 수 없습니다.\n  - 결함: 범례에 빨간 점선 \"실패 · 보상 경로\"가 있지만 그림에는 빨간 선이 하나도 없습니다. Kafka 점선은 저장소 상자 뒤로 지나가고 한 설명 문장을 가로지릅니다. 요구 항목 검사는 글자만 보므로 이런 점을 잡지 못합니다.\n\nOpus `low`도 그림이 넓어 가로 스크롤이 필요합니다. 요구 항목 검사는 글자가 있는지만 봅니다. 선이 맞게 이어졌는지는 실시간 비교 화면에서 직접 확인하세요."
   },
   {
    "id": "prototype",
@@ -1781,6 +1781,288 @@
    "base": "results/diagram/diagram__baseline__opus__high/"
   },
   {
+   "id": "diagram__baseline__opus__high__r2",
+   "prompt": "diagram",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 2,
+   "plugins": [],
+   "runner": "claude",
+   "startedAt": "2026-12-17T09:03:39.640Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 5,
+    "Write": 4,
+    "Read": 12
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "claudeVersion": "2.1.351",
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-17T09:12:02.413Z",
+   "wallMs": 502772,
+   "exitCode": 0,
+   "durationMs": 501825,
+   "durationApiMs": 492452,
+   "numTurns": 23,
+   "costUsd": 2.2060448,
+   "usage": {
+    "input": 18,
+    "output": 59181,
+    "cacheRead": 554164,
+    "cacheWrite": 113940
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 18,
+     "outputTokens": 59181,
+     "cacheReadInputTokens": 554164,
+     "cacheCreationInputTokens": 113940,
+     "webSearchRequests": 0,
+     "costUSD": 2.2060448,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 23355,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 113940,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-architecture.html",
+     "original": "hankki-architecture.html",
+     "bytes": 48150
+    }
+   ],
+   "primary": "output/hankki-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 2244,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-architecture.html",
+    "files": 1,
+    "passed": 10,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
+   "base": "results/diagram/diagram__baseline__opus__high__r2/"
+  },
+  {
+   "id": "diagram__baseline__opus__high__r3",
+   "prompt": "diagram",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "invoke": null,
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 3,
+   "plugins": [],
+   "runner": "claude",
+   "startedAt": "2026-12-17T09:03:39.648Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "Write": 2,
+    "Bash": 3,
+    "Read": 8
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "claudeVersion": "2.1.351",
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [],
+   "finishedAt": "2026-12-17T09:10:50.913Z",
+   "wallMs": 431265,
+   "exitCode": 0,
+   "durationMs": 430452,
+   "durationApiMs": 422277,
+   "numTurns": 17,
+   "costUsd": 1.7759504000000002,
+   "usage": {
+    "input": 14,
+    "output": 47932,
+    "cacheRead": 372272,
+    "cacheWrite": 92850
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 14,
+     "outputTokens": 47932,
+     "cacheReadInputTokens": 372272,
+     "cacheCreationInputTokens": 92850,
+     "webSearchRequests": 0,
+     "costUSD": 1.7759504000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 25536,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 92850,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-architecture.html",
+     "original": "hankki-architecture.html",
+     "bytes": 56042
+    }
+   ],
+   "primary": "output/hankki-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1726,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-architecture.html",
+    "files": 1,
+    "passed": 10,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
+   "base": "results/diagram/diagram__baseline__opus__high__r3/"
+  },
+  {
    "id": "diagram__baseline__opus__low",
    "prompt": "diagram",
    "variant": "baseline",
@@ -2648,6 +2930,309 @@
     "jsErrors": []
    },
    "base": "results/diagram/diagram__diagram-design__opus__high/"
+  },
+  {
+   "id": "diagram__diagram-design__opus__high__r2",
+   "prompt": "diagram",
+   "variant": "diagram-design",
+   "variantLabel": "diagram-design",
+   "invoke": "diagram-design:diagram-design",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 2,
+   "plugins": [
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    }
+   ],
+   "runner": "claude",
+   "startedAt": "2026-12-17T09:10:50.943Z",
+   "skillsAvailable": [
+    "diagram-design:diagram-design"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 8,
+    "Read": 4
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "claudeVersion": "2.1.351",
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "diagram-design@2.6.192"
+   ],
+   "finishedAt": "2026-12-17T09:16:16.666Z",
+   "wallMs": 325722,
+   "exitCode": 0,
+   "durationMs": 325130,
+   "durationApiMs": 320317,
+   "numTurns": 13,
+   "costUsd": 1.6765372000000003,
+   "usage": {
+    "input": 14,
+    "output": 35269,
+    "cacheRead": 502146,
+    "cacheWrite": 108834
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 14,
+     "outputTokens": 35269,
+     "cacheReadInputTokens": 502146,
+     "cacheCreationInputTokens": 108834,
+     "webSearchRequests": 0,
+     "costUSD": 1.6765372000000003,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 22312,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 108834,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-architecture.html",
+     "original": "hankki-architecture.html",
+     "bytes": 49786
+    }
+   ],
+   "primary": "output/hankki-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1650,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-architecture.html",
+    "files": 1,
+    "passed": 9,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": false,
+      "missing": [
+       "범례|legend"
+      ]
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 7,
+    "jsErrors": []
+   },
+   "base": "results/diagram/diagram__diagram-design__opus__high__r2/"
+  },
+  {
+   "id": "diagram__diagram-design__opus__high__r3",
+   "prompt": "diagram",
+   "variant": "diagram-design",
+   "variantLabel": "diagram-design",
+   "invoke": "diagram-design:diagram-design",
+   "model": "opus",
+   "modelId": "claude-opus-5-5",
+   "effort": "high",
+   "rep": 3,
+   "plugins": [
+    {
+     "id": "diagram-design",
+     "repo": "https://github.com/cathrynlavery/diagram-design",
+     "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
+    }
+   ],
+   "runner": "claude",
+   "startedAt": "2026-12-17T09:12:02.451Z",
+   "skillsAvailable": [
+    "diagram-design:diagram-design"
+   ],
+   "skillCalls": [],
+   "toolCounts": {
+    "Bash": 11,
+    "Read": 4
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "claudeVersion": "2.1.351",
+   "modelResolved": "claude-opus-5-5",
+   "pluginsLoaded": [
+    "diagram-design@2.6.192"
+   ],
+   "finishedAt": "2026-12-17T09:17:46.478Z",
+   "wallMs": 344026,
+   "exitCode": 0,
+   "durationMs": 343340,
+   "durationApiMs": 336225,
+   "numTurns": 17,
+   "costUsd": 1.783148,
+   "usage": {
+    "input": 16,
+    "output": 37270,
+    "cacheRead": 626980,
+    "cacheWrite": 114036
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 16,
+     "outputTokens": 37270,
+     "cacheReadInputTokens": 626980,
+     "cacheCreationInputTokens": 114036,
+     "webSearchRequests": 0,
+     "costUSD": 1.783148,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 23318,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 114036,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/hankki-order-architecture.html",
+     "original": "hankki-order-architecture.html",
+     "bytes": 45070
+    }
+   ],
+   "primary": "output/hankki-order-architecture.html",
+   "shots": [
+    {
+     "file": "output/hankki-order-architecture.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 1708,
+     "errors": []
+    }
+   ],
+   "checks": {
+    "hash": "629cbd5d2d",
+    "file": "output/hankki-order-architecture.html",
+    "files": 1,
+    "passed": 10,
+    "total": 10,
+    "items": [
+     {
+      "id": "clients",
+      "label": "클라이언트 3종",
+      "ok": true
+     },
+     {
+      "id": "edge",
+      "label": "API Gateway · 인증",
+      "ok": true
+     },
+     {
+      "id": "services",
+      "label": "서비스 7종",
+      "ok": true
+     },
+     {
+      "id": "topics",
+      "label": "Kafka 토픽 5개",
+      "ok": true
+     },
+     {
+      "id": "stores",
+      "label": "저장소 3종",
+      "ok": true
+     },
+     {
+      "id": "external",
+      "label": "외부 시스템 3종",
+      "ok": true
+     },
+     {
+      "id": "boundaries",
+      "label": "경계 3종",
+      "ok": true
+     },
+     {
+      "id": "pay-fail",
+      "label": "결제 실패 → 보상 취소",
+      "ok": true
+     },
+     {
+      "id": "rider-fail",
+      "label": "라이더 미배정 → 재시도·타임아웃·환불",
+      "ok": true
+     },
+     {
+      "id": "legend",
+      "label": "범례 (동기/비동기 구분)",
+      "ok": true
+     }
+    ],
+    "overflowX": 0,
+    "clipped": 0,
+    "clippedSample": [],
+    "scrollX": 0,
+    "jsErrors": []
+   },
+   "base": "results/diagram/diagram__diagram-design__opus__high__r3/"
   },
   {
    "id": "diagram__effective-html-diagram__opus__high",

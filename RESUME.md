@@ -86,10 +86,13 @@ npm run bench -- --preset standard,prototype,features --dry-run   # 남은 실�
 
 사용 한도에 걸리면 실행이 멈추고, 해당 결과의 `meta.json`에 `status: "limit"`과 한도가 풀리는 시각이 남습니다. 한도가 풀린 뒤 같은 명령을 다시 실행하면 성공한 결과는 건너뜁니다. 세션이 끝나 중간에 멈춘 실행은 `meta.json` 없이 빈 폴더만 남습니다. 그 폴더를 지우고 다시 실행합니다.
 
-**다음 단계: 반복 실행.** 조건마다 1회씩만 돌렸으므로, 결론을 내리려면 차이가 커 보인 조합부터 반복합니다. Opus `max`와 taste-skill 웹사이트 실행은 한 번에 1시간 안팎이 걸리니 5시간 한도가 막 풀린 시점에 단독으로 돌립니다.
+**반복 실행 상태 (2026-12-17):** `diagram`의 Opus `high` "모델만"과 diagram-design을 3회씩 끝냈습니다. 추가 4회는 5.4–8.4분, 합계 $7.45였습니다. 관찰은 [notes/diagram.md](notes/diagram.md)에 있습니다.
+
+**다음 단계:** 이번 반복은 Claude Code 2.1.351로 돌렸고, 첫 실행(2.1.334)보다 시간은 절반 이하, 비용은 53–66%였습니다. effort와 모델 비교를 다시 확인하려면 같은 버전에서 싼 조건부터 반복합니다. Opus `max`와 taste-skill 웹사이트 실행은 한 번에 1시간 안팎이 걸리니 5시간 한도가 막 풀린 시점에 단독으로 돌립니다.
 
 ```sh
-npm run bench -- --prompt diagram --variants baseline,diagram-design --repeat 3
+npm run bench -- --prompt diagram --variants baseline --efforts low,medium --repeat 3 --concurrency 2
+npm run bench -- --prompt diagram --variants baseline --models sonnet --repeat 3 --concurrency 2
 ```
 
 실행이 끝나면 다음을 차례로 실행합니다.
@@ -100,8 +103,6 @@ npm run site           # 갤러리 데이터와 RESULTS.md 표 갱신
 npm run compare        # README 비교 이미지 갱신
 npm run serve
 ```
-
-반복 실행은 아직 하지 않았습니다.
 
 ## 완료 기준
 
@@ -115,4 +116,4 @@ npm run serve
 
 ## 새 세션에 붙여넣을 프롬프트
 
-> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고 이어서 진행해줘. 모든 조합을 한 번씩 끝낸 상태라, 차이가 커 보인 조합부터 `--repeat`로 반복해줘. 스크린샷·요구 항목 검사·갤러리·비교 이미지를 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.
+> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고 이어서 진행해줘. Claude 조합은 모두 한 번씩 끝냈고 다이어그램 두 조건은 3회씩 돌렸어. RESUME.md의 "다음 단계"부터 `--repeat`로 반복해줘. 스크린샷·요구 항목 검사·갤러리·비교 이미지를 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.
