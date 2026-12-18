@@ -68,18 +68,50 @@
 ### 1. 必要なもの
 
 - Node.js 20 以上、git
-- ログイン済みの [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI。`claude` が PATH にない場合は `CLAUDE_BIN` にパスを指定します（VS Code 拡張に同梱されたバイナリーは自動で見つけます）。
-- GPT モデルを実行するには、[Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) 0.176.0 以降で `codex login` を実行します。別の実行ファイルは `CODEX_BIN` で指定できます。
-- スクリーンショット用の Chrome または Edge
+- [Claude Code](https://code.claude.com/docs/en/setup) CLI。Pro 以上のプランか Console アカウントが必要です。インストールしたら `claude` を一度実行し、ブラウザーでログインします。
+
+  ```bash
+  curl -fsSL https://claude.ai/install.sh | bash   # macOS・Linux・WSL
+  irm https://claude.ai/install.ps1 | iex          # Windows PowerShell
+  ```
+
+  `claude` が PATH にない場合は `CLAUDE_BIN` にパスを指定します（VS Code 拡張に同梱されたバイナリーは自動で見つけます）。
+- [Codex CLI](https://github.com/openai/codex) 0.176.0 以降。GPT モデルを実行するときだけ必要です。インストールしたら `codex` を実行し、「Sign in with ChatGPT」でログインします。別の実行ファイルは `CODEX_BIN` で指定できます。
+
+  ```bash
+  npm install -g @openai/codex
+  ```
+
+- スクリーンショット用の Chrome または Edge。どちらもなければ `npx playwright install chromium` を実行します。
 
 ### 2. インストール
 
 ```bash
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
-npm ci
-npm run setup          # 5 つのスキルを固定コミットで取得し、.cache/plugins/ にプラグインとして構成
+npm ci                 # スクリーンショット用の Playwright をインストール
+npm run setup          # 5 つのスキルを固定コミットで取得し、このリポジトリ内だけにインストール
+npm run doctor         # 必要なもの・ログイン・スキルのインストールをまとめて確認
 ```
+
+足りないものがあれば、`npm run doctor` が直し方を示します。ベンチマークも開始前に Claude Code のログインを確認します。
+
+#### スキルのインストール範囲
+
+`npm run setup` はユーザーフォルダー（`~/.claude`、`~/.codex`）ではなく、このリポジトリ内だけにインストールします。スキルのバージョンは [bench.config.json](bench.config.json) の `skills` にコミットで固定しています。
+
+| 場所 | 用途 | git |
+|---|---|---|
+| `.cache/plugins/` | ベンチマーク実行。各バリアントは必要なプラグインだけを `--plugin-dir` で読み込みます | 除外 |
+| `.claude/settings.json` | このリポジトリで開いた Claude Code セッションで、5 つのプラグインをプロジェクト範囲で有効にします | 含む |
+| `.claude/settings.local.json` | 上のプラグインフォルダーのこのマシンでのパス | 除外 |
+| `.agents/skills/design-skill-combo/` | このリポジトリで開いた Codex セッションのスキル | 除外 |
+
+- **更新**：`bench.config.json` のコミットを変えて、`npm run setup` をもう一度実行します。
+- **削除**：`npm run setup -- --remove` は上の表のうち git に含まれないファイルと登録を削除し、リポジトリをクローン直後の状態に戻します。
+- **ベンチマーク用だけ**：`npm run setup -- --bench-only` は `.cache/plugins/` だけを作り、Claude Code と Codex のセッションには登録しません。
+- このリポジトリの Claude Code セッションには、5 つのプラグイン（スキル 29 個）の説明が常に約 2,000 トークン付きます。
+- ベンチマーク実行は毎回空のフォルダーで動くため、ユーザーフォルダーのスキルもこのリポジトリのプロジェクト設定も読みません。同じ名前のスキルがユーザーフォルダーにもあれば、`npm run doctor` が知らせます。
 
 ### 3. 実行
 
@@ -102,10 +134,9 @@ npm run bench -- --prompt wireframe --variants baseline --repeat 3
 
 途中で止まっても、同じコマンドをもう一度実行すれば成功済みの実行をスキップして続きから進みます。
 
-`--codex` を付けてセットアップすると、固定した 5 種類のスキルがこのリポジトリの `.agents/skills/design-skill-combo/` に登録されます。GPT の試験実行では、GPT-6.1 Terra、GPT-6.1 Sol、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.3 Astra で `diagram`、`wireframe`、`data-chart` のベースラインと指定スキルを `high` effort で比較します。試験は 30 回、既存の 8 プロンプトとスキル構成を含む全体の比較は 190 回です。
+GPT の試験実行では、GPT-6.1 Terra、GPT-6.1 Sol、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.3 Astra で `diagram`、`wireframe`、`data-chart` のベースラインと指定スキルを `high` effort で比較します。試験は 30 回、既存の 8 プロンプトとスキル構成を含む全体の比較は 190 回です。
 
 ```bash
-npm run setup -- --codex
 npm run bench -- --preset gpt-pilot --dry-run
 npm run bench -- --preset gpt-pilot --concurrency 1
 npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1

@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
-  PLUGIN_DIR, RESULTS_DIR, ROOT, WORK_DIR, claudeVersion, pickPrimary, findClaude, list, listPrompts, loadConfig, loadPrompt, parseArgs, runId,
+  PLUGIN_DIR, RESULTS_DIR, ROOT, WORK_DIR, claudeSignedIn, claudeVersion, pickPrimary, findClaude, list, listPrompts, loadConfig, loadPrompt, parseArgs, runId,
 } from "./lib.mjs";
 import { buildCodexArgs, cleanCodexEvent, codexEvents, codexIsolation, codexShellEnv, codexSkills, findCodex, stageCodexSkills } from "./codex.mjs";
 
@@ -114,6 +114,9 @@ if (todo.some((c) => c.runner === "codex")) {
 }
 if (todo.some((c) => c.runner === "claude")) {
   const bin = findClaude();
+  if (claudeSignedIn(bin) === false && !process.env.ANTHROPIC_API_KEY) {
+    throw new Error(`Claude Code is not signed in. Run \`claude\` once and sign in in the browser, or run: ${bin} auth login`);
+  }
   runners.claude = { bin, version: claudeVersion(bin), name: "Claude Code" };
 }
 for (const runner of Object.values(runners)) console.log(`${runner.name} ${runner.version} at ${runner.bin}\n`);

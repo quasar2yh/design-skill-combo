@@ -67,18 +67,50 @@
 ### 1. 준비물
 
 - Node.js 20 이상, git
-- [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI, 로그인된 상태. `claude`가 PATH에 없으면 `CLAUDE_BIN`에 경로를 지정합니다 (VS Code 확장에 들어 있는 바이너리는 자동으로 찾습니다).
-- GPT 모델을 실행할 때는 [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) 0.176.0 이상에서 `codex login`을 실행합니다. 다른 바이너리를 쓰려면 `CODEX_BIN`에 실행 파일 경로를 지정합니다.
-- 스크린샷용 Chrome 또는 Edge
+- [Claude Code](https://code.claude.com/docs/en/setup) CLI. Pro 이상 요금제나 Console 계정이 필요합니다. 설치한 뒤 `claude`를 한 번 실행해 브라우저에서 로그인합니다.
+
+  ```bash
+  curl -fsSL https://claude.ai/install.sh | bash   # macOS · Linux · WSL
+  irm https://claude.ai/install.ps1 | iex          # Windows PowerShell
+  ```
+
+  `claude`가 PATH에 없으면 `CLAUDE_BIN`에 경로를 지정합니다 (VS Code 확장에 들어 있는 바이너리는 자동으로 찾습니다).
+- [Codex CLI](https://github.com/openai/codex) 0.176.0 이상. GPT 모델을 돌릴 때만 필요합니다. 설치한 뒤 `codex`를 실행해 "Sign in with ChatGPT"로 로그인합니다. 다른 바이너리를 쓰려면 `CODEX_BIN`에 실행 파일 경로를 지정합니다.
+
+  ```bash
+  npm install -g @openai/codex
+  ```
+
+- 스크린샷용 Chrome 또는 Edge. 둘 다 없으면 `npx playwright install chromium`을 실행합니다.
 
 ### 2. 설치
 
 ```bash
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
-npm ci
-npm run setup          # 스킬 5종을 고정 커밋으로 받아 .cache/plugins/ 에 플러그인으로 구성
+npm ci                 # 스크린샷용 Playwright 설치
+npm run setup          # 스킬 5종을 고정 커밋으로 받아 이 저장소 안에 설치
+npm run doctor         # 준비물 · 로그인 · 스킬 설치를 한 번에 점검
 ```
+
+`npm run doctor`는 빠진 것이 있으면 고치는 방법을 알려 줍니다. 벤치마크도 시작하기 전에 Claude Code 로그인을 확인합니다.
+
+#### 스킬 설치 범위
+
+`npm run setup`은 사용자 폴더(`~/.claude`, `~/.codex`)가 아니라 이 저장소 안에만 설치합니다. 스킬 버전은 [bench.config.json](bench.config.json)의 `skills`에 커밋으로 고정되어 있습니다.
+
+| 위치 | 용도 | git |
+|---|---|---|
+| `.cache/plugins/` | 벤치마크 실행. 변형마다 필요한 플러그인만 `--plugin-dir`로 불러옵니다 | 제외 |
+| `.claude/settings.json` | 이 저장소에서 연 Claude Code 세션에 플러그인 5개를 프로젝트 범위로 켭니다 | 포함 |
+| `.claude/settings.local.json` | 위 플러그인 폴더의 이 컴퓨터 경로 | 제외 |
+| `.agents/skills/design-skill-combo/` | 이 저장소에서 연 Codex 세션의 스킬 | 제외 |
+
+- **업데이트**: `bench.config.json`의 커밋을 바꾸고 `npm run setup`을 다시 실행합니다.
+- **제거**: `npm run setup -- --remove`는 위에서 git에 포함되지 않는 파일과 등록을 지워, 저장소를 처음 받은 상태로 되돌립니다.
+- **벤치마크용만**: `npm run setup -- --bench-only`는 `.cache/plugins/`만 만들고, Claude Code와 Codex 세션에는 등록하지 않습니다.
+- 이 저장소의 Claude Code 세션에는 플러그인 5개(스킬 29개)의 설명이 항상 약 2,000토큰 붙습니다.
+- 벤치마크 실행은 매번 빈 폴더에서 돌기 때문에, 사용자 폴더의 스킬도 이 저장소의 프로젝트 설정도 읽지 않습니다. 같은 이름의 스킬이 사용자 폴더에도 있으면 `npm run doctor`가 알려 줍니다.
 
 ### 3. 실행
 
@@ -101,10 +133,9 @@ npm run bench -- --prompt wireframe --variants baseline --repeat 3
 
 중간에 멈춰도 같은 명령을 다시 실행하면 성공한 실행은 건너뛰고 이어서 돕니다.
 
-`--codex`로 설치하면 고정된 스킬 5종이 이 저장소의 `.agents/skills/design-skill-combo/`에 등록됩니다. GPT 파일럿은 GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra에서 `diagram`, `wireframe`, `data-chart`의 기준선과 지정 스킬을 `high`로 비교하는 30회 실행입니다. 전체 프리셋은 기존 프롬프트 8개와 스킬 변형을 포함한 190회 실행입니다.
+GPT 파일럿은 GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra에서 `diagram`, `wireframe`, `data-chart`의 기준선과 지정 스킬을 `high`로 비교하는 30회 실행입니다. 전체 프리셋은 기존 프롬프트 8개와 스킬 변형을 포함한 190회 실행입니다.
 
 ```bash
-npm run setup -- --codex
 npm run bench -- --preset gpt-pilot --dry-run
 npm run bench -- --preset gpt-pilot --concurrency 1
 npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1

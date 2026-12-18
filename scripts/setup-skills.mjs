@@ -1,19 +1,34 @@
 #!/usr/bin/env node
-// Clone each skill repo at its pinned commit into .cache/src/<id>, then expose it as a
-// Claude Code plugin directory. With --codex, also register each skill in this repository.
-import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+// Install the pinned skills inside this repository, never in your user folders:
+//   .cache/src/<id>                      the skill repo at its pinned commit
+//   .cache/plugins/<id>                  a Claude Code plugin directory; benchmark runs load these with --plugin-dir
+//   .cache/.claude-plugin/marketplace.json  a local marketplace over those plugins
+//   .claude/settings.json                project-scope plugins for Claude Code sessions opened here (tracked)
+//   .claude/settings.local.json          this machine's path to the marketplace (git-ignored)
+//   .agents/skills/design-skill-combo/   project skills for Codex sessions opened here
+//
+//   npm run setup                        install or update to the commits in bench.config.json
+//   npm run setup -- --only archify      only these skills
+//   npm run setup -- --bench-only        only what benchmark runs need (no Claude Code or Codex registration)
+//   npm run setup -- --remove            remove all of the above and unregister the marketplace
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { spawnSync } from "node:child_process";
-import { PLUGIN_DIR, ROOT, SRC_DIR, loadConfig, parseArgs, list } from "./lib.mjs";
+import { CACHE, CODEX_SKILLS_DIR as CODEX_DIR, MARKETPLACE, PLUGIN_DIR, ROOT, SRC_DIR, findClaude, gitCache, loadConfig, parseArgs, list } from "./lib.mjs";
 import { codexSkills, copyCodexSkills } from "./codex.mjs";
+
+const PROJECT_SETTINGS = join(ROOT, ".claude", "settings.json");
+const LOCAL_SETTINGS = join(ROOT, ".claude", "settings.local.json");
 
 const args = parseArgs(process.argv.slice(2));
 const config = loadConfig();
 const { skills } = config;
 const only = list(args.only);
+const selected = Object.keys(skills).filter((id) => !only || only.includes(id));
+if (args.codex) console.log("(--codex is no longer needed: Codex project skills are always installed.)");
 
 function git(cwd, ...a) {
-  const r = spawnSync("git", a, { cwd, encoding: "utf8" });
+  const r = gitCache(cwd, ...a);
   if (r.status !== 0) throw new Error(`git ${a.join(" ")} failed in ${cwd}:\n${r.stderr}`);
   return r.stdout.trim();
 }
@@ -27,18 +42,147 @@ function removeGenerated(root, target) {
   rmSync(target, { recursive: true, force: true });
 }
 
+/** Run a `claude plugin …` command and return its --json result line. */
+function claudePlugin(bin, ...a) {
+  const r = spawnSync(bin, ["plugin", ...a, "--json"], { cwd: ROOT, encoding: "utf8" });
+  const line = (r.stdout ?? "").trim().split(/\r?\n/).reverse().find((l) => l.startsWith("{"));
+  try {
+    return JSON.parse(line);
+  } catch {
+    return { outcome: r.status === 0 ? "ok" : "failed", message: (r.stderr || r.stdout || "").trim().split(/\r?\n/)[0] };
+  }
+}
+
+function findClaudeOrNull() {
+  try {
+    return findClaude();
+  } catch {
+    return null;
+  }
+}
+
+/** Plugin names as Claude Code knows them, from each built plugin directory. */
+function pluginName(id) {
+  const manifest = join(PLUGIN_DIR, id, ".claude-plugin", "plugin.json");
+  return existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).name : skills[id].pluginName;
+}
+
+// A marketplace entry per plugin. taste-skill ships no plugin.json and describes its plugin
+// in its own marketplace.json instead, so that entry is reused with the source moved.
+function marketplaceEntry(id) {
+  const dir = join(PLUGIN_DIR, id);
+  const source = `./plugins/${id}`;
+  const manifest = join(dir, ".claude-plugin", "plugin.json");
+  if (existsSync(manifest)) {
+    const p = JSON.parse(readFileSync(manifest, "utf8"));
+    return { name: p.name, source, description: p.description ?? `${id} skills`, ...(p.version && { version: p.version }) };
+  }
+  const market = join(dir, ".claude-plugin", "marketplace.json");
+  const entry = existsSync(market) && JSON.parse(readFileSync(market, "utf8")).plugins?.find((p) => p.name === skills[id].pluginName);
+  if (!entry) throw new Error(`No plugin manifest for ${id} in ${dir}`);
+  const { source: _ignored, ...rest } = entry;
+  return { ...rest, source, strict: false };
+}
+
+function writeMarketplace() {
+  const ids = Object.keys(skills).filter((id) => existsSync(join(PLUGIN_DIR, id)));
+  const file = join(CACHE, ".claude-plugin", "marketplace.json");
+  mkdirSync(join(CACHE, ".claude-plugin"), { recursive: true });
+  writeFileSync(file, JSON.stringify({
+    name: MARKETPLACE,
+    owner: { name: "design-skill-combo" },
+    description: "The skills this benchmark compares, at the commits pinned in bench.config.json. Generated by npm run setup.",
+    plugins: ids.map(marketplaceEntry),
+  }, null, 2) + "\n");
+}
+
+function registerClaude(ids) {
+  const bin = findClaudeOrNull();
+  if (!bin) {
+    console.log("\nClaude Code CLI not found: skipped the project-scope plugins. Benchmark runs need the CLI too; see npm run doctor.");
+    return;
+  }
+  console.log("\nClaude Code project-scope plugins");
+  const known = claudePlugin(bin, "marketplace", "list");
+  const registered = (Array.isArray(known) ? known : []).some((m) => m.name === MARKETPLACE);
+  const local = existsSync(LOCAL_SETTINGS) ? JSON.parse(readFileSync(LOCAL_SETTINGS, "utf8")) : {};
+  const declaredHere = Boolean(local.extraKnownMarketplaces?.[MARKETPLACE]);
+  // The marketplace path is machine-specific, so it goes in the git-ignored local settings.
+  let step;
+  if (registered && declaredHere) step = claudePlugin(bin, "marketplace", "update", MARKETPLACE);
+  else {
+    if (registered) claudePlugin(bin, "marketplace", "remove", MARKETPLACE);
+    step = claudePlugin(bin, "marketplace", "add", "./.cache", "--scope", "local");
+  }
+  if (step.outcome && step.outcome !== "ok") throw new Error(`Could not register the ${MARKETPLACE} marketplace: ${step.message}`);
+  for (const id of ids) {
+    const name = `${pluginName(id)}@${MARKETPLACE}`;
+    const r = claudePlugin(bin, "install", name, "--scope", "project");
+    if (r.outcome !== "ok") throw new Error(`Could not install ${name}: ${r.message}`);
+    console.log(`  ${name}: ${/already installed/.test(r.message ?? "") ? "already installed" : "installed"} (scope: project)`);
+  }
+}
+
+function installCodex(id) {
+  mkdirSync(CODEX_DIR, { recursive: true });
+  if (relative(realpathSync(ROOT), realpathSync(CODEX_DIR)) !== join(".agents", "skills", "design-skill-combo")) {
+    throw new Error(`The Codex skills directory must be inside this repository: ${CODEX_DIR}`);
+  }
+  const staged = mkdtempSync(join(PLUGIN_DIR, `codex-${id}-`));
+  const skillDir = join(CODEX_DIR, id);
+  try {
+    copyCodexSkills(codexSkills({ plugins: [id] }, config), staged);
+    removeGenerated(CODEX_DIR, skillDir);
+    renameSync(staged, skillDir);
+  } finally {
+    removeGenerated(PLUGIN_DIR, staged);
+  }
+  console.log(`  → Codex project skills ${relative(ROOT, skillDir)}`);
+}
+
+function remove() {
+  const bin = findClaudeOrNull();
+  if (bin) {
+    // Uninstalling rewrites .claude/settings.json; put the tracked file back so this only
+    // undoes what setup did on this machine.
+    const tracked = existsSync(PROJECT_SETTINGS) ? readFileSync(PROJECT_SETTINGS, "utf8") : null;
+    for (const id of selected) {
+      const name = `${pluginName(id)}@${MARKETPLACE}`;
+      const r = claudePlugin(bin, "uninstall", name, "--scope", "project");
+      console.log(`${name}: ${r.outcome === "ok" ? "uninstalled" : `not installed (${r.message})`}`);
+    }
+    if (tracked !== null) writeFileSync(PROJECT_SETTINGS, tracked);
+    if (!only) {
+      const r = claudePlugin(bin, "marketplace", "remove", MARKETPLACE);
+      console.log(`marketplace ${MARKETPLACE}: ${r.outcome === "ok" ? "removed" : `not registered (${r.message})`}`);
+    }
+  }
+  for (const id of selected) {
+    removeGenerated(ROOT, join(PLUGIN_DIR, id));
+    removeGenerated(ROOT, join(SRC_DIR, id));
+    removeGenerated(ROOT, join(CODEX_DIR, id));
+    console.log(`${id}: removed from .cache/ and .agents/skills/`);
+  }
+  if (existsSync(PLUGIN_DIR)) writeMarketplace();
+}
+
+if (args.remove) {
+  remove();
+  process.exit(0);
+}
+
 mkdirSync(SRC_DIR, { recursive: true });
 mkdirSync(PLUGIN_DIR, { recursive: true });
 
-for (const [id, s] of Object.entries(skills)) {
-  if (only && !only.includes(id)) continue;
+for (const id of selected) {
+  const s = skills[id];
   const src = join(SRC_DIR, id);
   if (!existsSync(join(src, ".git"))) {
     mkdirSync(src, { recursive: true });
     git(src, "init", "-q");
     git(src, "remote", "add", "origin", s.repo);
   }
-  const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: src, encoding: "utf8" }).stdout.trim();
+  const head = gitCache(src, "rev-parse", "HEAD").stdout.trim();
   if (head !== s.commit) {
     process.stdout.write(`${id}: fetching ${s.commit.slice(0, 7)} … `);
     git(src, "fetch", "-q", "--depth", "1", "origin", s.commit);
@@ -62,22 +206,10 @@ for (const [id, s] of Object.entries(skills)) {
   } else {
     cpSync(join(src, s.pluginDir), dest, { recursive: true, filter: (p) => !/[\\/]\.git([\\/]|$)/.test(p) });
   }
-  console.log(`  → plugin dir ${dest}`);
-  if (args.codex) {
-    const projectSkills = join(ROOT, ".agents", "skills", "design-skill-combo");
-    mkdirSync(projectSkills, { recursive: true });
-    if (relative(realpathSync(ROOT), realpathSync(projectSkills)) !== join(".agents", "skills", "design-skill-combo")) {
-      throw new Error(`The Codex skills directory must be inside this repository: ${projectSkills}`);
-    }
-    const staged = mkdtempSync(join(PLUGIN_DIR, `codex-${id}-`));
-    const skillDir = join(projectSkills, id);
-    try {
-      copyCodexSkills(codexSkills({ plugins: [id] }, config), staged);
-      removeGenerated(projectSkills, skillDir);
-      renameSync(staged, skillDir);
-    } finally {
-      removeGenerated(PLUGIN_DIR, staged);
-    }
-    console.log(`  → Codex project skills ${skillDir}`);
-  }
+  console.log(`  → plugin dir ${relative(ROOT, dest)}`);
+  if (!args["bench-only"]) installCodex(id);
 }
+
+writeMarketplace();
+if (!args["bench-only"]) registerClaude(selected);
+console.log("\nDone. Check everything with: npm run doctor");

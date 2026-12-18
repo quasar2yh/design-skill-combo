@@ -68,18 +68,50 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 ### 1. Requirements
 
 - Node.js 20 or later, git
-- The [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI, logged in. If `claude` is not on your PATH, set `CLAUDE_BIN` to its path (the binary bundled with the VS Code extension is found automatically).
-- For GPT models, run `codex login` with [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) 0.176.0 or later. Set `CODEX_BIN` to choose another executable.
-- Chrome or Edge for screenshots
+- The [Claude Code](https://code.claude.com/docs/en/setup) CLI. It needs a Pro or higher plan, or a Console account. After installing, run `claude` once and sign in in the browser.
+
+  ```bash
+  curl -fsSL https://claude.ai/install.sh | bash   # macOS, Linux, WSL
+  irm https://claude.ai/install.ps1 | iex          # Windows PowerShell
+  ```
+
+  If `claude` is not on your PATH, set `CLAUDE_BIN` to its path (the binary bundled with the VS Code extension is found automatically).
+- [Codex CLI](https://github.com/openai/codex) 0.176.0 or later, only for GPT models. After installing, run `codex` and choose "Sign in with ChatGPT". Set `CODEX_BIN` to choose another executable.
+
+  ```bash
+  npm install -g @openai/codex
+  ```
+
+- Chrome or Edge for screenshots. If you have neither, run `npx playwright install chromium`.
 
 ### 2. Install
 
 ```bash
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
-npm ci
-npm run setup          # fetches the 5 skills at pinned commits and builds plugins in .cache/plugins/
+npm ci                 # installs Playwright for screenshots
+npm run setup          # fetches the 5 skills at pinned commits and installs them inside this repository
+npm run doctor         # checks requirements, sign-in and the skill install in one go
 ```
+
+`npm run doctor` tells you how to fix anything that is missing. The benchmark also checks the Claude Code sign-in before it starts.
+
+#### Where the skills are installed
+
+`npm run setup` installs only inside this repository, not in your user folders (`~/.claude`, `~/.codex`). Skill versions are pinned by commit under `skills` in [bench.config.json](bench.config.json).
+
+| Location | Used for | git |
+|---|---|---|
+| `.cache/plugins/` | Benchmark runs. Each variant loads only the plugins it needs, with `--plugin-dir` | ignored |
+| `.claude/settings.json` | Turns the five plugins on, at project scope, for Claude Code sessions opened in this repository | tracked |
+| `.claude/settings.local.json` | This machine's path to the plugin folder above | ignored |
+| `.agents/skills/design-skill-combo/` | Skills for Codex sessions opened in this repository | ignored |
+
+- **Update**: change the commit in `bench.config.json` and run `npm run setup` again.
+- **Remove**: `npm run setup -- --remove` deletes the untracked files and registrations above and returns the repository to its freshly cloned state.
+- **Benchmark only**: `npm run setup -- --bench-only` builds only `.cache/plugins/` and registers nothing for Claude Code or Codex sessions.
+- Claude Code sessions in this repository always carry the descriptions of the five plugins (29 skills), about 2,000 tokens.
+- Benchmark runs start in an empty folder every time, so they read neither the skills in your user folders nor this repository's project settings. If skills with the same names are also in your user folders, `npm run doctor` tells you.
 
 ### 3. Run
 
@@ -102,10 +134,9 @@ npm run bench -- --prompt wireframe --variants baseline --repeat 3
 
 If it stops halfway, run the same command again: successful runs are skipped and the rest continue.
 
-Setup with `--codex` registers the five pinned skills in this repository’s `.agents/skills/design-skill-combo/`. The GPT pilot compares baseline and named-skill runs on `diagram`, `wireframe`, and `data-chart` at high effort across GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, and GPT-6.3 Astra. That makes 30 pilot runs. The full matrix has 190 runs across all eight prompts and their skill variants.
+The GPT pilot compares baseline and named-skill runs on `diagram`, `wireframe`, and `data-chart` at high effort across GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, and GPT-6.3 Astra. That makes 30 pilot runs. The full matrix has 190 runs across all eight prompts and their skill variants.
 
 ```bash
-npm run setup -- --codex
 npm run bench -- --preset gpt-pilot --dry-run
 npm run bench -- --preset gpt-pilot --concurrency 1
 npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1

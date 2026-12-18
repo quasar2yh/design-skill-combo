@@ -9,6 +9,9 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const CACHE = join(ROOT, ".cache");
 export const SRC_DIR = join(CACHE, "src");
 export const PLUGIN_DIR = join(CACHE, "plugins");
+// npm run setup registers the plugins above as this local marketplace, and the same skills for Codex here.
+export const MARKETPLACE = "design-skill-combo";
+export const CODEX_SKILLS_DIR = join(ROOT, ".agents", "skills", "design-skill-combo");
 // Runs execute outside the repo so a run cannot read other runs' results or this harness.
 export const WORK_DIR = process.env.BENCH_WORK_DIR || join(tmpdir(), "design-skill-bench");
 export const PROMPT_DIR = join(ROOT, "prompts");
@@ -49,6 +52,23 @@ export function findClaude() {
     }
   }
   throw new Error("Claude Code CLI not found. Install it or set CLAUDE_BIN to its path.");
+}
+
+/** Run git in a skill checkout under .cache/src. The folder is trusted for this one command, so a checkout
+ * created by another OS user (a sandbox, for one) works without changing your global git config. */
+export function gitCache(cwd, ...args) {
+  return spawnSync("git", ["-c", `safe.directory=${cwd.replace(/\\/g, "/")}`, ...args], { cwd, encoding: "utf8" });
+}
+
+/** Ask Claude Code whether it is signed in: true, false, or null when this CLI version cannot say. */
+export function claudeSignedIn(bin) {
+  const r = spawnSync(bin, ["auth", "status", "--json"], { encoding: "utf8" });
+  try {
+    const status = JSON.parse(r.stdout);
+    return typeof status.loggedIn === "boolean" ? status.loggedIn : null;
+  } catch {
+    return null;
+  }
 }
 
 export function claudeVersion(bin) {

@@ -68,18 +68,50 @@
 ### 1. 准备
 
 - Node.js 20 及以上、git
-- 已登录的 [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI。如果 `claude` 不在 PATH 中，请用 `CLAUDE_BIN` 指定路径（VS Code 扩展自带的二进制文件会被自动找到）。
-- 运行 GPT 模型需要在 [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) 0.176.0 或更高版本中执行 `codex login`。可以用 `CODEX_BIN` 指定其他可执行文件。
-- 用于截图的 Chrome 或 Edge
+- [Claude Code](https://code.claude.com/docs/en/setup) CLI。需要 Pro 及以上套餐或 Console 账号。安装后运行一次 `claude`，在浏览器中登录。
+
+  ```bash
+  curl -fsSL https://claude.ai/install.sh | bash   # macOS、Linux、WSL
+  irm https://claude.ai/install.ps1 | iex          # Windows PowerShell
+  ```
+
+  如果 `claude` 不在 PATH 中，请用 `CLAUDE_BIN` 指定路径（VS Code 扩展自带的二进制文件会被自动找到）。
+- [Codex CLI](https://github.com/openai/codex) 0.176.0 或更高版本，只在运行 GPT 模型时需要。安装后运行 `codex`，选择 "Sign in with ChatGPT" 登录。可以用 `CODEX_BIN` 指定其他可执行文件。
+
+  ```bash
+  npm install -g @openai/codex
+  ```
+
+- 用于截图的 Chrome 或 Edge。两者都没有时，运行 `npx playwright install chromium`。
 
 ### 2. 安装
 
 ```bash
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
-npm ci
-npm run setup          # 按固定提交拉取 5 个技能，并在 .cache/plugins/ 中构建为插件
+npm ci                 # 安装截图用的 Playwright
+npm run setup          # 按固定提交拉取 5 个技能，并只安装在本仓库内
+npm run doctor         # 一次性检查准备项、登录状态和技能安装
 ```
+
+缺少什么时，`npm run doctor` 会说明修复方法。基准测试开始前也会检查 Claude Code 的登录状态。
+
+#### 技能的安装范围
+
+`npm run setup` 只安装在本仓库内，不会装进用户文件夹（`~/.claude`、`~/.codex`）。技能版本按提交固定在 [bench.config.json](bench.config.json) 的 `skills` 中。
+
+| 位置 | 用途 | git |
+|---|---|---|
+| `.cache/plugins/` | 基准测试运行。每个变体只用 `--plugin-dir` 加载自己需要的插件 | 忽略 |
+| `.claude/settings.json` | 在本仓库中打开的 Claude Code 会话里，以项目范围启用这 5 个插件 | 纳入 |
+| `.claude/settings.local.json` | 上述插件文件夹在本机上的路径 | 忽略 |
+| `.agents/skills/design-skill-combo/` | 在本仓库中打开的 Codex 会话使用的技能 | 忽略 |
+
+- **更新**：修改 `bench.config.json` 中的提交，再运行一次 `npm run setup`。
+- **移除**：`npm run setup -- --remove` 会删除上表中不纳入 git 的文件和注册，让仓库回到刚克隆时的状态。
+- **只用于基准测试**：`npm run setup -- --bench-only` 只生成 `.cache/plugins/`，不为 Claude Code 和 Codex 会话注册。
+- 本仓库中的 Claude Code 会话会始终带上这 5 个插件（29 个技能）的说明，约 2,000 个 token。
+- 基准测试每次都在空文件夹中运行，因此既不读取用户文件夹中的技能，也不读取本仓库的项目设置。如果用户文件夹中也有同名技能，`npm run doctor` 会提示。
 
 ### 3. 运行
 
@@ -102,10 +134,9 @@ npm run bench -- --prompt wireframe --variants baseline --repeat 3
 
 中途停止后，再次运行同一条命令即可：已成功的运行会跳过，其余继续。
 
-使用 `--codex` 安装会将 5 个固定版本的技能注册到当前仓库的 `.agents/skills/design-skill-combo/`。GPT 试运行使用 GPT-6.1 Terra、GPT-6.1 Sol、GPT-6.2 Sol、GPT-6.2 Astra 和 GPT-6.3 Astra，以 `high` effort 比较 `diagram`、`wireframe` 和 `data-chart` 的基线和指定技能，共 30 次运行。完整矩阵覆盖已有的 8 个提示词及其技能变体，共 190 次运行。
+GPT 试运行使用 GPT-6.1 Terra、GPT-6.1 Sol、GPT-6.2 Sol、GPT-6.2 Astra 和 GPT-6.3 Astra，以 `high` effort 比较 `diagram`、`wireframe` 和 `data-chart` 的基线和指定技能，共 30 次运行。完整矩阵覆盖已有的 8 个提示词及其技能变体，共 190 次运行。
 
 ```bash
-npm run setup -- --codex
 npm run bench -- --preset gpt-pilot --dry-run
 npm run bench -- --preset gpt-pilot --concurrency 1
 npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
