@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한끼배달 배차 방식 한눈에 보기</title>
+<style>
+:root{--ink:#1d2433;--sub:#5b6475;--line:#e3e6ec;--bg:#f7f8fa;--acc:#ff5a36;--ok:#18a058;--no:#d03050;--wait:#f0a020}
+*{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:20px;margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:20px}
+.tldr{background:#fff4f0;border-color:#ffd2c4}
+.tldr p{margin:6px 0;font-size:17px}.tldr b{color:var(--acc)}
+.pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.pill{background:#fff;border:1px solid #ffd2c4;border-radius:10px;padding:10px 12px;font-size:14px}
+.pill strong{display:block;font-size:15px}
+.sim{display:grid;grid-template-columns:420px 1fr;gap:20px}
+@media(max-width:860px){.sim{grid-template-columns:1fr}}
+svg{width:100%;height:auto;background:#fbfcfd;border:1px solid var(--line);border-radius:12px}
+.ctrl{display:flex;gap:8px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:5px}.dots span{width:26px;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots span.on{background:var(--acc)}
+.stepno{font-size:13px;color:var(--acc);font-weight:700}
+.steptitle{font-size:20px;font-weight:700;margin:2px 0 8px}
+.clock{display:flex;gap:16px;font-size:14px;color:var(--sub);margin-bottom:10px}
+.clock b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar10{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:12px}.bar10 i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.rule{font-size:13px;background:var(--bg);border-left:3px solid var(--acc);padding:6px 10px;border-radius:4px;color:var(--sub);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--sub);font-weight:600;font-size:12px}
+td.n{text-align:left;font-weight:700}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;color:#fff}
+.t-ok{background:var(--ok)}.t-no{background:var(--no)}.t-wait{background:var(--wait)}.t-off{background:#9aa1ad}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.toggle button{border:0;border-radius:0}.toggle button.on{background:var(--ink);color:#fff}
+.rank{margin-top:14px}
+.row{display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:10px;margin:8px 0;transition:transform .5s}
+.stack{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--line)}
+.stack i{display:block;height:100%;transition:width .5s}
+.c1{background:#ff7a59}.c2{background:#4c8bf5}.c3{background:#18a058}.c4{background:#a26bdc}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub)}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.small{font-size:13px;color:var(--sub)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.flow div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.flow em{color:var(--sub);font-style:normal}
+</style></head><body><main>
+
+<h1>한끼배달은 주문 하나에 라이더를 어떻게 붙일까?</h1>
+<div class="small">가상의 서비스 "한끼배달"의 배차 규칙을 예시 주문 하나로 따라가 봅니다.</div>
+
+<section class="card tldr">
+<h2>핵심 요약</h2>
+<p><b>가장 가까운 라이더</b>가 아니라 <b>"지금 가장 빨리, 확실하게 픽업할 수 있는 라이더"</b>에게 먼저 제안합니다.</p>
+<p>제안은 <b>한 번에 한 명, 30초씩</b> 돌아가고, 계속 거절당하면 <b>찾는 범위를 넓히며</b>, <b>10분</b> 안에 못 찾으면 <b>전액 환불</b>합니다.</p>
+<div class="pills">
+<div class="pill"><strong>① 가까운 곳부터 찾기</strong>반경 1.5km → 없으면 3km</div>
+<div class="pill"><strong>② 점수로 줄 세우기</strong>거리 40 · 픽업대기 30 · 보유배달 20 · 수락률 10</div>
+<div class="pill"><strong>③ 1등부터 30초씩 제안</strong>거절·무응답이면 다음 순위로</div>
+<div class="pill"><strong>④ 안전장치</strong>3연속 거절 → 반경 확대 / 10분 초과 → 고객 안내 + 환불</div>
+</div>
+</section>
+
+<section class="card">
+<h2>예시 주문 따라가기</h2>
+<div class="small">주문 #2417 · "골목떡볶이" · 고객이 12:00:00에 주문. 단계를 넘기거나 ▶ 재생을 눌러 보세요.</div>
+<div class="ctrl">
+<button id="prev">◀ 이전</button><button id="play" class="primary">▶ 재생</button><button id="next">다음 ▶</button>
+<div class="dots" id="dots"></div>
+</div>
+<div class="sim">
+<svg id="map" viewBox="0 0 400 400"></svg>
+<div>
+<div class="stepno" id="sno"></div>
+<div class="steptitle" id="stitle"></div>
+<div class="clock"><span>경과 <b id="elapsed"></b></span><span>환불 기준까지 <b id="left"></b></span></div>
+<div class="bar10"><i id="bar"></i></div>
+<div id="sbody"></div>
+<div class="rule" id="srule"></div>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>점수 계산이 순위를 어떻게 바꾸나</h2>
+<p class="small" style="margin-top:0">각 항목을 0~100점으로 환산한 뒤 가중치를 곱해 더합니다. (거리·대기시간은 짧을수록, 보유 배달은 적을수록, 수락률은 높을수록 높은 점수)</p>
+<div class="toggle"><button id="tDist" class="on">거리만 볼 때</button><button id="tScore">가중 점수로 볼 때</button></div>
+<div class="legend" style="margin-top:12px"><span style="--c:#ff7a59">거리 ×0.4</span><span style="--c:#4c8bf5">픽업 대기 ×0.3</span><span style="--c:#18a058">보유 배달 ×0.2</span><span style="--c:#a26bdc">수락률 ×0.1</span></div>
+<div class="rank" id="rank" style="position:relative"></div>
+<p id="rankNote" style="font-size:15px"></p>
+<table id="tbl"></table>
+</section>
+
+<section class="card">
+<h2>전체 흐름 요약</h2>
+<div class="flow">
+<div>주문 접수</div><em>→</em><div>1.5km 후보 탐색 <em>(없으면 3km)</em></div><em>→</em><div>점수 매겨 순위</div><em>→</em><div>1등에게 제안, 30초 대기</div><em>→</em><div>수락 ✅ 배정 완료</div>
+</div>
+<div class="flow" style="margin-top:8px">
+<em>거절/무응답 →</em><div>다음 순위에게 제안</div><em>3명 연속 →</em><div>반경 넓혀 재탐색</div><em>10분 경과 →</em><div style="border-color:var(--no)">고객 안내 + 전액 환불</div>
+</div>
+</section>
+</main>
+
+<script>
+// 라이더 데이터 (x,y는 지도 좌표, 100px = 1km, 가게는 (200,200))
+const R={
+ A:{x:235,y:185,km:0.4,wait:6,carry:2,acc:70},
+ B:{x:120,y:155,km:0.9,wait:2,carry:0,acc:92},
+ C:{x:255,y:305,km:1.2,wait:3,carry:1,acc:85},
+ D:{x:165,y:262,km:0.7,wait:4,carry:1,acc:40},
+ E:{x:345,y:120,km:2.4,wait:1,carry:0,acc:95},
+};
+const S={ // 0~100 환산 점수
+ A:[95,60,20,70],B:[75,90,100,92],C:[60,85,60,85],D:[85,75,60,40],E:[30,95,100,95]};
+const W=[.4,.3,.2,.1];
+const total=k=>S[k].reduce((s,v,i)=>s+v*W[i],0);
+
+const steps=[
+ {t:"주문 접수",sec:0,radius:0,st:{},
+  body:"고객이 떡볶이를 주문했습니다. 지금부터 <b>10분 타이머</b>가 돌기 시작합니다. 이 안에 라이더가 정해지지 않으면 환불됩니다.",rule:"규칙 6: 주문 후 10분 안에 배정되지 않으면 고객에게 알리고 전액 환불"},
+ {t:"반경 1.5km 안에서 후보 찾기",sec:2,radius:1.5,st:{A:"c",B:"c",C:"c",D:"c",E:"out"},
+  body:"가게 반경 1.5km 안에 <b>대기 중인 라이더 4명</b>(A·B·C·D)이 있습니다. 2.4km 떨어진 E는 아직 후보가 아닙니다.",rule:"규칙 1: 1.5km 안에서 찾고, 아무도 없으면 3km로 넓힘"},
+ {t:"점수 매겨 순위 정하기",sec:3,radius:1.5,st:{A:"c",B:"c",C:"c",D:"c",E:"out"},table:["B","D","C","A"],
+  body:"가장 가까운 건 A(0.4km)지만, A는 이미 배달 2건을 들고 있고 가게 대기도 6분입니다. 점수로 줄 세우면 <b>B → D → C → A</b> 순서가 됩니다.",rule:"규칙 2: 거리 40% · 픽업 대기 30% · 보유 배달 20% · 최근 수락률 10%"},
+ {t:"1순위 B에게 제안 → 거절",sec:23,radius:1.5,st:{A:"c",B:"no",C:"c",D:"c",E:"out"},offer:"B",
+  body:"B(86.2점)에게 먼저 제안하고 30초를 기다립니다. B는 <b>20초 만에 거절</b>했습니다. <br>연속 거절 <b>1/3</b>",rule:"규칙 3·4: 1등에게 30초간 제안, 거절하면 다음 순위로"},
+ {t:"2순위 D에게 제안 → 30초 무응답",sec:53,radius:1.5,st:{A:"c",B:"no",C:"c",D:"no",E:"out"},offer:"D",
+  body:"D(72.5점)는 30초 동안 응답이 없습니다. <b>무응답도 거절로 처리</b>합니다. <br>연속 거절 <b>2/3</b>",rule:"규칙 4: 30초 안에 응답이 없으면 다음 순위로"},
+ {t:"3순위 C에게 제안 → 거절",sec:68,radius:1.5,st:{A:"c",B:"no",C:"no",D:"no",E:"out"},offer:"C",
+  body:"C(70.0점)도 15초 만에 거절했습니다. <br>연속 거절 <b>3/3</b> — 남은 후보(A)에게 가는 대신 <b>범위를 넓혀 다시 찾습니다.</b>",rule:"규칙 5: 3명이 연속으로 거절하면 반경을 넓혀 후보를 다시 찾음"},
+ {t:"반경 3km로 넓혀 다시 탐색",sec:70,radius:3,st:{A:"c",B:"no",C:"no",D:"no",E:"c"},table:["E","A"],
+  body:"3km 안에서 새 후보 <b>E</b>가 잡혔습니다. 거절한 B·C·D는 빼고 다시 점수를 매기면, E는 멀지만(2.4km) 빈손에 수락률 95%라 <b>E(70.0) → A(67.0)</b> 순서입니다.",rule:"규칙 1·2: 넓힌 범위에서 후보를 다시 찾고 다시 점수 매김"},
+ {t:"E에게 제안 → 수락! 배정 완료",sec:82,radius:3,st:{A:"c",B:"no",C:"no",D:"no",E:"ok"},offer:"E",
+  body:"E가 12초 만에 수락했습니다. 주문 후 <b>1분 22초</b> 만에 배정 완료 — 10분 기준보다 한참 빠르므로 환불은 없습니다. <br><span class='small'>만약 여기서도 계속 실패해 10분이 지났다면, 고객에게 알림을 보내고 전액 환불했을 겁니다.</span>",rule:"규칙 6: 10분 이내 배정 성공 → 정상 진행"},
+];
+
+const map=document.getElementById('map');
+const fmt=s=>`${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`;
+const col={c:"#4c8bf5",no:"#d03050",ok:"#18a058",out:"#b8bec8"};
+let cur=0,timer=null;
+
+function drawMap(s){
+ let h=`<defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#eef0f3"/></pattern></defs><rect width="400" height="400" fill="url(#g)"/>`;
+ h+=`<circle cx="200" cy="200" r="150" fill="${s.radius>=3?'#ff5a3610':'none'}" stroke="#ff5a36" stroke-width="1.5" stroke-dasharray="5 5" opacity="${s.radius>=3?1:.35}"/>`;
+ h+=`<circle cx="200" cy="200" r="150" fill="none"/>`;
+ h+=`<circle cx="200" cy="200" r="75" fill="${s.radius>0?'#ff5a3614':'none'}" stroke="#ff5a36" stroke-width="1.5" stroke-dasharray="${s.radius>0?'0':'5 5'}" opacity="${s.radius>0?1:.35}"/>`;
+ h+=`<text x="200" y="118" font-size="11" fill="#ff5a36" text-anchor="middle">1.5km</text><text x="200" y="44" font-size="11" fill="#ff5a36" text-anchor="middle">3km</text>`;
+ h+=`<text x="200" y="196" font-size="22" text-anchor="middle">🏪</text><text x="200" y="216" font-size="11" text-anchor="middle" fill="#1d2433">골목떡볶이</text>`;
+ for(const k in R){const r=R[k],st=s.st[k]||"out",c=col[st];
+  if(s.offer===k)h+=`<line x1="200" y1="200" x2="${r.x}" y2="${r.y}" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/>`;
+  h+=`<circle cx="${r.x}" cy="${r.y}" r="${s.offer===k?16:13}" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${r.x}" y="${r.y+5}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${k}</text>`;
+  h+=`<text x="${r.x}" y="${r.y+30}" font-size="10" fill="#5b6475" text-anchor="middle">${r.km}km</text>`;
+  if(st==="no")h+=`<text x="${r.x+14}" y="${r.y-10}" font-size="13">✕</text>`;
+  if(st==="ok")h+=`<text x="${r.x+14}" y="${r.y-10}" font-size="13">✓</text>`;}
+ h+=`<g font-size="11" fill="#5b6475"><circle cx="18" cy="385" r="5" fill="#4c8bf5"/><text x="27" y="389">후보</text><circle cx="70" cy="385" r="5" fill="#d03050"/><text x="79" y="389">거절/무응답</text><circle cx="155" cy="385" r="5" fill="#18a058"/><text x="164" y="389">배정</text><circle cx="205" cy="385" r="5" fill="#b8bec8"/><text x="214" y="389">범위 밖</text></g>`;
+ map.innerHTML=h;
+}
+function miniTable(keys){
+ return `<table style="margin-top:10px"><tr><th>순위</th><th>라이더</th><th>거리</th><th>픽업대기</th><th>보유</th><th>수락률</th><th>점수</th></tr>`+
+ keys.map((k,i)=>`<tr><td>${i+1}</td><td class="n">${k}</td><td>${R[k].km}km</td><td>${R[k].wait}분</td><td>${R[k].carry}건</td><td>${R[k].acc}%</td><td><b>${total(k).toFixed(1)}</b></td></tr>`).join("")+`</table>`;
+}
+function render(){
+ const s=steps[cur];
+ document.getElementById('sno').textContent=`단계 ${cur+1} / ${steps.length}`;
+ document.getElementById('stitle').textContent=s.t;
+ document.getElementById('elapsed').textContent=fmt(s.sec);
+ document.getElementById('left').textContent=fmt(600-s.sec);
+ document.getElementById('bar').style.width=(s.sec/600*100)+"%";
+ document.getElementById('sbody').innerHTML=s.body+(s.table?miniTable(s.table):"");
+ document.getElementById('srule').textContent=s.rule;
+ document.getElementById('prev').disabled=cur===0;
+ document.getElementById('next').disabled=cur===steps.length-1;
+ document.querySelectorAll('#dots span').forEach((d,i)=>d.classList.toggle('on',i<=cur));
+ drawMap(s);
+}
+const dots=document.getElementById('dots');
+steps.forEach((_,i)=>{const d=document.createElement('span');d.onclick=()=>{stop();cur=i;render()};dots.appendChild(d)});
+function stop(){clearInterval(timer);timer=null;document.getElementById('play').textContent="▶ 재생"}
+document.getElementById('prev').onclick=()=>{stop();if(cur>0)cur--;render()};
+document.getElementById('next').onclick=()=>{stop();if(cur<steps.length-1)cur++;render()};
+document.getElementById('play').onclick=()=>{
+ if(timer){stop();return}
+ if(cur===steps.length-1)cur=0,render();
+ document.getElementById('play').textContent="❚❚ 일시정지";
+ timer=setInterval(()=>{if(cur<steps.length-1){cur++;render()}else stop()},2200);
+};
+render();
+
+// 점수 비교
+const four=["A","B","C","D"];
+function rank(mode){
+ const order=[...four].sort((a,b)=>mode==="dist"?R[a].km-R[b].km:total(b)-total(a));
+ const box=document.getElementById('rank');
+ box.innerHTML=order.map((k,i)=>{
+  const segs=mode==="dist"?`<i class="c1" style="width:${S[k][0]*.4}%"></i>`:S[k].map((v,j)=>`<i class="c${j+1}" style="width:${v*W[j]}%" title="${v}점×${W[j]}"></i>`).join("");
+  const val=mode==="dist"?R[k].km+"km":total(k).toFixed(1);
+  return `<div class="row"><div><b>${i+1}위 · ${k}</b><div class="small">${R[k].km}km · ${R[k].carry}건 보유</div></div><div class="stack">${segs}</div><div style="text-align:right"><b>${val}</b></div></div>`}).join("");
+ document.getElementById('rankNote').innerHTML=mode==="dist"
+  ?"거리만 보면 <b>A → D → B → C</b>. A가 가장 가깝기 때문에 1등입니다. 하지만 A는 이미 배달 2건을 들고 있어 가게에 늦게 도착할 가능성이 큽니다."
+  :"가중 점수로 보면 <b>B → D → C → A</b>. B는 A보다 0.5km 멀지만 <b>빈손이고 픽업 대기가 2분</b>이라 1등으로 올라갑니다. 가장 가까웠던 A는 <b>꼴찌</b>로 내려갑니다. 수락률이 낮은 D(40%)도 감점됩니다.";
+ document.getElementById('tDist').classList.toggle('on',mode==="dist");
+ document.getElementById('tScore').classList.toggle('on',mode!=="dist");
+}
+document.getElementById('tDist').onclick=()=>rank("dist");
+document.getElementById('tScore').onclick=()=>rank("score");
+rank("dist");
+document.getElementById('tbl').innerHTML=`<tr><th>라이더</th><th>거리 → 점수</th><th>픽업대기 → 점수</th><th>보유배달 → 점수</th><th>수락률 → 점수</th><th>계산</th><th>합계</th></tr>`+
+ four.map(k=>`<tr><td class="n">${k}</td><td>${R[k].km}km → ${S[k][0]}</td><td>${R[k].wait}분 → ${S[k][1]}</td><td>${R[k].carry}건 → ${S[k][2]}</td><td>${R[k].acc}% → ${S[k][3]}</td><td class="small">${S[k].map((v,i)=>v+"×"+W[i]).join(" + ")}</td><td><b>${total(k).toFixed(1)}</b></td></tr>`).join("");
+</script>
+</body></html>

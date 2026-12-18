@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>모음 · 옆 동에서 하루만 빌려요 | 마포 동네 물건 대여</title>
+<meta name="description" content="전동드릴, 캠핑 장비, 유아차처럼 가끔 쓰는 물건을 마포 이웃끼리 하루 단위로 빌려주고 빌리는 서비스, 모음.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 물건 그림: 색은 CSS 변수로 지정해 '빌려간 자리' 그림자로도 재사용 -->
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+  <symbol id="i-drill" viewBox="0 0 120 120">
+    <g stroke="var(--line,#14251d)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M5 45h20" fill="none" stroke-width="5"/>
+      <rect x="23" y="36" width="13" height="18" rx="2" fill="var(--c3,#c9d1cc)"/>
+      <path d="M36 30h49c14 0 23 8 23 18s-9 18-23 18H36z" fill="var(--c1,#ff6a3d)"/>
+      <path d="M62 66h25l-7 31H58z" fill="var(--c1,#ff6a3d)"/>
+      <path d="M51 93h34a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H51a4 4 0 0 1-4-4V97a4 4 0 0 1 4-4z" fill="var(--c2,#2f3d36)"/>
+      <path d="M62 68c-9 1-11 8-8 14" fill="none"/>
+      <path d="M46 40v17M54 40v17M93 42c4 2 6 4 6 6" fill="none"/>
+    </g>
+  </symbol>
+  <symbol id="i-tent" viewBox="0 0 120 120">
+    <g stroke="var(--line,#14251d)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M60 20 7 99h106z" fill="var(--c1,#ffc531)"/>
+      <path d="M60 20 37 99h46z" fill="var(--c2,#2f3d36)"/>
+      <path d="M60 20 37 99l17-6z" fill="var(--c3,#ffe59a)"/>
+      <path d="M60 20V9M60 9l14 5-14 5" fill="var(--c4,#ff6a3d)"/>
+      <path d="M4 103h112M20 80 6 103M100 80l14 23" fill="none"/>
+    </g>
+  </symbol>
+  <symbol id="i-stroller" viewBox="0 0 120 120">
+    <g stroke="var(--line,#14251d)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M24 56c0-23 17-40 40-40v40z" fill="var(--c1,#6db7a0)"/>
+      <path d="M24 56h70c0 17-14 27-32 27S24 73 24 56z" fill="var(--c4,#ff6a3d)"/>
+      <path d="M64 16 44 56M64 16 30 40" fill="none"/>
+      <path d="M94 56l8-30h10" fill="none" stroke-width="5"/>
+      <path d="M44 81 34 96M76 81l10 15M46 82l36 13" fill="none"/>
+      <circle cx="33" cy="101" r="11" fill="var(--c2,#2f3d36)"/>
+      <circle cx="87" cy="101" r="11" fill="var(--c2,#2f3d36)"/>
+      <circle cx="33" cy="101" r="3" fill="var(--c3,#c9d1cc)"/>
+      <circle cx="87" cy="101" r="3" fill="var(--c3,#c9d1cc)"/>
+    </g>
+  </symbol>
+  <symbol id="i-projector" viewBox="0 0 120 120">
+    <g stroke="var(--line,#14251d)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="10" y="40" width="100" height="52" rx="12" fill="var(--c3,#eef0ea)"/>
+      <circle cx="42" cy="66" r="19" fill="var(--c2,#2f3d36)"/>
+      <circle cx="42" cy="66" r="9" fill="var(--c5,#7cb8ff)"/>
+      <circle cx="39" cy="63" r="2.5" fill="var(--c3,#fff)" stroke="none"/>
+      <path d="M74 56h24M74 66h24M74 76h24" fill="none"/>
+      <path d="M24 92v7M96 92v7M66 40v-6h22v6" fill="none"/>
+      <path d="M20 32 9 20M38 29l-2-16M55 32l9-13" fill="none" stroke="var(--c4,#ffc531)"/>
+    </g>
+  </symbol>
+  <symbol id="i-ladder" viewBox="0 0 120 120">
+    <g stroke="var(--line,#14251d)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M66 18 100 110h-9L60 26z" fill="var(--c2,#8e9a94)"/>
+      <path d="M46 20h10L37 110H26zM58 20h10l19 90H76z" fill="var(--c3,#c9d1cc)"/>
+      <path d="M43 38h28M39 57h36M35 76h44M31 95h52" fill="none" stroke-width="6"/>
+      <rect x="40" y="10" width="34" height="12" rx="3" fill="var(--c4,#ff6a3d)"/>
+    </g>
+  </symbol>
+  <symbol id="i-sled" viewBox="0 0 120 120">
+    <g stroke="var(--line,#14251d)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M12 58h82c6 0 12-5 13-12l8 2c0 18-9 30-25 30H32c-12 0-20-7-20-20z" fill="var(--c4,#e8462b)"/>
+      <path d="M26 58c3 8 9 10 18 10h32c8 0 14-3 17-10" fill="var(--c2,#a82f1c)"/>
+      <path d="M32 78l-4 16M84 78l4 16" fill="none"/>
+      <path d="M10 94h88c10 0 15-7 13-13" fill="none" stroke-width="5"/>
+      <path d="M107 46C98 24 62 30 52 56" fill="none"/>
+      <path d="M28 22v16M20 30h16M23 24l10 12M33 24 23 36" fill="none" stroke="var(--c5,#7cb8ff)" stroke-width="3"/>
+    </g>
+  </symbol>
+  <symbol id="i-carrier" viewBox="0 0 120 120">
+    <g stroke="var(--line,#14251d)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M45 32V10h30v22" fill="none" stroke-width="5"/>
+      <rect x="28" y="30" width="64" height="74" rx="11" fill="var(--c5,#7cb8ff)"/>
+      <path d="M44 42v50M60 42v50M76 42v50" fill="none"/>
+      <circle cx="41" cy="110" r="6" fill="var(--c2,#2f3d36)"/>
+      <circle cx="79" cy="110" r="6" fill="var(--c2,#2f3d36)"/>
+      <path d="m62 58 18-4 5 18-18 5z" fill="var(--c1,#ffc531)"/>
+    </g>
+  </symbol>
+  <symbol id="i-steam" viewBox="0 0 120 120">
+    <g stroke="var(--line,#14251d)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M74 12h16c6 0 8 4 8 9" fill="none" stroke-width="6"/>
+      <path d="M74 12 54 68" fill="none" stroke-width="7"/>
+      <path d="M44 56c14-4 26 6 24 20l-4 22H34l-3-22c-1-10 4-17 13-20z" fill="var(--c1,#6db7a0)"/>
+      <circle cx="49" cy="76" r="8" fill="var(--c3,#eef0ea)"/>
+      <path d="M22 98h56l6 14H16z" fill="var(--c2,#2f3d36)"/>
+      <path d="M17 90c-7-6 5-10-2-17M97 101c7-6-5-10 2-17" fill="none" stroke="var(--c5,#7cb8ff)"/>
+    </g>
+  </symbol>
+</svg>
+
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#top" aria-label="모음 처음으로">
+      <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="logo-word">모음</span>
+      <span class="logo-area">마포</span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#how">이용 방법</a>
+      <a href="#popular">이번 주 인기</a>
+      <a href="#safe">안심 장치</a>
+      <a href="#lend">빌려주기</a>
+      <a href="#reviews">이웃 후기</a>
+    </nav>
+    <a class="btn btn-ink btn-sm" href="#join">사전 등록</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 첫 화면 -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="kicker"><span class="dot"></span>서울 마포구에서 먼저 시작해요</p>
+        <h1>가끔 쓰는 물건,<br>옆 동에서<br><em>하루만</em> 빌려요</h1>
+        <p class="lead">모음은 <strong>같은 동네 이웃끼리</strong> 전동드릴·캠핑 장비·유아차 같은 물건을 하루 단위로 빌려주고 빌리는 서비스예요. 사기엔 아깝고, 두기엔 좁으니까요.</p>
+        <div class="hero-cta">
+          <a class="btn btn-red" href="#join">사전 등록하기</a>
+          <a class="btn btn-line" href="#download">앱 다운로드</a>
+        </div>
+        <ul class="hero-facts">
+          <li><b>하루 3,000원</b>부터</li>
+          <li><b>보증금</b>은 모음이 보관</li>
+          <li><b>본인 인증</b>한 이웃만</li>
+        </ul>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board" role="group" aria-label="우리 동네 공용 선반. 물건을 누르면 가격을 볼 수 있어요.">
+          <div class="board-head">
+            <span>우리 동네 공용 선반</span>
+            <span class="hand">눌러보세요!</span>
+          </div>
+          <div class="pegs" id="pegs">
+            <button class="peg" type="button" aria-pressed="true" data-name="전동드릴 18V" data-price="4000" data-deposit="30000" data-who="성산동 · 걸어서 4분" data-note="비트 세트까지 같이 드려요">
+              <svg><use href="#i-drill"/></svg><span class="tag">4,000원</span><span class="peg-name">전동드릴</span>
+            </button>
+            <button class="peg" type="button" aria-pressed="false" data-name="4인용 캠핑 텐트" data-price="15000" data-deposit="100000" data-who="연남동 · 걸어서 9분" data-note="팩이랑 망치도 들어 있어요">
+              <svg><use href="#i-tent"/></svg><span class="tag">15,000원</span><span class="peg-name">캠핑 텐트</span>
+            </button>
+            <button class="peg" type="button" aria-pressed="false" data-name="휴대용 유아차" data-price="7000" data-deposit="70000" data-who="상암동 · 걸어서 6분" data-note="시트는 세탁해서 드려요">
+              <svg><use href="#i-stroller"/></svg><span class="tag">7,000원</span><span class="peg-name">유아차</span>
+            </button>
+            <button class="peg" type="button" aria-pressed="false" data-name="빔프로젝터 + 스크린" data-price="12000" data-deposit="100000" data-who="공덕동 · 걸어서 5분" data-note="연말 가족 영화의 밤에 딱">
+              <svg><use href="#i-projector"/></svg><span class="tag">12,000원</span><span class="peg-name">빔프로젝터</span>
+            </button>
+            <button class="peg" type="button" aria-pressed="false" data-name="2인용 눈썰매" data-price="3000" data-deposit="20000" data-who="망원동 · 걸어서 7분" data-note="눈 온 날은 금방 나가요">
+              <svg><use href="#i-sled"/></svg><span class="tag">3,000원</span><span class="peg-name">눈썰매</span>
+            </button>
+            <div class="peg peg-out">
+              <svg aria-hidden="true"><use href="#i-steam"/></svg>
+              <span class="slip hand">옆 동에서 빌려감<br>일요일 반납</span>
+              <span class="peg-name">스팀청소기</span>
+            </div>
+            <button class="peg" type="button" aria-pressed="false" data-name="접이식 사다리" data-price="3000" data-deposit="30000" data-who="도화동 · 걸어서 3분" data-note="전구 갈 때 잠깐이면 충분해요">
+              <svg><use href="#i-ladder"/></svg><span class="tag">3,000원</span><span class="peg-name">사다리</span>
+            </button>
+            <button class="peg" type="button" aria-pressed="false" data-name="28인치 캐리어" data-price="5000" data-deposit="30000" data-who="아현동 · 걸어서 8분" data-note="바퀴 새로 갈았어요">
+              <svg><use href="#i-carrier"/></svg><span class="tag">5,000원</span><span class="peg-name">캐리어</span>
+            </button>
+          </div>
+        </div>
+        <div class="pick" aria-live="polite">
+          <div class="pick-main">
+            <p class="pick-who" id="pickWho">성산동 · 걸어서 4분</p>
+            <p class="pick-name" id="pickName">전동드릴 18V</p>
+            <p class="pick-note hand" id="pickNote">“비트 세트까지 같이 드려요”</p>
+          </div>
+          <dl class="pick-price">
+            <div><dt>하루</dt><dd id="pickPrice">4,000원</dd></div>
+            <div><dt>보증금</dt><dd id="pickDeposit">30,000원</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 왜 빌리나 -->
+  <section class="why" aria-labelledby="why-title">
+    <div class="wrap why-in">
+      <h2 id="why-title">한두 번 쓰자고<br>사기엔 비싸고, <br>베란다는 좁아요.</h2>
+      <ul class="why-list">
+        <li>
+          <svg aria-hidden="true"><use href="#i-drill"/></svg>
+          <p class="why-name">커튼봉 달 때 드릴</p>
+          <p class="why-buy">새로 사면 <s>89,000원</s></p>
+          <p class="why-rent">모음에서 <b>4,000원</b></p>
+        </li>
+        <li>
+          <svg aria-hidden="true"><use href="#i-projector"/></svg>
+          <p class="why-name">연말 홈 시어터</p>
+          <p class="why-buy">새로 사면 <s>450,000원</s></p>
+          <p class="why-rent">모음에서 <b>12,000원</b></p>
+        </li>
+        <li>
+          <svg aria-hidden="true"><use href="#i-stroller"/></svg>
+          <p class="why-name">여행 갈 때 휴대용 유아차</p>
+          <p class="why-buy">새로 사면 <s>290,000원</s></p>
+          <p class="why-rent">모음에서 <b>7,000원</b></p>
+        </li>
+      </ul>
+      <p class="fine">가격은 이해를 돕기 위한 예시이며, 대여료는 하루 기준이에요.</p>
+    </div>
+  </section>
+
+  <!-- 이용 방법 -->
+  <section class="how" id="how">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>빌리는 데<br class="m"> 세 걸음이면 돼요</h2>
+        <p>택배도, 긴 흥정도 없어요. 걸어갈 만한 거리의 이웃과 만나요.</p>
+      </header>
+      <ol class="steps">
+        <li class="step">
+          <p class="step-no"><span>1</span>찾기</p>
+          <p class="step-desc">우리 동네 반경 안에서 필요한 물건과 날짜를 골라요.</p>
+          <div class="mock" aria-label="검색 화면 예시">
+            <div class="mock-search">🔍 전동드릴 <span>12/19 (토)</span></div>
+            <div class="mock-row"><svg aria-hidden="true"><use href="#i-drill"/></svg><p><b>전동드릴 18V</b><small>성산동 · 도보 4분</small></p><em>4,000원</em></div>
+            <div class="mock-row"><svg aria-hidden="true"><use href="#i-drill"/></svg><p><b>해머 드릴</b><small>성산동 · 도보 8분</small></p><em>6,000원</em></div>
+          </div>
+        </li>
+        <li class="step">
+          <p class="step-no"><span>2</span>요청하기</p>
+          <p class="step-desc">쓸 날짜와 한마디를 보내요. 수락되면 보증금을 결제해요.</p>
+          <div class="mock mock-chat" aria-label="요청 대화 예시">
+            <p class="bubble me">토요일 하루 빌릴 수 있을까요? 커튼봉 달려고요 :)</p>
+            <p class="bubble">네! 콘크리트용 비트도 챙겨둘게요.</p>
+            <p class="chat-sys">요청 수락 · 보증금 30,000원 보관 시작</p>
+          </div>
+        </li>
+        <li class="step">
+          <p class="step-no"><span>3</span>만나서 주고받기</p>
+          <p class="step-desc">단지 앞에서 만나 상태를 사진으로 남기고 건네받아요.</p>
+          <div class="mock mock-meet" aria-label="만남 약속 화면 예시">
+            <p class="meet-time">토 · 오전 10:00</p>
+            <p class="meet-place">103동 경비실 앞</p>
+            <div class="meet-shots">
+              <span><svg aria-hidden="true"><use href="#i-drill"/></svg><small>받을 때 ✓</small></span>
+              <span class="todo"><small>돌려줄 때</small></span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 이번 주 인기 -->
+  <section class="popular" id="popular">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>이번 주 마포에서<br class="m"> 많이 빌린 물건</h2>
+        <p>12월 셋째 주 기준 예시예요. 눈 소식에 썰매가, 연말에 빔프로젝터가 바빴어요.</p>
+      </header>
+      <div class="filters" role="group" aria-label="분류 선택">
+        <button type="button" aria-pressed="true" data-filter="all">전체</button>
+        <button type="button" aria-pressed="false" data-filter="tool">공구·생활</button>
+        <button type="button" aria-pressed="false" data-filter="play">캠핑·여가</button>
+        <button type="button" aria-pressed="false" data-filter="kid">육아</button>
+      </div>
+      <ol class="cards" id="cards">
+        <li class="card" data-cat="tool">
+          <div class="card-top"><span class="stamp">23번</span><svg aria-hidden="true"><use href="#i-drill"/></svg></div>
+          <h3>전동드릴 18V</h3><p class="where">성산동</p>
+          <dl><div><dt>하루</dt><dd>4,000원</dd></div><div><dt>보증금</dt><dd>30,000원</dd></div></dl>
+        </li>
+        <li class="card" data-cat="play kid">
+          <div class="card-top"><span class="stamp">19번</span><svg aria-hidden="true"><use href="#i-sled"/></svg></div>
+          <h3>2인용 눈썰매</h3><p class="where">망원동</p>
+          <dl><div><dt>하루</dt><dd>3,000원</dd></div><div><dt>보증금</dt><dd>20,000원</dd></div></dl>
+        </li>
+        <li class="card" data-cat="play">
+          <div class="card-top"><span class="stamp">17번</span><svg aria-hidden="true"><use href="#i-projector"/></svg></div>
+          <h3>빔프로젝터 + 스크린</h3><p class="where">공덕동</p>
+          <dl><div><dt>하루</dt><dd>12,000원</dd></div><div><dt>보증금</dt><dd>100,000원</dd></div></dl>
+        </li>
+        <li class="card" data-cat="play">
+          <div class="card-top"><span class="stamp">14번</span><svg aria-hidden="true"><use href="#i-carrier"/></svg></div>
+          <h3>28인치 캐리어</h3><p class="where">아현동</p>
+          <dl><div><dt>하루</dt><dd>5,000원</dd></div><div><dt>보증금</dt><dd>30,000원</dd></div></dl>
+        </li>
+        <li class="card" data-cat="tool">
+          <div class="card-top"><span class="stamp">12번</span><svg aria-hidden="true"><use href="#i-steam"/></svg></div>
+          <h3>스팀청소기</h3><p class="where">염리동</p>
+          <dl><div><dt>하루</dt><dd>6,000원</dd></div><div><dt>보증금</dt><dd>40,000원</dd></div></dl>
+        </li>
+        <li class="card" data-cat="kid">
+          <div class="card-top"><span class="stamp">11번</span><svg aria-hidden="true"><use href="#i-stroller"/></svg></div>
+          <h3>휴대용 유아차</h3><p class="where">상암동</p>
+          <dl><div><dt>하루</dt><dd>7,000원</dd></div><div><dt>보증금</dt><dd>70,000원</dd></div></dl>
+        </li>
+        <li class="card" data-cat="play">
+          <div class="card-top"><span class="stamp">9번</span><svg aria-hidden="true"><use href="#i-tent"/></svg></div>
+          <h3>4인용 캠핑 텐트</h3><p class="where">연남동</p>
+          <dl><div><dt>하루</dt><dd>15,000원</dd></div><div><dt>보증금</dt><dd>100,000원</dd></div></dl>
+        </li>
+        <li class="card" data-cat="tool">
+          <div class="card-top"><span class="stamp">8번</span><svg aria-hidden="true"><use href="#i-ladder"/></svg></div>
+          <h3>접이식 사다리</h3><p class="where">도화동</p>
+          <dl><div><dt>하루</dt><dd>3,000원</dd></div><div><dt>보증금</dt><dd>30,000원</dd></div></dl>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 안심 장치 -->
+  <section class="safe" id="safe">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>처음 보는 이웃이어도<br>괜찮게 만들었어요</h2>
+        <p>돈은 모음이 맡고, 사람은 확인하고, 고장 나면 정해진 대로 처리해요.</p>
+      </header>
+
+      <div class="safe-block">
+        <div class="safe-title">
+          <h3>보증금 보관</h3>
+          <p>보증금은 빌려주는 사람에게 바로 가지 않아요. 반납이 확인될 때까지 모음이 맡아둡니다.</p>
+        </div>
+        <ol class="track">
+          <li><b>요청 수락</b><span>빌리는 사람이 결제</span></li>
+          <li class="hold"><b>모음이 보관</b><span>빌려 쓰는 동안</span></li>
+          <li><b>반납 확인</b><span>양쪽이 사진으로</span></li>
+          <li><b>바로 환급</b><span>문제없으면 24시간 안에</span></li>
+        </ol>
+      </div>
+
+      <div class="safe-two">
+        <div class="safe-block">
+          <div class="safe-title">
+            <h3>본인 인증</h3>
+            <p>휴대폰 본인 확인과 동네 인증을 마친 사람만 빌리고 빌려줄 수 있어요. 정확한 동·호수는 공개되지 않아요.</p>
+          </div>
+          <div class="idcard" aria-label="이웃 프로필 예시">
+            <span class="avatar" aria-hidden="true">지</span>
+            <div>
+              <p><b>지우네</b> · 성산동</p>
+              <ul><li>✓ 본인 확인</li><li>✓ 동네 인증</li><li>거래 18번</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="safe-block">
+          <div class="safe-title">
+            <h3>파손 보상</h3>
+            <p>받을 때와 돌려줄 때 찍은 사진으로 판단해요. 보증금을 넘는 수리비는 모음이 100만원까지 보상해요.</p>
+          </div>
+          <table class="cover">
+            <thead><tr><th scope="col">이런 경우</th><th scope="col">처리</th></tr></thead>
+            <tbody>
+              <tr><td>쓰면서 생긴 자연스러운 마모</td><td><span class="ok">청구 없음</span></td></tr>
+              <tr><td>받기 전부터 있던 흠집</td><td><span class="ok">청구 없음</span></td></tr>
+              <tr><td>떨어뜨려서 고장</td><td>보증금 → 초과분 모음 보상</td></tr>
+              <tr><td>분실·미반납</td><td>빌려준 이웃에게 먼저 보상, 빌린 사람에게 청구</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="fine">보상 한도와 조건은 출시 전 안내안(예시)이며, 정식 약관에서 확정돼요.</p>
+    </div>
+  </section>
+
+  <!-- 빌려주기 -->
+  <section class="lend" id="lend">
+    <div class="wrap lend-grid">
+      <div>
+        <header class="sec-head">
+          <h2>베란다에서 자는 물건이<br>용돈이 돼요</h2>
+          <p>집에 있는 물건을 골라 보세요. 한 달에 얼마쯤 될지 바로 계산해 드려요.</p>
+        </header>
+        <fieldset class="own">
+          <legend>우리 집에 있는 물건</legend>
+          <label><input type="checkbox" value="4000" data-label="전동드릴" checked><span><svg aria-hidden="true"><use href="#i-drill"/></svg>전동드릴</span></label>
+          <label><input type="checkbox" value="15000" data-label="캠핑 텐트"><span><svg aria-hidden="true"><use href="#i-tent"/></svg>캠핑 텐트</span></label>
+          <label><input type="checkbox" value="7000" data-label="유아차"><span><svg aria-hidden="true"><use href="#i-stroller"/></svg>유아차</span></label>
+          <label><input type="checkbox" value="12000" data-label="빔프로젝터" checked><span><svg aria-hidden="true"><use href="#i-projector"/></svg>빔프로젝터</span></label>
+          <label><input type="checkbox" value="5000" data-label="캐리어" checked><span><svg aria-hidden="true"><use href="#i-carrier"/></svg>캐리어</span></label>
+          <label><input type="checkbox" value="6000" data-label="스팀청소기"><span><svg aria-hidden="true"><use href="#i-steam"/></svg>스팀청소기</span></label>
+        </fieldset>
+        <div class="range">
+          <label for="days">물건마다 한 달에 <output id="daysOut">4</output>일 빌려준다면</label>
+          <input type="range" id="days" min="1" max="12" value="4">
+        </div>
+      </div>
+
+      <div class="receipt-wrap">
+      <div class="receipt" aria-live="polite">
+        <p class="receipt-head">모음 수익 계산서<span>예시</span></p>
+        <ul id="lines"></ul>
+        <p class="receipt-fee"><span>서비스 수수료 10%</span><span id="fee">-8,400원</span></p>
+        <p class="receipt-total"><span>한 달 예상 수익</span><strong id="total">75,600원</strong></p>
+        <p class="receipt-year">1년이면 약 <b id="year">907,200원</b></p>
+        <p class="fine">수수료율과 대여 일수는 가정이며, 실제 수익은 수요에 따라 달라요.</p>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 후기 -->
+  <section class="reviews" id="reviews">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>엘리베이터 게시판에<br class="m"> 붙은 이야기</h2>
+        <p>모음이 그리는 이웃들의 모습을 담은 예시 후기예요.</p>
+      </header>
+      <div class="notes">
+        <figure class="note n1">
+          <blockquote>이사 오고 커튼 달려다 드릴부터 살 뻔했어요. 옆 동에서 빌렸는데 다는 법까지 알려주셨어요.</blockquote>
+          <figcaption><b>성산동 30대 · 빌림</b><span>전동드릴 1일</span></figcaption>
+        </figure>
+        <figure class="note n2">
+          <blockquote>아이가 크면서 안 쓰는 유아차가 현관을 차지하고 있었는데, 지금은 주말마다 외출해요. 유아차만요.</blockquote>
+          <figcaption><b>상암동 40대 · 빌려줌</b><span>한 달 49,000원</span></figcaption>
+        </figure>
+        <figure class="note n3">
+          <blockquote>캠핑이 우리한테 맞는지 몰라서 텐트부터 빌려봤어요. 안 사길 잘했다 싶었는데, 다음 달에 또 빌렸어요.</blockquote>
+          <figcaption><b>연남동 30대 · 빌림</b><span>캠핑 텐트 2일</span></figcaption>
+        </figure>
+        <figure class="note n4">
+          <blockquote>보증금을 모음이 맡아주니 돈 얘기를 직접 안 해도 돼서 편해요. 돌려받는 것도 빨랐고요.</blockquote>
+          <figcaption><b>공덕동 40대 · 빌려줌</b><span>빔프로젝터</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 사전 등록 / 다운로드 -->
+  <section class="join" id="join">
+    <div class="wrap join-grid">
+      <div class="join-copy">
+        <h2>우리 동 선반에<br>첫 번째로 걸어주세요</h2>
+        <p>마포구 출시 소식을 먼저 알려드릴게요. 어느 동네에 이웃이 많이 모이는지 보고 여는 순서를 정해요.</p>
+        <div class="stores" id="download">
+          <button type="button" class="store" data-store="App Store">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span><small>iPhone · 출시 예정</small>App Store</span>
+          </button>
+          <button type="button" class="store" data-store="Google Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            <span><small>Android · 출시 예정</small>Google Play</span>
+          </button>
+        </div>
+        <p class="store-msg" id="storeMsg" role="status"></p>
+      </div>
+
+      <form class="form" id="form" novalidate>
+        <p class="form-title">사전 등록</p>
+        <label class="field">
+          <span>사는 동네</span>
+          <select name="dong" required>
+            <option value="">동을 선택해 주세요</option>
+            <option>공덕동</option><option>아현동</option><option>도화동</option><option>용강동</option><option>대흥동</option><option>염리동</option><option>신수동</option><option>서강동</option><option>서교동</option><option>합정동</option><option>망원1동</option><option>망원2동</option><option>연남동</option><option>성산1동</option><option>성산2동</option><option>상암동</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>휴대폰 번호</span>
+          <input type="tel" name="phone" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678" required>
+        </label>
+        <fieldset class="field seg">
+          <legend>관심 있는 쪽</legend>
+          <label><input type="radio" name="role" value="borrow" checked><span>빌리기</span></label>
+          <label><input type="radio" name="role" value="lend"><span>빌려주기</span></label>
+          <label><input type="radio" name="role" value="both"><span>둘 다</span></label>
+        </fieldset>
+        <label class="agree"><input type="checkbox" name="agree" required><span>출시 알림을 위한 개인정보 수집에 동의해요</span></label>
+        <p class="form-err" id="formErr" role="alert"></p>
+        <button class="btn btn-red btn-block" type="submit">출시 알림 받기</button>
+        <p class="fine">시안 페이지라 입력한 정보는 전송되거나 저장되지 않아요.</p>
+      </form>
+
+      <div class="done" id="done" hidden tabindex="-1">
+        <p class="done-stamp">등록 완료</p>
+        <p id="doneMsg"></p>
+        <button type="button" class="btn btn-line" id="again">다시 입력하기</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-logo">모음</p>
+    <p>모아 두면 모두의 것처럼. 마포 이웃의 물건 대여 서비스.</p>
+    <p class="fine">모음(Moeum)은 가상의 서비스예요. 이 페이지의 가격, 거래 횟수, 수익, 후기, 정책은 모두 예시입니다.</p>
+  </div>
+</footer>
+
+<a class="dock" id="dock" href="#join">마포 출시 알림 받기</a>
+
+<script src="script.js"></script>
+</body>
+</html>

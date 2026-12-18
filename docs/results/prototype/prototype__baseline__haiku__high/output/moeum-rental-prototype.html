@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>모음(Moeum) · 대여 요청 프로토타입</title>
+<style>
+:root{
+  --primary:#1C7A62;
+  --primary-600:#166551;
+  --primary-800:#0F4A3B;
+  --primary-50:#E7F4EF;
+  --primary-100:#CFE8DE;
+  --ink:#18221F;
+  --ink-2:#4A5652;
+  --ink-3:#848E89;
+  --line:#E2E8E5;
+  --bg:#F4F6F5;
+  --card:#FFFFFF;
+  --danger:#D2442E;
+  --danger-50:#FFF0EB;
+  --blue:#2F6FB5;
+  --shadow-1:0 1px 2px rgba(16,32,28,.05),0 4px 14px rgba(16,32,28,.05);
+  --radius:18px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at 30% 20%,#E2EFE9,#C3D6CE 75%);
+  display:flex;align-items:center;justify-content:center;min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:inherit}
+ul{list-style:none}
+
+/* ---------- App frame ---------- */
+.app{
+  position:relative;width:412px;max-width:100vw;
+  height:min(892px,calc(100vh - 32px));
+  background:var(--bg);border-radius:32px;overflow:hidden;
+  box-shadow:0 40px 80px -20px rgba(15,40,32,.45),0 0 0 10px #1B2421;
+}
+@media (max-width:520px){
+  body{background:var(--bg)}
+  .app{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+}
+
+/* ---------- Screens ---------- */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.screen.is-active{display:flex}
+.screen.from-right{animation:inR .34s var(--ease)}
+.screen.from-left{animation:inL .34s var(--ease)}
+
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 16px 20px;overscroll-behavior:contain;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+
+/* ---------- Icons ---------- */
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+svg.i.sm{width:15px;height:15px}
+svg.i.solid{fill:currentColor;stroke:none}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  display:grid;grid-template-columns:88px 1fr 88px;align-items:center;
+  height:56px;padding:0 8px;flex:none;background:var(--bg);
+}
+.topbar h1{font-size:17px;font-weight:800;text-align:center;letter-spacing:-.2px}
+.icon-btn{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;justify-self:start;
+  transition:background-color .15s,transform .1s;
+}
+.icon-btn:hover{background:rgba(24,34,31,.06)}
+.icon-btn:active{transform:scale(.9);background:rgba(24,34,31,.11)}
+.icon-btn:focus-visible{outline:3px solid rgba(28,122,98,.35);outline-offset:1px}
+.icon-btn.sm{width:38px;height:38px}
+.icon-btn.sm.is-off{opacity:.25;pointer-events:none}
+.top-actions{justify-self:end;display:flex;gap:2px}
+.top-actions .icon-btn{justify-self:auto}
+.fav[aria-pressed="true"] svg{fill:#E0503A;stroke:#E0503A}
+
+/* ---------- Common blocks ---------- */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-1)}
+.sec-title{font-size:15px;font-weight:800;margin:22px 4px 10px;letter-spacing:-.2px}
+.sec-title.first{margin-top:4px}
+.lbl{font-size:12px;color:var(--ink-3);font-weight:700}
+.note{font-size:12.5px;color:var(--ink-2);line-height:1.55}
+.cond{font-size:12.5px;color:var(--ink-3);line-height:1.6;margin:14px 4px 0}
+.t{font-size:14.5px;font-weight:800}
+.d{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.5}
+
+/* ---------- Buttons ---------- */
+.btn{
+  height:52px;padding:0 22px;border-radius:15px;font-size:16px;font-weight:800;letter-spacing:-.2px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  transition:background-color .15s,transform .1s,box-shadow .15s,color .15s,border-color .15s;
+}
+.btn .i{width:18px;height:18px}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 10px 20px -10px rgba(28,122,98,.8)}
+.btn-primary:hover{background:var(--primary-600)}
+.btn-primary:active{transform:scale(.97);background:var(--primary-800);box-shadow:0 4px 10px -6px rgba(28,122,98,.8)}
+.btn-primary[aria-disabled="true"]{background:#D3DBD7;color:#7D8884;box-shadow:none}
+.btn-primary[aria-disabled="true"]:hover{background:#CBD4D0}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{background:#F7F9F8}
+.btn-ghost:active{transform:scale(.97);background:#EBF0EE}
+.btn:focus-visible{outline:3px solid rgba(28,122,98,.35);outline-offset:2px}
+.btn.is-loading{pointer-events:none;background:var(--primary-800);box-shadow:none}
+.spin{display:none;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+.is-loading .spin{display:inline-block}
+.btn-chip{
+  height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--primary);
+  color:var(--primary);font-weight:800;font-size:14px;transition:background-color .15s,transform .1s;flex:none;
+}
+.btn-chip:hover{background:var(--primary-50)}
+.btn-chip:active{transform:scale(.95);background:var(--primary-100)}
+
+/* ---------- Footer / alerts ---------- */
+.footer-wrap{flex:none;background:var(--card);border-top:1px solid var(--line)}
+.footer{display:flex;align-items:center;gap:14px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--card)}
+.footer.two .btn{flex:1}
+.footer-wrap .footer{padding-top:12px}
+.foot-sum{flex:1;min-width:0;display:flex;flex-direction:column}
+.foot-sum strong{font-size:19px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.foot-sum .sub{font-size:12px;color:var(--ink-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.alert{
+  display:none;align-items:flex-start;gap:9px;margin:0 0 12px;padding:12px 14px;border-radius:14px;
+  background:var(--danger-50);color:#A3321F;border:1px solid #F7C9BA;
+  font-size:13.5px;font-weight:700;line-height:1.5;
+}
+.alert.show{display:flex;animation:fadeUp .28s var(--ease)}
+.alert .i{width:18px;height:18px;margin-top:0}
+.footer-wrap .alert{margin:12px 16px 0}
+
+.toast{
+  position:absolute;left:50%;bottom:104px;transform:translate(-50%,12px);
+  background:rgba(24,34,31,.95);color:#fff;font-size:13.5px;font-weight:700;
+  padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;z-index:50;
+  transition:opacity .25s,transform .3s var(--ease);max-width:calc(100% - 40px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 24px -8px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Product (step 1) ---------- */
+.hero{position:relative;height:222px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow-1)}
+.hero-art{width:100%;height:100%;display:block}
+.hero-pill{
+  position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.94);color:var(--primary);font-size:12px;font-weight:800;
+  padding:6px 11px 6px 8px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+.hero-pill .i{width:16px;height:16px;stroke-width:2.6}
+.product-head{margin:18px 4px 0}
+.cat{font-size:13px;color:var(--ink-3);font-weight:700}
+.title{font-size:23px;font-weight:800;letter-spacing:-.4px;line-height:1.3;margin-top:6px}
+.meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--ink-2);font-weight:600}
+.star{display:inline-flex;align-items:center;gap:3px;color:#E39A2D;font-weight:800}
+.sep{width:3px;height:3px;border-radius:50%;background:var(--ink-3)}
+.price-card{margin-top:16px}
+.price-row{display:flex;justify-content:space-between;gap:12px}
+.price{font-size:25px;font-weight:800;margin-top:4px;color:var(--primary);font-variant-numeric:tabular-nums}
+.price small{font-size:14px;color:var(--ink-2);font-weight:600}
+.dep-val{font-size:18px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.price-card .note{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.lender{margin-top:12px;display:flex;align-items:center;gap:12px}
+.avatar{
+  width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,#F8E0B4,#EDAE5F);color:#6B3E0B;font-size:18px;font-weight:800;
+}
+.lender-info{flex:1;min-width:0}
+.name{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--primary);font-weight:800;background:var(--primary-50);padding:3px 8px;border-radius:999px}
+.badge .i{width:12px;height:12px;stroke-width:3}
+.sub2{font-size:12.5px;color:var(--ink-3);margin-top:3px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+.info-list{padding:4px 16px}
+.info-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.info-item:last-child{border-bottom:0}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--primary-50);color:var(--primary);flex:none}
+.ico .i{width:20px;height:20px}
+
+/* ---------- Picker (step 2) ---------- */
+.mini{display:flex;gap:14px;align-items:center;padding:12px}
+.thumb{width:72px;height:72px;border-radius:14px;overflow:hidden;flex:none;background:var(--primary-50)}
+.thumb svg{width:100%;height:100%;display:block}
+.mini .t{font-size:15px}
+.mini .d{font-weight:600;color:var(--ink-3);margin-top:4px}
+
+.date-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.dtile{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;min-height:74px;
+  display:flex;flex-direction:column;justify-content:center;
+  transition:border-color .2s,box-shadow .2s;
+}
+.dtile .k{font-size:12px;font-weight:800;color:var(--ink-3)}
+.dtile .v{font-size:14.5px;font-weight:800;margin-top:5px;color:var(--ink);letter-spacing:-.2px;line-height:1.35}
+.dtile .v.empty{font-weight:600;color:#A4AEAA;font-size:13px}
+.dtile.is-filled .k{color:var(--primary)}
+.dtile.is-active{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-50)}
+
+.cal-card{margin-top:14px;padding:14px 12px 16px}
+.cal-head{display:flex;align-items:center;justify-content:space-between}
+.cal-title-wrap{text-align:center;display:flex;flex-direction:column;gap:3px}
+#calTitle{font-size:17px;font-weight:800;letter-spacing:-.2px}
+#calHint{font-size:12.5px;color:var(--primary);font-weight:700;min-height:16px}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;text-align:center;font-size:12px;font-weight:800;color:var(--ink-3)}
+.wd .sun{color:var(--danger)}
+.wd .sat{color:var(--blue)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);margin-top:2px}
+.day{
+  position:relative;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.day .num{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  transition:background-color .15s,transform .12s,color .15s,box-shadow .15s;
+}
+.day .sub{height:12px;margin-top:1px;font-size:9.5px;line-height:12px;font-weight:800;letter-spacing:-.2px;color:var(--ink-3)}
+.day.sun{color:var(--danger)}
+.day.sat{color:var(--blue)}
+.day:not(.is-past):not(.is-booked):not(.is-start):not(.is-end):hover .num{background:var(--primary-50)}
+.day:not(.is-past):not(.is-booked):active .num{transform:scale(.9)}
+.day.is-today .sub{color:var(--primary)}
+.day.is-past{color:#C3CAC7}
+.day.is-past .num{color:#C3CAC7}
+.day.is-booked{color:#959E9B;cursor:not-allowed}
+.day.is-booked .num{
+  background:repeating-linear-gradient(-45deg,#EEF1EF 0 5px,#DAE0DD 5px 10px);
+  color:#7F8885;text-decoration:line-through;text-decoration-thickness:1.5px;
+}
+.day.is-booked .sub{color:#7F8885}
+.day.in-range{background:var(--primary-50)}
+.day.has-range{background:linear-gradient(90deg,transparent 50%,var(--primary-50) 50%)}
+.day.is-end{background:linear-gradient(90deg,var(--primary-50) 50%,transparent 50%)}
+.day.is-start .num,.day.is-end .num{
+  background:var(--primary);color:#fff;font-weight:800;box-shadow:0 6px 14px -4px rgba(28,122,98,.65);
+}
+.day:focus-visible{outline:none}
+.day:focus-visible .num{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--primary)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2);font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:14px;height:14px;border-radius:5px;display:inline-block;border:1.5px solid #D2DAD6;background:#fff}
+.lg-sel{background:var(--primary);border-color:var(--primary)}
+.lg-range{background:var(--primary-50);border-color:var(--primary-100)}
+.lg-booked{background:repeating-linear-gradient(-45deg,#EEF1EF 0 3px,#DAE0DD 3px 6px);border-color:#C9D1CD}
+.lg-past{background:#F2F4F3;border-color:#E2E7E5}
+
+.sum-card{margin-top:14px;padding:4px 16px}
+.sum-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;
+  font-size:14px;color:var(--ink-2);font-weight:600;border-bottom:1px solid var(--line);
+}
+.sum-row:last-child{border-bottom:0}
+.sum-row b{display:inline-block;color:var(--ink);font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.sum-row em{font-style:normal;font-size:11.5px;color:var(--ink-3);margin-left:4px;font-weight:700}
+.sum-row.total{padding:15px 0 14px;border-top:1.5px dashed #D2DAD6;border-bottom:0;font-size:15px;color:var(--ink);font-weight:800}
+.sum-row.total strong{display:inline-block;font-size:22px;color:var(--primary);font-weight:900;font-variant-numeric:tabular-nums}
+
+/* ---------- Confirm (step 3) ---------- */
+.kv{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0;font-size:14px;color:var(--ink-2);font-weight:600;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.kv b{color:var(--ink);font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.rules{padding:14px 16px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-1)}
+.rules li{position:relative;padding-left:16px;font-size:13px;color:var(--ink-2);line-height:1.55;margin:6px 0}
+.rules li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.agree{
+  margin-top:18px;display:flex;align-items:flex-start;gap:12px;padding:15px 16px;background:var(--card);
+  border:1.5px solid var(--line);border-radius:16px;font-size:14px;font-weight:700;line-height:1.5;cursor:pointer;
+  transition:border-color .15s,background-color .15s;
+}
+.agree:hover{border-color:var(--primary-100)}
+.agree input{width:20px;height:20px;accent-color:var(--primary);margin-top:1px;flex:none;cursor:pointer}
+.agree:has(input:checked){border-color:var(--primary);background:var(--primary-50)}
+.agree em{font-style:normal;color:var(--danger);font-weight:800}
+
+/* ---------- Done (step 4) ---------- */
+.done-hero{text-align:center;padding-top:18px}
+.check-wrap{width:124px;height:124px;margin:8px auto 0;border-radius:50%;background:var(--primary-50);display:grid;place-items:center;position:relative}
+.check-wrap::before{
+  content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--primary);
+  opacity:0;animation:ping 1.8s var(--ease) .35s 2;
+}
+.check-core{
+  width:80px;height:80px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;
+  box-shadow:0 14px 26px -10px rgba(28,122,98,.7);animation:pop .55s cubic-bezier(.2,1.5,.4,1);
+}
+.check-core .i{width:38px;height:38px;stroke-width:2.6}
+.done-hero h2{font-size:22px;font-weight:800;margin-top:22px;letter-spacing:-.4px}
+.done-sub{font-size:14px;color:var(--ink-2);margin-top:8px;line-height:1.6}
+.receipt{margin-top:22px;text-align:left;padding:4px 16px}
+.steps-card{margin-top:14px;padding:18px 16px 6px;text-align:left}
+.step{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.step:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:-6px;width:2px;background:var(--line)}
+.step.done:not(:last-child)::after{background:var(--primary)}
+.dot{
+  width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;z-index:1;
+  background:#fff;border:2px solid #C9D2CE;color:var(--ink-3);font-size:12px;font-weight:800;
+}
+.dot .i{width:14px;height:14px;stroke-width:3}
+.step.done .dot{background:var(--primary);border-color:var(--primary);color:#fff}
+.step.current .dot{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 5px var(--primary-50)}
+.step .st{font-size:14.5px;font-weight:800;padding-top:3px}
+.step.todo .st{color:var(--ink-3)}
+.step .sd{font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.45}
+.step.current .sd{color:var(--primary);font-weight:700}
+
+/* ---------- Utility states ---------- */
+.shake{animation:shake .45s var(--ease)}
+.flash{animation:flash .38s var(--ease)}
+
+/* ---------- Keyframes ---------- */
+@keyframes inR{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inL{from{transform:translateX(-28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes ping{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.35);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flash{from{transform:scale(1.1)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.8M7.5 8.2L12 3.8l4.5 4.4M5 13.5V20h14v-6.5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.5-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.8l-5.1 2.6 1-5.6-4.1-4 5.7-.8z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 2.8V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.8z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.3 4.3L19 7.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9.5L5 20v-4H4z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.8L5 13.6h6.2L10.6 21 19 10.2h-6.2z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h5M9.5 15.5h5"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5L12 11.5l8.5-4M12 11.5v9"/></symbol>
+
+    <!-- Product illustration: cordless drill set on carry case -->
+    <symbol id="drill-art" viewBox="0 0 320 200">
+      <defs>
+        <linearGradient id="artBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#EEF7F3"/>
+          <stop offset="1" stop-color="#C9E4D8"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="200" fill="url(#artBg)"/>
+      <circle cx="262" cy="44" r="28" fill="#FFFFFF" opacity=".55"/>
+      <ellipse cx="160" cy="177" rx="124" ry="9" fill="#18221F" opacity=".14"/>
+      <!-- case -->
+      <rect x="56" y="136" width="208" height="38" rx="9" fill="#F2A33A"/>
+      <rect x="56" y="136" width="208" height="12" rx="6" fill="#DD8D1F"/>
+      <rect x="70" y="156" width="58" height="11" rx="3" fill="#FCE7C2"/>
+      <rect x="136" y="156" width="110" height="11" rx="3" fill="#FCE7C2"/>
+      <!-- drill -->
+      <g transform="rotate(-7 160 92)">
+        <rect x="98" y="62" width="122" height="48" rx="22" fill="#2F6FB5"/>
+        <rect x="112" y="68" width="92" height="10" rx="5" fill="#7DAEE3" opacity=".6"/>
+        <rect x="216" y="72" width="22" height="28" rx="5" fill="#A9B3BE"/>
+        <rect x="236" y="81" width="54" height="10" rx="5" fill="#E3E8ED"/>
+        <rect x="124" y="72" width="14" height="8" rx="4" fill="#F2A33A"/>
+        <path d="M136 104h34l-4 40c-.5 6-4 9-10 9h-6c-6 0-9.5-3-10-9z" fill="#1E3F6B"/>
+        <rect x="140" y="146" width="26" height="22" rx="5" fill="#2A3038"/>
+        <circle cx="153" cy="157" r="2.6" fill="#5BD39A"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============ STEP 1 · 물건 상세 ============ -->
+  <section class="screen" data-step="1" aria-label="물건 상세">
+    <header class="topbar">
+      <button class="icon-btn" data-back aria-label="뒤로 가기"><svg class="i"><use href="#i-back"/></svg></button>
+      <h1>물건 상세</h1>
+      <div class="top-actions">
+        <button class="icon-btn" id="share" aria-label="공유하기"><svg class="i"><use href="#i-share"/></svg></button>
+        <button class="icon-btn fav" id="fav" aria-pressed="false" aria-label="관심 목록에 담기"><svg class="i"><use href="#i-heart"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="hero">
+        <svg class="hero-art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="보쉬 충전 전동드릴 세트 사진"><use href="#drill-art"/></svg>
+        <span class="hero-pill"><svg class="i"><use href="#i-check"/></svg>지금 대여 가능</span>
+      </div>
+
+      <div class="product-head">
+        <p class="cat">전동공구 · 드릴/드라이버</p>
+        <h2 class="title">보쉬 충전 전동드릴 세트</h2>
+        <div class="meta">
+          <span class="star"><svg class="i sm solid"><use href="#i-star"/></svg>4.9</span>
+          <span>후기 28</span>
+          <span class="sep"></span>
+          <span>대여 12회</span>
+        </div>
+      </div>
+
+      <div class="card price-card">
+        <div class="price-row">
+          <div>
+            <p class="lbl">대여료</p>
+            <p class="price">3,000원 <small>/ 하루</small></p>
+          </div>
+          <div style="text-align:right">
+            <p class="lbl">보증금</p>
+            <p class="dep-val">30,000원</p>
+          </div>
+        </div>
+        <p class="note">보증금은 기간 안에 돌려주고 파손이 없으면 전액 환불돼요.</p>
+      </div>
+
+      <div class="card lender">
+        <div class="avatar" aria-hidden="true">목</div>
+        <div class="lender-info">
+          <p class="name">목수아빠 <span class="badge"><svg class="i"><use href="#i-check"/></svg>동네 인증</span></p>
+          <p class="sub2">응답률 100% · 보통 10분 안에 답해요</p>
+        </div>
+        <button class="btn-chip" id="ask">문의</button>
+      </div>
+
+      <h3 class="sec-title">구성품</h3>
+      <div class="chips">
+        <span class="chip">충전 드릴 본체</span>
+        <span class="chip">배터리 2개</span>
+        <span class="chip">충전기</span>
+        <span class="chip">드릴비트 25종</span>
+        <span class="chip">휴대 케이스</span>
+      </div>
+
+      <h3 class="sec-title">대여 안내</h3>
+      <div class="card info-list">
+        <div class="info-item">
+          <span class="ico"><svg class="i"><use href="#i-cal"/></svg></span>
+          <div><p class="t">최대 7일까지 빌려요</p><p class="d">하루 단위로 계산해요. 받는 날과 돌려주는 날 모두 포함돼요.</p></div>
+        </div>
+        <div class="info-item">
+          <span class="ico"><svg class="i"><use href="#i-pin"/></svg></span>
+          <div><p class="t">직거래 픽업</p><p class="d">장소와 시간은 목수아빠님과 채팅으로 정해요.</p></div>
+        </div>
+        <div class="info-item">
+          <span class="ico"><svg class="i"><use href="#i-shield"/></svg></span>
+          <div><p class="t">보증금 전액 환불</p><p class="d">반납을 확인하면 3영업일 안에 환불돼요.</p></div>
+        </div>
+      </div>
+      <p class="cond">사용감은 적고 배터리 상태도 좋아요. 본체를 파손하거나 잃어버리면 보증금에서 수리비가 차감될 수 있어요.</p>
+    </div>
+
+    <div class="footer-wrap">
+      <div class="footer">
+        <div class="foot-sum">
+          <span class="lbl">하루 대여료</span>
+          <strong>3,000원</strong>
+          <span class="sub">보증금 30,000원 별도</span>
+        </div>
+        <button class="btn btn-primary" id="toPick">대여 기간 고르기<svg class="i"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 · 대여 기간 선택 ============ -->
+  <section class="screen" data-step="2" aria-label="대여 기간 선택">
+    <header class="topbar">
+      <button class="icon-btn" data-back aria-label="뒤로 가기"><svg class="i"><use href="#i-back"/></svg></button>
+      <h1>대여 기간 선택</h1>
+      <span></span>
+    </header>
+
+    <div class="content">
+      <div class="card mini">
+        <div class="thumb"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#drill-art"/></svg></div>
+        <div>
+          <p class="t">보쉬 충전 전동드릴 세트</p>
+          <p class="d">목수아빠 · 하루 3,000원</p>
+        </div>
+      </div>
+
+      <div class="date-tiles">
+        <div class="dtile" id="tileStartBox">
+          <span class="k">받는 날</span>
+          <span class="v empty" id="tileStart">날짜를 골라 주세요</span>
+        </div>
+        <div class="dtile" id="tileEndBox">
+          <span class="k">돌려주는 날</span>
+          <span class="v empty" id="tileEnd">받는 날을 먼저 골라 주세요</span>
+        </div>
+      </div>
+
+      <div class="alert" id="calAlert" role="alert" style="margin-top:12px">
+        <svg class="i"><use href="#i-alert"/></svg><span></span>
+      </div>
+
+      <div class="card cal-card">
+        <div class="cal-head">
+          <button class="icon-btn sm" id="prevMonth" aria-label="이전 달"><svg class="i"><use href="#i-back"/></svg></button>
+          <div class="cal-title-wrap">
+            <strong id="calTitle">2026년 12월</strong>
+            <span id="calHint"></span>
+          </div>
+          <button class="icon-btn sm" id="nextMonth" aria-label="다음 달"><svg class="i"><use href="#i-chev"/></svg></button>
+        </div>
+        <div class="wd">
+          <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+        </div>
+        <div class="days" id="days"></div>
+        <div class="legend">
+          <span><i class="lg lg-sel"></i>선택한 날</span>
+          <span><i class="lg lg-range"></i>대여 기간</span>
+          <span><i class="lg lg-booked"></i>예약됨</span>
+          <span><i class="lg lg-past"></i>지난 날짜</span>
+        </div>
+      </div>
+
+      <div class="card sum-card">
+        <div class="sum-row"><span>대여일 수</span><b id="sumDays">-</b></div>
+        <div class="sum-row"><span id="sumFeeLbl">대여료</span><b id="sumFee">-</b></div>
+        <div class="sum-row"><span>보증금<em>반납 시 환불</em></span><b id="sumDeposit">30,000원</b></div>
+        <div class="sum-row total"><span>총 결제 금액</span><strong id="sumTotal">-</strong></div>
+      </div>
+      <p class="cond">최대 7일까지 빌릴 수 있어요. 예약된 날짜가 포함된 기간은 선택할 수 없어요.</p>
+    </div>
+
+    <div class="footer-wrap">
+      <div class="alert" id="nextAlert" role="alert"><svg class="i"><use href="#i-alert"/></svg><span></span></div>
+      <div class="footer">
+        <div class="foot-sum">
+          <span class="lbl">총 결제 금액</span>
+          <strong id="footTotal">-</strong>
+          <span class="sub" id="footSub">대여 기간을 선택해 주세요</span>
+        </div>
+        <button class="btn btn-primary" id="toConfirm" aria-disabled="true">다음<svg class="i"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 · 요청 확인 ============ -->
+  <section class="screen" data-step="3" aria-label="대여 요청 확인">
+    <header class="topbar">
+      <button class="icon-btn" data-back aria-label="뒤로 가기"><svg class="i"><use href="#i-back"/></svg></button>
+      <h1>대여 요청 확인</h1>
+      <span></span>
+    </header>
+
+    <div class="content">
+      <h3 class="sec-title first">대여 물건</h3>
+      <div class="card mini">
+        <div class="thumb"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#drill-art"/></svg></div>
+        <div>
+          <p class="t">보쉬 충전 전동드릴 세트</p>
+          <p class="d">빌려주는 사람 · 목수아빠</p>
+        </div>
+      </div>
+
+      <h3 class="sec-title">대여 기간</h3>
+      <div class="card">
+        <div class="kv"><span>받는 날</span><b id="cfStart"></b></div>
+        <div class="kv"><span>돌려주는 날</span><b id="cfEnd"></b></div>
+        <div class="kv"><span>대여일 수</span><b id="cfDays"></b></div>
+        <div class="kv"><span>픽업 방법</span><b>직거래 (채팅으로 협의)</b></div>
+      </div>
+
+      <h3 class="sec-title">결제 금액</h3>
+      <div class="card sum-card">
+        <div class="sum-row"><span id="cfFeeLbl">대여료</span><b id="cfFee"></b></div>
+        <div class="sum-row"><span>보증금<em>반납 시 환불</em></span><b id="cfDeposit"></b></div>
+        <div class="sum-row total"><span>총 결제 금액</span><strong id="cfTotal"></strong></div>
+      </div>
+      <p class="cond">요청 후 목수아빠님이 승인하면 대여가 확정돼요. 승인 전에는 금액이 확정되지 않아요.</p>
+
+      <h3 class="sec-title">유의 사항</h3>
+      <ul class="rules">
+        <li>약속한 날짜 안에 돌려주세요. 늦어지면 목수아빠님과 추가 비용을 상의해야 해요.</li>
+        <li>배터리는 충전된 상태로 돌려주세요. 파손·분실 시 보증금에서 차감돼요.</li>
+        <li>직거래 전에 장소와 시간을 채팅으로 꼭 확인해 주세요.</li>
+      </ul>
+
+      <label class="agree" id="agreeRow">
+        <input type="checkbox" id="agree" />
+        <span>대여 조건과 반납 규정을 확인했고 동의합니다 <em>(필수)</em></span>
+      </label>
+    </div>
+
+    <div class="footer-wrap">
+      <div class="alert" id="cfAlert" role="alert"><svg class="i"><use href="#i-alert"/></svg><span></span></div>
+      <div class="footer">
+        <div class="foot-sum">
+          <span class="lbl">총 결제 금액</span>
+          <strong id="cfBtnTotal">-</strong>
+          <span class="sub">승인 후 결제돼요</span>
+        </div>
+        <button class="btn btn-primary" id="submit"><span class="spin" aria-hidden="true"></span><span id="submitText">대여 요청하기</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 4 · 요청 완료 ============ -->
+  <section class="screen" data-step="4" aria-label="대여 요청 완료">
+    <header class="topbar">
+      <span></span>
+      <h1>요청 완료</h1>
+      <span></span>
+    </header>
+
+    <div class="content">
+      <div class="done-hero">
+        <div class="check-wrap"><div class="check-core"><svg class="i"><use href="#i-check"/></svg></div></div>
+        <h2>대여 요청을 보냈어요</h2>
+        <p class="done-sub">목수아빠님이 승인하면 알려드릴게요.<br>보통 10분 안에 응답해요.</p>
+      </div>
+
+      <div class="card receipt">
+        <div class="kv"><span>요청 번호</span><b>MO-261203-0417</b></div>
+        <div class="kv"><span>물건</span><b>보쉬 충전 전동드릴 세트</b></div>
+        <div class="kv"><span>대여 기간</span><b id="doneRange"></b></div>
+        <div class="kv"><span>총 결제 금액</span><b id="doneTotal"></b></div>
+      </div>
+
+      <div class="card steps-card">
+        <div class="step done">
+          <span class="dot"><svg class="i"><use href="#i-check"/></svg></span>
+          <div><p class="st">요청 완료</p><p class="sd">방금 전 요청을 보냈어요</p></div>
+        </div>
+        <div class="step current">
+          <span class="dot">2</span>
+          <div><p class="st">승인 대기</p><p class="sd">목수아빠님의 응답을 기다리고 있어요</p></div>
+        </div>
+        <div class="step todo">
+          <span class="dot">3</span>
+          <div><p class="st">직거래 픽업</p><p class="sd">승인 후 채팅으로 시간과 장소를 정해요</p></div>
+        </div>
+        <div class="step todo">
+          <span class="dot">4</span>
+          <div><p class="st">반납 · 보증금 환불</p><p class="sd">반납 확인 후 3영업일 안에 환불돼요</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-wrap">
+      <div class="footer two">
+        <button class="btn btn-ghost" id="viewReq">요청 내역 보기</button>
+        <button class="btn btn-primary" id="again">다른 물건 보기</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Constants ---------- */
+  const PRICE_PER_DAY = 3000;
+  const DEPOSIT = 30000;
+  const MAX_DAYS = 7;
+  const TODAY = '2026-12-03';
+  const BOOKED = ['2026-12-10', '2026-12-11', '2026-12-12'];   // 이미 예약된 날짜 (정렬 상태 유지)
+  const HOLIDAYS = { '2026-12-25': '성탄절', '2027-01-01': '신정' };
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  const VIEW_MIN = 2026 * 12 + 11;   // 2026년 12월 (기준월 이전은 볼 수 없음)
+  const VIEW_MAX = 2027 * 12 + 1;    // 2027년 2월까지 예약 가능
+  const DAY_MS = 86400000;
+
+  /* ---------- Helpers ---------- */
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;          // m: 0-based
+  const parts = (s) => s.split('-').map(Number);                    // [y, m(1-based), d]
+  const weekday = (s) => new Date(s + 'T00:00:00').getDay();
+  const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY_MS);
+  const won = (n) => n.toLocaleString('ko-KR') + '원';
+  const ko = (s) => { const [, m, d] = parts(s); return `${m}월 ${d}일 (${WEEK[weekday(s)]})`; };
+  const dotted = (s) => { const [y, m, d] = parts(s); return `${y}.${pad(m)}.${pad(d)} (${WEEK[weekday(s)]})`; };
+  const bookedIn = (a, b) => BOOKED.find((x) => x >= a && x <= b);
+
+  function calc() {
+    const { start, end } = state;
+    if (!start || !end) return null;
+    const n = dayDiff(start, end) + 1;
+    const fee = n * PRICE_PER_DAY;
+    return { n, fee, total: fee + DEPOSIT };
+  }
+
+  function replay(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function setText(el, text) {
+    if (el.textContent === text) return;
+    el.textContent = text;
+    replay(el, 'flash');
+  }
+
+  function flashAlert(el, msg) {
+    el.querySelector('span').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 4500);
+  }
+
+  function hideAlert(el) {
+    clearTimeout(el._t);
+    el.classList.remove('show');
+  }
+
+  let toastT;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ---------- State ---------- */
+  const state = {
+    step: 1,
+    view: VIEW_MIN,      // 달력이 보여주는 달 (y*12+m 인덱스)
+    start: null,         // 받는 날 (YYYY-MM-DD)
+    end: null,           // 돌려주는 날
+    agree: false,
+    busy: false
+  };
+
+  /* ---------- Navigation ---------- */
+  const screens = $$('.screen');
+
+  function show(step, dir) {
+    state.step = step;
+    screens.forEach((sc) => {
+      const on = Number(sc.dataset.step) === step;
+      sc.classList.toggle('is-active', on);
+      sc.classList.toggle('from-right', on && dir === 'fwd');
+      sc.classList.toggle('from-left', on && dir === 'back');
+      if (on) {
+        const c = sc.querySelector('.content');
+        if (c) c.scrollTop = 0;
+      }
+    });
+    if (step === 2) renderPicker();
+    if (step === 3) renderConfirm();
+    if (step === 4) renderDone();
+  }
+
+  function go(step, opts = {}) {
+    const dir = step < state.step ? 'back' : 'fwd';
+    if (opts.replace) history.replaceState({ step }, '');
+    else history.pushState({ step }, '');
+    show(step, dir);
+  }
+
+  function goBack() {
+    if (state.step === 1) {
+      toast('여기가 첫 화면이에요. 다른 물건은 준비 중이에요.');
+      return;
+    }
+    history.back();   // popstate 에서 이전 단계를 그린다
+  }
+
+  window.addEventListener('popstate', (e) => {
+    const step = (e.state && e.state.step) || 1;
+    show(step, step < state.step ? 'back' : 'fwd');
+  });
+
+  /* ---------- Step 1 ---------- */
+  $('#toPick').addEventListener('click', () => go(2));
+  $('#fav').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', on ? '관심 목록에서 빼기' : '관심 목록에 담기');
+    toast(on ? '관심 목록에 담았어요' : '관심 목록에서 뺐어요');
+  });
+  $('#share').addEventListener('click', () => toast('공유 기능은 이번 프로토타입에 없어요'));
+  $('#ask').addEventListener('click', () => toast('채팅 문의 화면은 준비 중이에요'));
+  $$('[data-back]').forEach((b) => b.addEventListener('click', goBack));
+
+  /* ---------- Step 2: calendar & summary ---------- */
+  function renderPicker() {
+    const { start, end } = state;
+    const c = calc();
+
+    const tS = $('#tileStart');
+    const tE = $('#tileEnd');
+    tS.textContent = start ? ko(start) : '날짜를 골라 주세요';
+    tS.classList.toggle('empty', !start);
+    tE.textContent = end ? ko(end) : (start ? '돌려주는 날을 골라 주세요' : '받는 날을 먼저 골라 주세요');
+    tE.classList.toggle('empty', !end);
+    $('#tileStartBox').classList.toggle('is-filled', !!start);
+    $('#tileStartBox').classList.toggle('is-active', !start);
+    $('#tileEndBox').classList.toggle('is-filled', !!end);
+    $('#tileEndBox').classList.toggle('is-active', !!start && !end);
+
+    $('#calHint').textContent = !start
+      ? '받는 날을 먼저 골라 주세요'
+      : !end
+        ? '돌려주는 날을 골라 주세요'
+        : `${c.n}일 동안 빌려요`;
+
+    renderCalendar();
+
+    setText($('#sumDays'), c ? `${c.n}일` : '-');
+    $('#sumFeeLbl').textContent = c ? `대여료 (${won(PRICE_PER_DAY)} × ${c.n}일)` : '대여료';
+    setText($('#sumFee'), c ? won(c.fee) : '-');
+    setText($('#sumTotal'), c ? won(c.total) : '-');
+    setText($('#footTotal'), c ? won(c.total) : '-');
+    $('#footSub').textContent = c ? `${c.n}일 대여 · 보증금 포함` : '대여 기간을 선택해 주세요';
+    $('#toConfirm').setAttribute('aria-disabled', String(!c));
+  }
+
+  function renderCalendar() {
+    const y = Math.floor(state.view / 12);
+    const m = state.view % 12;
+    $('#calTitle').textContent = `${y}년 ${m + 1}월`;
+    $('#prevMonth').classList.toggle('is-off', state.view <= VIEW_MIN);
+    $('#nextMonth').classList.toggle('is-off', state.view >= VIEW_MAX);
+
+    const first = new Date(y, m, 1).getDay();
+    const last = new Date(y, m + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < first; i++) cells.push('<span></span>');
+
+    for (let d = 1; d <= last; d++) {
+      const s = iso(y, m, d);
+      const w = weekday(s);
+      const past = s < TODAY;
+      const booked = BOOKED.includes(s);
+      const today = s === TODAY;
+      const { start, end } = state;
+
+      const cls = ['day'];
+      if (w === 0 || HOLIDAYS[s]) cls.push('sun');
+      if (w === 6) cls.push('sat');
+      if (past) cls.push('is-past');
+      if (booked) cls.push('is-booked');
+      if (today) cls.push('is-today');
+      if (start && end && s > start && s < end) cls.push('in-range');
+      if (s === start) {
+        cls.push('is-start');
+        if (end && end !== start) cls.push('has-range');
+      }
+      if (s === end) cls.push('is-end');
+
+      const sub = booked ? '예약' : today ? '오늘' : (HOLIDAYS[s] ? HOLIDAYS[s] : '');
+      const label = `${m + 1}월 ${d}일 ${WEEK[w]}요일` +
+        (booked ? ', 예약됨' : '') + (past ? ', 지난 날짜' : '');
+      const dis = past || booked ? ' aria-disabled="true"' : '';
+
+      cells.push(
+        `<button type="button" class="${cls.join(' ')}" data-iso="${s}" aria-label="${label}"${dis}>` +
+        `<span class="num">${d}</span><span class="sub">${sub}</span></button>`
+      );
+    }
+    $('#days').innerHTML = cells.join('');
+  }
+
+  function moveMonth(delta) {
+    const next = state.view + delta;
+    if (next < VIEW_MIN || next > VIEW_MAX) return;
+    state.view = next;
+    renderCalendar();
+  }
+  $('#prevMonth').addEventListener('click', () => moveMonth(-1));
+  $('#nextMonth').addEventListener('click', () => moveMonth(1));
+
+  $('#days').addEventListener('click', (e) => {
+    const btn = e.target.closest('.day');
+    if (!btn) return;
+    const s = btn.dataset.iso;
+    const calAlert = $('#calAlert');
+
+    if (s < TODAY) {
+      flashAlert(calAlert, '지난 날짜는 고를 수 없어요.');
+      return;
+    }
+    if (BOOKED.includes(s)) {
+      flashAlert(calAlert, `${ko(s)}은 이미 예약된 날이라 고를 수 없어요. 다른 날짜를 골라 주세요.`);
+      return;
+    }
+
+    const { start, end } = state;
+    if (!start || end || s < start) {
+      // 새로 받는 날 지정
+      state.start = s;
+      state.end = null;
+      hideAlert(calAlert);
+    } else {
+      // 돌려주는 날 지정 (받는 날과 같은 날이면 하루 대여)
+      const hit = bookedIn(start, s);
+      if (hit) {
+        flashAlert(calAlert, `${ko(hit)}이 예약되어 있어서 이 기간은 고를 수 없어요.`);
+        return;
+      }
+      if (dayDiff(start, s) + 1 > MAX_DAYS) {
+        flashAlert(calAlert, `최대 ${MAX_DAYS}일까지만 빌릴 수 있어요. 돌려주는 날을 앞당겨 주세요.`);
+        return;
+      }
+      state.end = s;
+      hideAlert(calAlert);
+    }
+    renderPicker();
+  });
+
+  $('#toConfirm').addEventListener('click', () => {
+    if (calc()) {
+      go(3);
+      return;
+    }
+    if (!state.start) {
+      flashAlert($('#nextAlert'), '받는 날이 정해지지 않아 요금을 계산할 수 없어요. 달력에서 받는 날을 먼저 골라 주세요.');
+      replay($('#tileStartBox'), 'shake');
+    } else {
+      flashAlert($('#nextAlert'), '돌려주는 날이 정해지지 않아 대여일 수를 계산할 수 없어요. 달력에서 돌려주는 날을 골라 주세요.');
+      replay($('#tileEndBox'), 'shake');
+    }
+  });
+
+  /* ---------- Step 3: confirm ---------- */
+  function renderConfirm() {
+    const c = calc();
+    if (!c) return;
+    $('#cfStart').textContent = dotted(state.start);
+    $('#cfEnd').textContent = dotted(state.end);
+    $('#cfDays').textContent = `${c.n}일`;
+    $('#cfFeeLbl').textContent = `대여료 (${won(PRICE_PER_DAY)} × ${c.n}일)`;
+    $('#cfFee').textContent = won(c.fee);
+    $('#cfDeposit').textContent = won(DEPOSIT);
+    $('#cfTotal').textContent = won(c.total);
+    $('#cfBtnTotal').textContent = won(c.total);
+    $('#agree').checked = state.agree;
+    hideAlert($('#cfAlert'));
+  }
+
+  $('#agree').addEventListener('change', (e) => {
+    state.agree = e.target.checked;
+    if (state.agree) hideAlert($('#cfAlert'));
+  });
+
+  $('#submit').addEventListener('click', () => {
+    if (state.busy) return;
+    if (!$('#agree').checked) {
+      flashAlert($('#cfAlert'), '대여 조건과 반납 규정에 동의해야 요청을 보낼 수 있어요.');
+      replay($('#agreeRow'), 'shake');
+      return;
+    }
+    state.busy = true;
+    const btn = $('#submit');
+    btn.classList.add('is-loading');
+    $('#submitText').textContent = '요청을 보내는 중이에요';
+    setTimeout(() => {
+      state.busy = false;
+      btn.classList.remove('is-loading');
+      $('#submitText').textContent = '대여 요청하기';
+      // 완료 화면으로 교체 (뒤로 가기로 확인 화면에 돌아와 중복 요청하지 않도록)
+      go(4, { replace: true });
+    }, 900);
+  });
+
+  /* ---------- Step 4: done ---------- */
+  function renderDone() {
+    const c = calc();
+    if (!c) return;
+    $('#doneRange').textContent = `${dotted(state.start)} ~ ${dotted(state.end)} · ${c.n}일`;
+    $('#doneTotal').textContent = `${won(c.total)} (승인 후 결제)`;
+  }
+
+  $('#viewReq').addEventListener('click', () => toast('요청 내역 화면은 이번 프로토타입 범위에 없어요'));
+  $('#again').addEventListener('click', () => {
+    state.start = null;
+    state.end = null;
+    state.agree = false;
+    state.view = VIEW_MIN;
+    go(1);
+  });
+
+  /* ---------- Init ---------- */
+  history.replaceState({ step: 1 }, '');
+  show(1, 'none');
+})();
+</script>
+</body>
+</html>

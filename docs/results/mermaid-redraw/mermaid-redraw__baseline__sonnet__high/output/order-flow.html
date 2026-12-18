@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달 주문 처리 흐름</title>
+<style>
+html,body{margin:0;padding:0;background:#fff}
+svg#flow{display:block;width:100vw;height:100vh}
+@page{size:1920px 1080px;margin:0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}svg#flow{width:1920px;height:1079px}}
+</style>
+</head>
+<body>
+<svg id="flow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-label="한끼배달 주문 처리 흐름도">
+<style>
+text{font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:#172033}
+.lane{fill:#f4f6fa;stroke:#d9dfe9}.lanetab{fill:#e4e9f2}
+.lanename{font-size:26px;font-weight:700;fill:#3b4a66}
+.node text{font-size:21px;font-weight:600}
+.step .shape{fill:#fff;stroke:#2b4c7e;stroke-width:2.5}
+.decision .shape{fill:#fff6d8;stroke:#9a7410;stroke-width:2.5}
+.fail .shape{fill:#ffe9e7;stroke:#c62f2a;stroke-width:2.5}
+.fail text{fill:#8f1d19}
+.event .shape{fill:#6b35c9;stroke:#45208a;stroke-width:2.5}
+.event text{fill:#fff;font-weight:700}
+.event .ico{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.edge{fill:none;stroke-linejoin:round}
+.edge.ok{stroke:#2b4c7e;stroke-width:2.8}
+.edge.bad{stroke:#d6342c;stroke-width:3;stroke-dasharray:9 5}
+.elabel rect{fill:#fff;stroke-width:1.4}
+.elabel text{font-size:17px;font-weight:700}
+.elabel.ok rect{stroke:#2b4c7e}.elabel.ok text{fill:#1f3a63}
+.elabel.bad rect{stroke:#d6342c}.elabel.bad text{fill:#a9211c}
+.title{font-size:36px;font-weight:800}.sub{font-size:18px;fill:#5d6880}
+.legend{font-size:19px;font-weight:600}
+</style>
+<defs>
+<marker id="a-ok" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b4c7e"/></marker>
+<marker id="a-bad" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d6342c"/></marker>
+</defs><rect width="1920" height="1080" fill="#fff"/>
+<text class="title" x="20" y="52">한끼배달 주문 처리 흐름</text>
+<text class="sub" x="22" y="80">원본: 팀 위키 (2024년 버전)</text>
+<path class="edge ok" d="M900 51 H960" marker-end="url(#a-ok)"/>
+<text class="legend" x="972" y="58">정상 흐름</text>
+<path class="edge bad" d="M1090 51 H1150" marker-end="url(#a-bad)"/>
+<text class="legend" x="1162" y="58">실패·취소 흐름</text>
+<g class="node fail"><rect class="shape" x="1325" y="38" width="42" height="27" rx="7"/></g>
+<text class="legend" x="1377" y="58">실패·취소 단계</text>
+<g class="node event"><path class="shape" d="M1537 51.5 L1548 38 H1575 L1586 51.5 L1575 65 H1548Z"/></g>
+<text class="legend" x="1596" y="58">이벤트 발행</text>
+<g class="node decision"><path class="shape" d="M1735 51.5 L1762 36 L1789 51.5 L1762 67Z"/></g>
+<text class="legend" x="1799" y="58">분기</text>
+<g class="swimlane" data-lane="고객"><rect class="lane" x="20" y="100" width="1885" height="150" rx="10"/><rect class="lanetab" x="20" y="100" width="92" height="150" rx="10"/><text class="lanename" x="66" y="184.0" text-anchor="middle">고객</text></g>
+<g class="swimlane" data-lane="결제"><rect class="lane" x="20" y="262" width="1885" height="208" rx="10"/><rect class="lanetab" x="20" y="262" width="92" height="208" rx="10"/><text class="lanename" x="66" y="375.0" text-anchor="middle">결제</text></g>
+<g class="swimlane" data-lane="가게"><rect class="lane" x="20" y="482" width="1885" height="228" rx="10"/><rect class="lanetab" x="20" y="482" width="92" height="228" rx="10"/><text class="lanename" x="66" y="605.0" text-anchor="middle">가게</text></g>
+<g class="swimlane" data-lane="배달"><rect class="lane" x="20" y="722" width="1885" height="292" rx="10"/><rect class="lanetab" x="20" y="722" width="92" height="292" rx="10"/><text class="lanename" x="66" y="877.0" text-anchor="middle">배달</text></g>
+<path class="edge ok" data-from="A" data-to="B" data-label="" d="M315 180 H340" marker-end="url(#a-ok)"><title>앱에서 주문하기 → 쿠폰 있음?</title></path>
+<path class="edge ok" data-from="B" data-to="C" data-label="예" d="M520 180 H565" marker-end="url(#a-ok)"><title>쿠폰 있음? → 쿠폰 적용 (예)</title></path>
+<path class="edge ok" data-from="B" data-to="D" data-label="아니오" d="M430 135 V118 H820 V152" marker-end="url(#a-ok)"><title>쿠폰 있음? → 결제 요청 (아니오)</title></path>
+<path class="edge ok" data-from="C" data-to="D" data-label="" d="M695 180 H750" marker-end="url(#a-ok)"><title>쿠폰 적용 → 결제 요청</title></path>
+<path class="edge ok" data-from="D" data-to="E" data-label="" d="M820 208 V290" marker-end="url(#a-ok)"><title>결제 요청 → PG 승인?</title></path>
+<path class="edge ok" data-from="E" data-to="F" data-label="승인" d="M910 340 H970" marker-end="url(#a-ok)"><title>PG 승인? → order.created 발행 (승인)</title></path>
+<path class="edge bad" data-from="E" data-to="G" data-label="거절" d="M730 340 H655" marker-end="url(#a-bad)"><title>PG 승인? → 결제 실패 안내 (거절)</title></path>
+<path class="edge bad" data-from="G" data-to="D" data-label="" d="M560 312 V250 H780 V208" marker-end="url(#a-bad)"><title>결제 실패 안내 → 결제 요청</title></path>
+<path class="edge bad" data-from="E" data-to="H" data-label="3회 거절" d="M820 390 V430 H630" marker-end="url(#a-bad)"><title>PG 승인? → 주문 취소 (3회 거절)</title></path>
+<path class="edge ok" data-from="F" data-to="I" data-label="" d="M1100 369 V537" marker-end="url(#a-ok)"><title>order.created 발행 → 사장님 태블릿 알림</title></path>
+<path class="edge ok" data-from="I" data-to="J" data-label="" d="M1197 565 H1220" marker-end="url(#a-ok)"><title>사장님 태블릿 알림 → 5분 안에 수락?</title></path>
+<path class="edge ok" data-from="J" data-to="K" data-label="수락" d="M1420 565 H1450" marker-end="url(#a-ok)"><title>5분 안에 수락? → 조리 시작 (수락)</title></path>
+<path class="edge bad" data-from="J" data-to="L" data-label="거절/무응답" d="M1320 619 V646" marker-end="url(#a-bad)"><title>5분 안에 수락? → 자동 취소 + 환불 (거절/무응답)</title></path>
+<path class="edge ok" data-from="K" data-to="M" data-label="" d="M1574 565 H1640" marker-end="url(#a-ok)"><title>조리 시작 → 조리 완료</title></path>
+<path class="edge ok" data-from="F" data-to="N" data-label="" d="M1000 369 V455 H840 V882" marker-end="url(#a-ok)"><title>order.created 발행 → 배차 요청</title></path>
+<path class="edge ok" data-from="N" data-to="O" data-label="" d="M910 910 H1020" marker-end="url(#a-ok)"><title>배차 요청 → 라이더 수락?</title></path>
+<path class="edge ok" data-from="O" data-to="P" data-label="수락" d="M1220 910 H1295" marker-end="url(#a-ok)"><title>라이더 수락? → rider.assigned 발행 (수락)</title></path>
+<path class="edge bad" data-from="O" data-to="Q" data-label="30초 무응답" d="M1120 860 V800 H1090" marker-end="url(#a-bad)"><title>라이더 수락? → 다음 후보에게 제안 (30초 무응답)</title></path>
+<path class="edge bad" data-from="Q" data-to="O" data-label="" d="M1060 828 V890" marker-end="url(#a-bad)"><title>다음 후보에게 제안 → 라이더 수락?</title></path>
+<path class="edge bad" data-from="O" data-to="R" data-label="10분 초과" d="M1185 892.5 V800 H1295" marker-end="url(#a-bad)"><title>라이더 수락? → 배차 실패 (10분 초과)</title></path>
+<path class="edge bad" data-from="R" data-to="L" data-label="" d="M1340 772 V698" marker-end="url(#a-bad)"><title>배차 실패 → 자동 취소 + 환불</title></path>
+<path class="edge ok" data-from="P" data-to="S" data-label="" d="M1555 910 H1645" marker-end="url(#a-ok)"><title>rider.assigned 발행 → 가게 도착</title></path>
+<path class="edge ok" data-from="M" data-to="S" data-label="" d="M1710 593 V882" marker-end="url(#a-ok)"><title>조리 완료 → 가게 도착</title></path>
+<path class="edge ok" data-from="S" data-to="T" data-label="" d="M1775 910 H1795" marker-end="url(#a-ok)"><title>가게 도착 → 픽업</title></path>
+<path class="edge ok" data-from="T" data-to="U" data-label="" d="M1843 938 V960" marker-end="url(#a-ok)"><title>픽업 → 배달 완료</title></path>
+<path class="edge ok" data-from="U" data-to="V" data-label="" d="M1835 1010 V1048 H1760" marker-end="url(#a-ok)"><title>배달 완료 → delivery.completed 발행</title></path>
+<path class="edge bad" data-from="L" data-to="V" data-label="" d="M1420 672 H1600 V900 A10 10 0 0 1 1600 920 V1021" marker-end="url(#a-bad)"><title>자동 취소 + 환불 → delivery.completed 발행</title></path>
+<g class="node step" data-id="A">
+<rect class="shape" x="125.0" y="152.0" width="190" height="56" rx="10"/>
+<text x="220" y="187.5" text-anchor="middle">앱에서 주문하기</text></g>
+<g class="node decision" data-id="B">
+<path class="shape" d="M340.0 180L430 135.0L520.0 180L430 225.0Z"/>
+<text x="430" y="187.5" text-anchor="middle">쿠폰 있음?</text></g>
+<g class="node step" data-id="C">
+<rect class="shape" x="565.0" y="152.0" width="130" height="56" rx="10"/>
+<text x="630" y="187.5" text-anchor="middle">쿠폰 적용</text></g>
+<g class="node step" data-id="D">
+<rect class="shape" x="750.0" y="152.0" width="140" height="56" rx="10"/>
+<text x="820" y="187.5" text-anchor="middle">결제 요청</text></g>
+<g class="node decision" data-id="E">
+<path class="shape" d="M730.0 340L820 290.0L910.0 340L820 390.0Z"/>
+<text x="820" y="347.5" text-anchor="middle">PG 승인?</text></g>
+<g class="node event" data-id="F">
+<path class="shape" d="M970.0 340L988.0 311.0H1212.0L1230.0 340L1212.0 369.0H988.0Z"/>
+<g class="ico"><circle cx="992.46" cy="340" r="2.6"/><path d="M998.46 333q6 7 0 14M986.46 333q-6 7 0 14"/></g>
+<text x="1112" y="347.5" text-anchor="middle">order.created 발행</text></g>
+<g class="node fail" data-id="G">
+<rect class="shape" x="465.0" y="312.0" width="190" height="56" rx="10"/>
+<text x="560" y="347.5" text-anchor="middle">결제 실패 안내</text></g>
+<g class="node fail" data-id="H">
+<rect class="shape" x="490.0" y="404.0" width="140" height="52" rx="10"/>
+<text x="560" y="437.5" text-anchor="middle">주문 취소</text></g>
+<g class="node step" data-id="I">
+<rect class="shape" x="1003.0" y="537.0" width="194" height="56" rx="10"/>
+<text x="1100" y="572.5" text-anchor="middle">사장님 태블릿 알림</text></g>
+<g class="node decision" data-id="J">
+<path class="shape" d="M1220.0 565L1320 511.0L1420.0 565L1320 619.0Z"/>
+<text x="1320" y="572.5" text-anchor="middle">5분 안에 수락?</text></g>
+<g class="node step" data-id="K">
+<rect class="shape" x="1450.0" y="537.0" width="124" height="56" rx="10"/>
+<text x="1512" y="572.5" text-anchor="middle">조리 시작</text></g>
+<g class="node fail" data-id="L">
+<rect class="shape" x="1220.0" y="646.0" width="200" height="52" rx="10"/>
+<text x="1320" y="679.5" text-anchor="middle">자동 취소 + 환불</text></g>
+<g class="node step" data-id="M">
+<rect class="shape" x="1640.0" y="537.0" width="140" height="56" rx="10"/>
+<text x="1710" y="572.5" text-anchor="middle">조리 완료</text></g>
+<g class="node step" data-id="N">
+<rect class="shape" x="770.0" y="882.0" width="140" height="56" rx="10"/>
+<text x="840" y="917.5" text-anchor="middle">배차 요청</text></g>
+<g class="node decision" data-id="O">
+<path class="shape" d="M1020.0 910L1120 860.0L1220.0 910L1120 960.0Z"/>
+<text x="1120" y="917.5" text-anchor="middle">라이더 수락?</text></g>
+<g class="node event" data-id="P">
+<path class="shape" d="M1295.0 910L1313.0 881.0H1537.0L1555.0 910L1537.0 939.0H1313.0Z"/>
+<g class="ico"><circle cx="1311.58" cy="910" r="2.6"/><path d="M1317.58 903q6 7 0 14M1305.58 903q-6 7 0 14"/></g>
+<text x="1437" y="917.5" text-anchor="middle">rider.assigned 발행</text></g>
+<g class="node fail" data-id="Q">
+<rect class="shape" x="890.0" y="772.0" width="200" height="56" rx="10"/>
+<text x="990" y="807.5" text-anchor="middle">다음 후보에게 제안</text></g>
+<g class="node fail" data-id="R">
+<rect class="shape" x="1295.0" y="772.0" width="150" height="56" rx="10"/>
+<text x="1370" y="807.5" text-anchor="middle">배차 실패</text></g>
+<g class="node step" data-id="S">
+<rect class="shape" x="1645.0" y="882.0" width="130" height="56" rx="10"/>
+<text x="1710" y="917.5" text-anchor="middle">가게 도착</text></g>
+<g class="node step" data-id="T">
+<rect class="shape" x="1795.0" y="882.0" width="96" height="56" rx="10"/>
+<text x="1843" y="917.5" text-anchor="middle">픽업</text></g>
+<g class="node step" data-id="U">
+<rect class="shape" x="1775.0" y="960.0" width="120" height="50" rx="10"/>
+<text x="1835" y="992.5" text-anchor="middle">배달 완료</text></g>
+<g class="node event" data-id="V">
+<path class="shape" d="M1440.0 1048L1458.0 1021.0H1742.0L1760.0 1048L1742.0 1075.0H1458.0Z"/>
+<g class="ico"><circle cx="1463.06" cy="1048" r="2.6"/><path d="M1469.06 1041q6 7 0 14M1457.06 1041q-6 7 0 14"/></g>
+<text x="1612" y="1055.5" text-anchor="middle">delivery.completed 발행</text></g>
+<g class="elabel ok" data-from="B" data-to="C"><rect x="527.9" y="148.0" width="28.1" height="24" rx="12.0"/><text x="542.0" y="166" text-anchor="middle">예</text></g>
+<g class="elabel ok" data-from="B" data-to="D"><rect x="594.8" y="106.0" width="60.4" height="24" rx="12.0"/><text x="625.0" y="124" text-anchor="middle">아니오</text></g>
+<g class="elabel ok" data-from="E" data-to="F"><rect x="915.9" y="308.0" width="44.3" height="24" rx="12.0"/><text x="938.0" y="326" text-anchor="middle">승인</text></g>
+<g class="elabel bad" data-from="E" data-to="G"><rect x="671.9" y="328.0" width="44.3" height="24" rx="12.0"/><text x="694.0" y="346" text-anchor="middle">거절</text></g>
+<g class="elabel bad" data-from="E" data-to="H"><rect x="687.5" y="418.0" width="75.1" height="24" rx="12.0"/><text x="725.0" y="436" text-anchor="middle">3회 거절</text></g>
+<g class="elabel ok" data-from="J" data-to="K"><rect x="1403.8" y="525.0" width="44.3" height="24" rx="12.0"/><text x="1426.0" y="543" text-anchor="middle">수락</text></g>
+<g class="elabel bad" data-from="J" data-to="L"><rect x="1334.0" y="621.0" width="102.3" height="18" rx="9.0"/><text x="1385.1" y="636" text-anchor="middle">거절/무응답</text></g>
+<g class="elabel ok" data-from="O" data-to="P"><rect x="1232.8" y="878.0" width="44.3" height="24" rx="12.0"/><text x="1255.0" y="896" text-anchor="middle">수락</text></g>
+<g class="elabel bad" data-from="O" data-to="Q"><rect x="1069.6" y="828.0" width="100.7" height="24" rx="12.0"/><text x="1120.0" y="846" text-anchor="middle">30초 무응답</text></g>
+<g class="elabel bad" data-from="O" data-to="R"><rect x="1197.7" y="788.0" width="84.6" height="24" rx="12.0"/><text x="1240.0" y="806" text-anchor="middle">10분 초과</text></g>
+</svg>
+</body>
+</html>

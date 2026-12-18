@@ -50,15 +50,28 @@
 
 ![ワイヤーフレーム：モデルと effort の比較](docs/compare/wireframe-models.jpg)
 
+![プロトタイプ：モデルと effort の比較](docs/compare/prototype-models.jpg)
+
+![ランディングページ：モデルと effort の比較](docs/compare/landing-models.jpg)
+
+![コード構造図：モデルと effort の比較](docs/compare/repo-diagram-models.jpg)
+
+![ルール説明ページ：モデルと effort の比較](docs/compare/explainer-models.jpg)
+
+![Mermaid：モデルと effort の比較](docs/compare/mermaid-redraw-models.jpg)
+
+![データチャート：モデルと effort の比較](docs/compare/data-chart-models.jpg)
+
 </details>
 
 ## 結果のまとめ
 
-プロンプト 8 個、61 回実行しました（Claude 60 回、GPT 1 回）。図の 5 条件だけ 3 回ずつ、ほかは 1 回ずつの実行なので、優劣ではなく傾向として見てください。表とプロンプトごとの所見は [RESULTS.md](RESULTS.md) にあります。
+プロンプト 8 個、85 回実行しました（Claude 84 回、GPT 1 回）。図の 5 条件だけ 3 回ずつ、ほかは 1 回ずつの実行なので、優劣ではなく傾向として見てください。表とプロンプトごとの所見は [RESULTS.md](RESULTS.md) にあります。
 
 - ほぼすべての実行が要件をすべて満たし、数値を検算したデータチャートと説明ページもすべて正確でした。スキルが変えたのは内容よりも**見せ方**（レイアウト、スタイル、フロー再生やデザイン案の切り替えといった仕掛け）です。
 - `auto` はプロンプトに合うスキルを自分で選びました（図 → diagram-design、Mermaid → import-mermaid、説明ページ → archify、ランディング → taste-skill、その他 → effective-html）。リポジトリ構造図ではどのスキルも呼びませんでした。
 - スキルなしの Sonnet `high` と Opus `low` は、Opus `high` のスキル実行より安く速いうえに、要件もほぼすべて満たしました。同じバージョンで繰り返した図では、diagram-design の費用は Sonnet の 2.9 倍、Opus `low` の 1.9 倍でした。
+- 残りの 6 プロンプトも、スキルなしの Sonnet · Haiku `high` と Opus `low` · `medium` で 1 回ずつ実行しました。24 回すべてが求められた動作と数値を守り、プロンプトごとの平均は Opus `low` の 1.5 分 · $0.41 から `medium` の 4.4 分 · $1.03 まででした（Haiku は $0.08）。差が出たのは、図の整え方やクリックできる仕掛けといった仕上げでした。
 - ワイヤーフレームでは、Opus の effort を `low` から `max` に上げると段階ごとに時間と費用がおよそ 2 倍ずつ増えましたが、満たした要件と案の構成はほとんど同じでした。繰り返した図では `low` と `medium` がほぼ同じで（平均 $0.93 と $1.02）、`high` で費用が 2 倍になりました（$1.99）。
 - ウェブサイト向けスキルの taste-skill は、ランディングページ 1 枚に 57〜97 分・$8〜13 かかりました。ほかの変形は 15 分・$3 前後でした。
 - 図を繰り返し実行すると、時間と費用は初回と大きく違いました。Opus `high` は時間が半分以下、費用が 53〜66% に減りましたが、`low` の費用は逆に 19〜25% 増えました。その間に Claude Code のバージョンも変わったため、時間と費用は同じバージョンの実行どうしで比べてください。
@@ -155,7 +168,7 @@ npm run serve          # http://localhost:4173 でギャラリーを表示
 
 | オプション | 既定値 | 説明 |
 |---|---|---|
-| `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、プロンプト名ごとのプリセット） |
+| `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、`features-models`、プロンプト名ごとのプリセット） |
 | `--prompt` | すべてのプロンプト | `prompts/` のファイル名（拡張子なし） |
 | `--variants` | `baseline` | `bench.config.json` の `variants` のキー |
 | `--models` | プリセットの値、または `opus` | `bench.config.json` のモデル ID または `gpt` グループ。指定するとプリセットのモデルを上書きします。 |

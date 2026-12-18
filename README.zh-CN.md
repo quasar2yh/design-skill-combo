@@ -50,15 +50,28 @@
 
 ![线框图：模型与 effort 对比](docs/compare/wireframe-models.jpg)
 
+![原型：模型与 effort 对比](docs/compare/prototype-models.jpg)
+
+![落地页：模型与 effort 对比](docs/compare/landing-models.jpg)
+
+![代码结构图：模型与 effort 对比](docs/compare/repo-diagram-models.jpg)
+
+![规则说明页：模型与 effort 对比](docs/compare/explainer-models.jpg)
+
+![Mermaid：模型与 effort 对比](docs/compare/mermaid-redraw-models.jpg)
+
+![数据图表：模型与 effort 对比](docs/compare/data-chart-models.jpg)
+
 </details>
 
 ## 结果摘要
 
-共 8 个提示词、61 次运行（Claude 60 次，GPT 1 次）。只有图表的五个条件各运行了 3 次，其余条件各运行 1 次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
+共 8 个提示词、85 次运行（Claude 84 次，GPT 1 次）。只有图表的五个条件各运行了 3 次，其余条件各运行 1 次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
 
 - 几乎所有运行都满足了全部需求项；我们重新验算过数字的数据图表和说明页也全部正确。技能改变的与其说是内容，不如说是**呈现方式**（布局、风格，以及流程播放器、方案切换之类的设计）。
 - `auto` 会自己挑选合适的技能（图表 → diagram-design，Mermaid → import-mermaid，说明页 → archify，落地页 → taste-skill，其余 → effective-html）。在仓库结构图上它没有调用任何技能。
 - 不用技能的 Sonnet `high` 和 Opus `low` 比 Opus `high` 的技能运行更便宜、更快，同时几乎满足了全部需求项。在用同一版本重复运行的图表中，diagram-design 的费用是 Sonnet 的 2.9 倍、Opus `low` 的 1.9 倍。
+- 其余六个提示词也用不带技能的 Sonnet · Haiku `high` 和 Opus `low` · `medium` 各运行了一次。24 次运行都做对了要求的交互和数字，各提示词的平均值从 Opus `low` 的 1.5 分钟 · $0.41 到 `medium` 的 4.4 分钟 · $1.03（Haiku 为 $0.08）。差别出在收尾上，比如图的整理和可点击的辅助功能。
 - 在线框图中，把 Opus 的 effort 从 `low` 提到 `max`，每升一级耗时和费用大约翻一倍，但满足的需求项和方案构成几乎不变。在重复运行的图表中，`low` 与 `medium` 几乎相同（平均 $0.93 和 $1.02），到 `high` 时费用翻倍（$1.99）。
 - 面向网站的技能 taste-skill 做一张落地页要 57–97 分钟、$8–13。其他变体大约 15 分钟、$3。
 - 重复运行图表后，耗时和费用与首次运行相差很大。Opus `high` 的耗时不到首次的一半，费用为首次的 53–66%；而 `low` 的费用反而增加了 19–25%。期间 Claude Code 的版本也变了，因此耗时和费用只应在同一版本的运行之间比较。
@@ -155,7 +168,7 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 
 | 选项 | 默认值 | 说明 |
 |---|---|---|
-| `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、按提示词命名的预设） |
+| `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、`features-models`、按提示词命名的预设） |
 | `--prompt` | 全部提示词 | `prompts/` 中的文件名（不含扩展名） |
 | `--variants` | `baseline` | `bench.config.json` 中 `variants` 的键 |
 | `--models` | 预设值或 `opus` | `bench.config.json` 中的模型 ID 或 `gpt` 分组。指定后会覆盖预设的模型列表。 |

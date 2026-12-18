@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달은 주문 하나에 라이더를 어떻게 배정할까</title>
+<style>
+  :root{
+    --ink:#1d1b18; --sub:#6b655c; --line:#e7e1d8; --bg:#faf7f2; --card:#fff;
+    --brand:#ff6b35;
+    --f1:#ff6b35; --f2:#f2a516; --f3:#3f9b6b; --f4:#5b7fdb;
+    --offer:#2b6cff; --reject:#e5484d; --timeout:#e8930c; --accept:#1f9d55; --muted:#b9b2a7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 20px 80px}
+  h1,h2,h3{line-height:1.3;margin:0}
+  b{font-weight:700}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--brand)}
+  section{margin-top:56px}
+  section > h2{font-size:24px;margin-bottom:6px}
+  section > .lead{color:var(--sub);margin:0 0 20px}
+
+  /* ---------- Hero ---------- */
+  .hero h1{font-size:clamp(26px,4vw,38px);margin:8px 0 14px}
+  .tldr{background:var(--ink);color:#fff;border-radius:18px;padding:26px 28px}
+  .tldr .big{font-size:clamp(19px,2.4vw,24px);font-weight:700;line-height:1.45;margin:0}
+  .tldr .big em{font-style:normal;color:#ffb38f}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+  .key{background:rgba(255,255,255,.08);border-radius:12px;padding:14px 16px}
+  .key .n{font-size:12px;color:#ffb38f;font-weight:700}
+  .key h3{font-size:16px;margin:4px 0}
+  .key p{margin:0;font-size:14px;color:#d9d3ca}
+  .result{margin-top:16px;font-size:14px;color:#d9d3ca}
+  .result b{color:#fff}
+
+  /* ---------- Player ---------- */
+  .player{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .stage{display:grid;grid-template-columns:1.15fr 1fr}
+  .mapbox{background:#f4efe7;border-right:1px solid var(--line);position:relative}
+  .mapbox svg{display:block;width:100%;height:auto}
+  .panel{padding:22px 24px}
+  .clock{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .clock .time{font-variant-numeric:tabular-nums;font-size:26px;font-weight:800;min-width:78px}
+  .tbar{flex:1;position:relative;height:10px;background:#efe9df;border-radius:99px}
+  .tfill{position:absolute;inset:0 auto 0 0;width:0;background:var(--brand);border-radius:99px;transition:width .5s}
+  .tlabel{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:4px}
+  .tlabel .end{color:var(--reject);font-weight:700}
+  .rule{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#fff0e9;color:#c4461a}
+  .panel h3{font-size:20px;margin:10px 0 8px}
+  .panel p{margin:0 0 14px;color:#3d3933;font-size:15px;min-height:96px}
+  .fails{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin-bottom:12px}
+  .fails i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);display:inline-block;transition:.3s}
+  .fails i.on{background:var(--reject);border-color:var(--reject)}
+  .clist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .clist li{display:grid;grid-template-columns:46px 1fr auto auto;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;transition:background .3s}
+  .clist li.hl{background:#f2f6ff}
+  .clist .rk{font-size:12px;color:var(--sub)}
+  .clist .sc{font-variant-numeric:tabular-nums;font-weight:700}
+  .clist .sep{display:block;grid-template-columns:1fr;font-size:12px;color:var(--sub);background:#faf7f2;padding:4px 6px}
+  .chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#eee;color:#555;white-space:nowrap}
+  .chip.cand{background:#ece9e4;color:#3d3933}
+  .chip.offer{background:#e3ecff;color:var(--offer)}
+  .chip.reject{background:#fde6e7;color:var(--reject)}
+  .chip.timeout{background:#fff1dc;color:#b96f00}
+  .chip.accept{background:#dff5e8;color:var(--accept)}
+  .chip.done{background:#f1eeea;color:#9a938a}
+  .empty{color:var(--sub);font-size:13px;padding:10px 0}
+
+  .controls{display:flex;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600}
+  .btn:hover{border-color:#cfc7bb}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);min-width:92px}
+  .dots{display:flex;gap:6px;margin-left:auto;align-items:center}
+  .dot{width:11px;height:11px;border-radius:50%;border:none;background:#ddd6cb;padding:0}
+  .dot.on{background:var(--brand);transform:scale(1.25)}
+  .count{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .hint{font-size:12px;color:var(--sub);padding:0 18px 14px}
+
+  /* SVG map */
+  .ring{fill:none;stroke-dasharray:5 6;stroke-width:1.5;transition:opacity .5s}
+  .ringfill{transition:opacity .5s}
+  .rider circle.body{transition:fill .35s, stroke .35s, opacity .35s}
+  .rider text{font-size:12px;fill:#3d3933;transition:opacity .35s}
+  .rider .letter{font-size:12px;font-weight:800;fill:#fff;text-anchor:middle;dominant-baseline:central}
+  .badge rect{transition:fill .3s}
+  .badge text{font-size:11px;font-weight:700;fill:#fff;dominant-baseline:central}
+  .oline{stroke-width:2.5;stroke-dasharray:6 6;transition:opacity .3s}
+  .oline.anim{animation:dash 0.8s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-12}}
+  .pulse{animation:pulse 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+
+  /* ---------- Score ---------- */
+  .scorebox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+  .stages{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .stg{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--sub)}
+  .stg.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .stg .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+  .bars{position:relative;height:198px}
+  .row{position:absolute;left:0;right:0;height:56px;display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:12px;transition:transform .6s cubic-bezier(.4,.1,.2,1)}
+  .row .who{display:flex;align-items:center;gap:8px;font-weight:700}
+  .row .rank{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center;transition:background .4s}
+  .row .rank.first{background:var(--brand)}
+  .row .who small{font-weight:400;color:var(--sub);display:block;font-size:12px;line-height:1.2}
+  .track{height:30px;background:#f3eee6;border-radius:8px;display:flex;overflow:hidden}
+  .seg{height:100%;width:0;transition:width .6s cubic-bezier(.4,.1,.2,1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden}
+  .row .tot{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+  .move{font-size:11px;font-weight:700;margin-left:4px}
+  .move.up{color:var(--accept)} .move.down{color:var(--reject)}
+  .caption{background:#fff6ef;border-left:4px solid var(--brand);border-radius:8px;padding:12px 16px;margin-top:6px;font-size:15px;min-height:72px}
+  .tablewrap{overflow-x:auto;margin-top:22px}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+  th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:12px;color:var(--sub);font-weight:700}
+  th .w{display:inline-block;padding:1px 7px;border-radius:99px;color:#fff;font-size:11px;margin-left:4px}
+  td .raw{color:var(--sub);font-size:12px;display:block}
+  td .pts{font-variant-numeric:tabular-nums}
+  td .con{font-weight:800;font-variant-numeric:tabular-nums}
+  td.total{font-size:18px;font-weight:800}
+  .formula{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+  .formula div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:#3d3933}
+  .formula b{display:block;font-size:13px;margin-bottom:2px}
+  .note{font-size:13px;color:var(--sub);margin-top:12px}
+
+  /* ---------- Rules ---------- */
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:r}
+  .rulecard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative}
+  .rulecard .num{font-size:12px;font-weight:800;color:var(--brand)}
+  .rulecard h3{font-size:16px;margin:2px 0 6px}
+  .rulecard p{margin:0;font-size:14px;color:#3d3933}
+  .rulecard.stop{border-color:#f3c1c3;background:#fff8f8}
+  .rulecard.stop .num{color:var(--reject)}
+  .assume{margin-top:16px;background:#f3efe8;border-radius:14px;padding:16px 20px;font-size:14px;color:#3d3933}
+  .assume h3{font-size:14px;margin-bottom:6px}
+  .assume ul{margin:0;padding-left:18px}
+  footer{margin-top:48px;font-size:12px;color:var(--sub);text-align:center}
+
+  @media (max-width:900px){
+    .stage{grid-template-columns:1fr}
+    .mapbox{border-right:none;border-bottom:1px solid var(--line)}
+    .keys,.rules{grid-template-columns:1fr}
+    .formula{grid-template-columns:1fr 1fr}
+    .panel p{min-height:0}
+    .row{grid-template-columns:92px 1fr 52px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 결론 ===== -->
+  <header class="hero">
+    <div class="eyebrow">한끼배달 · 배차 방식 한 장 설명</div>
+    <h1>주문 하나에 라이더는 이렇게 정해집니다</h1>
+    <div class="tldr">
+      <p class="big">핵심: <em>가장 가까운 라이더</em>가 아니라 <em>음식을 가장 빨리, 확실하게 가져갈 라이더</em>에게 먼저 묻습니다. 답이 없으면 빠르게 다음 사람으로 넘어가고, 막히면 범위를 넓히며, 10분 안에 못 찾으면 고객에게 전액 환불합니다.</p>
+      <div class="keys">
+        <div class="key"><div class="n">① 고르는 기준</div><h3>가까운 순이 아니라 점수 순</h3><p>거리 40 · 픽업 대기 30 · 들고 있는 배달 수 20 · 수락률 10을 합산해 순위를 매깁니다.</p></div>
+        <div class="key"><div class="n">② 묻는 방식</div><h3>한 번에 한 명, 최대 30초</h3><p>1위에게만 제안하고, 거절이나 무응답이면 곧바로 다음 순위로 넘어갑니다.</p></div>
+        <div class="key"><div class="n">③ 안전장치</div><h3>3명 막히면 확대, 10분이면 환불</h3><p>3명 연속 실패하면 반경을 1.5km에서 3km로 넓힙니다. 10분이 지나면 알림을 보내고 전액 환불합니다.</p></div>
+      </div>
+      <div class="result">아래 예시 주문은 <b>제안 4번</b>, <b>반경 확대 1번</b>을 거쳐 <b>1분 24초</b> 만에 배정됩니다.</div>
+    </div>
+  </header>
+
+  <!-- ===== 단계별 시각화 ===== -->
+  <section id="walk">
+    <div class="eyebrow">STEP BY STEP</div>
+    <h2>예시 주문 하나 따라가기</h2>
+    <p class="lead">‘다음’을 누르거나 ‘재생’으로 한 주문이 규칙 1~6을 지나가는 모습을 보세요. 키보드 ← → 키로도 넘길 수 있습니다.</p>
+
+    <div class="player">
+      <div class="stage">
+        <div class="mapbox"><svg id="map" viewBox="0 0 600 470" role="img" aria-label="가게와 라이더 위치 지도"></svg></div>
+        <div class="panel">
+          <div>
+            <div class="clock"><span class="time" id="clk">00:00</span>
+              <div style="flex:1">
+                <div class="tbar"><div class="tfill" id="tfill"></div></div>
+                <div class="tlabel"><span>주문 접수</span><span class="end">10:00 넘으면 환불</span></div>
+              </div>
+            </div>
+          </div>
+          <span class="rule" id="rule"></span>
+          <h3 id="stitle"></h3>
+          <p id="sbody"></p>
+          <div class="fails">연속 실패 <i></i><i></i><i></i> <span id="failtxt"></span></div>
+          <ul class="clist" id="clist"></ul>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="prev">◀ 이전</button>
+        <button class="btn primary" id="play">▶ 재생</button>
+        <button class="btn" id="next">다음 ▶</button>
+        <span class="count" id="count"></span>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 점수 ===== -->
+  <section id="score">
+    <div class="eyebrow">SCORING</div>
+    <h2>점수가 순위를 어떻게 바꾸나</h2>
+    <p class="lead">첫 탐색(반경 1.5km)의 후보 A·B·C에 기준을 하나씩 더해 보세요. 기준을 하나 더할 때마다 1위가 바뀝니다.</p>
+    <div class="scorebox">
+      <div class="stages" id="stages"></div>
+      <div class="bars" id="bars"></div>
+      <div class="caption" id="caption"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th>라이더</th>
+            <th>가게까지 거리<span class="w" style="background:var(--f1)">40%</span></th>
+            <th>예상 픽업 대기<span class="w" style="background:var(--f2)">30%</span></th>
+            <th>들고 있는 배달<span class="w" style="background:var(--f3)">20%</span></th>
+            <th>최근 수락률<span class="w" style="background:var(--f4)">10%</span></th>
+            <th>합계</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="formula">
+        <div><b style="color:var(--f1)">거리 → 점수</b>가까울수록 높음.<br>100 − 거리(m) ÷ 30<br>(3km면 0점)</div>
+        <div><b style="color:var(--f2)">픽업 대기 → 점수</b>음식 완성(8분) 전에 도착해 기다릴 시간. 1분마다 −10점</div>
+        <div><b style="color:var(--f3)">배달 수 → 점수</b>0건 100점 · 1건 50점 · 2건 0점</div>
+        <div><b style="color:var(--f4)">수락률 → 점수</b>최근 수락률(%)을 그대로 점수로 씀</div>
+      </div>
+      <p class="note">※ 비중(40·30·20·10%)은 한끼배달 규칙 그대로이고, 원래 값을 0~100점으로 바꾸는 식은 설명을 위해 정한 가정입니다. 표의 굵은 숫자 = 환산 점수 × 비중.<br>
+      ※ D(서연, 2.1km)는 첫 반경 밖이라 여기 없습니다. 반경을 넓힌 뒤 단독 후보가 되고, 점수는 <b>71.2점</b>입니다(거리 30·대기 100·배달 100·수락률 92).</p>
+    </div>
+  </section>
+
+  <!-- ===== 규칙 요약 ===== -->
+  <section id="rules">
+    <div class="eyebrow">RULES</div>
+    <h2>배차 규칙 6가지 한눈에</h2>
+    <p class="lead">위 예시에서 본 흐름을 규칙으로 정리하면 이렇습니다.</p>
+    <div class="rules">
+      <div class="rulecard"><div class="num">규칙 1 · 후보 찾기</div><h3>반경 1.5km → 없으면 3km</h3><p>가게 반경 1.5km 안에서 <b>대기 중인</b> 라이더만 후보로 찾습니다. 배달 중인 라이더는 빠집니다.</p></div>
+      <div class="rulecard"><div class="num">규칙 2 · 점수</div><h3>4가지 기준 가중 합산</h3><p>거리 40% · 예상 픽업 대기 30% · 들고 있는 배달 수 20% · 최근 수락률 10%.</p></div>
+      <div class="rulecard"><div class="num">규칙 3 · 제안</div><h3>1위에게 먼저, 30초 대기</h3><p>동시에 여러 명에게 보내지 않고, 한 사람의 응답을 최대 30초 기다립니다.</p></div>
+      <div class="rulecard"><div class="num">규칙 4 · 다음 순위</div><h3>거절·무응답이면 다음 사람</h3><p>거절하면 바로, 30초 동안 응답이 없으면 그때 다음 순위 라이더에게 넘어갑니다.</p></div>
+      <div class="rulecard"><div class="num">규칙 5 · 확대</div><h3>3명 연속 실패 → 반경 넓혀 재탐색</h3><p>지금 범위에서는 받아줄 사람이 없다고 보고, 더 넓은 범위에서 후보를 다시 찾습니다.</p></div>
+      <div class="rulecard stop"><div class="num">규칙 6 · 안전장치</div><h3>10분 안에 미배정 → 알림 + 전액 환불</h3><p>위 과정이 어디까지 왔든, 주문 후 10분이 지나면 멈추고 고객에게 알린 뒤 전액 환불합니다.</p></div>
+    </div>
+    <div class="assume">
+      <h3>이 설명에서 둔 가정</h3>
+      <ul>
+        <li>규칙 5의 ‘거절’에는 30초 무응답도 포함해 셉니다(규칙 4가 둘을 똑같이 다루기 때문).</li>
+        <li>반경을 넓힐 때 연속 실패 횟수는 0으로 돌아가고, 이 주문을 이미 거절한 라이더는 다시 제안받지 않습니다.</li>
+        <li>3km에서도 계속 실패하면 더 넓힐 단계가 없으므로 남은 후보에게 차례로 제안하다가, 10분이 되면 규칙 6에 따라 환불합니다.</li>
+        <li>가게·라이더·숫자는 모두 가상입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>한끼배달은 설명을 위해 만든 가상의 서비스입니다.</footer>
+</div>
+
+<script>
+/* ================= 데이터 ================= */
+const COOK = 8; // 음식 완성 예상(분)
+const W = [0.4, 0.3, 0.2, 0.1];
+const FN = ['거리', '픽업 대기', '배달 수', '수락률'];
+const FC = ['var(--f1)', 'var(--f2)', 'var(--f3)', 'var(--f4)'];
+
+const R = {
+  A:{name:'민수', dist:450,  arrive:2, load:2, acc:95, ang:-55, labelUp:true,  badge:'right'},
+  B:{name:'지영', dist:900,  arrive:5, load:0, acc:70, ang:200, labelUp:false, badge:'left'},
+  C:{name:'현우', dist:1200, arrive:8, load:1, acc:88, ang:118, labelUp:false, badge:'right'},
+  D:{name:'서연', dist:2100, arrive:9, load:0, acc:92, ang:-18, labelUp:false, badge:'right'},
+};
+const BUSY = { E:{dist:700, ang:75}, F:{dist:1350, ang:-110} };
+
+function score(r){
+  const wait = Math.max(0, COOK - r.arrive);
+  const f = [100 - r.dist/30, 100 - 10*wait, [100,50,0][r.load], r.acc];
+  const c = f.map((v,i)=>v*W[i]);
+  return {wait, f, c, total:c.reduce((a,b)=>a+b,0)};
+}
+for (const k in R) Object.assign(R[k], score(R[k]));
+const fmt = n => (Math.round(n*10)/10).toString();
+
+/* 단계 정의: st 값은 "상태" 또는 "상태:표시문구" */
+const STEPS = [
+  { t:0, rule:'시작', title:'주문 접수 — 배차 시계가 돌기 시작', radius:0, fails:0, scored:false,
+    st:{A:'idle',B:'idle',C:'idle',D:'idle'}, list:[],
+    body:'고객이 ‘한끼국수 을지로점’에 칼국수 2인분을 주문했습니다. 가게는 <b>조리에 8분</b> 걸린다고 예상합니다. 지금부터 <b>10분</b> 안에 라이더를 못 정하면 자동으로 환불됩니다.' },
+  { t:3, rule:'규칙 1', title:'반경 1.5km 안에서 대기 중인 라이더 찾기', radius:1.5, fails:0, scored:false,
+    st:{A:'cand',B:'cand',C:'cand',D:'out'}, list:['A','B','C'],
+    body:'가게를 중심으로 <b>1.5km 원</b>을 그립니다. 원 안의 라이더 5명 중 E·F는 이미 배달 중이라 빠지고, <b>대기 중인 A·B·C</b> 3명이 후보가 됩니다. D는 2.1km 떨어져 있어 아직 대상이 아닙니다.' },
+  { t:5, rule:'규칙 2', title:'후보마다 점수 매기고 순위 정하기', radius:1.5, fails:0, scored:true,
+    st:{A:'cand',B:'cand',C:'cand',D:'out'}, list:['B','C','A'],
+    body:'가장 가까운 사람은 A(450m)지만, 이미 배달 2건을 들고 있고 너무 일찍 도착해 6분을 기다려야 해서 <b>3위</b>로 밀립니다. 1위는 <b>B(76점)</b>. 자세한 계산은 <a href="#score">아래 점수 섹션</a>에 있습니다.' },
+  { t:6, rule:'규칙 3', title:'1순위 B에게 제안하고 30초 기다리기', radius:1.5, fails:0, scored:true, offer:'B',
+    st:{A:'cand',B:'offer:제안 중 · 최대 30초',C:'cand',D:'out'}, list:['B','C','A'],
+    body:'점수 1위 <b>B</b>에게 먼저 제안합니다. 다른 라이더에게는 아직 보내지 않고, <b>최대 30초</b> 동안 B의 답만 기다립니다.' },
+  { t:21, rule:'규칙 4', title:'B 거절 → 2순위 C에게 제안', radius:1.5, fails:1, scored:true, offer:'C',
+    st:{A:'cand',B:'reject:거절 (15초)',C:'offer:제안 중 · 최대 30초',D:'out'}, list:['B','C','A'],
+    body:'B가 15초 만에 거절했습니다(연속 실패 1). 남은 시간을 기다리지 않고 바로 2순위 <b>C</b>에게 넘어갑니다.' },
+  { t:51, rule:'규칙 4', title:'C 30초 무응답 → 3순위 A에게 제안', radius:1.5, fails:2, scored:true, offer:'A',
+    st:{A:'offer:제안 중 · 최대 30초',B:'reject:거절 (15초)',C:'timeout:무응답 (30초)',D:'out'}, list:['B','C','A'],
+    body:'C는 30초 동안 응답이 없었습니다. 무응답도 거절과 똑같이 처리합니다(연속 실패 2). 3순위 <b>A</b>에게 제안합니다.' },
+  { t:63, rule:'규칙 5', title:'A도 거절 — 3명 연속 실패', radius:1.5, fails:3, scored:true,
+    st:{A:'reject:거절 (12초)',B:'reject:거절 (15초)',C:'timeout:무응답 (30초)',D:'out'}, list:['B','C','A'],
+    body:'A도 12초 만에 거절했습니다. <b>3명 연속 실패</b>입니다. 지금 반경 안에서는 받아줄 사람을 기대하기 어렵다고 보고 탐색 범위를 넓힙니다.' },
+  { t:65, rule:'규칙 5 → 규칙 1', title:'반경을 3km로 넓혀 다시 찾기', radius:3, fails:0, scored:true,
+    st:{A:'done',B:'done',C:'done',D:'cand'}, list:['B','C','A','|','D'],
+    body:'반경을 <b>3km</b>로 넓혀 다시 찾습니다. 이 주문을 이미 거절한 A·B·C는 빠지고, <b>D(2.1km)</b>가 새 후보가 됩니다. 거리 점수는 30점으로 낮지만 들고 있는 배달이 없고 대기 시간도 0분이라 <b>71.2점</b>입니다.' },
+  { t:66, rule:'규칙 3', title:'D에게 제안하고 30초 기다리기', radius:3, fails:0, scored:true, offer:'D',
+    st:{A:'done',B:'done',C:'done',D:'offer:제안 중 · 최대 30초'}, list:['B','C','A','|','D'],
+    body:'새 순위의 1위 <b>D</b>에게 제안합니다. 반경을 넓히면서 연속 실패 횟수는 0으로 돌아갔습니다.' },
+  { t:84, rule:'배정 완료', title:'D 수락 — 1분 24초 만에 배정 완료', radius:3, fails:0, scored:true,
+    st:{A:'done',B:'done',C:'done',D:'accept:수락 (18초)'}, list:['B','C','A','|','D'], done:true,
+    body:'D가 18초 만에 수락했습니다. 주문 후 <b>1분 24초</b>, 제안 4번 만에 배정이 끝났습니다. 반경을 넓히고도 <b>10:00</b>까지 아무도 수락하지 않았다면, 고객에게 알리고 <b>전액 환불</b>했을 것입니다(규칙 6).' },
+];
+
+/* ================= 지도 ================= */
+const NS = 'http://www.w3.org/2000/svg';
+const CX = 300, CY = 225, SCALE = 0.07; // px per m  (1.5km = 105px, 3km = 210px)
+const svg = document.getElementById('map');
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent||svg).appendChild(e); return e; }
+function pos(d, ang){ const r = d*SCALE, a = ang*Math.PI/180; return [CX + r*Math.cos(a), CY + r*Math.sin(a)]; }
+
+// 배경 격자 (거리 느낌)
+const grid = el('g', {opacity:.5});
+for (let x=0; x<=600; x+=50) el('line',{x1:x,y1:0,x2:x,y2:470,stroke:'#e8e1d6','stroke-width':1},grid);
+for (let y=0; y<=470; y+=50) el('line',{x1:0,y1:y,x2:600,y2:y,stroke:'#e8e1d6','stroke-width':1},grid);
+
+const ring3f = el('circle',{cx:CX,cy:CY,r:210,fill:'#ffe3d6',class:'ringfill',opacity:0});
+const ring15f = el('circle',{cx:CX,cy:CY,r:105,fill:'#ffd3bf',class:'ringfill',opacity:0});
+const ring3 = el('circle',{cx:CX,cy:CY,r:210,stroke:'#e0723f',class:'ring',opacity:.25});
+const ring15 = el('circle',{cx:CX,cy:CY,r:105,stroke:'#e0723f',class:'ring',opacity:.25});
+const lab3 = el('text',{x:CX,y:CY-214,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#c4461a',opacity:.4}); lab3.textContent='3km';
+const lab15 = el('text',{x:CX,y:CY-109,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#c4461a',opacity:.4}); lab15.textContent='1.5km';
+
+// 제안 선
+const olines = {};
+for (const k in R){ const [x,y] = pos(R[k].dist, R[k].ang); olines[k] = el('line',{x1:CX,y1:CY,x2:x,y2:y,class:'oline',stroke:'var(--offer)',opacity:0}); }
+
+// 배달 중 라이더
+for (const k in BUSY){
+  const [x,y] = pos(BUSY[k].dist, BUSY[k].ang);
+  const g = el('g',{});
+  el('circle',{cx:x,cy:y,r:11,fill:'#d8d2c8',stroke:'#fff','stroke-width':2},g);
+  const t = el('text',{x:x,y:y,class:'',fill:'#fff','font-size':11,'font-weight':800,'text-anchor':'middle','dominant-baseline':'central'},g); t.textContent=k;
+  const l = el('text',{x:x,y:y+25,'text-anchor':'middle','font-size':11,fill:'#9a938a'},g); l.textContent=k+' · 배달 중';
+}
+
+// 가게
+el('rect',{x:CX-16,y:CY-16,width:32,height:32,rx:9,fill:'var(--brand)',stroke:'#fff','stroke-width':2});
+const sic = el('text',{x:CX,y:CY+1,'text-anchor':'middle','dominant-baseline':'central','font-size':16}); sic.textContent='🍜';
+const sl = el('text',{x:CX,y:CY+33,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#c4461a'}); sl.textContent='한끼국수';
+
+// 대기 라이더
+const nodes = {};
+for (const k in R){
+  const r = R[k]; const [x,y] = pos(r.dist, r.ang);
+  const g = el('g',{class:'rider'});
+  const pulse = el('circle',{cx:x,cy:y,r:13,fill:'none',stroke:'var(--offer)','stroke-width':2,opacity:0},g);
+  const body = el('circle',{cx:x,cy:y,r:13,class:'body',stroke:'#fff','stroke-width':2.5},g);
+  const letter = el('text',{x:x,y:y,class:'letter'},g); letter.textContent = k;
+  const ly = r.labelUp ? y-22 : y+28;
+  const label = el('text',{x:x,y:ly,'text-anchor':'middle'},g);
+  const bg = el('g',{class:'badge',opacity:0},g);
+  const brect = el('rect',{y:y-10,height:20,rx:10},bg);
+  const btext = el('text',{y:y},bg);
+  nodes[k] = {g,pulse,body,letter,label,bg,brect,btext,x,y};
+}
+
+// 범례
+const lg = el('g',{transform:'translate(14,442)'});
+[['대기 후보','#3d3933'],['제안 중','var(--offer)'],['거절','var(--reject)'],['무응답','var(--timeout)'],['수락','var(--accept)'],['배달 중/제외','#d8d2c8']].forEach(([t,c],i)=>{
+  const x = i*96;
+  el('circle',{cx:x+6,cy:0,r:6,fill:c},lg);
+  const tx = el('text',{x:x+16,y:4,'font-size':11,fill:'#6b655c'},lg); tx.textContent=t;
+});
+
+const COLORS = {idle:'#3d3933', cand:'#3d3933', out:'#cfc8bd', offer:'var(--offer)', reject:'var(--reject)', timeout:'var(--timeout)', accept:'var(--accept)', done:'#d8d2c8'};
+const CHIP = {idle:'대기', cand:'후보', out:'반경 밖', offer:'제안 중', reject:'거절', timeout:'무응답', accept:'수락', done:'이미 거절 · 제외'};
+
+/* ================= 렌더 ================= */
+let cur = 0, timer = null;
+const $ = id => document.getElementById(id);
+
+function parse(v){ const i = v.indexOf(':'); return i<0 ? [v,''] : [v.slice(0,i), v.slice(i+1)]; }
+
+function render(){
+  const s = STEPS[cur];
+  // 시계
+  const m = Math.floor(s.t/60), sec = s.t%60;
+  $('clk').textContent = String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  $('tfill').style.width = (s.t/600*100)+'%';
+  $('tfill').style.background = s.done ? 'var(--accept)' : 'var(--brand)';
+  $('rule').textContent = s.rule;
+  $('stitle').textContent = s.title;
+  $('sbody').innerHTML = s.body;
+  document.querySelectorAll('.fails i').forEach((d,i)=>d.classList.toggle('on', i < s.fails));
+  $('failtxt').textContent = s.fails>=3 ? '→ 반경 확대' : (s.fails+' / 3');
+
+  // 반경
+  const on15 = s.radius>=1.5, on3 = s.radius>=3;
+  ring15f.setAttribute('opacity', on15 && !on3 ? .45 : (on3 ? .25 : 0));
+  ring3f.setAttribute('opacity', on3 ? .45 : 0);
+  ring15.setAttribute('opacity', on15 ? .9 : .25);
+  ring3.setAttribute('opacity', on3 ? .9 : .25);
+  lab15.setAttribute('opacity', on15 ? 1 : .4);
+  lab3.setAttribute('opacity', on3 ? 1 : .4);
+
+  // 라이더
+  for (const k in R){
+    const n = nodes[k], r = R[k];
+    const [state, note] = parse(s.st[k]);
+    n.body.setAttribute('fill', COLORS[state]);
+    n.g.style.opacity = (state==='out') ? .55 : 1;
+    const showScore = s.scored && (k!=='D' || s.radius>=3);
+    n.label.textContent = `${k} ${r.name} · ${r.dist>=1000 ? (r.dist/1000)+'km' : r.dist+'m'}` + (showScore ? ` · ${fmt(r.total)}점` : '');
+    n.label.setAttribute('font-weight', showScore ? 700 : 400);
+    // 배지
+    if (note){
+      n.btext.textContent = note;
+      const w = note.length*11 + 16;
+      const left = r.badge==='left';
+      const bx = left ? n.x - 20 - w : n.x + 20;
+      n.brect.setAttribute('x', bx); n.brect.setAttribute('width', w);
+      n.brect.setAttribute('fill', COLORS[state]);
+      n.btext.setAttribute('x', bx + w/2); n.btext.setAttribute('text-anchor','middle');
+      n.bg.setAttribute('opacity', 1);
+    } else n.bg.setAttribute('opacity', 0);
+    // 제안 선 + 펄스
+    const isOffer = s.offer===k || state==='accept';
+    olines[k].setAttribute('opacity', isOffer ? .9 : 0);
+    olines[k].setAttribute('stroke', state==='accept' ? 'var(--accept)' : 'var(--offer)');
+    olines[k].classList.toggle('anim', s.offer===k);
+    n.pulse.setAttribute('opacity', s.offer===k ? 1 : 0);
+    n.pulse.classList.toggle('pulse', s.offer===k);
+  }
+
+  // 후보 목록
+  const ul = $('clist'); ul.innerHTML = '';
+  if (!s.list.length){ ul.innerHTML = '<li class="empty" style="display:block">아직 후보를 찾기 전입니다.</li>'; }
+  let rank = 0;
+  s.list.forEach(k=>{
+    const li = document.createElement('li');
+    if (k==='|'){ li.className='sep'; li.textContent='— 반경 3km 재탐색 —'; rank=0; ul.appendChild(li); return; }
+    rank++;
+    const [state, note] = parse(s.st[k]);
+    const r = R[k];
+    if (s.offer===k) li.classList.add('hl');
+    li.innerHTML = `<span class="rk">${s.scored ? rank+'위' : '—'}</span>
+      <span><b>${k} ${r.name}</b> <span style="color:var(--sub);font-size:12px">${r.dist>=1000?(r.dist/1000)+'km':r.dist+'m'}</span></span>
+      <span class="sc">${s.scored ? fmt(r.total)+'점' : ''}</span>
+      <span class="chip ${state}">${note || CHIP[state]}</span>`;
+    ul.appendChild(li);
+  });
+
+  // 컨트롤
+  $('prev').disabled = cur===0;
+  $('next').disabled = cur===STEPS.length-1;
+  $('count').textContent = (cur+1)+' / '+STEPS.length;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on', i===cur));
+}
+
+function go(i){ cur = Math.max(0, Math.min(STEPS.length-1, i)); render(); }
+function stop(){ clearInterval(timer); timer=null; $('play').textContent='▶ 재생'; }
+function play(){
+  if (timer){ stop(); return; }
+  if (cur===STEPS.length-1) go(0);
+  $('play').textContent='❚❚ 일시정지';
+  timer = setInterval(()=>{ if (cur>=STEPS.length-1){ stop(); return; } go(cur+1); }, 3200);
+}
+$('prev').onclick = ()=>{ stop(); go(cur-1); };
+$('next').onclick = ()=>{ stop(); go(cur+1); };
+$('play').onclick = play;
+STEPS.forEach((_,i)=>{ const b=document.createElement('button'); b.className='dot'; b.setAttribute('aria-label',(i+1)+'단계'); b.onclick=()=>{stop();go(i);}; $('dots').appendChild(b); });
+document.addEventListener('keydown', e=>{
+  if (e.target.tagName==='INPUT') return;
+  if (e.key==='ArrowRight'){ stop(); go(cur+1); }
+  if (e.key==='ArrowLeft'){ stop(); go(cur-1); }
+});
+render();
+
+/* ================= 점수 섹션 ================= */
+const SR = ['A','B','C'];
+const CAPS = [
+  '<b>거리만 보면</b> 가장 가까운 A(450m)가 1위입니다. 단순히 ‘제일 가까운 라이더’에게 맡기는 방식이라면 A가 배정됩니다.',
+  '<b>픽업 대기를 더하면</b> 순위가 뒤집힙니다. A는 2분 만에 도착해 음식이 나올 때까지 6분을 서서 기다려야 해서 대기 점수가 40점뿐입니다. 음식이 나오는 8분에 딱 맞춰 도착하는 <b>C가 1위</b>로 올라섭니다.',
+  '<b>들고 있는 배달 수를 더하면</b> 한 번 더 바뀝니다. 빈손인 B는 이 항목에서 20점을 다 받고, 1건을 든 C는 10점, 2건을 든 A는 0점입니다. <b>B가 역전</b>합니다.',
+  '<b>수락률까지 더한 최종 점수</b>입니다. 수락률은 A가 95%로 가장 높지만 비중이 10%뿐이라 순위를 뒤집지 못합니다. 최종 순위 <b>B 76 → C 72.8 → A 55.5</b>. 예시에서 B부터 제안한 이유가 이것입니다.'
+];
+let stage = 4, prevRank = null;
+const ROWH = 66;
+
+FN.forEach((n,i)=>{
+  const b = document.createElement('button');
+  b.className = 'stg';
+  b.innerHTML = `<span class="sw" style="background:${FC[i]}"></span>${i===0?'':'+ '}${n}${i===3?' (최종)':''}`;
+  b.onclick = ()=>{ stage = i+1; renderScore(); };
+  $('stages').appendChild(b);
+});
+
+const rows = {};
+SR.forEach(k=>{
+  const r = R[k];
+  const row = document.createElement('div'); row.className='row';
+  row.innerHTML = `<div class="who"><span class="rank"></span><span>${k} ${r.name}<small>${r.dist}m · ${r.load}건</small></span></div>
+    <div class="track">${[0,1,2,3].map(i=>`<div class="seg" style="background:${FC[i]}"></div>`).join('')}</div>
+    <div class="tot"></div>`;
+  $('bars').appendChild(row);
+  rows[k] = row;
+});
+
+function cum(k, n){ return R[k].c.slice(0,n).reduce((a,b)=>a+b,0); }
+
+function renderScore(){
+  document.querySelectorAll('.stg').forEach((b,i)=>b.classList.toggle('on', i===stage-1));
+  const order = [...SR].sort((a,b)=>cum(b,stage)-cum(a,stage));
+  const prevOrder = stage>1 ? [...SR].sort((a,b)=>cum(b,stage-1)-cum(a,stage-1)) : null;
+  order.forEach((k,i)=>{
+    const row = rows[k];
+    row.style.transform = `translateY(${i*ROWH}px)`;
+    const rk = row.querySelector('.rank');
+    rk.textContent = i+1; rk.classList.toggle('first', i===0);
+    row.querySelectorAll('.seg').forEach((s,j)=>{
+      const v = j<stage ? R[k].c[j] : 0;
+      s.style.width = v+'%';
+      s.textContent = v>=7 ? fmt(v) : '';
+    });
+    let mv = '';
+    if (prevOrder){
+      const d = prevOrder.indexOf(k) - i;
+      if (d>0) mv = `<span class="move up">▲${d}</span>`;
+      if (d<0) mv = `<span class="move down">▼${-d}</span>`;
+    }
+    row.querySelector('.tot').innerHTML = fmt(cum(k,stage)) + mv;
+  });
+  $('caption').innerHTML = CAPS[stage-1];
+}
+renderScore();
+
+// 표
+const tb = $('tbody');
+[...SR, 'D'].forEach(k=>{
+  const r = R[k];
+  const raws = [
+    `${r.dist}m`,
+    `${r.arrive}분 뒤 도착 → ${r.wait}분 대기`,
+    `${r.load}건`,
+    `${r.acc}%`
+  ];
+  const tr = document.createElement('tr');
+  if (k==='D') tr.style.color = '#8a8379';
+  tr.innerHTML = `<td><b>${k} ${r.name}</b>${k==='D'?'<span class="raw">반경 확대 후 후보</span>':''}</td>` +
+    r.f.map((v,i)=>`<td><span class="raw">${raws[i]}</span><span class="pts">${fmt(v)}점 × ${W[i]*100}% = </span><span class="con" style="color:${FC[i]}">${fmt(r.c[i])}</span></td>`).join('') +
+    `<td class="total">${fmt(r.total)}</td>`;
+  tb.appendChild(tr);
+});
+</script>
+</body>
+</html>

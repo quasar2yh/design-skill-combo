@@ -49,15 +49,28 @@
 
 ![와이어프레임 모델·effort 비교](docs/compare/wireframe-models.jpg)
 
+![프로토타입 모델·effort 비교](docs/compare/prototype-models.jpg)
+
+![랜딩 페이지 모델·effort 비교](docs/compare/landing-models.jpg)
+
+![코드 구조 다이어그램 모델·effort 비교](docs/compare/repo-diagram-models.jpg)
+
+![규칙 설명 페이지 모델·effort 비교](docs/compare/explainer-models.jpg)
+
+![Mermaid 모델·effort 비교](docs/compare/mermaid-redraw-models.jpg)
+
+![데이터 차트 모델·effort 비교](docs/compare/data-chart-models.jpg)
+
 </details>
 
 ## 결과 요약
 
-프롬프트 8개, 61회 실행했습니다 (Claude 60회 · GPT 1회). 다이어그램 다섯 조건만 3회씩, 나머지는 1회씩 실행했으니 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
+프롬프트 8개, 85회 실행했습니다 (Claude 84회 · GPT 1회). 다이어그램 다섯 조건만 3회씩, 나머지는 1회씩 실행했으니 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
 
 - 요구 항목은 거의 모든 실행이 다 채웠고, 숫자를 다시 계산해 본 데이터 차트·설명 페이지도 모두 정확했습니다. 스킬이 바꾼 것은 내용보다 **표현 방식**(배치, 스타일, 흐름 재생기·시안 전환 같은 장치)입니다.
 - `auto`는 프롬프트에 맞는 스킬을 스스로 골랐습니다 (다이어그램 → diagram-design, Mermaid → import-mermaid, 설명 페이지 → archify, 랜딩 → taste-skill, 그 외 → effective-html). 저장소 다이어그램에서는 아무 스킬도 부르지 않았습니다.
 - 모델만 쓴 Sonnet `high`와 Opus `low`가 Opus `high` 스킬 실행보다 싸고 빠르면서 요구 항목은 거의 다 채웠습니다. 같은 버전으로 반복한 다이어그램에서는 diagram-design이 Sonnet의 2.9배, Opus `low`의 1.9배 비용이 들었습니다.
+- 나머지 여섯 프롬프트도 모델만 쓴 Sonnet · Haiku `high`와 Opus `low` · `medium`으로 한 번씩 돌렸습니다. 24회 모두 요구한 동작과 숫자를 지켰고, 프롬프트 평균은 Opus `low` 1.5분 · $0.41부터 `medium` 4.4분 · $1.03까지였습니다 (Haiku $0.08). 차이는 그림 정돈이나 클릭 장치 같은 마무리에서 났습니다.
 - 와이어프레임에서 Opus effort를 `low`에서 `max`로 올리면 단계마다 시간과 비용이 대략 두 배씩 늘었지만, 요구 항목과 시안 구성은 거의 같았습니다. 반복한 다이어그램에서는 `low`와 `medium`이 거의 같고(평균 $0.93 · $1.02) `high`에서 두 배가 됐습니다($1.99).
 - 웹사이트용 스킬인 taste-skill은 랜딩 한 장에 57–97분 · $8–13이 들었습니다. 다른 변형은 15분 · $3 안팎이었습니다.
 - 다이어그램을 반복하니 시간과 비용이 첫 실행과 많이 달랐습니다. Opus `high`는 시간이 절반 이하, 비용이 53–66%로 줄었지만, `low`는 비용이 오히려 19–25% 늘었습니다. 그 사이 Claude Code 버전도 바뀌었으니 시간과 비용은 같은 버전끼리만 비교하세요.
@@ -154,7 +167,7 @@ npm run serve          # http://localhost:4173 에서 갤러리 보기
 
 | 옵션 | 기본값 | 설명 |
 |---|---|---|
-| `--preset` | – | `bench.config.json`의 `presets` 이름. 쉼표로 여러 개 (`standard`, `prototype`, `features`, 프롬프트 이름별 프리셋) |
+| `--preset` | – | `bench.config.json`의 `presets` 이름. 쉼표로 여러 개 (`standard`, `prototype`, `features`, `features-models`, 프롬프트 이름별 프리셋) |
 | `--prompt` | 모든 프롬프트 | `prompts/`의 파일 이름(확장자 제외) |
 | `--variants` | `baseline` | `bench.config.json`의 `variants` 키 |
 | `--models` | 프리셋 값 또는 `opus` | `bench.config.json`의 모델 ID나 `gpt` 그룹. 지정하면 프리셋의 모델을 덮어씁니다. |

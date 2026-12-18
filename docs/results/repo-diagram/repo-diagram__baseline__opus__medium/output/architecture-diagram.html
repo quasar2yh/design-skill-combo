@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>design-skill-combo — 프롬프트 한 개가 갤러리에 오르기까지</title>
+<style>
+:root{
+  --bg:#f5f5f2; --panel:#fff; --ink:#1c1c1a; --ink2:#55554f; --ink3:#8b8b84; --line:#dedfd8;
+  --ext:#c2620a; --extbg:#fff6ec;
+  --cfg:#2557d6; --cfgbg:#eef3ff;
+  --scr:#1c1c1a; --scrbg:#ffffff;
+  --art:#1f7a4d; --artbg:#ecf7f0;
+  --loc:#7a3fb8; --locbg:#f5effc;
+  --ghost:#9a9a92;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:1680px;margin:0 auto;padding:28px 24px 60px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--ink2);margin:0 0 18px;max-width:1000px}
+code{font:12.5px var(--mono);background:#ecece7;padding:1px 5px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-bottom:14px;font-size:13.5px;color:var(--ink2)}
+.legend .sw{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1.6px solid}
+.legend .hint{margin-left:auto;color:var(--ink3)}
+.canvas{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;overflow-x:auto}
+svg{display:block;width:100%;min-width:1200px;height:auto}
+svg text{font-family:-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.node rect.box{cursor:pointer;transition:opacity .15s}
+.node .t{font-size:14px;font-weight:700;fill:var(--ink)}
+.node .l{font-size:11.6px;fill:#3c3c38}
+.node .l.m{font-family:var(--mono);font-size:11px}
+.node .src{font-size:10px;fill:var(--ink3);font-family:var(--mono)}
+.node .badge{font-size:11px;font-weight:700;fill:#fff}
+.edge path{fill:none;stroke:#77776f;stroke-width:1.6;transition:stroke .15s,opacity .15s}
+.edge text{font-size:11px;fill:#44443f;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.edge.ext path{stroke:var(--ext);stroke-dasharray:5 4}
+.dim .node:not(.on){opacity:.28}
+.dim .edge:not(.on){opacity:.12}
+.edge.on path{stroke:#d12f2f;stroke-width:2.4}
+.node.sel rect.box{stroke-width:3}
+.lane{font-size:12px;font-weight:700;letter-spacing:.04em}
+#detail{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0;min-height:64px}
+#detail h3{margin:0 0 4px;font-size:16px}
+#detail .ev{font-size:13px;color:var(--ink3);font-family:var(--mono)}
+#detail p{margin:6px 0 0;color:var(--ink2)}
+h2{font-size:17px;margin:30px 0 10px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:#efefea;font-weight:600;color:var(--ink2)}
+td.n{font-weight:700;white-space:nowrap}
+td small{color:var(--ink3)}
+ul.notes{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px 12px 34px;margin:0;color:var(--ink2);font-size:14px}
+ul.notes li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>design-skill-combo: 프롬프트 한 개가 웹 갤러리에 오르기까지</h1>
+  <p class="lead">
+    <code>prompts/&lt;id&gt;.md</code> 하나가 <code>npm run setup → bench → shots → site → serve</code>를 차례로 거쳐 <code>docs/index.html</code> 갤러리에 나타나기까지의 흐름입니다.
+    상자와 화살표는 모두 저장소 파일에 실제로 있는 파일·함수·설정 키 이름으로 적었고, 상자 오른쪽 아래 회색 글씨가 근거 파일입니다.
+    상자를 클릭하면 연결된 흐름만 강조되고 아래에 근거 코드가 나옵니다.
+  </p>
+
+  <div class="legend">
+    <span><span class="sw" style="border-color:var(--ext);background:var(--extbg);border-style:dashed"></span>외부 (다른 저장소 · CLI · 브라우저 · CDN)</span>
+    <span><span class="sw" style="border-color:var(--loc);background:var(--locbg);border-style:dashed"></span>저장소 밖 로컬 임시 폴더</span>
+    <span><span class="sw" style="border-color:var(--cfg);background:var(--cfgbg)"></span>저장소 안: 설정 · 입력</span>
+    <span><span class="sw" style="border-color:var(--scr);background:#fff;border-width:2.4px"></span>저장소 안: 스크립트</span>
+    <span><span class="sw" style="border-color:var(--art);background:var(--artbg)"></span>저장소 안: 생성 산출물</span>
+    <span><span class="sw" style="border-color:var(--ghost);background:#fafaf8;border-style:dotted"></span>코드가 참조하지만 이 스냅샷엔 없는 파일 (*)</span>
+    <span class="hint">상자 클릭 → 연결 강조 · 빈 곳 클릭 → 해제</span>
+  </div>
+
+  <div class="canvas"><svg id="dg" viewBox="0 0 1640 1100" role="img" aria-label="데이터 흐름 다이어그램"></svg></div>
+
+  <div id="detail"><h3>상자를 클릭해 보세요</h3><p>각 요소가 어떤 파일의 어떤 코드에 근거하는지 여기에 표시됩니다.</p></div>
+
+  <h2>단계별 요약: 누가 무엇을 읽고 무엇을 넘기나</h2>
+  <table>
+    <thead><tr><th>단계</th><th>스크립트 (npm script)</th><th>읽는 것</th><th>만들어서 넘기는 것</th><th>외부 의존</th></tr></thead>
+    <tbody>
+      <tr><td class="n">① 준비</td><td><code>scripts/setup-skills.mjs</code><br><small>npm run setup</small></td>
+        <td><code>bench.config.json</code> → <code>skills.*</code> (repo, commit, pluginDir, wrap)</td>
+        <td><code>.cache/src/&lt;id&gt;</code> (고정 커밋 체크아웃) → <code>.cache/plugins/&lt;id&gt;</code> (wrap이면 <code>.claude-plugin/plugin.json</code> 생성, 아니면 <code>pluginDir</code> 복사)</td>
+        <td>GitHub 스킬 저장소 5개, <code>git</code> CLI</td></tr>
+      <tr><td class="n">② 실행</td><td><code>scripts/run.mjs</code><br><small>npm run bench</small></td>
+        <td><code>bench.config.json</code> (variants, models, efforts, presets, run), <code>prompts/&lt;id&gt;.md</code> (<code>loadPrompt</code>), <code>fixtures/&lt;prompt&gt;/</code>* (<code>seedFixture</code>), <code>.cache/plugins/&lt;id&gt;</code>, 기존 <code>meta.json</code> (status가 ok면 건너뜀)</td>
+        <td>WORK_DIR에 <code>&lt;run-id&gt;/</code>, <code>.settings.json</code>, <code>.raw.jsonl</code>를 만든 뒤 → <code>docs/results/&lt;prompt&gt;/&lt;run-id&gt;/</code>에 <code>meta.json</code>, <code>response.md</code>, <code>transcript.jsonl</code>, <code>command.txt</code>, <code>output/</code></td>
+        <td>Claude Code CLI (<code>findClaude</code>, <code>spawn</code>)</td></tr>
+      <tr><td class="n">③ 스크린샷</td><td><code>scripts/shots.mjs</code><br><small>npm run shots</small></td>
+        <td><code>docs/results/*/*/meta.json</code> (<code>shots</code>가 아직 없는 것), 그 실행의 <code>output/*.html</code></td>
+        <td><code>shots/&lt;i&gt;.jpg</code>, <code>shots/&lt;i&gt;.full.jpg</code>, <code>meta.json</code>의 <code>shots[]</code> 갱신</td>
+        <td><code>playwright-core</code> → Chrome / Edge / Chromium</td></tr>
+      <tr><td class="n">④ 사이트</td><td><code>scripts/build-site.mjs</code> → <code>scripts/summary.mjs</code><br><small>npm run site</small></td>
+        <td>모든 <code>meta.json</code>, <code>bench.config.json</code>, <code>package.json</code> (repository), <code>prompts/*.md</code>, <code>notes/&lt;id&gt;.md</code>*</td>
+        <td><code>docs/results/index.json</code> → <code>README.md</code>*의 <code>&lt;!-- RESULTS:START --&gt;…&lt;!-- RESULTS:END --&gt;</code> 표</td>
+        <td>없음</td></tr>
+      <tr><td class="n">⑤ 보기</td><td><code>scripts/serve.mjs</code><br><small>npm run serve</small></td>
+        <td><code>docs/</code> 전체 (<code>index.html</code>, <code>results/…</code>)</td>
+        <td>HTTP <code>localhost:4173</code> (기본값, <code>--port</code>로 변경) → <code>docs/index.html</code>이 <code>fetch("results/index.json")</code> 후 썸네일·iframe·응답을 그림</td>
+        <td>웹 브라우저, Pretendard CDN (jsDelivr)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>읽을 때 참고할 점</h2>
+  <ul class="notes">
+    <li><b>WORK_DIR는 저장소 밖에 있습니다.</b> <code>lib.mjs</code>: <code>process.env.BENCH_WORK_DIR || join(tmpdir(), "design-skill-bench")</code>. 주석에 따르면 실행 중인 모델이 다른 실행의 결과나 하네스 코드를 읽지 못하게 하려는 목적입니다.</li>
+    <li><b>Claude CLI 격리:</b> <code>buildArgs()</code>가 <code>--setting-sources project</code>, <code>--strict-mcp-config</code>, <code>--settings &lt;run-id&gt;.settings.json</code>을 넘기고, 플러그인은 그 variant가 지정한 것만 <code>--plugin-dir</code>로 붙입니다. variant에 <code>invoke</code>가 있으면 프롬프트 앞에 <code>/&lt;invoke&gt;</code>를 붙입니다.</li>
+    <li><b>run-id 규칙:</b> <code>runId()</code> → <code>prompt__variant__model__effort</code>, 반복 실행이면 뒤에 <code>__rN</code>이 붙습니다.</li>
+    <li><b>정제(scrub):</b> 텍스트 산출물·트랜스크립트·명령줄에 들어 있는 WORK_DIR, ROOT, 홈 경로를 <code>&lt;work&gt;</code>, <code>&lt;bench&gt;</code>, <code>~</code>로 바꿉니다. <code>.archify/</code> 같은 점(.) 폴더는 <code>publicPath()</code>가 <code>dot-archify/</code>로 이름을 바꿉니다 (주석: GitHub Pages 대응).</li>
+    <li><b>serve가 필요한 이유:</b> 갤러리가 <code>fetch("results/index.json")</code>를 쓰기 때문에 <code>file://</code>로 열면 데이터를 불러오지 못합니다 (<code>serve.mjs</code> 주석과 <code>index.html</code>의 오류 메시지).</li>
+    <li><b>*표시 파일</b> (<code>fixtures/</code>, <code>notes/</code>, <code>README.md</code>)과 생성 폴더 (<code>.cache/</code>, <code>docs/results/</code>)는 코드가 읽거나 쓰지만 이 저장소 스냅샷에는 아직 없습니다. 다이어그램에는 코드 경로를 근거로 그렸습니다.</li>
+  </ul>
+</div>
+
+<script>
+// ---------- data: every element names a real file / function / key ----------
+// kind: ext | loc | cfg | scr | art | ghost
+const N = [
+  // External band
+  { id:"git", kind:"ext", x:40, y:45, w:290, h:112, t:"GitHub 스킬 저장소 ×5 (git CLI)",
+    l:["effective-html · archify · diagram-design","visual-explainer · taste-skill","skills.*.commit 으로 커밋 고정","spawnSync(\"git\", init·fetch·checkout)"], src:"bench.config.json · setup-skills.mjs",
+    ev:"bench.config.json → skills.{id}.repo / commit · scripts/setup-skills.mjs → git()",
+    d:"다섯 스킬의 GitHub 저장소를 커밋 해시로 고정해 둡니다. setup-skills.mjs의 git() 헬퍼가 시스템 git CLI로 init → remote add → fetch --depth 1 origin <commit> → checkout --force FETCH_HEAD를 실행합니다." },
+  { id:"claude", kind:"ext", x:360, y:45, w:380, h:100, t:"Claude Code CLI (claude)",
+    l:["findClaude(): $CLAUDE_BIN → PATH (where / which)","→ ~/.vscode|.cursor/extensions/anthropic.claude-code-*","claudeVersion(): claude --version"], src:"scripts/lib.mjs",
+    ev:"scripts/lib.mjs → findClaude(), claudeVersion() · scripts/run.mjs → spawn(CLAUDE, cliArgs, { cwd: work })",
+    d:"저장소 밖에 설치된 CLI입니다. 실행 파일은 환경변수 CLAUDE_BIN, PATH, VS Code/Cursor 확장에 포함된 native-binary 순서로 찾습니다. run.mjs가 실행마다 이 CLI를 WORK_DIR/<run-id>를 cwd로 하는 자식 프로세스로 띄웁니다." },
+  { id:"font", kind:"ext", x:1060, y:45, w:270, h:62, t:"Pretendard 웹폰트 (jsDelivr CDN)",
+    l:["<link rel=\"stylesheet\"> · pretendard@v1.3.9"], src:"docs/index.html",
+    ev:"docs/index.html <head> → https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/…",
+    d:"갤러리 페이지가 외부 CDN에서 불러오는 폰트 CSS입니다." },
+  { id:"chrome", kind:"ext", x:780, y:45, w:240, h:100, t:"Chrome / Edge / Chromium",
+    l:["playwright-core chromium.launch()","channel: chrome → msedge → chromium","devDependencies ^1.57.0"], src:"shots.mjs · package.json",
+    ev:"scripts/shots.mjs → launch() · package.json → devDependencies.playwright-core",
+    d:"스크린샷용 실제 브라우저입니다. launch()는 시스템 Chrome, Edge, Chromium 채널을 차례로 시도하고, 하나도 없으면 설치하라는 오류를 냅니다." },
+  { id:"browser", kind:"ext", x:1360, y:45, w:250, h:85, t:"웹 브라우저 (보는 사람)",
+    l:["http://localhost:4173/","file:// 에선 fetch 불가 → serve 필요"], src:"scripts/serve.mjs",
+    ev:"scripts/serve.mjs 주석 · console.log(`Gallery: http://localhost:${port}/`)",
+    d:"사용자가 갤러리를 여는 브라우저입니다. index.html이 results/index.json을 fetch하므로 로컬에서는 serve.mjs를 거쳐 http로 열어야 합니다." },
+
+  // Inputs band
+  { id:"cfgSkills", kind:"cfg", x:40, y:235, w:200, h:112, t:"bench.config.json",
+    l:["skills.{id}","repo · commit","pluginDir | wrap","pluginName · license"], src:"bench.config.json",
+    ev:"bench.config.json → \"skills\" · lib.mjs → loadConfig()",
+    d:"스킬 출처 정의입니다. wrap이 있으면(archify) plugin.json을 새로 만들고, 없으면 pluginDir를 플러그인 폴더로 그대로 복사합니다." },
+  { id:"cfgRun", kind:"cfg", x:360, y:235, w:165, h:140, t:"bench.config.json",
+    l:["variants (plugins · invoke)","models · efforts","presets","run.{timeoutMinutes,","maxBudgetUsd, concurrency,","appendSystemPrompt, tools…}"], src:"bench.config.json",
+    ev:"bench.config.json → variants / models / efforts / presets / run",
+    d:"실행 행렬과 CLI 인자의 출처입니다. presets는 prompt × variants × models × efforts 묶음이고, 문자열 항목은 다른 preset을 참조합니다(expandPreset). run.settings는 실행마다 <run-id>.settings.json으로 저장되어 --settings로 전달됩니다." },
+  { id:"prompts", kind:"cfg", x:580, y:235, w:160, h:64, t:"prompts/<id>.md",
+    l:["loadPrompt() · listPrompts()"], src:"scripts/lib.mjs",
+    ev:"scripts/lib.mjs → PROMPT_DIR, loadPrompt(id), listPrompts() · 예: prompts/wireframe.md",
+    d:"프롬프트 원문입니다. run.mjs는 --text와 --id를 받으면 이 파일을 새로 씁니다. build-site.mjs도 다시 읽어 첫 줄을 title로 씁니다." },
+  { id:"fixtures", kind:"ghost", x:580, y:308, w:160, h:64, t:"fixtures/<prompt>/ *",
+    l:["seedFixture() · 선택 입력"], src:"scripts/run.mjs", m:true,
+    ev:"scripts/run.mjs → seedFixture(prompt, work)",
+    d:"프롬프트에 필요한 입력 파일(작은 저장소 등)입니다. 있으면 빈 작업 폴더로 복사하고 sha1을 기록해 두어, 바뀌지 않은 입력은 산출물에서 뺍니다. 이 스냅샷에는 폴더가 없습니다." },
+  { id:"siteIn", kind:"cfg", x:1060, y:235, w:140, h:127, t:"build-site 입력",
+    l:["bench.config.json","package.json","  (repository)","prompts/<id>.md","notes/<id>.md *"], src:"build-site.mjs",
+    ev:"scripts/build-site.mjs → loadConfig(), package.json.repository, loadPrompt(), notes/<id>.md",
+    d:"index.json에 들어갈 메타데이터 출처입니다. variants, skills, models, efforts는 config에서, repoUrl은 config.site?.repoUrl이 없으면 package.json의 repository에서, 프롬프트 메모는 notes/<id>.md(선택)에서 가져옵니다." },
+  { id:"readme", kind:"ghost", x:1210, y:235, w:120, h:82, t:"README.md *",
+    l:["RESULTS:START","… RESULTS:END"], src:"summary.mjs", m:true,
+    ev:"scripts/summary.mjs → src.replace(/<!-- RESULTS:START -->…<!-- RESULTS:END -->/)",
+    d:"summary.mjs가 이 파일을 읽고 두 마커 사이를 실행 결과 표로 바꿔 씁니다. 이 스냅샷에는 README.md가 없습니다." },
+
+  // Scripts band
+  { id:"setup", kind:"scr", n:"①", x:40, y:405, w:290, h:127, t:"npm run setup",
+    l:["scripts/setup-skills.mjs","HEAD ≠ commit 이면 git fetch --depth 1","checkout --force FETCH_HEAD","wrap → plugin.json 생성 / 아니면 복사","--only <id>"], src:"package.json · setup-skills.mjs",
+    ev:"package.json scripts.setup → node scripts/setup-skills.mjs",
+    d:"skills마다 .cache/src/<id>에 고정 커밋을 체크아웃합니다(이미 맞으면 건너뜀). 그다음 .cache/plugins/<id>를 지우고 다시 만듭니다." },
+  { id:"run", kind:"scr", n:"②", x:360, y:405, w:380, h:127, t:"npm run bench",
+    l:["scripts/run.mjs","--preset | --prompt --variants --models --efforts","expandPreset() → cells → todo (meta.status ≠ ok)","worker() × concurrency → runCell() → buildArgs()","timeout → killTree() · usage limit → 남은 실행 중단"], src:"package.json · run.mjs",
+    ev:"package.json scripts.bench → node scripts/run.mjs",
+    d:"prompt × variant × model × effort × rep 행렬을 만들고, 이미 status:\"ok\"인 meta.json이 있으면 건너뜁니다(--force로 재실행). runCell()이 작업 폴더를 만들고 Claude CLI를 띄운 뒤, stream-json을 handle()로 파싱해 skillCalls, toolCounts, rate limit을 meta에 모읍니다. 끝나면 결과를 docs/results로 옮깁니다." },
+  { id:"shots", kind:"scr", n:"③", x:780, y:405, w:240, h:127, t:"npm run shots",
+    l:["scripts/shots.mjs","meta.shots 없는 실행만","  (--force · --only)","HTML ≤ 8개 · 1440×900","썸네일 + 전체(≤ 9000px)"], src:"package.json · shots.mjs",
+    ev:"scripts/shots.mjs → MAX_HTML_PER_RUN = 8, FULL_MAX_HEIGHT = 9000",
+    d:"RESULTS_DIR를 돌며 meta.json을 읽고, primary를 먼저 해서 HTML 파일마다 page.goto(file://…) → 2초 대기 → 썸네일(viewport)과 전체 페이지를 JPEG로 저장합니다. pageerror도 함께 기록합니다." },
+  { id:"build", kind:"scr", n:"④", x:1060, y:405, w:140, h:127, t:"npm run site",
+    l:["build-site.mjs","모든 meta.json","→ index.json 집계","runs[].base 추가"], src:"build-site.mjs",
+    ev:"package.json scripts.site → node scripts/build-site.mjs && node scripts/summary.mjs",
+    d:"docs/results/<prompt>/<run>/meta.json을 전부 읽고, 실행마다 base: \"results/<prompt>/<id>/\"를 붙여 index.json으로 합칩니다. prompts는 결과가 있는 것만 넣습니다." },
+  { id:"summary", kind:"scr", x:1210, y:405, w:120, h:127, t:"→ summary.mjs",
+    l:["index.json 읽기","→ README 지표 표","(--print 시 출력만)"], src:"summary.mjs",
+    ev:"scripts/summary.mjs",
+    d:"index.json으로 프롬프트별 표(변형, 모델, effort, 상태, 사용 스킬, 시간, 비용, 턴, 출력 토큰, HTML 수)를 만듭니다. 기본은 README.md에 쓰고, --print면 출력만 합니다." },
+  { id:"serve", kind:"scr", n:"⑤", x:1360, y:405, w:250, h:100, t:"npm run serve",
+    l:["scripts/serve.mjs","node:http · docs/ 정적 서빙","--port (기본 4173)"], src:"package.json · serve.mjs",
+    ev:"scripts/serve.mjs → createServer(), DOCS = join(ROOT, \"docs\")",
+    d:"docs/ 아래 파일을 확장자별 content-type으로 내보냅니다. 경로에 ..가 있으면 400, 디렉터리면 index.html을 줍니다." },
+
+  // Artifacts band
+  { id:"src", kind:"art", x:40, y:625, w:290, h:64, t:".cache/src/<id>/",
+    l:["SRC_DIR · 고정 커밋 git 체크아웃"], src:"lib.mjs · setup-skills.mjs",
+    ev:"scripts/lib.mjs → CACHE = ROOT/.cache, SRC_DIR = CACHE/src",
+    d:"각 스킬 저장소의 git 작업 사본입니다." },
+  { id:"plugins", kind:"art", x:40, y:720, w:290, h:97, t:".cache/plugins/<id>/",
+    l:["PLUGIN_DIR · --plugin-dir 대상",".claude-plugin/plugin.json · skills/","(.git 제외 복사)"], src:"lib.mjs · setup-skills.mjs", m:false,
+    ev:"scripts/lib.mjs → PLUGIN_DIR · run.mjs 사전 검사: plugin.json 또는 skills/ 존재",
+    d:"Claude Code가 --plugin-dir로 불러오는 플러그인 폴더입니다. run.mjs는 시작 전에 이 폴더가 있는지 확인하고, 없으면 'Run: npm run setup' 오류로 멈춥니다." },
+  { id:"work", kind:"loc", x:360, y:625, w:340, h:127, t:"WORK_DIR (저장소 밖)",
+    l:["$BENCH_WORK_DIR | os.tmpdir()/design-skill-bench","<run-id>/ : 빈 폴더 = Claude cwd, 결과 파일 생성","<run-id>.settings.json ← run.settings","<run-id>.raw.jsonl ← stdout (stream-json)"], src:"lib.mjs · run.mjs",
+    ev:"scripts/lib.mjs → WORK_DIR · scripts/run.mjs → runCell(): rmSync/mkdirSync(work), settingsFile, rawFile",
+    d:"실행마다 비운 폴더입니다. Claude가 여기서 작업해 HTML 같은 결과 파일을 남깁니다. 저장소 밖에 두는 이유는 다른 실행의 결과나 하네스 코드를 읽지 못하게 하려는 것입니다(lib.mjs 주석)." },
+  { id:"results", kind:"art", x:360, y:800, w:660, h:165, t:"docs/results/<prompt>/<run-id>/      run-id = runId(): prompt__variant__model__effort[__rN]",
+    l:["meta.json : status · costUsd · usage · numTurns · skillCalls · toolCounts · files · primary(pickPrimary) · shots",
+       "response.md : result.result (scrub)",
+       "transcript.jsonl : raw.jsonl → cleanEvent() → scrub()",
+       "command.txt : 실제로 실행한 claude 인자 (scrub)",
+       "output/… : collectOutputs(): 바뀌지 않은 fixture 제외 · .폴더 → dot-폴더 · 텍스트 scrub · 20MB 초과 skip",
+       "shots/<i>.jpg · shots/<i>.full.jpg : shots.mjs가 추가"], src:"run.mjs · shots.mjs · lib.mjs (RESULTS_DIR)",
+    ev:"scripts/lib.mjs → RESULTS_DIR = ROOT/docs/results · run.mjs → runCell() 끝부분 writeFileSync ×4",
+    d:"실행 하나의 결과 묶음입니다. primary는 index.html을 우선하고, 그다음 가장 최근에 수정된 .html을 고릅니다(.src.html 제외). 실행 상태는 ok, timeout, limit, error 중 하나이고, runCell()이 예외를 던지면 pool이 crash로 기록합니다." },
+  { id:"index", kind:"art", x:1060, y:625, w:270, h:112, t:"docs/results/index.json",
+    l:["generatedAt · repoUrl","prompts[{ id, title, text, notes }]","variants · skills · models · efforts","runs[ meta + base ]"], src:"build-site.mjs",
+    ev:"scripts/build-site.mjs → writeFileSync(join(RESULTS_DIR, \"index.json\"), …)",
+    d:"갤러리가 처음 한 번 불러오는 유일한 집계 파일입니다." },
+  { id:"gallery", kind:"art", x:1360, y:625, w:250, h:142, t:"docs/index.html (갤러리)",
+    l:["fetch(\"results/index.json\")","뷰: gallery · compare · table · blind","썸네일: r.base + shots[].thumb","상세: iframe(r.base + primary)","  · response.md · command.txt","블라인드 투표 → localStorage"], src:"docs/index.html",
+    ev:"docs/index.html → fetch(\"results/index.json\"), openDetail(), renderGallery/Compare/Table/Blind, VOTE_KEY = \"dsb-votes-v1\"",
+    d:"정적 단일 페이지입니다. index.json으로 프롬프트, 필터, 카드를 그리고, 각 실행의 파일은 r.base 기준 상대 경로로 불러옵니다. 상세 창에서는 transcript.jsonl과 meta.json을 링크로 엽니다. 블라인드 평가 투표는 브라우저 localStorage에만 저장합니다." },
+
+  // Footer
+  { id:"lib", kind:"scr", x:40, y:1048, w:1570, h:38, wide:true,
+    t:"scripts/lib.mjs: 모든 스크립트가 import",
+    l:["ROOT · CACHE · SRC_DIR · PLUGIN_DIR · WORK_DIR · PROMPT_DIR · RESULTS_DIR · loadConfig() · loadPrompt() · listPrompts() · findClaude() · claudeVersion() · parseArgs() · list() · runId()"], src:"scripts/lib.mjs",
+    ev:"scripts/lib.mjs",
+    d:"경로 상수와 공통 함수 모음입니다. 위 다이어그램에 나오는 경로는 모두 여기 정의된 상수에서 나옵니다." },
+];
+
+// edges: f → t, p = polyline points, lab = [text, x, y, rotate?], both = two-way, ext = external link
+const E = [
+  { f:"git", t:"setup", p:[[290,157],[290,405]], lab:["git fetch @commit",290,200], ext:1 },
+  { f:"cfgSkills", t:"setup", p:[[140,347],[140,405]], lab:["loadConfig().skills",140,364] },
+  { f:"setup", t:"src", p:[[185,532],[185,625]], lab:["init · fetch · checkout",185,580] },
+  { f:"src", t:"plugins", p:[[185,689],[185,720]], lab:["cpSync(pluginDir) | wrap",262,706] },
+  { f:"plugins", t:"run", p:[[330,770],[345,770],[345,505],[360,505]], lab:["--plugin-dir",345,640,1] },
+  { f:"cfgRun", t:"run", p:[[442,375],[442,405]], lab:["loadConfig()",470,392] },
+  { f:"prompts", t:"run", p:[[740,267],[758,267],[758,440],[740,440]], lab:["loadPrompt() · --text 시 작성",758,354,1], both:1 },
+  { f:"fixtures", t:"run", p:[[660,372],[660,405]], lab:["seedFixture()",660,390] },
+  { f:"run", t:"claude", p:[[566,405],[566,145]], lab:["spawn(CLAUDE, buildArgs())",566,270,1], ext:1 },
+  { f:"claude", t:"run", p:[[541,145],[541,405]], lab:["stdout stream-json → handle()",541,270,1], ext:1 },
+  { f:"run", t:"work", p:[[450,532],[450,625]], lab:["mkdir · .settings.json · .raw.jsonl",450,580] },
+  { f:"work", t:"results", p:[[530,752],[530,800]], lab:["collectOutputs() · cleanEvent() · scrub()",530,777] },
+  { f:"run", t:"results", p:[[722,532],[722,800]], lab:["meta.json · response.md · command.txt",722,666,1] },
+  { f:"results", t:"shots", p:[[860,800],[860,532]], lab:["meta.json 읽기 (shots 없는 것)",860,666,1] },
+  { f:"shots", t:"results", p:[[960,532],[960,800]], lab:["shots/*.jpg · meta.shots 갱신",960,666,1] },
+  { f:"chrome", t:"shots", p:[[900,145],[900,405]], lab:["launch · goto(file://) · screenshot",900,290], both:1, ext:1 },
+  { f:"siteIn", t:"build", p:[[1130,362],[1130,405]] },
+  { f:"results", t:"build", p:[[1020,880],[1040,880],[1040,480],[1060,480]], lab:["모든 meta.json 수집",1040,690,1] },
+  { f:"build", t:"index", p:[[1130,532],[1130,625]], lab:["writeFileSync",1130,580] },
+  { f:"index", t:"summary", p:[[1270,625],[1270,532]], lab:["readFileSync",1270,580] },
+  { f:"summary", t:"readme", p:[[1270,405],[1270,317]], lab:["마커 사이 표 교체",1270,362], both:1 },
+  { f:"index", t:"gallery", p:[[1330,680],[1360,680]], lab:["fetch",1345,670] },
+  { f:"results", t:"gallery", p:[[700,965],[700,1012],[1485,1012],[1485,767]], lab:["r.base + 상대 경로: shots[].thumb/full · primary(iframe) · response.md · command.txt · transcript.jsonl · meta.json",1090,1012] },
+  { f:"gallery", t:"serve", p:[[1420,625],[1420,505]], lab:["readFileSync(docs/…)",1420,565] },
+  { f:"serve", t:"browser", p:[[1485,405],[1485,130]], lab:["HTTP localhost:4173",1485,300], ext:1 },
+  { f:"font", t:"browser", p:[[1330,76],[1360,76]], ext:1 },
+];
+
+const LANES = [
+  { y:20, h:180, label:"외부: 다른 저장소 · CLI · 브라우저 (이 저장소 밖)", fill:"#fdf8f1", stroke:"#e9c9a3", color:"#a5560c" },
+  { y:215, h:162, label:"저장소 안: 설정 · 입력", fill:"#f6f8fe", stroke:"#d3ddf6", color:"#2557d6" },
+  { y:385, h:162, label:"저장소 안: 스크립트 (package.json scripts)", fill:"#fafaf8", stroke:"#e2e2dc", color:"#3c3c38" },
+  { y:600, h:430, label:"생성 산출물", fill:"#f5faf7", stroke:"#cfe6d8", color:"#1f7a4d" },
+];
+
+const STY = {
+  ext:{ s:"var(--ext)", f:"var(--extbg)", dash:"6 4", sw:1.6 },
+  loc:{ s:"var(--loc)", f:"var(--locbg)", dash:"6 4", sw:1.6 },
+  cfg:{ s:"var(--cfg)", f:"var(--cfgbg)", sw:1.5 },
+  scr:{ s:"var(--scr)", f:"var(--scrbg)", sw:2.2 },
+  art:{ s:"var(--art)", f:"var(--artbg)", sw:1.5 },
+  ghost:{ s:"var(--ghost)", f:"#fafaf8", dash:"2 3", sw:1.5 },
+};
+
+// ---------- render ----------
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("dg");
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+const defs = el("defs", {}, svg);
+for (const [id, color] of [["ah", "#77776f"], ["ahx", "#c2620a"], ["ahr", "#d12f2f"]]) {
+  const m = el("marker", { id, viewBox:"0 0 10 10", refX:"9", refY:"5", markerWidth:"7", markerHeight:"7", orient:"auto-start-reverse" }, defs);
+  el("path", { d:"M0,0 L10,5 L0,10 z", fill:color }, m);
+}
+
+for (const ln of LANES) {
+  el("rect", { x:14, y:ln.y, width:1612, height:ln.h, rx:10, fill:ln.fill, stroke:ln.stroke }, svg);
+  const t = el("text", { x:28, y:ln.y + 16, class:"lane", fill:ln.color }, svg); t.textContent = ln.label;
+}
+// The lib footer lane
+el("rect", { x:14, y:1040, width:1612, height:54, rx:10, fill:"#fafaf8", stroke:"#e2e2dc" }, svg);
+
+const gEdges = el("g", {}, svg);
+const gNodes = el("g", {}, svg);
+
+const edgeEls = E.map((e) => {
+  const g = el("g", { class:"edge" + (e.ext ? " ext" : "") }, gEdges);
+  const mk = e.ext ? "url(#ahx)" : "url(#ah)";
+  const path = el("path", { d:"M" + e.p.map((q) => q.join(",")).join(" L"), "marker-end":mk, ...(e.both ? { "marker-start":mk } : {}) }, g);
+  if (e.lab) {
+    const [txt, x, y, rot] = e.lab;
+    const t = el("text", { x, y, "text-anchor":"middle", "dominant-baseline":"middle", ...(rot ? { transform:`rotate(-90 ${x} ${y})` } : {}) }, g);
+    t.textContent = txt;
+  }
+  return { e, g, path, mk };
+});
+
+const nodeEls = {};
+for (const n of N) {
+  const s = STY[n.kind];
+  const g = el("g", { class:"node", "data-id":n.id }, gNodes);
+  el("rect", { class:"box", x:n.x, y:n.y, width:n.w, height:n.h, rx:8, fill:s.f, stroke:s.s, "stroke-width":s.sw, ...(s.dash ? { "stroke-dasharray":s.dash } : {}) }, g);
+  let tx = n.x + 12;
+  if (n.n) {
+    el("circle", { cx:n.x + 20, cy:n.y + 19, r:10, fill:"#1c1c1a" }, g);
+    const b = el("text", { x:n.x + 20, y:n.y + 23, "text-anchor":"middle", class:"badge" }, g); b.textContent = n.n.replace(/[①②③④⑤]/, (c) => "①②③④⑤".indexOf(c) + 1);
+    tx = n.x + 36;
+  }
+  if (n.wide) {
+    const t = el("text", { x:tx, y:n.y + 15, class:"t", style:"font-size:12.5px" }, g); t.textContent = n.t;
+    const l = el("text", { x:tx, y:n.y + 31, class:"l m" }, g); l.textContent = n.l[0];
+  } else {
+    const t = el("text", { x:tx, y:n.y + 23, class:"t" }, g); t.textContent = n.t;
+    n.l.forEach((line, i) => {
+      const hangul = /[\uac00-\ud7a3]/.test(line);
+      const isPath = i === 0 && n.kind === "scr" && /^[\w.\/-]+\.m?js$/.test(line);
+      const l = el("text", { x:n.x + 12, y:n.y + 42 + i * 15, class:"l" + (!hangul && (isPath || n.m) ? " m" : "") }, g);
+      l.textContent = line;
+    });
+    const sTxt = el("text", { x:n.x + n.w - 8, y:n.y + n.h - 7, "text-anchor":"end", class:"src" }, g);
+    sTxt.textContent = n.src;
+  }
+  g.addEventListener("click", (ev) => { ev.stopPropagation(); select(n.id); });
+  nodeEls[n.id] = g;
+}
+
+// ---------- interaction ----------
+const detail = document.getElementById("detail");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const KIND = { ext:"외부", loc:"저장소 밖 로컬", cfg:"저장소 안 · 설정/입력", scr:"저장소 안 · 스크립트", art:"저장소 안 · 산출물", ghost:"코드가 참조 · 스냅샷엔 없음" };
+function select(id) {
+  svg.classList.add("dim");
+  for (const k in nodeEls) nodeEls[k].classList.remove("on", "sel");
+  nodeEls[id].classList.add("on", "sel");
+  const ins = [], outs = [];
+  for (const x of edgeEls) {
+    const on = x.e.f === id || x.e.t === id;
+    x.g.classList.toggle("on", on);
+    x.path.setAttribute("marker-end", on ? "url(#ahr)" : x.mk);
+    if (x.e.both) x.path.setAttribute("marker-start", on ? "url(#ahr)" : x.mk);
+    if (on) {
+      const other = x.e.f === id ? x.e.t : x.e.f;
+      nodeEls[other].classList.add("on");
+      const name = N.find((n) => n.id === other).t.split("  ")[0];
+      const lab = x.e.lab ? ` (${x.e.lab[0]})` : "";
+      if (x.e.both) outs.push("⇄ " + name + lab);
+      else (x.e.f === id ? outs : ins).push((x.e.f === id ? "→ " : "← ") + name + lab);
+    }
+  }
+  const n = N.find((q) => q.id === id);
+  detail.innerHTML = `<h3>${esc(n.t.split("  ")[0])} <small style="font-weight:400;color:var(--ink3);font-size:13px">· ${KIND[n.kind]}</small></h3>
+    <div class="ev">근거: ${esc(n.ev)}</div><p>${esc(n.d)}</p>
+    ${ins.length || outs.length ? `<p style="font-size:13.5px">${[...ins, ...outs].map(esc).join("<br>")}</p>` : ""}`;
+}
+svg.addEventListener("click", () => {
+  svg.classList.remove("dim");
+  for (const k in nodeEls) nodeEls[k].classList.remove("on", "sel");
+  for (const x of edgeEls) { x.g.classList.remove("on"); x.path.setAttribute("marker-end", x.mk); if (x.e.both) x.path.setAttribute("marker-start", x.mk); }
+});
+</script>
+</body>
+</html>

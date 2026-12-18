@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달 · 2026년 11월 정산 흐름</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #f4f6f9; color: #1d2330;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: #5b6475; font-size: 13px; margin: 0 0 24px; }
+  .card { background: #fff; border-radius: 12px; padding: 20px 24px; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { font-size: 17px; margin: 0 0 4px; }
+  .desc { font-size: 13px; color: #5b6475; margin: 0 0 16px; }
+  .scroll { overflow-x: auto; }
+  svg text { font-size: 13px; fill: #1d2330; }
+  svg .hdr { font-size: 12px; fill: #8a93a3; font-weight: bold; }
+  .link-label { font-size: 12px; font-weight: bold; fill: #1d2330; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  .region-row { display: grid; grid-template-columns: 56px 1fr 150px; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+  .bar-track { background: #eef1f6; border-radius: 6px; height: 26px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; }
+  .stack-title { font-size: 13px; color: #5b6475; margin: 22px 0 0; }
+  .stack { display: flex; height: 44px; border-radius: 8px; overflow: hidden; margin: 8px 0 10px; }
+  .stack div { height: 100%; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+  .legend { font-size: 12px; color: #5b6475; display: flex; flex-wrap: wrap; gap: 14px; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--c); }
+  .check { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #eef8f1; font-size: 14px; }
+  .check.bad { background: #fdecec; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #e6e9ef; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: #1e8e4e; font-weight: bold; }
+  .ng { color: #c0392b; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>한끼배달 · 2026년 11월 정산 데이터</h1>
+<p class="lead">단위: 억 원 · 가상의 데이터 · 고객이 낸 돈이 어디로 나뉘어 가는지 보여줍니다.</p>
+
+<div class="card">
+  <h2>① 고객 결제 총액 52.0억의 흐름</h2>
+  <p class="desc">흐름(띠)의 굵기는 금액에 비례합니다 (1억 원 = 8px). 각 띠와 노드에 금액이 표시됩니다.</p>
+  <div class="scroll">
+    <svg id="sankey" viewBox="0 0 1300 580" style="width:100%;min-width:1100px;height:auto" role="img" aria-label="고객 결제 총액의 돈 흐름 Sankey 차트"></svg>
+  </div>
+</div>
+
+<div class="card">
+  <h2>② 지역별 고객 결제 총액</h2>
+  <p class="desc">지역별 합계가 전체 고객 결제 총액 52.0억과 일치하는지 아래에서 함께 확인할 수 있습니다.</p>
+  <div id="regionBars"></div>
+  <div class="stack-title">전체 52.0억 중 지역별 비중 (100% 누적 막대)</div>
+  <div class="stack" id="stack"></div>
+  <div class="legend" id="legend"></div>
+  <div class="check" id="regionCheck"></div>
+</div>
+
+<div class="card">
+  <h2>데이터 검산</h2>
+  <p class="desc">모든 합계가 원 데이터와 0.1억 단위까지 정확히 일치하는지 정수(0.1억 단위)로 계산해 확인합니다.</p>
+  <table>
+    <thead>
+      <tr><th>검산 항목</th><th class="num">좌변 합</th><th class="num">우변 값</th><th>결과</th></tr>
+    </thead>
+    <tbody id="checkBody"></tbody>
+  </table>
+</div>
+
+<script>
+/* ---------- 원 데이터 (단위: 억 원) ---------- */
+const TOTAL = 52.0;
+const REGIONS = [
+  { name: "마포", value: 14.2, color: "#2e86c1" },
+  { name: "강남", value: 12.8, color: "#27ae60" },
+  { name: "송파", value: 9.6,  color: "#8e44ad" },
+  { name: "성동", value: 8.1,  color: "#e67e22" },
+  { name: "관악", value: 7.3,  color: "#16a085" },
+];
+
+/* 0.1억 단위 정수 변환 (부동소수점 오차 방지) */
+const tenths = v => Math.round(v * 10);
+const fmt = v => v.toFixed(1);
+
+/* ---------- ② 지역별 차트 ---------- */
+const regionTotal = REGIONS.reduce((a, r) => a + tenths(r.value), 0);
+const maxRegion = Math.max(...REGIONS.map(r => r.value));
+
+const barsEl = document.getElementById("regionBars");
+REGIONS.forEach(r => {
+  const row = document.createElement("div");
+  row.className = "region-row";
+  row.innerHTML =
+    `<div>${r.name}</div>
+     <div class="bar-track"><div class="bar-fill" style="width:${(r.value / maxRegion * 100).toFixed(2)}%;background:${r.color}"></div></div>
+     <div style="text-align:right;font-variant-numeric:tabular-nums">${fmt(r.value)}억 (${(r.value / TOTAL * 100).toFixed(1)}%)</div>`;
+  barsEl.appendChild(row);
+});
+
+const stackEl = document.getElementById("stack");
+const legendEl = document.getElementById("legend");
+REGIONS.forEach(r => {
+  const seg = document.createElement("div");
+  seg.style.width = (tenths(r.value) / tenths(TOTAL) * 100).toFixed(4) + "%";
+  seg.style.background = r.color;
+  seg.textContent = `${r.name} ${fmt(r.value)}`;
+  stackEl.appendChild(seg);
+
+  const lg = document.createElement("span");
+  lg.style.setProperty("--c", r.color);
+  lg.textContent = `${r.name} ${fmt(r.value)}억`;
+  legendEl.appendChild(lg);
+});
+
+const regionCheck = document.getElementById("regionCheck");
+const regionOk = regionTotal === tenths(TOTAL);
+regionCheck.className = "check" + (regionOk ? "" : " bad");
+regionCheck.innerHTML =
+  `합계: ${REGIONS.map(r => fmt(r.value)).join(" + ")} = <b>${fmt(regionTotal / 10)}억</b><br>` +
+  (regionOk
+    ? `전체 고객 결제 총액 <b>${fmt(TOTAL)}억</b>과 <span class="ok">일치 ✓</span>`
+    : `전체 고객 결제 총액 ${fmt(TOTAL)}억과 <span class="ng">불일치 ✗</span>`);
+
+/* ---------- 데이터 검산 표 ---------- */
+const CHECKS = [
+  { name: "고객 결제 총액 = 음식값 + 배달팁",                     parts: [42.0, 10.0],             whole: 52.0 },
+  { name: "음식값 = 가게 정산 + 중개 수수료",                     parts: [35.7, 6.3],              whole: 42.0 },
+  { name: "배달팁 = 라이더 지급 + 배달 운영비",                   parts: [8.5, 1.5],               whole: 10.0 },
+  { name: "플랫폼 몫 = 중개 수수료 + 배달 운영비",                parts: [6.3, 1.5],               whole: 7.8 },
+  { name: "플랫폼 몫 = 결제 대행 + 쿠폰·프로모션 + 서버·운영 + 영업이익", parts: [1.6, 2.9, 1.8, 1.5], whole: 7.8 },
+  { name: "지역 합계 = 고객 결제 총액",                           parts: REGIONS.map(r => r.value), whole: TOTAL },
+];
+const checkBody = document.getElementById("checkBody");
+CHECKS.forEach(c => {
+  const sum = c.parts.reduce((a, v) => a + tenths(v), 0);
+  const ok = sum === tenths(c.whole);
+  const tr = document.createElement("tr");
+  tr.innerHTML =
+    `<td>${c.name}</td>
+     <td class="num">${fmt(sum / 10)}</td>
+     <td class="num">${fmt(c.whole)}</td>
+     <td class="${ok ? "ok" : "ng"}">${ok ? "일치 ✓" : "불일치 ✗"}</td>`;
+  checkBody.appendChild(tr);
+});
+
+/* ---------- ① Sankey 차트 (SVG) ---------- */
+const NS = "http://www.w3.org/2000/svg";
+const K = 8;     // 1억 원 = 8px
+const NW = 18;   // 노드 두께
+
+const NODES = {
+  total:    { label: "고객 결제 총액",    value: 52.0, x: 170,  y: 60,    color: "#34495e" },
+  food:     { label: "음식값",            value: 42.0, x: 400,  y: 60,    color: "#2e86c1" },
+  delivery: { label: "배달팁",            value: 10.0, x: 400,  y: 408,   color: "#8e44ad" },
+  store:    { label: "가게 정산",         value: 35.7, x: 630,  y: 60,    color: "#27ae60" },
+  agency:   { label: "중개 수수료",       value: 6.3,  x: 630,  y: 362,   color: "#2e86c1" },
+  opex:     { label: "배달 운영비",       value: 1.5,  x: 630,  y: 420,   color: "#8e44ad" },
+  rider:    { label: "라이더 지급",       value: 8.5,  x: 630,  y: 444,   color: "#16a085" },
+  platform: { label: "플랫폼 몫",         value: 7.8,  x: 860,  y: 362,   color: "#d35400" },
+  pg:       { label: "결제 대행 수수료",  value: 1.6,  x: 1090, y: 362,   color: "#c0392b" },
+  promo:    { label: "쿠폰·프로모션 비용", value: 2.9,  x: 1090, y: 382.8, color: "#e67e22" },
+  server:   { label: "서버·운영",         value: 1.8,  x: 1090, y: 414,   color: "#7f8c8d" },
+  profit:   { label: "영업이익",          value: 1.5,  x: 1090, y: 436.4, color: "#f1c40f" },
+};
+
+// [출발, 도착, 금액] — 같은 노드에서 나가거나 들어오는 띠는 아래 순서대로 쌓임
+const LINKS = [
+  ["total", "food", 42.0],
+  ["total", "delivery", 10.0],
+  ["food", "store", 35.7],
+  ["food", "agency", 6.3],
+  ["delivery", "opex", 1.5],
+  ["delivery", "rider", 8.5],
+  ["agency", "platform", 6.3],
+  ["opex", "platform", 1.5],
+  ["platform", "pg", 1.6],
+  ["platform", "promo", 2.9],
+  ["platform", "server", 1.8],
+  ["platform", "profit", 1.5],
+];
+
+// 노드 합계 검증: 들어오는 합 = 나가는 합 = 노드 금액
+(function verifySankey() {
+  const inSum = {}, outSum = {};
+  LINKS.forEach(([s, t, v]) => {
+    outSum[s] = (outSum[s] || 0) + tenths(v);
+    inSum[t] = (inSum[t] || 0) + tenths(v);
+  });
+  Object.keys(NODES).forEach(id => {
+    const n = tenths(NODES[id].value);
+    const io = inSum[id], oo = outSum[id];
+    const flowOk = (io === undefined || io === n) && (oo === undefined || oo === n);
+    if (!flowOk) console.warn("Sankey 흐름 불일치:", id, n, io, oo);
+  });
+})();
+
+const svg = document.getElementById("sankey");
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+
+// 단계 제목
+[
+  [170, "1. 결제 총액"],
+  [400, "2. 1차 분배 (음식값 / 배달팁)"],
+  [630, "3. 2차 분배"],
+  [860, "4. 플랫폼 몫"],
+  [1090, "5. 플랫폼 지출 · 이익"],
+].forEach(([x, t]) => el("text", { x, y: 36, class: "hdr" }, svg).textContent = t);
+
+// 띠(흐름) 좌표 계산: 출발 노드 아래쪽 슬롯 / 도착 노드 위쪽 슬롯
+const outOff = {}, inOff = {};
+Object.keys(NODES).forEach(id => { outOff[id] = NODES[id].y; inOff[id] = NODES[id].y; });
+
+const linkGeom = LINKS.map(([s, t, v]) => {
+  const S = NODES[s], T = NODES[t];
+  const h = v * K;
+  const sy0 = outOff[s]; outOff[s] += h;
+  const ty0 = inOff[t];  inOff[t] += h;
+  return { s, t, v, S, T, sy0, sy1: sy0 + h, ty0, ty1: ty0 + h };
+});
+
+// 띠 그리기
+const gLinks = el("g", {}, svg);
+linkGeom.forEach(g => {
+  const x0 = g.S.x + NW, x1 = g.T.x;
+  const xm = (x0 + x1) / 2;
+  const d = `M${x0},${g.sy0} ` +
+            `C${xm},${g.sy0} ${xm},${g.ty0} ${x1},${g.ty0} ` +
+            `L${x1},${g.ty1} ` +
+            `C${xm},${g.ty1} ${xm},${g.sy1} ${x0},${g.sy1} Z`;
+  const path = el("path", { d, fill: g.S.color, "fill-opacity": 0.35, stroke: "none" }, gLinks);
+  const title = document.createElementNS(NS, "title");
+  title.textContent = `${g.S.label} → ${g.T.label}: ${fmt(g.v)}억`;
+  path.appendChild(title);
+});
+
+// 띠 금액 라벨 (도착 노드 쪽으로 치우친 위치, 노드 라벨과 겹치지 않게)
+linkGeom.forEach(g => {
+  const x0 = g.S.x + NW, x1 = g.T.x;
+  const xm = x0 + (x1 - x0) * 0.72;
+  const ym = ((g.sy0 + g.sy1) / 2 + (g.ty0 + g.ty1) / 2) / 2;
+  const t = el("text", { x: xm, y: ym + 4, "text-anchor": "middle", class: "link-label" }, svg);
+  t.textContent = fmt(g.v);
+});
+
+// 노드 그리기
+const gNodes = el("g", {}, svg);
+Object.keys(NODES).forEach(id => {
+  const n = NODES[id];
+  const h = n.value * K;
+  const r = el("rect", { x: n.x, y: n.y, width: NW, height: h, rx: 2, fill: n.color }, gNodes);
+  const title = document.createElementNS(NS, "title");
+  title.textContent = `${n.label}: ${fmt(n.value)}억`;
+  r.appendChild(title);
+});
+
+// 노드 라벨 (금액 포함) — 흐름 띠와 겹치는 경우를 위해 흰색 배경 박스를 깔아 줌
+function addLabel(x, y, anchor, text, bold) {
+  const t = document.createElementNS(NS, "text");
+  t.setAttribute("x", x);
+  t.setAttribute("y", y);
+  t.setAttribute("text-anchor", anchor);
+  if (bold) t.setAttribute("font-weight", "bold");
+  t.textContent = text;
+  svg.appendChild(t);
+  const bb = t.getBBox();
+  const bg = document.createElementNS(NS, "rect");
+  bg.setAttribute("x", bb.x - 3);
+  bg.setAttribute("y", bb.y - 1);
+  bg.setAttribute("width", bb.width + 6);
+  bg.setAttribute("height", bb.height + 2);
+  bg.setAttribute("rx", 3);
+  bg.setAttribute("fill", "#fff");
+  bg.setAttribute("fill-opacity", 0.85);
+  svg.insertBefore(bg, t);
+}
+
+Object.keys(NODES).forEach(id => {
+  const n = NODES[id];
+  const cy = n.y + n.value * K / 2 + 5;
+  const text = `${n.label}  ${fmt(n.value)}억`;
+  if (id === "total") {
+    addLabel(n.x - 10, cy, "end", text, true);
+  } else if (id === "platform") {
+    // 플랫폼 몫은 오른쪽으로 흐름이 나가므로 노드 위쪽에 표시
+    addLabel(n.x, n.y - 8, "start", text, true);
+  } else {
+    addLabel(n.x + NW + 8, cy, "start", text, false);
+  }
+});
+</script>
+</body>
+</html>

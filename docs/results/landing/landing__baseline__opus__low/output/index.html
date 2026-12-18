@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모음 Moeum — 우리 동네 물건, 하루만 빌려 쓰기</title>
+<meta name="description" content="전동드릴, 캠핑 장비, 유아차. 가끔 쓰는 물건은 같은 단지 이웃에게 하루 단위로 빌리세요. 마포구 먼저 시작합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F1E7; --paper2:#EFE7D8; --ink:#1E2A24; --ink2:#4A564F; --mute:#8A8F86;
+  --green:#2F5D46; --green2:#DCE7DA; --tomato:#E5603B; --butter:#F4C95D; --line:#1E2A2422;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.serif{font-family:"Gowun Batang",serif;font-weight:700;letter-spacing:-.02em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--green);background:var(--green2);padding:6px 12px;border-radius:99px}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--tomato);display:block}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:14px;font-weight:700;font-size:15px;border:1.5px solid var(--ink);transition:transform .15s, box-shadow .15s;cursor:pointer;font-family:inherit}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.light{background:#fff}
+.btn svg{width:20px;height:20px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(246,241,231,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--green);color:var(--butter);font-family:"Gowun Batang",serif;font-size:19px}
+.logo small{font-weight:500;color:var(--mute);font-size:13px}
+nav ul{display:flex;gap:28px;list-style:none;font-size:14px;font-weight:500;color:var(--ink2)}
+nav ul a:hover{color:var(--ink)}
+nav .btn{padding:9px 16px;font-size:14px}
+
+/* hero */
+.hero{padding:72px 0 40px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,70px);line-height:1.18;margin:22px 0 22px}
+.hero h1 em{font-style:normal;color:var(--green);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:-4px;right:-4px;bottom:6px;height:14px;background:var(--butter);z-index:-1;border-radius:4px}
+.hero p.lead{font-size:18px;color:var(--ink2);max-width:480px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:34px 0 26px}
+.facts{display:flex;gap:28px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
+.facts strong{display:block;font-size:24px;color:var(--ink);font-weight:800}
+
+/* hero visual: neighborhood board */
+.board{position:relative;aspect-ratio:1/1.02;max-width:500px;justify-self:end;width:100%}
+.apt{position:absolute;inset:8% 6% 0 6%;background:var(--green);border-radius:200px 200px 26px 26px;overflow:hidden}
+.apt .win{position:absolute;inset:22% 12% 10%;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.apt .win span{background:#3C6E55;border-radius:6px}
+.apt .win span.on{background:var(--butter)}
+.card{position:absolute;background:#fff;border:1.5px solid var(--ink);border-radius:18px;padding:14px 16px;box-shadow:5px 5px 0 var(--ink);font-size:13px;min-width:200px}
+.card .row{display:flex;align-items:center;gap:12px}
+.thumb{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}
+.thumb svg{width:28px;height:28px}
+.card b{display:block;font-size:15px}
+.card .meta{color:var(--mute)}
+.card .price{color:var(--tomato);font-weight:800}
+.c1{top:4%;left:-6%;transform:rotate(-4deg)}
+.c2{top:40%;right:-4%;transform:rotate(3deg)}
+.c3{bottom:6%;left:2%;transform:rotate(-2deg)}
+.bubble{position:absolute;top:28%;left:20%;background:var(--tomato);color:#fff;font-weight:700;font-size:13px;padding:8px 14px;border-radius:16px 16px 16px 4px}
+.float{animation:fl 6s ease-in-out infinite}
+.c2.float{animation-delay:-2s}.c3.float{animation-delay:-4s}
+@keyframes fl{50%{translate:0 -8px}}
+
+/* ticker */
+.ticker{background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap;padding:14px 0;font-size:15px;margin-top:40px}
+.ticker div{display:inline-block;animation:tk 40s linear infinite}
+.ticker span{margin:0 26px}.ticker span::before{content:"✳";color:var(--butter);margin-right:26px}
+@keyframes tk{to{transform:translateX(-50%)}}
+
+section{padding:110px 0}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:52px;flex-wrap:wrap}
+.sh .num{font-size:13px;font-weight:700;color:var(--tomato);letter-spacing:.1em}
+.sh h2{font-size:clamp(30px,3.8vw,46px);line-height:1.25;margin-top:10px}
+.sh p{color:var(--ink2);max-width:380px}
+
+/* why */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.why div{padding:34px 28px;border-right:1px solid var(--line)}
+.why div:last-child{border:0}
+.why .big{font-size:44px;font-weight:800;color:var(--green);line-height:1}
+.why h3{font-size:18px;margin:14px 0 6px}
+.why p{color:var(--ink2);font-size:15px}
+
+/* steps */
+.steps-sec{background:var(--paper2)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
+.step{background:var(--paper);border-radius:var(--r);padding:28px;position:relative;border:1px solid var(--line)}
+.step .phone{background:#fff;border-radius:16px;border:1.5px solid var(--ink);height:190px;margin-bottom:26px;padding:16px;display:flex;flex-direction:column;gap:9px;font-size:13px;overflow:hidden}
+.step .no{position:absolute;top:-18px;left:24px;width:44px;height:44px;border-radius:50%;background:var(--tomato);color:#fff;font-weight:800;display:grid;place-items:center;font-size:18px;border:3px solid var(--paper2)}
+.step h3{font-size:22px;margin-bottom:6px}
+.step p{color:var(--ink2);font-size:15px}
+.search{border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--mute);display:flex;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{background:var(--green2);color:var(--green);border-radius:99px;padding:3px 10px;font-weight:600;font-size:12px}
+.li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}
+.li em{font-style:normal;color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px}
+.cal span{padding:5px 0;border-radius:6px;color:var(--ink2)}
+.cal .sel{background:var(--green);color:#fff}.cal .in{background:var(--green2)}
+.mini-btn{margin-top:auto;background:var(--ink);color:#fff;border-radius:10px;text-align:center;padding:9px;font-weight:700}
+.chat{max-width:80%;padding:8px 12px;border-radius:12px;background:var(--paper2)}
+.chat.me{align-self:flex-end;background:var(--green);color:#fff}
+.pin{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--green)}
+
+/* items */
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.item{background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);transition:transform .2s}
+.item:hover{transform:translateY(-4px)}
+.item .ph{aspect-ratio:4/3;display:grid;place-items:center;position:relative}
+.item .ph svg{width:44%;height:auto}
+.item .rank{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--paper);font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px}
+.item .cnt{position:absolute;top:12px;right:12px;background:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px}
+.item .body{padding:18px 20px 20px}
+.item h3{font-size:17px}
+.item .where{font-size:13px;color:var(--mute);margin-bottom:14px}
+.item .pr{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:12px}
+.item .pr b{font-size:20px;font-weight:800}.item .pr b small{font-size:13px;font-weight:500;color:var(--mute)}
+.item .pr span{font-size:13px;color:var(--ink2)}
+
+/* safety */
+.safety{background:var(--green);color:var(--paper);border-radius:40px;margin:0 16px}
+.safety .sh p{color:#C9D8CC}.safety .sh .num{color:var(--butter)}
+.safe{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.safe div{border:1px solid #ffffff2a;border-radius:var(--r);padding:30px;background:#ffffff0a}
+.safe .ic{width:56px;height:56px;border-radius:16px;background:var(--butter);color:var(--ink);display:grid;place-items:center;margin-bottom:22px}
+.safe .ic svg{width:28px;height:28px}
+.safe h3{font-size:21px;margin-bottom:8px}
+.safe p{color:#C9D8CC;font-size:15px}
+.safe ul{list-style:none;margin-top:16px;font-size:14px;border-top:1px solid #ffffff22;padding-top:14px}
+.safe li::before{content:"✓ ";color:var(--butter);font-weight:800}
+
+/* earn */
+.earn{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch}
+.calc{background:#fff;border:1.5px solid var(--ink);border-radius:var(--r);padding:34px;box-shadow:8px 8px 0 var(--butter)}
+.calc h3{font-size:15px;color:var(--mute);font-weight:600}
+.calc .who{font-size:22px;font-weight:800;margin:4px 0 22px}
+.calc table{width:100%;border-collapse:collapse;font-size:15px}
+.calc td{padding:12px 0;border-bottom:1px dashed var(--line)}
+.calc td:last-child{text-align:right;font-weight:700}
+.calc td small{color:var(--mute);display:block;font-size:12px}
+.calc .total{display:flex;justify-content:space-between;align-items:end;margin-top:22px}
+.calc .total b{font-size:42px;color:var(--tomato);font-weight:800;line-height:1}
+.calc .note{font-size:12px;color:var(--mute);margin-top:14px}
+.reviews{display:grid;gap:16px}
+.rv{background:var(--paper2);border-radius:var(--r);padding:24px 26px;position:relative}
+.rv p{font-size:16px}
+.rv .by{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:13px;color:var(--ink2)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
+.rv .by b{color:var(--ink);display:block;font-size:14px}
+.stars{color:var(--tomato);letter-spacing:2px;font-size:13px;margin-bottom:8px}
+
+/* cta */
+.final{padding:100px 0 120px}
+.final .box{background:var(--butter);border-radius:40px;padding:64px;display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center;position:relative;overflow:hidden;border:1.5px solid var(--ink)}
+.final h2{font-size:clamp(32px,4vw,50px);line-height:1.2}
+.final p{margin:16px 0 28px;color:var(--ink2);font-size:17px}
+.stores{display:flex;gap:12px;flex-wrap:wrap}
+form{background:var(--paper);border:1.5px solid var(--ink);border-radius:24px;padding:28px}
+form h3{font-size:19px}
+form p.s{font-size:14px;margin:4px 0 18px;color:var(--ink2)}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+input,select{width:100%;padding:13px 14px;border:1px solid #1E2A2444;border-radius:12px;font:inherit;background:#fff;margin-bottom:14px}
+input:focus,select:focus{outline:2px solid var(--green);border-color:transparent}
+form .btn{width:100%;justify-content:center}
+.ok{display:none;text-align:center;padding:24px 0;font-weight:700;color:var(--green)}
+.dong{font-size:13px;color:var(--ink2);margin-top:14px}
+
+footer{border-top:1px solid var(--line);padding:36px 0 50px;font-size:13px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* responsive */
+@media (max-width:960px){
+  nav ul{display:none}
+  .hero .wrap,.earn,.final .box{grid-template-columns:1fr}
+  .board{justify-self:center;max-width:440px;margin-top:20px}
+  .items{grid-template-columns:repeat(2,1fr)}
+  .steps,.safe{grid-template-columns:1fr;gap:34px}
+  .safe{gap:16px}
+  .final .box{padding:40px 28px}
+}
+@media (max-width:600px){
+  section{padding:80px 0}
+  .wrap{padding:0 20px}
+  .hero{padding-top:40px}
+  .hero p.lead{font-size:16px}
+  .why{grid-template-columns:1fr}
+  .why div{border-right:0;border-bottom:1px solid var(--line)}
+  .items{grid-template-columns:1fr 1fr;gap:12px}
+  .item .body{padding:14px}
+  .item h3{font-size:15px}.item .pr{flex-direction:column;gap:2px}.item .pr b{font-size:17px}
+  .card{min-width:170px;padding:10px 12px;font-size:12px}
+  .card b{font-size:13px}.thumb{width:38px;height:38px}
+  .c1{left:-2%}.c2{right:-2%}
+  .safety{margin:0 8px;border-radius:28px}
+  .calc{padding:24px}.calc .total b{font-size:34px}
+  .logo small{display:none}
+  .final{padding:60px 0 80px}
+}
+@media (prefers-reduced-motion:reduce){.float,.ticker div{animation:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="drill" viewBox="0 0 64 64"><path d="M10 18h30a6 6 0 0 1 6 6v4a6 6 0 0 1-6 6H30l-4 20h-10l3-20h-9z" fill="currentColor"/><rect x="46" y="23" width="8" height="6" rx="1" fill="currentColor"/><path d="M54 26h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="tent" viewBox="0 0 64 64"><path d="M32 8 4 54h56z" fill="currentColor"/><path d="M32 26 22 54h20z" fill="#fff" opacity=".85"/><path d="M32 8v-4" stroke="currentColor" stroke-width="3"/></symbol>
+    <symbol id="stroller" viewBox="0 0 64 64"><path d="M12 12c0 14 8 24 22 24h16V22A18 18 0 0 0 32 4v20H18" fill="currentColor"/><path d="M50 22l8-10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="52" r="7" fill="currentColor"/><circle cx="44" cy="52" r="7" fill="currentColor"/></symbol>
+    <symbol id="projector" viewBox="0 0 64 64"><rect x="6" y="20" width="52" height="26" rx="6" fill="currentColor"/><circle cx="42" cy="33" r="8" fill="#fff"/><circle cx="42" cy="33" r="4" fill="currentColor"/><rect x="12" y="46" width="6" height="6" fill="currentColor"/><rect x="46" y="46" width="6" height="6" fill="currentColor"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="11" r="2" fill="currentColor"/><path d="M6 16c.5-1.5 1.6-2 3-2s2.5.5 3 2M14 10h4M14 13h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5L3 17.6 6.4 21l6.3-6.3a4 4 0 0 0 5-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.9-.8-3.1-.8C6.8 7.2 5.3 8.1 4.5 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.1.8c1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.6 1.3-2.7 0 0-2.6-1-2.7-3.9zM14.1 5.5c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M4 2.8v18.4c0 .6.7 1 1.2.7l15.4-9.2c.5-.3.5-1.1 0-1.4L5.2 2.1C4.7 1.8 4 2.2 4 2.8z"/></symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo"><b>모</b>모음 <small>동네 물건 대여</small></a>
+    <ul>
+      <li><a href="#how">이용 방법</a></li>
+      <li><a href="#items">이번 주 인기</a></li>
+      <li><a href="#safe">안심 장치</a></li>
+      <li><a href="#earn">빌려주기</a></li>
+    </ul>
+    <a href="#join" class="btn dark">사전 등록</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag"><i></i>2027년 1월, 서울 마포구 먼저 시작해요</span>
+      <h1 class="serif">일 년에 두 번 쓸<br>드릴, 사지 말고<br><em>옆 동에서</em> 빌려요</h1>
+      <p class="lead">전동드릴, 캠핑 장비, 유아차처럼 가끔 쓰는 물건을 같은 단지 이웃에게 하루 단위로 빌리는 서비스, 모음. 사는 값의 10분의 1로 쓰고, 베란다는 비워 두세요.</p>
+      <div class="cta">
+        <a href="#join" class="btn dark"><svg><use href="#apple"/></svg>App Store</a>
+        <a href="#join" class="btn light"><svg><use href="#play"/></svg>Google Play</a>
+      </div>
+      <div class="facts">
+        <div><strong>3,000원~</strong>하루 대여료</div>
+        <div><strong>도보 10분</strong>평균 거리</div>
+        <div><strong>100%</strong>보증금 안전 보관</div>
+      </div>
+    </div>
+
+    <div class="board" aria-hidden="true">
+      <div class="apt"><div class="win">
+        <span></span><span class="on"></span><span></span><span></span>
+        <span></span><span></span><span class="on"></span><span></span>
+        <span class="on"></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span class="on"></span>
+        <span></span><span class="on"></span><span></span><span></span>
+      </div></div>
+      <div class="bubble float">302동에서 드릴 요청이 왔어요!</div>
+      <div class="card c1 float"><div class="row"><div class="thumb" style="background:#FDE3D8;color:var(--tomato)"><svg><use href="#drill"/></svg></div><div><b>보쉬 전동드릴</b><span class="meta">105동 · 3분 거리</span><br><span class="price">하루 4,000원</span></div></div></div>
+      <div class="card c2 float"><div class="row"><div class="thumb" style="background:var(--green2);color:var(--green)"><svg><use href="#tent"/></svg></div><div><b>4인용 텐트 세트</b><span class="meta">성산동 · 8분 거리</span><br><span class="price">하루 15,000원</span></div></div></div>
+      <div class="card c3 float"><div class="row"><div class="thumb" style="background:#FBEFC8;color:#B98A12"><svg><use href="#stroller"/></svg></div><div><b>휴대용 유아차</b><span class="meta">상암동 · 5분 거리</span><br><span class="price">하루 6,000원</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true"><div>
+    <span>망원동 김○○ 님이 캠핑 의자 2개를 빌렸어요</span><span>공덕동 박○○ 님이 첫 수익 12,000원을 받았어요</span><span>상암동에서 빔프로젝터가 3번째 대여 중</span><span>성산동 이○○ 님이 고압세척기를 등록했어요</span><span>아현동 최○○ 님이 유아차를 반납했어요</span>
+    <span>망원동 김○○ 님이 캠핑 의자 2개를 빌렸어요</span><span>공덕동 박○○ 님이 첫 수익 12,000원을 받았어요</span><span>상암동에서 빔프로젝터가 3번째 대여 중</span><span>성산동 이○○ 님이 고압세척기를 등록했어요</span><span>아현동 최○○ 님이 유아차를 반납했어요</span>
+  </div></div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="num">WHY MOEUM</span><h2 class="serif">집집마다 하나씩,<br>정말 필요할까요?</h2></div>
+      <p>한 단지 1,000세대에 전동드릴이 1,000개. 그중 대부분은 1년에 10분도 돌지 않아요. 모음은 이미 동네에 있는 물건을 서로 나눠 쓰게 합니다.</p>
+    </div>
+    <div class="why">
+      <div><div class="big">−90%</div><h3>사는 값보다 훨씬 싸게</h3><p>15만 원짜리 드릴, 하루 4천 원이면 충분해요. 다 쓰면 돌려주면 끝.</p></div>
+      <div><div class="big">10분</div><h3>택배 말고, 걸어서</h3><p>같은 단지·옆 단지 이웃이라 오늘 저녁에 바로 받아 올 수 있어요.</p></div>
+      <div><div class="big">+α</div><h3>베란다가 돈이 돼요</h3><p>창고에 잠든 캠핑 장비가 주말마다 용돈을 벌어 옵니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="steps-sec" id="how">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="num">HOW IT WORKS</span><h2 class="serif">세 단계면<br>오늘 저녁에 손에 들려요</h2></div>
+      <p>채팅으로 시간만 맞추면 됩니다. 결제와 보증금은 앱이 알아서 챙겨요.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="no">1</div>
+        <div class="phone">
+          <div class="search">전동드릴 <span>⌕</span></div>
+          <div class="chips"><span>도보 10분</span><span>오늘 가능</span><span>우리 단지</span></div>
+          <div class="li"><span>보쉬 GSB 드릴</span><em>105동</em></div>
+          <div class="li"><span>디월트 임팩트</span><em>망원동</em></div>
+          <div class="li"><span>마끼다 충전드릴</span><em>성산동</em></div>
+        </div>
+        <h3>찾기</h3>
+        <p>필요한 물건을 검색하면 가까운 이웃 순으로 보여 드려요. 우리 단지만 골라 볼 수도 있어요.</p>
+      </div>
+      <div class="step">
+        <div class="no">2</div>
+        <div class="phone">
+          <b>대여 날짜 선택</b>
+          <div class="cal"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            <span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span class="sel">18</span><span class="in">19</span><span class="sel">20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span></div>
+          <div class="li"><span>3일 · 대여료 12,000원</span><em>보증금 5만</em></div>
+          <div class="mini-btn">대여 요청 보내기</div>
+        </div>
+        <h3>요청하기</h3>
+        <p>날짜를 고르고 요청을 보내면, 수락과 동시에 대여료와 보증금이 안전하게 결제돼요.</p>
+      </div>
+      <div class="step">
+        <div class="no">3</div>
+        <div class="phone">
+          <div class="chat">저녁 8시, 105동 1층 로비 어떠세요?</div>
+          <div class="chat me">좋아요! 그때 뵐게요 🙂</div>
+          <div class="chat">배터리 두 개 다 충전해 둘게요</div>
+          <div class="pin" style="margin-top:auto">● 105동 로비 · 오늘 20:00</div>
+        </div>
+        <h3>만나서 주고받기</h3>
+        <p>단지 로비나 놀이터 앞에서 직접 주고받아요. 반납 사진을 찍으면 보증금이 바로 돌아와요.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="items">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="num">THIS WEEK IN MAPO</span><h2 class="serif">이번 주 마포구에서<br>가장 많이 빌린 물건</h2></div>
+      <p>12월 셋째 주 기준. 연말 홈파티와 겨울 캠핑 준비가 한창이에요.</p>
+    </div>
+    <div class="items">
+      <article class="item">
+        <div class="ph" style="background:#FDE3D8;color:var(--tomato)"><span class="rank">1위</span><span class="cnt">48회 대여</span><svg viewBox="0 0 64 64"><use href="#drill"/></svg></div>
+        <div class="body"><h3>충전식 전동드릴</h3><p class="where">망원동 · 성산동 外</p>
+          <div class="pr"><b>4,000원<small>/일</small></b><span>보증금 5만 원</span></div></div>
+      </article>
+      <article class="item">
+        <div class="ph" style="background:#E3E9F5;color:#3D5A9C"><span class="rank">2위</span><span class="cnt">41회 대여</span><svg viewBox="0 0 64 64"><use href="#projector"/></svg></div>
+        <div class="body"><h3>미니 빔프로젝터</h3><p class="where">상암동 · 공덕동 外</p>
+          <div class="pr"><b>8,000원<small>/일</small></b><span>보증금 15만 원</span></div></div>
+      </article>
+      <article class="item">
+        <div class="ph" style="background:var(--green2);color:var(--green)"><span class="rank">3위</span><span class="cnt">33회 대여</span><svg viewBox="0 0 64 64"><use href="#tent"/></svg></div>
+        <div class="body"><h3>4인용 동계 텐트</h3><p class="where">성산동 · 연남동 外</p>
+          <div class="pr"><b>15,000원<small>/일</small></b><span>보증금 20만 원</span></div></div>
+      </article>
+      <article class="item">
+        <div class="ph" style="background:#FBEFC8;color:#B98A12"><span class="rank">4위</span><span class="cnt">27회 대여</span><svg viewBox="0 0 64 64"><use href="#stroller"/></svg></div>
+        <div class="body"><h3>여행용 휴대 유아차</h3><p class="where">아현동 · 도화동 外</p>
+          <div class="pr"><b>6,000원<small>/일</small></b><span>보증금 10만 원</span></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="safety" id="safe">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="num">SAFE BY DESIGN</span><h2 class="serif">처음 보는 이웃이어도<br>마음 놓고 빌려주세요</h2></div>
+      <p>빌리는 사람도, 빌려주는 사람도 손해 보지 않도록 세 겹의 안심 장치를 두었어요.</p>
+    </div>
+    <div class="safe">
+      <div><span class="ic"><svg><use href="#shield"/></svg></span><h3>보증금 보관</h3><p>보증금은 모음이 결제 대행사를 통해 따로 보관해요. 물건이 문제없이 돌아와야 돌려드립니다.</p>
+        <ul><li>반납 확인 즉시 자동 환불</li><li>개인 간 계좌 이체 없음</li></ul></div>
+      <div><span class="ic"><svg><use href="#id"/></svg></span><h3>본인 인증 · 동네 인증</h3><p>휴대폰 본인 인증과 GPS 동네 인증을 마친 실제 이웃만 거래할 수 있어요.</p>
+        <ul><li>실명·연락처 확인 완료</li><li>거래 후기·매너 온도 공개</li></ul></div>
+      <div><span class="ic"><svg><use href="#wrench"/></svg></span><h3>파손 보상</h3><p>보증금으로 부족한 파손·분실은 모음 안심 보상이 최대 100만 원까지 메워 드려요.</p>
+        <ul><li>대여 전후 사진 자동 기록</li><li>접수 후 영업일 3일 내 처리</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="earn">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="num">FOR LENDERS</span><h2 class="serif">창고에 있던 물건이<br>한 달 용돈이 됐어요</h2></div>
+      <p>등록은 사진 세 장이면 끝. 빌려줄 날짜와 가격은 내가 정해요.</p>
+    </div>
+    <div class="earn">
+      <div class="calc">
+        <h3>수익 예시 · 공덕동 래미안 거주</h3>
+        <div class="who">정○○ 님의 지난달</div>
+        <table>
+          <tr><td>캠핑 텐트 세트<small>15,000원 × 6일</small></td><td>90,000원</td></tr>
+          <tr><td>전동드릴<small>4,000원 × 9일</small></td><td>36,000원</td></tr>
+          <tr><td>빔프로젝터<small>8,000원 × 5일</small></td><td>40,000원</td></tr>
+          <tr><td>서비스 수수료<small>대여료의 10%</small></td><td style="color:var(--mute)">−16,600원</td></tr>
+        </table>
+        <div class="total"><span>한 달 정산 금액</span><b>149,400원</b></div>
+        <p class="note">* 이해를 돕기 위한 예시이며 실제 수익은 물건과 지역에 따라 달라요.</p>
+      </div>
+      <div class="reviews">
+        <div class="rv"><div class="stars">★★★★★</div><p>“아이 돌 지나고 안 쓰는 유아차를 빌려줬는데, 같은 단지 엄마들이 먼저 찾아요. 놀이터에서 주고받으니 택배보다 편해요.”</p>
+          <div class="by"><span class="av" style="background:var(--tomato)">윤</span><div><b>윤○○ 님 · 38세</b>아현동 · 빌려준 횟수 14회</div></div></div>
+        <div class="rv"><div class="stars">★★★★★</div><p>“이사 와서 선반 하나 달자고 드릴 사기가 아까웠거든요. 4천 원 내고 저녁에 빌렸다가 다음 날 아침에 돌려드렸어요.”</p>
+          <div class="by"><span class="av" style="background:var(--green)">한</span><div><b>한○○ 님 · 34세</b>망원동 · 빌린 횟수 6회</div></div></div>
+        <div class="rv"><div class="stars">★★★★★</div><p>“캠핑 한 번 가 보고 싶었는데 장비부터 사기엔 부담이었어요. 옆 동 분이 쓰는 법까지 알려 주셔서 덕분에 입문했습니다.”</p>
+          <div class="by"><span class="av" style="background:#3D5A9C">서</span><div><b>서○○ 님 · 41세</b>상암동 · 빌린 횟수 3회</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="join">
+  <div class="wrap">
+    <div class="box">
+      <div>
+        <span class="tag" style="background:#fff"><i></i>마포구 사전 등록 진행 중</span>
+        <h2 class="serif" style="margin-top:18px">우리 단지에<br>모음이 열리면<br>제일 먼저 알려 드릴게요</h2>
+        <p>사전 등록하신 분께는 첫 대여 수수료 무료 쿠폰 3장을 드려요.</p>
+        <div class="stores">
+          <a href="#" class="btn dark"><svg><use href="#apple"/></svg>App Store에서 받기</a>
+          <a href="#" class="btn light"><svg><use href="#play"/></svg>Google Play에서 받기</a>
+        </div>
+      </div>
+      <form id="pre" onsubmit="event.preventDefault();this.querySelector('.fields').style.display='none';this.querySelector('.ok').style.display='block';">
+        <div class="fields">
+          <h3>사전 등록하기</h3>
+          <p class="s">30초면 충분해요.</p>
+          <label for="ph">휴대폰 번호</label>
+          <input id="ph" type="tel" placeholder="010-0000-0000" required>
+          <label for="dg">사는 동네</label>
+          <select id="dg" required>
+            <option value="">동을 선택해 주세요</option>
+            <option>공덕동</option><option>아현동</option><option>도화동</option><option>용강동</option><option>대흥동</option><option>염리동</option><option>신수동</option><option>서강동</option><option>서교동</option><option>합정동</option><option>망원동</option><option>연남동</option><option>성산동</option><option>상암동</option>
+          </select>
+          <button class="btn dark" type="submit">사전 등록 완료하기</button>
+          <p class="dong">지금 <b>2,184명</b>의 마포구 이웃이 기다리고 있어요.</p>
+        </div>
+        <div class="ok">🎉 등록됐어요!<br><span style="font-weight:500;color:var(--ink2)">오픈 소식과 쿠폰을 문자로 보내 드릴게요.</span></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><a href="#" class="logo" style="font-size:17px"><b style="width:28px;height:28px;font-size:15px">모</b>모음</a><p style="margin-top:10px">이웃의 물건을 모아, 동네를 가볍게.</p></div>
+    <div>이용약관 · 개인정보처리방침 · 안심 보상 정책<br>© 2026 Moeum. 본 페이지는 가상의 서비스 소개용입니다.</div>
+  </div>
+</footer>
+
+</body>
+</html>

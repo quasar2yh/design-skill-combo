@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>한끼배달 주문 처리 흐름</title>
+<style>
+  body{font-family:"Pretendard","Malgun Gothic",sans-serif;background:#f7f8fa;margin:0;padding:32px;color:#222}
+  h1{font-size:26px;margin:0 0 6px}
+  p.sub{color:#666;margin:0 0 18px}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:20px;font-size:14px}
+  .legend span{display:flex;align-items:center;gap:8px}
+  .sw{width:22px;height:14px;border-radius:3px;display:inline-block}
+  .line{width:34px;height:0;display:inline-block}
+  .card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:24px;overflow:auto}
+  .mermaid{text-align:center}
+</style>
+</head>
+<body>
+<h1>한끼배달 주문 처리 흐름</h1>
+<p class="sub">팀 위키 원본(2024년 버전)의 노드·연결·라벨·구역을 그대로 옮겨 다시 그림</p>
+<div class="legend">
+  <span><i class="sw" style="background:#e8f1ff;border:2px solid #2f6fdb"></i>정상 단계</span>
+  <span><i class="sw" style="background:#fff6d6;border:2px solid #c99a00;transform:skew(-15deg)"></i>판단(분기)</span>
+  <span><i class="sw" style="background:#e3f8ec;border:2px dashed #1e9e5a"></i>이벤트 발행</span>
+  <span><i class="sw" style="background:#ffe9e9;border:2px solid #d93838"></i>실패·취소·재시도 단계</span>
+  <span><i class="line" style="border-top:3px solid #2f6fdb"></i>정상 흐름</span>
+  <span><i class="line" style="border-top:3px dashed #d93838"></i>실패·취소 흐름</span>
+</div>
+<div class="card">
+<pre class="mermaid">
+flowchart TD
+  subgraph 고객
+    A[앱에서 주문하기] --> B{쿠폰 있음?}
+    B -- 예 --> C[쿠폰 적용]
+    B -- 아니오 --> D[결제 요청]
+    C --> D
+  end
+  subgraph 결제
+    D --> E{PG 승인?}
+    E -- 승인 --> F[order.created 발행]
+    E -- 거절 --> G[결제 실패 안내]
+    G --> D
+    E -- 3회 거절 --> H[주문 취소]
+  end
+  subgraph 가게
+    F --> I[사장님 태블릿 알림]
+    I --> J{5분 안에 수락?}
+    J -- 수락 --> K[조리 시작]
+    J -- 거절/무응답 --> L[자동 취소 + 환불]
+    K --> M[조리 완료]
+  end
+  subgraph 배달
+    F --> N[배차 요청]
+    N --> O{라이더 수락?}
+    O -- 수락 --> P[rider.assigned 발행]
+    O -- 30초 무응답 --> Q[다음 후보에게 제안]
+    Q --> O
+    O -- 10분 초과 --> R[배차 실패]
+    R --> L
+    P --> S[가게 도착]
+    M --> S
+    S --> T[픽업]
+    T --> U[배달 완료]
+  end
+  U --> V[delivery.completed 발행]
+  L --> V
+
+  classDef normal fill:#e8f1ff,stroke:#2f6fdb,stroke-width:2px,color:#1a2a44
+  classDef decision fill:#fff6d6,stroke:#c99a00,stroke-width:2px,color:#4a3800
+  classDef event fill:#e3f8ec,stroke:#1e9e5a,stroke-width:3px,stroke-dasharray:6 3,color:#0d4a2a,font-weight:bold
+  classDef fail fill:#ffe9e9,stroke:#d93838,stroke-width:2px,color:#6b1111
+  class A,C,D,I,K,M,N,S,T,U normal
+  class B,E,J,O decision
+  class F,P,V event
+  class G,H,L,Q,R fail
+
+  linkStyle default stroke:#2f6fdb,stroke-width:2px
+  linkStyle 6,7,8,12,17,18,19,20,26 stroke:#d93838,stroke-width:2px,stroke-dasharray:6 4
+  style 고객 fill:#fafbfd,stroke:#b8c2d6
+  style 결제 fill:#fafbfd,stroke:#b8c2d6
+  style 가게 fill:#fafbfd,stroke:#b8c2d6
+  style 배달 fill:#fafbfd,stroke:#b8c2d6
+</pre>
+</div>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({startOnLoad:true,theme:"base",flowchart:{curve:"basis",nodeSpacing:45,rankSpacing:55,htmlLabels:true},themeVariables:{fontSize:"16px",fontFamily:"Pretendard, Malgun Gothic, sans-serif"}});
+</script>
+</body>
+</html>
