@@ -16,7 +16,11 @@ The prompts, the gallery and the result notes are written in Korean. This page t
 - **Isolated runs**: every run starts in an empty temporary folder. The runner's own skills, plugins, MCP servers and CLAUDE.md are left out; only the plugins the variant names are loaded. Skills are pinned to a commit SHA.
 - **Automatic capture**: each run records time, cost (converted at API prices), turns and tokens, the skills the model actually called, the files it wrote and the full transcript in `meta.json`, and screenshots the resulting HTML in a browser.
 - **Requirement checks**: write the items a prompt asks for as regular expressions, and the harness finds missing items, clipped text and JS errors on the rendered page.
-- **Comparison gallery**: a thumbnail gallery, live side-by-side comparison of up to four results, a metrics table and blind A/B voting with the names hidden (votes are shared through GitHub issues), published on GitHub Pages.
+- **Automatic evaluation**: each run gets a score and a reason per criterion from its category's rubric (blueprint · explanation · data · UX/UI), adding up to an overall score out of 100. The evaluation model sees screenshots and measurements without knowing which model or skill made the result.
+- **Comparison gallery**, published on GitHub Pages:
+  - a thumbnail gallery and live side-by-side comparison of up to four results
+  - an evaluation tab: rankings by overall score, best result, token efficiency and the key criterion, with a quality–token scatter plot
+  - a tournament: pick between results with their conditions hidden, one game at a time, until one champion is left. Likes and champions can be gathered anonymously, without sign-in.
 - **Resumable**: runs that already succeeded are skipped; runs stopped by a usage limit are recorded and rerun by the same command.
 
 ## Comparison images
@@ -68,6 +72,7 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 
 8 prompts, 85 runs (84 Claude, 1 GPT). Five diagram conditions ran three times and everything else ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
 
+- **Automatic evaluation** (Opus 5.5 `high`) scored all 85 runs. Skills beat the model-only Opus `high` run on the wireframe, the data chart and the repository diagram, and scored lower on the diagram, Mermaid and the landing page. Repeating the same condition moved the score by up to 27 points, so a few points between single runs is not a ranking.
 - Nearly every run met all of its requirements, and the data chart and explainer pages, whose numbers we recalculated, were all correct. What the skills changed was less the content than **the presentation**: layout, style, and devices such as flow players and direction switchers.
 - `auto` picked a fitting skill by itself (diagram → diagram-design, Mermaid → import-mermaid, explainer → archify, landing page → taste-skill, everything else → effective-html). For the repository diagram it called no skill at all.
 - Sonnet `high` and Opus `low` with no skill were cheaper and faster than Opus `high` skill runs, and still met nearly every requirement. In the diagram runs repeated on one version, diagram-design cost 2.9 times as much as Sonnet and 1.9 times as much as Opus `low`.
@@ -75,6 +80,27 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 - For the wireframe, raising Opus effort from `low` to `max` roughly doubled the time and cost at each step, while the requirements met and the directions stayed about the same. In the repeated diagram runs, `low` and `medium` were nearly equal ($0.93 and $1.02 on average) and the cost doubled at `high` ($1.99).
 - taste-skill, a skill for websites, took 57–97 minutes and $8–13 for one landing page. The other variants took about 15 minutes and $3.
 - Repeating the diagram runs gave quite different times and costs from the first runs. Opus `high` took less than half the time at 53–66% of the cost, while `low` cost 19–25% more. The Claude Code version also changed in between, so compare time and cost only between runs on the same version.
+
+## Run environment
+
+Variants differ in only two things: **the plugins they load and the skill call put before the prompt**. Everything else is the same.
+
+| Variant | Plugins loaded | Prompt |
+|---|---|---|
+| `baseline` | none | as written |
+| `auto` | all 5 | as written; the model decides whether to use a skill |
+| `auto-slides` | all 8, with the three slide skills | for the slide prompts; as written |
+| skill variant | the one plugin that holds the skill | prefixed with `/plugin:skill` |
+
+- **Installed skills do not reach baseline.** Each run starts a fresh `claude -p` in an empty temporary folder outside the repository.
+  - `--setting-sources project` keeps your user settings (`~/.claude`) out.
+  - The folder is outside the repository, so this repository's `.claude/settings.json` is not read either.
+  - `--plugin-dir` adds only the plugins the variant names.
+- Claude Code's bundled skills are turned off and no MCP servers are attached. The baseline model gets no skill list, so it cannot call a skill on its own.
+- The system prompt, shared instructions, allowed tools and time and cost limits are the same for every variant. Baseline is Claude Code without skills, not the bare model through the API.
+- The skill and plugin lists that Claude Code reports when a run starts are saved in `meta.json`, so you can check that nothing slipped in.
+
+Per-flag details, how Codex CLI runs are isolated, a check command and the limits are in [HOW-IT-WORKS.md](HOW-IT-WORKS.md) (Korean).
 
 ## Install and run it yourself
 
@@ -103,7 +129,7 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
 npm ci                 # installs Playwright for screenshots
-npm run setup          # fetches the 5 skills at pinned commits and installs them inside this repository
+npm run setup          # fetches the 8 skills at pinned commits and installs them inside this repository
 npm run doctor         # checks requirements, sign-in and the skill install in one go
 ```
 
@@ -116,14 +142,14 @@ npm run doctor         # checks requirements, sign-in and the skill install in o
 | Location | Used for | git |
 |---|---|---|
 | `.cache/plugins/` | Benchmark runs. Each variant loads only the plugins it needs, with `--plugin-dir` | ignored |
-| `.claude/settings.json` | Turns the five plugins on, at project scope, for Claude Code sessions opened in this repository | tracked |
+| `.claude/settings.json` | Turns the eight plugins on, at project scope, for Claude Code sessions opened in this repository | tracked |
 | `.claude/settings.local.json` | This machine's path to the plugin folder above | ignored |
 | `.agents/skills/design-skill-combo/` | Skills for Codex sessions opened in this repository | ignored |
 
 - **Update**: change the commit in `bench.config.json` and run `npm run setup` again.
 - **Remove**: `npm run setup -- --remove` deletes the untracked files and registrations above and returns the repository to its freshly cloned state.
 - **Benchmark only**: `npm run setup -- --bench-only` builds only `.cache/plugins/` and registers nothing for Claude Code or Codex sessions.
-- Claude Code sessions in this repository always carry the descriptions of the five plugins (29 skills), about 2,000 tokens.
+- Claude Code sessions in this repository always carry the descriptions of the eight plugins (32 skills), about 2,500 tokens.
 - Benchmark runs start in an empty folder every time, so they read neither the skills in your user folders nor this repository's project settings. If skills with the same names are also in your user folders, `npm run doctor` tells you.
 
 ### 3. Run
@@ -159,7 +185,9 @@ npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 
 ```bash
 npm run shots          # screenshots of the result HTML + requirement checks
+npm run judge          # automatic evaluation against the rubrics (only runs without a current one; runs through Claude Code)
 npm run site           # rebuild the gallery data (docs/results/index.json) and the RESULTS.md table
+npm run update         # shots → judge → site in one go
 npm run compare        # rebuild the README comparison images (docs/compare/*.jpg)
 npm run serve          # open the gallery at http://localhost:4173
 ```
@@ -222,9 +250,11 @@ Prompts that need input files can keep them in [`fixtures/<prompt>/`](fixtures/)
 docs/
   index.html                         the gallery (GitHub Pages)
   compare/<prompt>.jpg               README comparison images (npm run compare)
+  share/<run-id>.html                share pages for tournament champions (npm run site)
   results/index.json                 summary of every run (npm run site)
   results/<prompt>/<run-id>/
     meta.json                        metrics, skills loaded and called, file list
+    eval.json                        evaluation scores and reasons (npm run judge)
     command.txt                      the CLI command that ran
     response.md                      the model's last reply
     transcript.jsonl                 the full stream (local paths and user name anonymised)
@@ -232,7 +262,7 @@ docs/
     shots/<n>.jpg, <n>.full.jpg      screenshots (first screen, full page)
 ```
 
-To pick up an earlier experiment, see [RESUME.md](RESUME.md) (Korean).
+To pick up an earlier experiment, see [RESUME.md](RESUME.md) (Korean). To gather likes and champions from many people, follow [votes/SETUP.md](votes/SETUP.md) (Korean).
 
 ## License
 

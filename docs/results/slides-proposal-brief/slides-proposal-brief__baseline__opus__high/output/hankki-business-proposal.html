@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달 비즈니스: 사내 식대 서비스 도입 제안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --ink:#1A1D29; --ink2:#3A3F4E; --muted:#6B7080; --line:#E6E2DC; --paper:#FBF8F4;
+  --brand:#FF5A1F; --brand-d:#D9420C; --brand-soft:#FFEDE4;
+  --gray:#A3A8B3; --gray-d:#5A5F6C; --gray-soft:#F1F2F4;
+  --green:#14875F; --green-soft:#E3F4EC; --amber:#E39B0B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0F1115;overflow:hidden}
+body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:#fff;overflow:hidden;transform-origin:center center;box-shadow:0 0 60px rgba(0,0,0,.4)}
+.progress{position:absolute;left:0;top:0;height:6px;background:var(--brand);transition:width .4s ease;z-index:5}
+
+/* ---------- slide base ---------- */
+.slide{position:absolute;inset:0;padding:72px 96px 0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+.notes{display:none}
+.kicker{font-size:22px;font-weight:700;color:var(--brand);letter-spacing:.02em;margin-bottom:14px}
+h2{font-size:52px;line-height:1.3;font-weight:800;letter-spacing:-.025em;max-width:1640px}
+.body{flex:1;position:relative;margin-top:44px}
+.foot{position:absolute;left:96px;right:96px;bottom:34px;display:flex;justify-content:space-between;align-items:center;font-size:20px;color:var(--muted)}
+.foot .pg{font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.foot .pg b{color:var(--brand)}
+.src{position:absolute;left:96px;right:96px;bottom:78px;font-size:20px;color:var(--muted)}
+.frag{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}
+.frag.on{opacity:1;transform:none}
+svg .frag{transform:none}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- 1. cover ---------- */
+.cover{background:var(--paper);padding:0}
+.cover .deco{position:absolute;right:-180px;top:-180px;width:900px;height:900px;border-radius:50%;background:var(--brand-soft)}
+.cover .deco2{position:absolute;right:220px;bottom:-260px;width:520px;height:520px;border-radius:50%;border:56px solid #FFD9C7}
+.cover .inner{position:relative;height:100%;padding:96px 120px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:16px;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.logo .mk{width:56px;height:56px;border-radius:16px;background:var(--brand);display:grid;place-items:center}
+.logo small{font-size:22px;font-weight:600;color:var(--brand);margin-left:4px}
+.cover h1{margin-top:150px;font-size:96px;line-height:1.18;font-weight:800;letter-spacing:-.035em}
+.cover h1 em{font-style:normal;color:var(--brand)}
+.cover .sub{margin-top:36px;font-size:32px;color:var(--ink2);line-height:1.5}
+.cover .meta{margin-top:auto;font-size:22px;color:var(--muted)}
+.ask{position:absolute;right:120px;top:300px;width:560px;background:#fff;border-radius:28px;padding:44px 48px;box-shadow:0 20px 60px rgba(60,30,10,.12)}
+.ask h3{font-size:22px;color:var(--brand);font-weight:700;margin-bottom:24px}
+.ask ul{list-style:none}
+.ask li{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0;border-top:1px solid var(--line);font-size:24px;color:var(--muted)}
+.ask li:first-child{border-top:0}
+.ask li b{font-size:40px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+
+/* ---------- 2. problem ---------- */
+.flow{display:grid;grid-template-columns:1fr 56px 1fr 56px 1fr 56px 1fr 56px 1fr;align-items:center;row-gap:14px}
+.node{background:var(--gray-soft);border-radius:18px;padding:22px 24px;min-height:136px}
+.node b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gray-d);color:#fff;font-size:19px}
+.node .nt{font-size:27px;font-weight:700;margin-top:12px}
+.node .ns{font-size:21px;color:var(--muted);margin-top:4px}
+.node.hot{background:var(--brand-soft)}
+.node.hot b{background:var(--brand)}
+.node.hot .ns{color:var(--brand-d);font-weight:700}
+.arr{display:grid;place-items:center}
+.bracket{grid-column:5/10;border:3px solid var(--brand);border-top:0;height:26px;border-radius:0 0 14px 14px;position:relative}
+.bracket span{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff;padding:0 18px;font-size:22px;font-weight:700;color:var(--brand-d);white-space:nowrap}
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:72px}
+.pain{border-top:6px solid var(--ink);padding:28px 4px 0}
+.pain .big{font-size:84px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.pain .big small{font-size:38px;margin-left:4px}
+.pain .lb{font-size:28px;font-weight:700;margin-top:18px}
+.pain p{font-size:22px;color:var(--muted);margin-top:10px;line-height:1.5}
+
+/* ---------- 3. solution ---------- */
+.cmp{display:flex;flex-direction:column;gap:16px}
+.crow{display:grid;grid-template-columns:230px 1fr 280px;align-items:center;border-radius:18px;padding:20px 28px}
+.crow.before{background:var(--gray-soft)}
+.crow.after{background:var(--brand-soft)}
+.crow .rl{font-size:24px;font-weight:800;line-height:1.3}
+.crow.before .rl{color:var(--gray-d)}
+.crow.after .rl{color:var(--brand-d)}
+.chips{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.chips span{background:#fff;border-radius:12px;padding:12px 20px;font-size:23px;font-weight:600;white-space:nowrap}
+.chips span em{font-style:normal;font-size:19px;color:var(--brand-d);margin-left:8px;font-weight:700}
+.chips i{font-style:normal;color:var(--gray);font-size:26px}
+.crow.before .chips span{color:var(--gray-d)}
+.crow .rv{text-align:right;font-size:22px;color:var(--muted)}
+.crow .rv b{font-size:34px;color:var(--ink);margin-right:6px}
+.crow.after .rv b{color:var(--brand-d)}
+.sols{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:60px}
+.sol{border:2px solid var(--line);border-radius:22px;padding:40px 38px;display:flex;flex-direction:column}
+.sol .tag{font-size:20px;font-weight:700;color:var(--muted)}
+.sol h3{font-size:31px;font-weight:800;margin-top:10px;letter-spacing:-.02em}
+.sol p{font-size:22px;color:var(--ink2);line-height:1.55;margin-top:14px;flex:1}
+.sol .eff{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+.sol .eff span{font-size:21px;color:var(--muted)}
+.sol .eff b{font-size:30px;color:var(--brand-d);font-weight:800}
+
+/* ---------- 4. cases ---------- */
+.cases{display:grid;grid-template-columns:820px 1fr;gap:64px}
+.case-h{display:flex;align-items:baseline;gap:16px;margin-bottom:22px}
+.badge{font-size:19px;font-weight:700;color:#fff;background:var(--brand);border-radius:8px;padding:5px 12px}
+.case-h b{font-size:32px;font-weight:800}
+.case-h span{font-size:22px;color:var(--muted)}
+.case-h .badge{color:#fff;font-size:19px}
+.legend{display:flex;gap:24px;font-size:20px;color:var(--muted);margin-bottom:10px}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-2px;margin-right:8px}
+.metric{padding:20px 0 22px;border-top:1px solid var(--line)}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.mh span{font-size:25px;font-weight:700}
+.mh em{font-style:normal;font-size:28px;font-weight:800;color:var(--green)}
+.bar{display:flex;align-items:center;gap:14px;height:40px}
+.bar .k{width:44px;font-size:20px;color:var(--muted)}
+.bar i{display:block;height:30px;border-radius:0 6px 6px 0;background:var(--gray)}
+.bar.a i{background:var(--brand)}
+.bar span{font-size:23px;font-weight:700}
+.bar.b span{color:var(--gray-d)}
+.tbl{width:100%;border-collapse:collapse;font-size:23px}
+.tbl th{font-size:20px;color:var(--muted);font-weight:600;text-align:left;padding:0 12px 14px;border-bottom:2px solid var(--ink)}
+.tbl td{padding:20px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td small{display:block;font-size:19px;color:var(--muted);margin-top:2px}
+.tbl .r{text-align:right}
+.tbl tr.me td{background:var(--brand-soft);font-weight:700;border-bottom:0}
+.tbl tr.me td:first-child{border-radius:12px 0 0 12px}
+.tbl tr.me td:last-child{border-radius:0 12px 12px 0}
+.tbl-cap{font-size:24px;font-weight:800;margin-bottom:18px}
+
+/* ---------- 5. cost ---------- */
+.cost{display:grid;grid-template-columns:1020px 1fr;gap:56px;align-items:start}
+.wf text{font-family:inherit}
+.calc h4{font-size:24px;font-weight:800;margin-bottom:12px}
+.calc table{width:100%;border-collapse:collapse;font-size:21px}
+.calc th{text-align:left;font-weight:700;padding:16px 0;border-bottom:1px solid var(--line);white-space:nowrap;width:150px}
+.calc td{padding:16px 0 16px 12px;border-bottom:1px solid var(--line);color:var(--ink2)}
+.calc td.n{text-align:right;font-weight:800;white-space:nowrap;color:var(--ink)}
+.calc td.g{color:var(--green)}
+.calc td.a{color:var(--amber)}
+.calc tr.base td,.calc tr.base th{color:var(--muted)}
+.result{margin-top:30px;background:var(--ink);color:#fff;border-radius:22px;padding:30px 34px}
+.result .rl{font-size:21px;color:#C9CCD6}
+.result .rv{font-size:52px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.result .rv span{font-size:28px;color:#C9CCD6;font-weight:600;margin-left:10px}
+.result .rv2{font-size:30px;font-weight:700;margin-top:4px;color:#FFB089}
+.result small{display:block;font-size:19px;color:#AEB2BE;margin-top:14px;line-height:1.5}
+
+/* ---------- 6. process ---------- */
+.gantt{display:grid;grid-template-columns:520px 130px repeat(6,1fr);row-gap:0}
+.gantt .gw{font-size:22px;font-weight:700;text-align:center;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.gantt .gw small{display:block;font-size:19px;color:var(--muted);font-weight:500;margin-top:2px}
+.gantt .gw.today{color:var(--brand-d)}
+.gantt .h0{border-bottom:2px solid var(--ink)}
+.gl{padding:14px 20px 14px 0;border-bottom:1px solid var(--line);min-height:98px;display:flex;flex-direction:column;justify-content:center}
+.gl b{font-size:27px;font-weight:800}
+.gl span{font-size:20px;color:var(--muted);margin-top:4px;line-height:1.45}
+.gcell{border-bottom:1px solid var(--line);border-left:1px dashed var(--line);position:relative;display:flex;align-items:center}
+.gbar{margin:0 6px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;background:var(--brand);width:100%;gap:12px;position:relative}
+.gbar.dark{background:var(--ink)}
+.gbar.soft{background:var(--brand-soft);color:var(--brand-d)}
+.gbar .tick{position:absolute;bottom:-14px;width:12px;height:12px;background:var(--ink);transform:rotate(45deg)}
+.dia{width:34px;height:34px;background:var(--brand);transform:rotate(45deg);margin:0 auto;border-radius:4px}
+.crit{margin-top:26px}
+.crit h4{font-size:24px;font-weight:800;margin-bottom:16px}
+.crit h4 span{color:var(--muted);font-weight:600;margin-left:12px;font-size:22px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.tile{background:var(--paper);border-radius:18px;padding:16px 28px;border-left:6px solid var(--green)}
+.tile span{font-size:21px;color:var(--muted)}
+.tile b{display:block;font-size:36px;font-weight:800;margin-top:6px;letter-spacing:-.02em}
+.tile b small{font-size:21px;color:var(--muted);font-weight:600;margin-left:6px}
+
+/* ---------- 7. ask ---------- */
+.askgrid{display:grid;grid-template-columns:1fr 640px;gap:56px}
+.reqh{font-size:24px;font-weight:800;margin-bottom:8px}
+.req{display:grid;grid-template-columns:76px 1fr;gap:24px;padding:28px 0;border-bottom:1px solid var(--line);align-items:start}
+.req .no{width:64px;height:64px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800}
+.req h3{font-size:32px;font-weight:800;letter-spacing:-.02em}
+.req p{font-size:22px;color:var(--muted);margin-top:8px;line-height:1.5}
+.req p b{color:var(--ink2)}
+.give{background:var(--ink);color:#fff;border-radius:26px;padding:40px 44px}
+.give h4{font-size:22px;color:#FFB089;font-weight:700;margin-bottom:10px}
+.give ul{list-style:none}
+.give li{padding:20px 0;border-top:1px solid #343949;font-size:22px;color:#C9CCD6;line-height:1.45}
+.give li:first-child{border-top:0}
+.give li b{display:block;font-size:27px;color:#fff;margin-bottom:4px}
+.strip{position:absolute;left:0;right:0;bottom:118px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--brand-soft);border-radius:20px}
+.strip div{padding:22px 32px;font-size:21px;color:var(--brand-d);font-weight:600}
+.strip div+div{border-left:2px solid #FFD2BD}
+.strip b{display:block;font-size:34px;color:var(--ink);font-weight:800;margin-top:2px}
+
+/* ---------- notes / help overlays ---------- */
+.notes-panel{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:rgba(18,20,26,.96);color:#E8E9EE;padding:22px 32px 26px;font-size:18px;line-height:1.7;transform:translateY(100%);transition:transform .3s ease;z-index:20;border-top:3px solid var(--brand)}
+.notes-panel.open{transform:none}
+.notes-panel .nh{font-size:14px;color:#FFB089;font-weight:700;letter-spacing:.06em;margin-bottom:8px}
+.notes-panel p{margin-bottom:8px}
+.notes-panel .cue{color:#FFB089;font-weight:700}
+.notes-panel .qa{color:#AEB2BE}
+.hint{position:fixed;right:18px;top:16px;font-size:13px;color:#9097A6;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:8px;z-index:10;transition:opacity .6s;pointer-events:none}
+.hint.hide{opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  .slide,.frag,.progress{transition:none !important}
+  .frag{transform:none}
+}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;background:#fff}
+  .stage{position:relative;left:0;top:0;transform:none !important;box-shadow:none;height:auto;overflow:visible}
+  .slide{position:relative;opacity:1;visibility:visible;height:1080px;page-break-after:always;break-after:page}
+  .frag{opacity:1;transform:none}
+  .notes-panel,.hint,.progress{display:none}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<div class="progress" id="progress"></div>
+
+<!-- ===================== 1. 표지 ===================== -->
+<section class="slide cover" data-title="표지">
+  <div class="deco"></div><div class="deco2"></div>
+  <div class="inner">
+    <div class="logo">
+      <span class="mk"><svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M4 15h26c0 7.2-5.8 13-13 13S4 22.2 4 15z" fill="#fff"/><path d="M12 11c0-2 2-2.5 2-4.5M18 11c0-2 2-2.5 2-4.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+      한끼배달 <small>비즈니스</small>
+    </div>
+    <h1>식대 관리,<br><em>영수증 없이</em> 끝내기</h1>
+    <p class="sub">㈜노바소프트 인사팀 대상<br>사내 식대 서비스 ‘한끼배달 비즈니스’ 도입 제안</p>
+    <p class="meta">2026년 12월 · 한끼배달 B2B 영업팀</p>
+  </div>
+  <div class="ask">
+    <h3>오늘 드리는 제안</h3>
+    <ul>
+      <li>시범 대상<b class="num">한 팀 40명</b></li>
+      <li>시범 기간<b class="num">4주</b></li>
+      <li>시범 이용료<b class="num">0원</b></li>
+    </ul>
+  </div>
+  <aside class="notes">
+    <p><span class="cue">[약 1분]</span> 안녕하세요, 한끼배달 B2B 영업팀입니다. 20분 가운데 13분 정도 설명하고, 나머지는 질문 시간으로 쓰겠습니다.</p>
+    <p>결론부터 말씀드리겠습니다. 오늘 요청드리는 것은 전사 도입이 아닙니다. <b>한 팀 40명이 4주 동안 써 보는 시범 운영</b>입니다. 시범 기간에는 이용료를 받지 않고, 식대는 지금 예산 그대로 씁니다.</p>
+    <p>왜 시범 운영을 해 볼 만한지 다섯 장으로 말씀드리겠습니다. 지금의 문제, 해결 방식, 비슷한 회사의 사례, 비용과 절감 효과, 마지막으로 절차와 요청 사항 순서입니다.</p>
+  </aside>
+</section>
+
+<!-- ===================== 2. 문제 ===================== -->
+<section class="slide" data-title="지금의 식대 관리">
+  <div class="kicker">01 · 지금의 식대 관리</div>
+  <h2>식대는 매달 1억 3,000만 원 나가는데,<br>관리는 아직 영수증으로 합니다</h2>
+  <div class="body">
+    <div class="flow">
+      <div class="node"><b>1</b><div class="nt">직원 결제</div><div class="ns">법인·개인 카드</div></div>
+      <div class="arr"><svg width="40" height="24" viewBox="0 0 40 24"><path d="M2 12h32m-9-8 9 8-9 8" fill="none" stroke="#A3A8B3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="node"><b>2</b><div class="nt">영수증 제출</div><div class="ns">월 약 4,000건</div></div>
+      <div class="arr"><svg width="40" height="24" viewBox="0 0 40 24"><path d="M2 12h32m-9-8 9 8-9 8" fill="none" stroke="#A3A8B3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="node hot"><b>3</b><div class="nt">팀장 확인</div><div class="ns">월 20시간</div></div>
+      <div class="arr"><svg width="40" height="24" viewBox="0 0 40 24"><path d="M2 12h32m-9-8 9 8-9 8" fill="none" stroke="#A3A8B3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="node hot"><b>4</b><div class="nt">인사팀 규정 검토</div><div class="ns">월 80시간</div></div>
+      <div class="arr"><svg width="40" height="24" viewBox="0 0 40 24"><path d="M2 12h32m-9-8 9 8-9 8" fill="none" stroke="#A3A8B3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="node hot"><b>5</b><div class="nt">재무 정산</div><div class="ns">월 40시간</div></div>
+      <div class="bracket"><span>정산 업무 합계 월 140시간</span></div>
+    </div>
+    <div class="pains">
+      <div class="pain frag">
+        <div class="big num">140<small>시간</small></div>
+        <div class="lb">① 매달 쌓이는 정산 업무</div>
+        <p>담당자 한 명이 근무일 18일 가까이 영수증 확인에만 쓰는 셈입니다.</p>
+      </div>
+      <div class="pain frag">
+        <div class="big num">1,000<small>만 원</small></div>
+        <div class="lb">② 매달 새는 규정 외 사용</div>
+        <p>한도 초과·주말 결제·중복 청구를 사후에 다 잡지 못합니다. 집행액의 7.7%입니다.</p>
+      </div>
+      <div class="pain frag">
+        <div class="big num">62<small>%</small></div>
+        <div class="lb">③ “식대 쓰기 불편하다”</div>
+        <p>회사 근처 가맹점에서만 쓸 수 있어 야근·재택하는 날에는 쓸 곳이 없습니다.</p>
+      </div>
+    </div>
+  </div>
+  <div class="src">기준: 직원 600명, 월 집행 1억 3,000만 원(규정 식대 1억 2,000만 + 규정 외 1,000만). 11월 사전 인터뷰와 한끼배달 고객사 평균으로 추정, ③은 IT 직장인 1,200명 설문(한끼배달, 2026)</div>
+  <div class="foot"><span>한끼배달 비즈니스 · 사내 식대 도입 제안</span><span class="pg"></span></div>
+  <aside class="notes">
+    <p><span class="cue">[약 2분]</span> 먼저 지금 상황입니다. 600명 기준으로 식대가 매달 약 1억 3,000만 원 나갑니다. 그런데 이 돈은 결제부터 정산까지 다섯 단계를 거칩니다. 3단계부터 5단계까지가 사람이 손으로 확인하는 정산 업무입니다.</p>
+    <p><span class="cue">[클릭 ①]</span> 첫째, 정산 업무가 월 140시간입니다. 팀장 확인 20시간, 인사팀 검토 80시간, 재무 정산 40시간을 더한 값으로, 담당자 한 명의 근무일 18일에 해당합니다.</p>
+    <p><span class="cue">[클릭 ②]</span> 둘째, 규정 밖 사용입니다. 한도 초과, 주말 결제, 중복 청구가 집행액의 7.7%, 월 1,000만 원 정도입니다. 누가 잘못해서라기보다 결제가 끝난 뒤에 영수증으로 잡아내는 구조라서 생기는 일입니다.</p>
+    <p><span class="cue">[클릭 ③]</span> 셋째, 직원도 불편합니다. 회사 근처 가맹점에서만 쓸 수 있으니, 야근하는 저녁이나 재택하는 점심에는 식대를 못 씁니다.</p>
+    <p class="qa">예상 질문, “우리 회사 숫자는 다를 수 있다”: 맞습니다. 그래서 이 숫자들을 시범 운영에서 실제 값으로 확인하자는 것이 오늘 제안입니다.</p>
+  </aside>
+</section>
+
+<!-- ===================== 3. 해결 ===================== -->
+<section class="slide" data-title="해결 방식">
+  <div class="kicker">02 · 한끼배달 비즈니스가 해결하는 방법</div>
+  <h2>결제하는 순간 규정 확인과 정산이 함께 끝납니다</h2>
+  <div class="body">
+    <div class="cmp">
+      <div class="crow before">
+        <div class="rl">지금</div>
+        <div class="chips"><span>결제</span><i>›</i><span>영수증 제출</span><i>›</i><span>팀장 확인</span><i>›</i><span>인사팀 검토</span><i>›</i><span>재무 정산</span></div>
+        <div class="rv"><b class="num">5단계</b>월 140시간</div>
+      </div>
+      <div class="crow after">
+        <div class="rl">한끼배달<br>비즈니스</div>
+        <div class="chips"><span>정책 설정<em>처음 한 번</em></span><i>›</i><span>앱으로 주문·결제<em>규정 자동 확인</em></span><i>›</i><span>월 1회 통합 청구</span></div>
+        <div class="rv"><b class="num">3단계</b>월 20시간</div>
+      </div>
+    </div>
+    <div class="sols">
+      <div class="sol frag">
+        <div class="tag">문제 ① 정산 업무 → </div>
+        <h3>영수증 없는 자동 정산</h3>
+        <p>건별 영수증 대신 월 1회 통합 청구서를 받습니다. 팀별·일자별 집행 현황은 관리자 대시보드에서 실시간으로 봅니다.</p>
+        <div class="eff"><span>정산 업무</span><b class="num">140 → 20시간</b></div>
+      </div>
+      <div class="sol frag">
+        <div class="tag">문제 ② 규정 외 사용 → </div>
+        <h3>결제 단계에서 정책 자동 적용</h3>
+        <p>근무일·시간대·1회 한도·사용 지역을 미리 정해 두면, 규정 밖 결제는 결제 단계에서 승인되지 않습니다.</p>
+        <div class="eff"><span>규정 외 사용</span><b class="num">−90%</b></div>
+      </div>
+      <div class="sol frag">
+        <div class="tag">문제 ③ 사용 불편 → </div>
+        <h3>야근·재택일에도 쓰는 식대</h3>
+        <p>배달은 물론 제휴 매장 12만 곳에서 바로 결제합니다. 야근 저녁, 재택 점심도 정책 하나로 열어 둘 수 있습니다.</p>
+        <div class="eff"><span>사용처</span><b class="num">전국 12만 곳</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>한끼배달 비즈니스 · 사내 식대 도입 제안</span><span class="pg"></span></div>
+  <aside class="notes">
+    <p><span class="cue">[약 2분 30초]</span> 한끼배달 비즈니스는 다섯 단계를 세 단계로 줄입니다. 인사팀이 처음에 한 번 정책을 정해 두면, 직원이 앱에서 결제하는 순간 규정 확인이 끝나고, 월말에는 청구서 한 장만 옵니다.</p>
+    <p><span class="cue">[클릭 ①]</span> 앞 장의 문제 세 가지에 하나씩 대응합니다. 정산: 영수증 없이 월 1회 통합 청구로 끝나고, 대시보드에서 팀별 집행을 실시간으로 봅니다. 월 140시간이 20시간으로 줄어듭니다. 남는 20시간은 예외 승인과 월말 청구서 확인입니다.</p>
+    <p><span class="cue">[클릭 ②]</span> 규정 외 사용: 근무일, 시간대, 1회 한도를 결제할 때 확인하므로 규정 밖 결제가 처음부터 승인되지 않습니다. 남는 10%는 관리자가 직접 승인하는 예외 건입니다.</p>
+    <p><span class="cue">[클릭 ③]</span> 직원 편의: 배달뿐 아니라 제휴 매장 12만 곳에서 식사할 수 있고, 야근·재택일도 정책만 열어 두면 쓸 수 있습니다.</p>
+    <p class="qa">예상 질문: ① 기존 법인카드는? 함께 쓸 수 있고, 시범팀만 전환합니다. ② 개인정보는? 이름·사번·업무 이메일만 받고, ISMS 인증 환경에서 관리합니다. ③ 급여 시스템 연동은? 시범 기간에는 필요 없고, 전사 도입 시 CSV·API 중에서 고르시면 됩니다.</p>
+  </aside>
+</section>
+
+<!-- ===================== 4. 사례 ===================== -->
+<section class="slide" data-title="도입 사례">
+  <div class="kicker">03 · 비슷한 회사의 도입 사례</div>
+  <h2>비슷한 IT 기업 세 곳 모두 한 팀 시범으로 시작해<br>3개월 안에 전사로 넓혔습니다</h2>
+  <div class="body">
+    <div class="cases">
+      <div>
+        <div class="case-h"><span class="badge">대표 사례</span><b>핀테크 A사</b><span>직원 520명 · 도입 6개월 차</span></div>
+        <div class="legend"><span><i style="background:var(--gray)"></i>도입 전</span><span><i style="background:var(--brand)"></i>도입 후</span></div>
+        <div class="metric frag">
+          <div class="mh"><span>월 정산 업무 시간</span><em>−88%</em></div>
+          <div class="bar b"><span class="k">전</span><i style="width:520px"></i><span class="num">120시간</span></div>
+          <div class="bar a"><span class="k">후</span><i style="width:65px"></i><span class="num">15시간</span></div>
+        </div>
+        <div class="metric frag">
+          <div class="mh"><span>월 규정 외 사용액</span><em>−93%</em></div>
+          <div class="bar b"><span class="k">전</span><i style="width:520px"></i><span class="num">890만 원</span></div>
+          <div class="bar a"><span class="k">후</span><i style="width:35px"></i><span class="num">60만 원</span></div>
+        </div>
+        <div class="metric frag">
+          <div class="mh"><span>직원 식대 만족도 (5점 만점)</span><em>+1.3점</em></div>
+          <div class="bar b"><span class="k">전</span><i style="width:333px"></i><span class="num">3.2점</span></div>
+          <div class="bar a"><span class="k">후</span><i style="width:468px"></i><span class="num">4.5점</span></div>
+        </div>
+      </div>
+      <div class="frag">
+        <div class="tbl-cap">세 곳 모두 “한 팀 · 4주 시범”으로 시작</div>
+        <table class="tbl">
+          <thead><tr><th>회사</th><th>시범 → 전사 확대</th><th class="r">연 절감액</th><th class="r">1인당</th></tr></thead>
+          <tbody>
+            <tr><td><b>A사</b><small>핀테크 · 520명</small></td><td>35명 4주 → 2개월</td><td class="r num">1억 2,500만 원</td><td class="r num">24.0만 원</td></tr>
+            <tr><td><b>B사</b><small>게임 · 780명</small></td><td>50명 4주 → 3개월</td><td class="r num">1억 9,000만 원</td><td class="r num">24.4만 원</td></tr>
+            <tr><td><b>C사</b><small>SaaS · 340명</small></td><td>30명 4주 → 2개월</td><td class="r num">7,800만 원</td><td class="r num">22.9만 원</td></tr>
+            <tr class="me"><td>노바소프트<small>IT · 600명 (예상)</small></td><td>40명 4주 → ?</td><td class="r num">1억 3,680만 원</td><td class="r num">22.8만 원</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="src">고객사 요청으로 회사명은 밝히지 않았습니다. 절감액은 이용료를 뺀 순절감액이며, 도입 후 6개월 평균입니다.</div>
+  <div class="foot"><span>한끼배달 비즈니스 · 사내 식대 도입 제안</span><span class="pg"></span></div>
+  <aside class="notes">
+    <p><span class="cue">[약 2분]</span> 비슷한 규모의 IT 기업 사례입니다. 가장 비슷한 곳은 핀테크 A사, 직원 520명입니다.</p>
+    <p><span class="cue">[클릭 ①]</span> 정산 업무가 월 120시간에서 15시간으로 88% 줄었습니다.</p>
+    <p><span class="cue">[클릭 ②]</span> 규정 외 사용은 월 890만 원에서 60만 원으로 93% 줄었습니다.</p>
+    <p><span class="cue">[클릭 ③]</span> 그리고 직원 만족도가 3.2점에서 4.5점으로 올랐습니다. 비용만 줄인 것이 아니라 직원 복지 체감도 좋아졌다는 점이 인사팀에서 가장 반응이 좋았던 부분입니다.</p>
+    <p><span class="cue">[클릭 ④]</span> 세 회사 모두 오늘 제안처럼 한 팀 4주 시범으로 시작했고, 2~3개월 안에 전사로 넓혔습니다. 표 마지막 줄이 노바소프트 예상치입니다. 1인당 연 22.8만 원으로, 세 사례보다 낮게 잡은 보수적인 숫자입니다.</p>
+    <p class="qa">레퍼런스가 필요하시면 A사 인사 담당자와의 통화를 연결해 드릴 수 있습니다.</p>
+  </aside>
+</section>
+
+<!-- ===================== 5. 비용 ===================== -->
+<section class="slide" data-title="비용과 절감 효과">
+  <div class="kicker">04 · 비용과 절감 효과</div>
+  <h2>규정 식대 1억 2,000만 원은 그대로 두고,<br>새는 비용을 월 1,140만 원 줄입니다</h2>
+  <div class="body">
+    <div class="cost">
+      <svg class="wf" viewBox="0 0 1020 580" width="1020" height="580" role="img" aria-label="식대 외 관리 비용 폭포 차트: 현재 1,490만 원에서 규정 외 사용 차단 900만 원, 정산 업무 자동화 420만 원을 빼고 이용료 180만 원을 더해 도입 후 350만 원">
+        <text x="0" y="22" font-size="20" fill="#6B7080">식대 외 관리 비용 (만 원/월)</text>
+        <!-- grid: y = 500 - v*0.28 -->
+        <g stroke="#E6E2DC" stroke-width="1">
+          <line x1="70" y1="500" x2="1010" y2="500" stroke="#1A1D29" stroke-width="2"/>
+          <line x1="70" y1="360" x2="1010" y2="360"/>
+          <line x1="70" y1="220" x2="1010" y2="220"/>
+          <line x1="70" y1="80" x2="1010" y2="80"/>
+        </g>
+        <g font-size="18" fill="#6B7080" text-anchor="end">
+          <text x="58" y="506">0</text><text x="58" y="366">500</text><text x="58" y="226">1,000</text><text x="58" y="86">1,500</text>
+        </g>
+        <!-- bar 1: current 1490 -> y=82.8 h=417.2 -->
+        <g>
+          <rect x="100" y="82.8" width="130" height="417.2" rx="6" fill="#5A5F6C"/>
+          <rect x="100" y="221.6" width="130" height="2" fill="#fff" opacity=".6"/>
+          <text x="165" y="160" font-size="18" fill="#fff" text-anchor="middle">규정 외</text>
+          <text x="165" y="184" font-size="18" fill="#fff" text-anchor="middle">1,000</text>
+          <text x="165" y="355" font-size="18" fill="#fff" text-anchor="middle">정산 인건비</text>
+          <text x="165" y="379" font-size="18" fill="#fff" text-anchor="middle">490</text>
+          <text x="165" y="68" font-size="28" font-weight="800" fill="#1A1D29" text-anchor="middle">1,490</text>
+          <text x="165" y="534" font-size="21" font-weight="700" fill="#1A1D29" text-anchor="middle">현재</text>
+        </g>
+        <!-- bar 2: -900 : 1490 -> 590 ; y 82.8 -> 334.8 -->
+        <g class="frag">
+          <line x1="230" y1="82.8" x2="290" y2="82.8" stroke="#A3A8B3" stroke-dasharray="5 5" stroke-width="2"/>
+          <rect x="290" y="82.8" width="130" height="252" rx="6" fill="#14875F"/>
+          <text x="355" y="68" font-size="28" font-weight="800" fill="#14875F" text-anchor="middle">−900</text>
+          <text x="355" y="534" font-size="21" font-weight="700" fill="#1A1D29" text-anchor="middle">규정 외 사용</text>
+          <text x="355" y="560" font-size="21" font-weight="700" fill="#1A1D29" text-anchor="middle">90% 차단</text>
+        </g>
+        <!-- bar 3: -420 : 590 -> 170 ; y 334.8 -> 452.4 -->
+        <g class="frag">
+          <line x1="420" y1="334.8" x2="480" y2="334.8" stroke="#A3A8B3" stroke-dasharray="5 5" stroke-width="2"/>
+          <rect x="480" y="334.8" width="130" height="117.6" rx="6" fill="#14875F"/>
+          <text x="545" y="320" font-size="28" font-weight="800" fill="#14875F" text-anchor="middle">−420</text>
+          <text x="545" y="534" font-size="21" font-weight="700" fill="#1A1D29" text-anchor="middle">정산 업무</text>
+          <text x="545" y="560" font-size="21" font-weight="700" fill="#1A1D29" text-anchor="middle">자동화</text>
+        </g>
+        <!-- bar 4: +180 : 170 -> 350 ; y 452.4 -> 402 -->
+        <g class="frag">
+          <line x1="610" y1="452.4" x2="670" y2="452.4" stroke="#A3A8B3" stroke-dasharray="5 5" stroke-width="2"/>
+          <rect x="670" y="402" width="130" height="50.4" rx="6" fill="#E39B0B"/>
+          <text x="735" y="388" font-size="28" font-weight="800" fill="#B87A00" text-anchor="middle">+180</text>
+          <text x="735" y="534" font-size="21" font-weight="700" fill="#1A1D29" text-anchor="middle">서비스</text>
+          <text x="735" y="560" font-size="21" font-weight="700" fill="#1A1D29" text-anchor="middle">이용료</text>
+        </g>
+        <!-- bar 5: after 350 -> y=402 h=98 -->
+        <g class="frag">
+          <line x1="800" y1="402" x2="860" y2="402" stroke="#A3A8B3" stroke-dasharray="5 5" stroke-width="2"/>
+          <rect x="860" y="402" width="130" height="98" rx="6" fill="#FF5A1F"/>
+          <text x="925" y="388" font-size="28" font-weight="800" fill="#D9420C" text-anchor="middle">350</text>
+          <text x="925" y="534" font-size="21" font-weight="700" fill="#D9420C" text-anchor="middle">도입 후</text>
+          <!-- savings bracket -->
+          <line x1="1004" y1="82.8" x2="1004" y2="402" stroke="#1A1D29" stroke-width="2"/>
+          <line x1="996" y1="82.8" x2="1012" y2="82.8" stroke="#1A1D29" stroke-width="2"/>
+          <line x1="996" y1="402" x2="1012" y2="402" stroke="#1A1D29" stroke-width="2"/>
+          <text x="994" y="250" font-size="22" font-weight="800" fill="#1A1D29" text-anchor="end">−1,140</text>
+        </g>
+      </svg>
+      <div class="calc">
+        <h4>계산 기준 (직원 600명, 월)</h4>
+        <table>
+          <tr class="base"><th>규정 식대</th><td>600명 × 1만 원 × 20일</td><td class="n">변동 없음</td></tr>
+          <tr><th>규정 외 사용</th><td>1,000만 → 100만 원 (−90%)</td><td class="n g num">−900만</td></tr>
+          <tr><th>정산 인건비</th><td>140 → 20시간 × 시간당 3.5만 원</td><td class="n g num">−420만</td></tr>
+          <tr><th>서비스 이용료</th><td>600명 × 1인 월 3,000원</td><td class="n a num">+180만</td></tr>
+        </table>
+        <div class="result frag">
+          <div class="rl">순절감</div>
+          <div class="rv num">월 1,140만 원</div>
+          <div class="rv2 num">연 1억 3,680만 원</div>
+          <small>식대 관련 총지출 월 1억 3,490만 → 1억 2,350만 원 (−8.5%)<br>현금 절감만 봐도 월 720만 원, 이용료의 4배</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>한끼배달 비즈니스 · 사내 식대 도입 제안</span><span class="pg"></span></div>
+  <aside class="notes">
+    <p><span class="cue">[약 2분 30초]</span> 비용입니다. 먼저 분명히 해 둘 점은, 규정대로 쓰는 식대 1억 2,000만 원은 그대로라는 것입니다. 직원 복지는 줄이지 않습니다. 줄이는 것은 그 바깥에서 새는 비용입니다. 지금 이 비용이 월 1,490만 원, 규정 외 사용 1,000만 원과 정산 인건비 490만 원입니다. 정산 인건비는 140시간에 시간당 3.5만 원을 곱한 값입니다.</p>
+    <p><span class="cue">[클릭 ①]</span> 결제 단계에서 규정 밖 사용을 90% 막아 900만 원을 줄입니다.</p>
+    <p><span class="cue">[클릭 ②]</span> 정산 업무를 140시간에서 20시간으로 줄여 420만 원을 아낍니다.</p>
+    <p><span class="cue">[클릭 ③]</span> 대신 이용료가 1인 월 3,000원, 600명이면 180만 원 듭니다.</p>
+    <p><span class="cue">[클릭 ④]</span> 그래서 도입 후 관리 비용은 월 350만 원입니다.</p>
+    <p><span class="cue">[클릭 ⑤]</span> 월 1,140만 원, 연 1억 3,680만 원을 순절감합니다. 식대 관련 총지출로 보면 1억 3,490만 원에서 1억 2,350만 원으로 8.5% 줄어듭니다.</p>
+    <p class="qa">예상 질문, “인건비 절감은 실제 현금이 아니지 않나?”: 맞습니다. 현금만 보면 규정 외 사용 900만 원에서 이용료 180만 원을 뺀 월 720만 원, 연 8,640만 원입니다. 이것만으로도 이용료의 4배입니다. 정산 시간 120시간은 담당자가 다른 인사 업무에 쓸 수 있는 시간입니다.</p>
+  </aside>
+</section>
+
+<!-- ===================== 6. 절차 ===================== -->
+<section class="slide" data-title="도입 절차">
+  <div class="kicker">05 · 도입 절차</div>
+  <h2>6주면 시범 운영부터 전사 확대 판단까지 끝납니다</h2>
+  <div class="body">
+    <div class="gantt">
+      <div class="h0"></div>
+      <div class="gw today">오늘<small>12월</small></div>
+      <div class="gw">1주<small>1/11</small></div>
+      <div class="gw">2주<small>1/18</small></div>
+      <div class="gw">3주<small>1/25</small></div>
+      <div class="gw">4주<small>2/1</small></div>
+      <div class="gw">5주<small>2/8</small></div>
+      <div class="gw">6주<small>2/15</small></div>
+
+      <div class="gl"><b>시범 운영 동의</b><span>시범팀과 담당자 지정</span></div>
+      <div class="gcell"><div class="dia"></div></div>
+      <div class="gcell"></div><div class="gcell"></div><div class="gcell"></div><div class="gcell"></div><div class="gcell"></div><div class="gcell"></div>
+
+      <div class="gl frag" data-step="1"><b>① 킥오프 · 정책 설정</b><span>고객사: 2시간 미팅, 식대 규정 공유<br>한끼배달: 정책 세팅, 계정 40개 발급</span></div>
+      <div class="gcell frag" data-step="1"></div>
+      <div class="gcell frag" data-step="1"><div class="gbar dark">세팅</div></div>
+      <div class="gcell frag" data-step="1"></div><div class="gcell frag" data-step="1"></div><div class="gcell frag" data-step="1"></div><div class="gcell frag" data-step="1"></div><div class="gcell frag" data-step="1"></div>
+
+      <div class="gl frag" data-step="2"><b>② 시범 운영 4주</b><span>고객사: 시범팀 40명이 평소처럼 사용<br>한끼배달: 전담 매니저, 매주 금요일 리포트</span></div>
+      <div class="gcell frag" data-step="2"></div><div class="gcell frag" data-step="2"></div>
+      <div class="gcell frag" data-step="2" style="grid-column:span 4"><div class="gbar">시범팀 40명 사용 · 주간 리포트 4회</div></div>
+      <div class="gcell frag" data-step="2"></div>
+
+      <div class="gl frag" data-step="3"><b>③ 결과 리포트 · 확대 판단</b><span>한끼배달: 성과 리포트와 전사 도입안<br>고객사: 판단 기준으로 확대 여부 결정</span></div>
+      <div class="gcell frag" data-step="3"></div><div class="gcell frag" data-step="3"></div><div class="gcell frag" data-step="3"></div><div class="gcell frag" data-step="3"></div><div class="gcell frag" data-step="3"></div><div class="gcell frag" data-step="3"></div>
+      <div class="gcell frag" data-step="3"><div class="gbar soft">판단</div></div>
+    </div>
+    <div class="crit frag" data-step="4">
+      <h4>6주 차 판단 기준<span>네 가지 중 세 가지 이상 달성하면 전사 확대 논의, 아니면 그대로 종료</span></h4>
+      <div class="tiles">
+        <div class="tile"><span>정산 업무 시간</span><b class="num">−80%<small>이상</small></b></div>
+        <div class="tile"><span>규정 외 사용액</span><b class="num">−80%<small>이상</small></b></div>
+        <div class="tile"><span>직원 만족도</span><b class="num">4.0점<small>이상 / 5점</small></b></div>
+        <div class="tile"><span>앱 사용률</span><b class="num">90%<small>이상</small></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>한끼배달 비즈니스 · 사내 식대 도입 제안</span><span class="pg"></span></div>
+  <aside class="notes">
+    <p><span class="cue">[약 1분 30초]</span> 절차는 6주입니다. 오늘 시범 운영에 동의해 주시면 바로 시작할 수 있습니다.</p>
+    <p><span class="cue">[클릭 ①]</span> 1주차에 2시간짜리 킥오프 미팅을 합니다. 현재 식대 규정을 받아 정책을 그대로 옮기고, 계정 발급까지 저희가 맡습니다. 인사팀에서 따로 준비하실 것은 규정 문서와 시범팀 명단뿐입니다.</p>
+    <p><span class="cue">[클릭 ②]</span> 2주차부터 5주차까지 4주 동안 시범 운영합니다. 매주 금요일에 사용 리포트를 보내 드립니다. 2월 초 설 연휴가 기간 안에 있어서 휴일 사용 패턴도 함께 볼 수 있습니다.</p>
+    <p><span class="cue">[클릭 ③]</span> 6주차에 결과 리포트와 전사 도입안을 드리고, 확대 여부를 판단하시면 됩니다.</p>
+    <p><span class="cue">[클릭 ④]</span> 판단 기준은 미리 합의해 두겠습니다. 네 가지 중 세 가지 이상을 달성하면 확대를 논의하고, 아니면 그대로 끝냅니다. 기준 숫자는 킥오프 때 조정할 수 있습니다.</p>
+  </aside>
+</section>
+
+<!-- ===================== 7. 요청 ===================== -->
+<section class="slide" data-title="요청 사항">
+  <div class="kicker">06 · 요청 사항</div>
+  <h2>오늘 정해 주실 것은 세 가지입니다</h2>
+  <div class="body">
+    <div class="askgrid">
+      <div>
+        <div class="req frag"><div class="no">1</div><div><h3>시범 팀 한 곳 지정</h3><p><b>30~50명 규모.</b> 야근이 잦은 개발팀을 권합니다. 효과가 가장 잘 드러납니다.</p></div></div>
+        <div class="req frag"><div class="no">2</div><div><h3>실무 담당자 한 분 지정</h3><p><b>4주 동안 주 30분 정도.</b> 주간 리포트 확인과 예외 승인을 맡아 주시면 됩니다.</p></div></div>
+        <div class="req frag"><div class="no">3</div><div><h3>킥오프 일정 확정</h3><p><b>1월 11일(월) 주간 중 2시간.</b> 그 전에 현재 식대 규정 문서를 공유해 주세요.</p></div></div>
+      </div>
+      <div class="give">
+        <h4>한끼배달이 드리는 것</h4>
+        <ul>
+          <li><b>시범 기간 이용료 면제</b>40명 × 3,000원, 월 12만 원 면제</li>
+          <li><b>전담 매니저 배정</b>정책 세팅부터 직원 문의 응대까지 맡습니다</li>
+          <li><b>매주 사용 리포트</b>판단 기준 4개 지표를 매주 공유합니다</li>
+          <li><b>계약 의무 없음</b>시범이 끝나면 언제든 그대로 종료할 수 있습니다</li>
+        </ul>
+      </div>
+    </div>
+    <div class="strip">
+      <div>시범팀 추가 예산<b class="num">0원</b></div>
+      <div>40명 기준 예상 절감<b class="num">월 88만 원</b></div>
+      <div>전사 확대 판단 자료<b class="num">6주 차 제출</b></div>
+    </div>
+  </div>
+  <div class="foot"><span>한끼배달 비즈니스 · 사내 식대 도입 제안</span><span class="pg"></span></div>
+  <aside class="notes">
+    <p><span class="cue">[약 1분 30초]</span> 마지막으로, 오늘 정해 주실 것은 세 가지입니다.</p>
+    <p><span class="cue">[클릭 ①]</span> 시범팀 한 곳입니다. 야근이 잦은 개발팀을 권합니다. 저녁 식대까지 쓰게 되므로 효과가 가장 잘 드러납니다.</p>
+    <p><span class="cue">[클릭 ②]</span> 실무 담당자 한 분입니다. 4주 동안 주 30분 정도면 충분합니다.</p>
+    <p><span class="cue">[클릭 ③]</span> 킥오프 일정입니다. 1월 11일 주간 중 2시간이면 됩니다.</p>
+    <p>저희는 시범 기간 이용료를 면제하고, 전담 매니저와 매주 리포트를 드립니다. 계약 의무도 없습니다. 시범팀 추가 예산은 0원이고, 40명 기준으로 월 88만 원 절감을 예상합니다. 600명 기준 절감액 1,320만 원(이용료 빼기 전)을 40명 비율로 나눈 값입니다.</p>
+    <p>오늘 미팅이 끝나기 전에 시범팀 후보와 담당자만 정해 주시면, 내일 킥오프 일정 제안 메일을 드리겠습니다. 이제 질문 받겠습니다.</p>
+  </aside>
+</section>
+
+</div>
+
+<div class="notes-panel" id="notesPanel" aria-live="polite"><div class="nh" id="notesHead"></div><div id="notesBody"></div></div>
+<div class="hint" id="hint">← → 이동 · N 발표자 노트 · P 발표자 창 · F 전체 화면</div>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const pad = n => String(n).padStart(2,'0');
+
+  // assign fragment steps (data-step or sequential order)
+  const maxStep = slides.map(sl => {
+    let n = 0;
+    sl.querySelectorAll('.frag').forEach(f => {
+      if (f.dataset.step) { f._s = +f.dataset.step; n = Math.max(n, f._s); }
+      else { f._s = ++n; }
+    });
+    return n;
+  });
+  slides.forEach((sl,i) => {
+    const pg = sl.querySelector('.pg');
+    if (pg) pg.innerHTML = '<b>' + pad(i+1) + '</b> / ' + pad(total);
+  });
+
+  let cur = 0, step = 0;
+  const m = location.hash.match(/^#(\d+)/);
+  if (m) cur = Math.min(Math.max(+m[1]-1, 0), total-1);
+
+  const notesPanel = document.getElementById('notesPanel');
+  const notesHead = document.getElementById('notesHead');
+  const notesBody = document.getElementById('notesBody');
+  let pw = null, startTime = null;
+
+  function render(){
+    slides.forEach((sl,i) => {
+      const on = i === cur;
+      sl.classList.toggle('active', on);
+      sl.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (on) sl.querySelectorAll('.frag').forEach(f => f.classList.toggle('on', f._s <= step));
+    });
+    document.getElementById('progress').style.width = ((cur+1)/total*100) + '%';
+    const nt = slides[cur].querySelector('.notes');
+    const head = '발표자 노트 · ' + (cur+1) + ' / ' + total + ' · ' + slides[cur].dataset.title +
+      (maxStep[cur] ? ' · 애니메이션 ' + step + ' / ' + maxStep[cur] : '');
+    notesHead.textContent = head;
+    notesBody.innerHTML = nt ? nt.innerHTML : '';
+    document.title = (cur+1) + '/' + total + ' · 한끼배달 비즈니스 도입 제안';
+    history.replaceState(null, '', '#' + (cur+1));
+    updatePresenter(head);
+  }
+  function next(){
+    if (step < maxStep[cur]) step++;
+    else if (cur < total-1){ cur++; step = 0; }
+    render();
+  }
+  function prev(){
+    if (step > 0) step--;
+    else if (cur > 0){ cur--; step = maxStep[cur]; }
+    render();
+  }
+  function go(i, full){ cur = Math.min(Math.max(i,0), total-1); step = full ? maxStep[cur] : 0; render(); }
+
+  function onKey(e){
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key;
+    if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){ e.preventDefault(); next(); }
+    else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){ e.preventDefault(); prev(); }
+    else if (k === 'Home'){ e.preventDefault(); go(0); }
+    else if (k === 'End'){ e.preventDefault(); go(total-1, true); }
+    else if (k === 'n' || k === 'N' || k === 'ㅜ'){ notesPanel.classList.toggle('open'); }
+    else if (k === 'p' || k === 'P' || k === 'ㅔ'){ openPresenter(); }
+    else if (k === 'f' || k === 'F' || k === 'ㄹ'){
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+    else if (/^[1-9]$/.test(k)){ go(+k-1); }
+  }
+  document.addEventListener('keydown', onKey);
+  stage.addEventListener('click', e => { if (e.clientX < window.innerWidth*0.25) prev(); else next(); });
+
+  // presenter window (opened only when the presenter presses P)
+  function openPresenter(){
+    if (pw && !pw.closed){ pw.focus(); return; }
+    pw = window.open('', 'hankki-presenter', 'width=960,height=720');
+    if (!pw) return;
+    startTime = Date.now();
+    pw.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 창 · 한끼배달 비즈니스</title><style>' +
+      'body{margin:0;font-family:Pretendard,"Malgun Gothic",sans-serif;background:#14161C;color:#E8E9EE;word-break:keep-all}' +
+      '.top{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;background:#1E212A;border-bottom:3px solid #FF5A1F}' +
+      '#h{font-size:18px;font-weight:700}#t{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:#FFB089}' +
+      '#b{padding:20px 28px;font-size:21px;line-height:1.75}#b p{margin:0 0 12px}.cue{color:#FFB089;font-weight:700}.qa{color:#AEB2BE}' +
+      '#nx{padding:14px 28px;color:#9097A6;font-size:16px;border-top:1px solid #2A2E3A}' +
+      '</style></head><body><div class="top"><div id="h"></div><div id="t">00:00</div></div><div id="b"></div><div id="nx"></div></body></html>');
+    pw.document.close();
+    pw.document.addEventListener('keydown', onKey);
+    pw.setInterval(() => {
+      if (!pw || pw.closed) return;
+      const s = Math.floor((Date.now()-startTime)/1000);
+      pw.document.getElementById('t').textContent = pad(Math.floor(s/60)) + ':' + pad(s%60);
+    }, 1000);
+    render();
+  }
+  function updatePresenter(head){
+    if (!pw || pw.closed) return;
+    const d = pw.document;
+    d.getElementById('h').textContent = head;
+    const nt = slides[cur].querySelector('.notes');
+    d.getElementById('b').innerHTML = nt ? nt.innerHTML : '';
+    d.getElementById('nx').textContent = cur < total-1 ? '다음 장: ' + slides[cur+1].dataset.title : '마지막 장입니다 · 질문 시간으로 넘어가세요';
+  }
+
+  function fit(){
+    const s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+  render();
+  setTimeout(() => document.getElementById('hint').classList.add('hide'), 5000);
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const CACHE = join(ROOT, ".cache");
@@ -20,6 +21,19 @@ export const RESULTS_DIR = join(ROOT, "docs", "results");
 export function loadConfig() {
   return JSON.parse(readFileSync(join(ROOT, "bench.config.json"), "utf8"));
 }
+
+/** evals/rubrics.json: one rubric per kind of output, with its anchors (see GLOSSARY.md). */
+export function loadRubrics() {
+  const f = join(ROOT, "evals", "rubrics.json");
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : { rubrics: [] };
+}
+
+/** Prompts whose rubric has `deck: true`: their results are slide decks, stepped through with the keyboard (deck.mjs). */
+export const deckPrompts = () => new Set(loadRubrics().rubrics.filter((r) => r.deck).flatMap((r) => r.prompts));
+
+// An evaluation records these hashes; when one no longer matches, the run waits for a new evaluation.
+export const shortHash = (x) => createHash("sha1").update(x).digest("hex").slice(0, 12);
+export const rubricHash = (rubric) => shortHash(JSON.stringify(rubric));
 
 export function loadPrompt(id) {
   const file = join(PROMPT_DIR, `${id}.md`);
@@ -129,10 +143,23 @@ export function serveStatic(dir, port = 0) {
 }
 
 /**
- * Choose the deliverable to show first: the HTML the model named in its final reply, then files that are not
- * a skill's QA by-products, then index.html, then the newest.
+ * Open a page in a browser context of its own, closed with the page. Every run is served from the same origin, so in
+ * a shared context one run's localStorage (a deck's saved slide, a theme switch) reaches the next run that uses the
+ * same key: two decks saved their position as 'hankki-townhall-2026h2', and the second opened on the first's last slide.
  */
-export function pickPrimary(files, response = "") {
+export async function isolatedPage(browser, options) {
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  page.once("close", () => context.close().catch(() => {}));
+  return page;
+}
+
+/**
+ * Choose the deliverable to show first: the HTML the model named in its final reply, then files that are not
+ * a skill's QA by-products, then index.html, then the newest. `keep` (the page chosen earlier) wins a tie: run.mjs
+ * drops the file times after choosing, so a later re-pick could otherwise only break the tie by list order.
+ */
+export function pickPrimary(files, response = "", keep = null) {
   const html = files.filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path));
   if (!html.length) return null;
   const said = response.replace(/\\/g, "/");
@@ -142,5 +169,5 @@ export function pickPrimary(files, response = "") {
   };
   return html
     .map((f, i) => ({ f, s: score(f), t: f.mtimeMs ?? -i }))
-    .sort((a, b) => b.s - a.s || b.t - a.t)[0].f.path;
+    .sort((a, b) => b.s - a.s || (b.f.path === keep) - (a.f.path === keep) || b.t - a.t)[0].f.path;
 }

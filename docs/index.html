@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design Skill Combo — 같은 프롬프트, 다른 스킬·모델·effort</title>
-<meta name="description" content="같은 프롬프트를 Claude Code에 스킬·모델·effort만 바꿔 실행한 결과를 나란히 비교하는 갤러리">
+<meta name="description" content="같은 프롬프트를 Claude Code에 스킬·모델·effort만 바꿔 실행한 결과를 나란히 비교하고, 기준표로 평가하고, 토너먼트로 고르는 갤러리">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="evaluation.css">
+<link rel="stylesheet" href="tournament.css">
 <style>
 /* Bone ground, green-black ink, deep green action: the light side of the dealt green-black-bone palette. */
 :root{
@@ -169,10 +171,13 @@
 
 <script type="module">
 import * as G from "./gallery.js";
+import { renderEval } from "./eval-view.js";
+import { renderTournament, inGame, redrawSafe } from "./tournament.js";
+import { loadVotes, refreshLikes } from "./votes.js";
 const { h, $, S } = G;
 let infoOpen = localStorage.getItem("dsb-info") !== "0" && innerWidth > 1200;
-let infoCmp = false; // side-by-side views (compare, blind) start wide; the panel opens there only on request
-const wideView = () => S.view === "compare" || S.view === "blind";
+let infoCmp = false; // wide views (compare, 평가, 토너먼트) start without the panel; it opens there only on request
+const wideView = () => S.view !== "gallery";
 const infoShown = () => (wideView() ? infoCmp : infoOpen);
 let lastMsg = "";
 let fOpen = false; // phones fold the filter rows behind one button
@@ -193,7 +198,8 @@ function navigation() {
 
 function filters() {
   const box = $("#filters");
-  box.hidden = S.view === "compare";
+  // Compare picks its own runs; a tournament keeps the candidates it started with; a whole category ignores filters.
+  box.hidden = S.view === "compare" || (S.view === "tournament" && inGame()) || (S.view === "eval" && S.scope === "category");
   if (box.hidden) return;
   const preset = G.activePreset();
   const chip = (attrs, label, count) => h("button", { class: "fchip", ...attrs }, h("span", { class: "box", "aria-hidden": "true" }, attrs.role === "checkbox" ? "✓" : ""), label, count != null ? h("span", { class: "c" }, count) : null);
@@ -238,7 +244,7 @@ function card(r) {
     h("div", { class: "card-body" },
       h("h3", {}, G.runLabel(r)),
       h("p", { class: "sub" }, G.runMeta(r)),
-      h("div", { class: "pills" }, G.skillTags(r, "pill"), G.checkTag(r, "pill")),
+      h("div", { class: "pills" }, G.skillTags(r, "pill"), G.scoreTag(r, "pill"), G.checkTag(r, "pill")),
       h("div", { class: "nums" },
         h("span", {}, h("b", {}, G.fmtTime(r.durationMs ?? r.wallMs)), "시간"),
         h("span", {}, h("b", {}, G.fmtCost(r.costUsd)), "비용"),
@@ -252,7 +258,7 @@ function card(r) {
 
 function tray() {
   const t = $("#tray");
-  t.hidden = !S.sel.length || S.view === "compare";
+  t.hidden = !S.sel.length || S.view === "compare" || S.view === "tournament";
   if (t.hidden) return;
   t.replaceChildren(h("span", { class: "lab" }, "비교에 담음 ", h("b", {}, `${S.sel.length}/${G.MAX_SEL}`)),
     h("ul", {}, G.selRuns().map((r, i) => h("li", {}, G.thumbUrl(r) ? h("img", { src: G.thumbUrl(r), alt: "" }) : null, h("span", { class: "no" }, i + 1), G.runTitle(r),
@@ -268,8 +274,8 @@ G.onRender(() => {
     const rs = G.sortRuns(G.visibleRuns());
     v.append(rs.length ? h("div", { class: "grid" }, rs.map(card)) : h("div", { class: "empty" }, "조건에 맞는 결과가 없습니다. ", h("button", { class: "link-btn", onclick: G.resetFilters }, "필터 모두 해제")));
   } else if (S.view === "compare") G.renderCompare(v);
-  else if (S.view === "table") G.renderTable(v);
-  else G.renderBlind(v);
+  else if (S.view === "eval") renderEval(v);
+  else renderTournament(v);
 });
 
 $("#infoBtn").addEventListener("click", () => {
@@ -278,12 +284,22 @@ $("#infoBtn").addEventListener("click", () => {
   info();
 });
 $("#menuBtn").addEventListener("click", () => { const o = $("#side").classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded", o); });
+// VS Code Live Server and Live Preview add a script to every page they serve. Live Server puts it before the first
+// closing body tag, which in many slide decks sits inside a script (a presenter window's HTML), so those decks stop
+// working. Keep that tag out of this file's scripts, or the gallery breaks the same way.
+if ([...document.scripts].some((s) => s.type !== "module" && /LiveServer|live-server|livepreview/i.test(s.src + s.textContent))) {
+  document.body.prepend(h("div", { class: "serve-warn", role: "alert" },
+    "VS Code Live Server나 Live Preview로 열었습니다. 이 확장이 모든 HTML에 스크립트를 끼워 넣어 슬라이드 결과 상당수가 동작하지 않습니다. 터미널에서 ",
+    h("code", {}, "npm run serve"), "를 실행하고 ", h("code", {}, "http://127.0.0.1:4173/"), "을 여세요."));
+}
 G.load("").then((d) => {
   $("#foot").replaceChildren(
     d.repoUrl ? h("a", { href: d.repoUrl, target: "_blank", rel: "noopener" }, "GitHub 저장소") : null,
     d.repoUrl ? h("a", { href: d.repoUrl + "#readme", target: "_blank", rel: "noopener" }, "직접 돌려보기") : null,
     h("span", { class: "fine" }, `${G.RUNS.length}개 실행 · ${new Date(d.generatedAt).toLocaleDateString("ko-KR")}`));
   G.render();
+  // Everyone's likes and champions arrive later; live pages in a game stay put and only the like counts change.
+  loadVotes().then((ok) => { if (!ok) return; if (S.view === "eval" || (S.view === "tournament" && redrawSafe())) G.render(); else refreshLikes(); });
 }).catch((e) => { $("#view").append(h("div", { class: "empty" }, "results/index.json을 불러오지 못했습니다. 로컬에서는 npm run serve로 여세요. " + e)); });
 </script>
 </body>

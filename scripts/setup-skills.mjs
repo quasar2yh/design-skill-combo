@@ -193,7 +193,8 @@ for (const id of selected) {
   }
 
   // Build the plugin directory. Repos that ship a plugin manifest are copied as-is;
-  // repos that only ship SKILL.md folders get a minimal generated manifest.
+  // repos that only ship SKILL.md folders get a minimal generated manifest. A wrap skill is a folder name, or
+  // { "from": ".", "name": "<skill>" } for a repo whose root is the skill.
   const dest = join(PLUGIN_DIR, id);
   removeGenerated(PLUGIN_DIR, dest);
   if (s.wrap) {
@@ -202,7 +203,10 @@ for (const id of selected) {
       join(dest, ".claude-plugin", "plugin.json"),
       JSON.stringify({ name: s.wrap.name, version: s.wrap.version, description: `${id} skills from ${s.repo} @ ${s.commit.slice(0, 7)}` }, null, 2),
     );
-    for (const skill of s.wrap.skills) cpSync(join(src, skill), join(dest, "skills", skill), { recursive: true });
+    for (const skill of s.wrap.skills) {
+      const { from, name } = typeof skill === "string" ? { from: skill, name: skill } : skill;
+      cpSync(join(src, from), join(dest, "skills", name), { recursive: true, filter: (p) => !/[\\/]\.git([\\/]|$)/.test(p) });
+    }
   } else {
     cpSync(join(src, s.pluginDir), dest, { recursive: true, filter: (p) => !/[\\/]\.git([\\/]|$)/.test(p) });
   }

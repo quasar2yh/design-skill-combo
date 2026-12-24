@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한끼배달 · 2026년 하반기 실적과 2027년 계획</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317140f'/%3E%3Ccircle cx='32' cy='28' r='10' fill='none' stroke='%23ff9a4d' stroke-width='5'/%3E%3Cpath d='M32 38v14' stroke='%23ff9a4d' stroke-width='5'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@500;600&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    color-scheme: light dark;
+    --font-display: 'Instrument Serif', 'Noto Serif KR', 'Batang', Georgia, serif;
+    --font-head: 'Noto Serif KR', 'Batang', Georgia, serif;
+    --font-body: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Pretendard Variable', 'Malgun Gothic', ui-monospace, monospace;
+    --bg: #faf8f4; --surface: #f1ede5; --border: #e3ddd2; --border-bright: #8a8378;
+    --text: #17140f; --text-dim: #5c564c; --accent: #b5520a; --accent-dim: rgba(181,82,10,.12);
+    --ok: #1f6f46; --risk: #b0213a; --risk-dim: rgba(176,33,58,.10);
+    --bar: #cfc7b9; --bar-text: #4a453d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12110f; --surface: #1c1a17; --border: #2e2b27; --border-bright: #6e685f;
+      --text: #f3efe8; --text-dim: #a9a297; --accent: #ff9a4d; --accent-dim: rgba(255,154,77,.14);
+      --ok: #6ccf98; --risk: #ff7a8e; --risk-dim: rgba(255,122,142,.12);
+      --bar: #4a463f; --bar-text: #c9c2b6;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-body); color: var(--text); background: var(--bg); overflow: hidden; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  ::selection { background: var(--accent-dim); }
+
+  /* ===== ENGINE ===== */
+  .deck { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  .slide {
+    height: 100dvh; scroll-snap-align: start; overflow: hidden; position: relative; isolation: isolate;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);
+  }
+  .js .slide { opacity: 0; transform: translateY(32px); }
+  .slide.visible { opacity: 1; transform: none; }
+  .js .slide .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; }
+  .slide.visible .reveal { opacity: 1; transform: none; }
+  .slide.visible .reveal:nth-child(2) { transition-delay: .08s; }
+  .slide.visible .reveal:nth-child(3) { transition-delay: .16s; }
+  .slide.visible .reveal:nth-child(4) { transition-delay: .24s; }
+
+  /* 16:9 frame: every size inside scales with the frame width (1cqw = 1% of the frame) */
+  .frame {
+    width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; position: relative; overflow: hidden;
+    container-type: size; display: flex; flex-direction: column; gap: 2.2cqw;
+    padding: 4.4cqw 6cqw 4.6cqw;
+  }
+  .frame > * { min-width: 0; }
+
+  /* in-slide steps: hidden until the presenter presses → */
+  .js .step { opacity: 0; transform: translateY(1.2cqw); transition: opacity .5s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1); }
+  .js .step.shown { opacity: 1; transform: none; }
+  .js svg .step { transform: none; }
+  .js svg .step.shown { transform: none; }
+
+  /* ===== DELIVERY CHECK: reduced motion doubles as the fit test ===== */
+  @media (prefers-reduced-motion: reduce) {
+    .deck { scroll-behavior: auto; }
+    .slide, .slide .reveal, .slide .step, .slide .grow, .slide .grow-x, .slide .gbar, .slide .vgrow { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .slide[data-slide-check] .frame { outline: 4px solid var(--risk); outline-offset: -4px; }
+    .slide[data-slide-check="auto-fit"] .frame { outline-color: var(--accent); }
+    .slide[data-slide-check]::after {
+      content: attr(data-slide-check-label); position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 20; padding: 6px 10px; border-radius: 4px; color: var(--bg); background: var(--risk); font: 600 12px/1.2 var(--font-mono); pointer-events: none;
+    }
+    .slide[data-slide-check="auto-fit"]::after { background: var(--accent); }
+  }
+
+  /* ===== CHROME ===== */
+  .deck-progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); z-index: 100; transition: width .3s; pointer-events: none; }
+  .deck-dots {
+    position: fixed; right: clamp(8px, 1.4vw, 20px); top: 50%; transform: translateY(-50%); z-index: 100;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding: 6px; width: 32px;
+    max-height: min(70dvh, 560px); overflow-y: auto; border-radius: 10px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(6px); transition: width .2s;
+  }
+  .deck-dots:hover, .deck-dots:focus-within { align-items: stretch; width: min(300px, calc(100vw - 32px)); border: 1px solid var(--border); }
+  .deck-dot {
+    display: grid; grid-template-columns: 8px minmax(0,1fr); align-items: center; gap: 0; width: 20px; min-height: 24px;
+    padding: 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-dim);
+    font: 500 12px/1.2 var(--font-body); text-align: left; cursor: pointer;
+  }
+  .deck-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; justify-self: center; }
+  .deck-dot-label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; text-overflow: ellipsis; transition: max-width .2s, opacity .2s; }
+  .deck-dots:hover .deck-dot, .deck-dots:focus-within .deck-dot { gap: 10px; width: 100%; }
+  .deck-dots:hover .deck-dot-label, .deck-dots:focus-within .deck-dot-label { max-width: 240px; opacity: 1; }
+  .deck-dot:hover { color: var(--text); }
+  .deck-dot[aria-current="true"] { color: var(--accent); }
+  .deck-dot[aria-current="true"]::before { opacity: 1; transform: scale(1.4); }
+  .deck-dot:focus-visible, .deck-panel__button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .deck-counter, .deck-hints { position: fixed; bottom: clamp(10px, 2vh, 22px); z-index: 100; font: 500 13px var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-counter { right: clamp(14px, 2vw, 28px); display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 4px; background: color-mix(in srgb, var(--bg) 80%, transparent); }
+  .deck-counter b { color: var(--text); font-weight: 600; }
+  .deck-pips { display: inline-flex; gap: 4px; }
+  .deck-pips i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--border-bright); }
+  .deck-pips i.on { background: var(--accent); border-color: var(--accent); }
+  .deck-hints { left: 50%; transform: translateX(-50%); transition: opacity .5s; white-space: nowrap; font-family: var(--font-body); }
+  .deck-hints.faded { opacity: 0; pointer-events: none; }
+  .deck-overlay { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; padding: 24px; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); }
+  .deck-overlay.open { display: grid; }
+  .deck-panel { width: min(560px, 86vw); max-height: 80dvh; overflow: auto; padding: 16px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-family: var(--font-body); box-shadow: 0 24px 64px rgba(0,0,0,.25); }
+  .deck-panel:focus { outline: none; }
+  .deck-panel__header { margin: 2px 10px 10px; font: 600 12px var(--font-mono); letter-spacing: .08em; color: var(--text-dim); }
+  .deck-panel__button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: 15px/1.35 var(--font-body); text-align: left; cursor: pointer; }
+  .deck-panel__button:hover, .deck-panel__button[aria-current="true"] { background: var(--accent-dim); color: var(--text); }
+  .deck-panel__number { min-width: 22px; font: 500 12px/1.8 var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-help-row { display: flex; justify-content: space-between; gap: 24px; padding: 7px 10px; font-size: 14px; }
+  .deck-help-row kbd { padding: 2px 8px; border: 1px solid var(--border-bright); border-radius: 4px; font: 500 13px var(--font-mono); }
+
+  /* speaker notes: hidden in the room, shown with N or in the presenter window (P) */
+  .notes { display: none; }
+  .notes-drawer {
+    position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 100%); z-index: 150; width: min(980px, 96vw); max-height: 42dvh; overflow: auto;
+    padding: 18px 24px 22px; border: 1px solid var(--border); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--bg);
+    box-shadow: 0 -16px 48px rgba(0,0,0,.18); visibility: hidden; transition: transform .3s cubic-bezier(.16,1,.3,1), visibility 0s .3s; font-size: 17px; line-height: 1.65;
+  }
+  .notes-drawer.open { transform: translate(-50%, 0); visibility: visible; transition: transform .3s cubic-bezier(.16,1,.3,1); }
+  .notes-drawer__head { display: flex; justify-content: space-between; margin-bottom: 8px; font: 600 12px var(--font-mono); letter-spacing: .06em; color: var(--accent); }
+  .notes-drawer p + p { margin-top: 8px; }
+
+  /* ===== SKIN ===== */
+  .label { font: 600 0.95cqw/1 var(--font-mono); letter-spacing: .1em; color: var(--accent); display: flex; gap: 1.2cqw; align-items: center; }
+  .label span + span { color: var(--text-dim); font-weight: 500; }
+  .slide__heading { font: 700 3.05cqw/1.28 var(--font-head); letter-spacing: -.02em; text-wrap: balance; max-width: 30em; }
+  .slide__heading em { font-style: normal; color: var(--accent); }
+  .slide__heading em.risk { color: var(--risk); }
+  .lede { font-size: 1.4cqw; line-height: 1.55; color: var(--text-dim); max-width: 44em; text-wrap: pretty; }
+  .head { display: flex; flex-direction: column; gap: 1.1cqw; }
+  .runner { position: absolute; left: 6cqw; bottom: 2.2cqw; font: 500 0.8cqw var(--font-mono); color: var(--text-dim); letter-spacing: .06em; }
+  figure { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.8cqw; }
+  figcaption { font-size: 1.15cqw; line-height: 1.45; color: var(--text-dim); }
+  figcaption b { color: var(--text); font-weight: 600; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: var(--font-body); fill: var(--text); }
+  .t-dim { fill: var(--text-dim); }
+  .t-num { font-variant-numeric: tabular-nums; }
+  .t-mono { font-family: var(--font-mono); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* growing bars */
+  .js .grow { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.16,1,.3,1); }
+  .slide.visible .grow { transform: scaleY(1); }
+  .js .grow-x { transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s cubic-bezier(.16,1,.3,1) .15s; }
+  .shown .grow-x { transform: scaleX(1); }
+
+  /* 1 · cover */
+  .s-cover { justify-content: flex-end; gap: 2.4cqw; }
+  .brand { position: absolute; top: 4.4cqw; left: 6cqw; display: flex; align-items: center; gap: 0.9cqw; font: 700 1.5cqw/1 var(--font-head); letter-spacing: -.01em; }
+  .brand svg { width: 2.2cqw; }
+  .cover-route { position: absolute; top: 5cqw; right: 6cqw; width: 30cqw; opacity: .9; }
+  .cover-route path, .cover-route circle { fill: none; stroke: var(--border-bright); stroke-width: 1.5; }
+  .cover-route .route { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 7; }
+  .cover-route .pin { fill: var(--bg); stroke: var(--accent); stroke-width: 2.5; }
+  .cover-route .home { fill: var(--bg); stroke: var(--text-dim); stroke-width: 2; }
+  .cover-route .street { stroke: var(--border); stroke-width: 1.5; }
+  .hero { font: 700 5.6cqw/1.16 var(--font-head); letter-spacing: -.035em; }
+  .hero .yr { font-family: var(--font-display); font-weight: 400; font-size: 1.12em; letter-spacing: -.02em; }
+  .greet { font-size: 1.55cqw; line-height: 1.5; color: var(--text-dim); max-width: 40em; }
+  .greet q { quotes: '“' '”'; color: var(--text); }
+  .agenda { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border-bright); }
+  .agenda li { list-style: none; padding: 1.3cqw 2cqw 0 0; display: flex; gap: 1cqw; align-items: baseline; font-size: 1.5cqw; font-weight: 600; }
+  .agenda li span { font: 500 1cqw var(--font-mono); color: var(--accent); }
+  .agenda li small { display: block; margin-top: .4cqw; font-size: 1.05cqw; font-weight: 400; color: var(--text-dim); }
+
+  /* 2 · growth */
+  .s-growth .body { flex: 1; display: grid; grid-template-columns: 7fr 5fr; gap: 4.5cqw; align-items: end; min-height: 0; }
+  .bar-m { fill: var(--bar); }
+  .bar-m.hot { fill: var(--accent); }
+  .s-growth .grow:nth-of-type(2) { transition-delay: .06s; }
+  .cmp { display: flex; flex-direction: column; gap: 2.6cqw; padding-bottom: 0.4cqw; }
+  .cmp-block { display: flex; flex-direction: column; gap: 0.9cqw; padding-top: 1.4cqw; border-top: 1px solid var(--border-bright); }
+  .cmp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1cqw; }
+  .cmp-name { font-size: 1.45cqw; font-weight: 600; }
+  .cmp-delta { font: 400 4.2cqw/1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hbar { display: grid; grid-template-columns: 5.2cqw 1fr; align-items: center; gap: 1cqw; font-size: 1.15cqw; color: var(--text-dim); }
+  .hbar__track { position: relative; height: 2.5cqw; }
+  .hbar__fill { height: 100%; background: var(--bar); border-radius: 0 3px 3px 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 0.8cqw; }
+  .hbar__fill.hot { background: var(--accent); }
+  .hbar__val { font-size: 1.3cqw; font-weight: 600; color: var(--bar-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hbar__fill.hot .hbar__val { color: var(--bg); }
+
+  /* 3 · core metrics */
+  .s-metrics .body { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border-bright); min-height: 0; }
+  .metric { padding: 1.8cqw 2.2cqw 0 2.2cqw; display: flex; flex-direction: column; gap: 0.9cqw; }
+  .metric:first-child { padding-left: 0; }
+  .metric + .metric { border-left: 1px solid var(--border); }
+  .metric__name { font-size: 1.55cqw; font-weight: 600; }
+  .metric__dir { font-size: 1.05cqw; color: var(--text-dim); }
+  .metric__val { margin-top: 0.8cqw; font: 400 6.4cqw/1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .metric__val small { font: 600 1.6cqw var(--font-body); margin-left: .25em; color: var(--accent); }
+  .metric__from { font-size: 1.2cqw; color: var(--text-dim); }
+  .metric__from b { color: var(--text); font-weight: 600; }
+  .chip { display: inline-flex; align-items: center; gap: .45em; align-self: flex-start; padding: .32em .7em; border-radius: 4px; font-size: 1.05cqw; font-weight: 600; white-space: nowrap; }
+  .chip--ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .chip--risk { color: var(--risk); background: var(--risk-dim); }
+  .chip--plan { color: var(--text); background: var(--accent-dim); }
+  .mini { flex: 1; min-height: 0; margin-top: 0.8cqw; display: flex; align-items: stretch; gap: 1.2cqw; }
+  .vcol { width: 5.4cqw; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.5cqw; }
+  .vcol b { font-size: 1.25cqw; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .vcol.hot b { color: var(--accent); font-weight: 700; }
+  .vbar { width: 100%; background: var(--bar); border-radius: 3px 3px 0 0; flex: none; }
+  .vcol.hot .vbar { background: var(--accent); }
+  .vcol span { width: 100%; padding-top: 0.5cqw; border-top: 1.5px solid var(--border-bright); text-align: center; font-size: 1.05cqw; color: var(--text-dim); }
+  .js .vgrow { transform: scaleY(0); transform-origin: 50% 100%; transition: transform .9s cubic-bezier(.16,1,.3,1) .15s; }
+  .shown .vgrow { transform: scaleY(1); }
+
+  /* 4 · what worked */
+  .s-wins .body { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.2cqw; min-height: 0; }
+  .win { display: flex; flex-direction: column; gap: 1cqw; padding-top: 1.5cqw; border-top: 1px solid var(--border-bright); }
+  .win__tag { font: 600 0.95cqw var(--font-mono); color: var(--text-dim); letter-spacing: .08em; }
+  .win__title { font-size: 1.75cqw; font-weight: 700; letter-spacing: -.01em; }
+  .win__fig { flex: 1; display: flex; align-items: center; min-height: 0; }
+  .win__fig svg { max-height: 25cqw; }
+  .win__text { font-size: 1.25cqw; line-height: 1.5; color: var(--text-dim); }
+  .win__text b { color: var(--text); font-weight: 600; }
+  .d-line { fill: none; stroke: var(--border-bright); stroke-width: 2; }
+  .d-dash { fill: none; stroke: var(--border-bright); stroke-width: 2; stroke-dasharray: 5 6; }
+  .d-hot { fill: none; stroke: var(--accent); stroke-width: 3.5; }
+  .d-hot-dash { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 7 7; }
+  .d-zone { fill: var(--accent-dim); stroke: var(--accent); stroke-width: 2.5; }
+  .d-node { fill: var(--bg); stroke: var(--text); stroke-width: 2.5; }
+  .d-pin { fill: var(--accent); }
+  .d-rider { fill: var(--bg); stroke: var(--accent); stroke-width: 3; }
+  .d-cell { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .d-paid { fill: var(--accent); }
+  .d-tick { fill: none; stroke: var(--text-dim); stroke-width: 1.5; }
+
+  /* 5 · payment incident */
+  .s-incident .body { flex: 1; display: grid; grid-template-columns: 7fr 5fr; gap: 4cqw; align-items: center; min-height: 0; }
+  .s-incident .left { display: flex; flex-direction: column; gap: 1.8cqw; min-height: 0; }
+  .box { fill: var(--bg); stroke: var(--text); stroke-width: 2.5; }
+  .box.ext { stroke-dasharray: 8 6; }
+  .edge { fill: none; stroke: var(--text-dim); stroke-width: 2.5; }
+  .edge-retry { fill: none; stroke: var(--risk); stroke-width: 2.5; }
+  .risk-box { fill: var(--risk-dim); stroke: var(--risk); stroke-width: 3.5; }
+  .t-risk { fill: var(--risk); }
+  .t-accent { fill: var(--accent); }
+  .fixes { display: grid; gap: 1cqw; padding-top: 1.4cqw; border-top: 1px solid var(--border-bright); }
+  .fixes__head { font: 600 0.95cqw var(--font-mono); letter-spacing: .08em; color: var(--text-dim); }
+  .fix { display: grid; grid-template-columns: 11cqw 1fr; align-items: center; gap: 1.4cqw; font-size: 1.45cqw; font-weight: 600; }
+  .fix .chip { justify-self: start; }
+  .fix small { font-weight: 400; color: var(--text-dim); font-size: 1.15cqw; margin-left: .4em; }
+  .bar-cs { fill: var(--bar); }
+  .bar-cs.risk { fill: var(--risk); }
+
+  /* 6 · gangnam */
+  .s-gangnam .body { flex: 1; display: grid; grid-template-columns: 4fr 8fr; gap: 5cqw; align-items: center; min-height: 0; }
+  .big41 { font: 400 13cqw/.9 var(--font-display); color: var(--risk); font-variant-numeric: tabular-nums; letter-spacing: -.03em; white-space: nowrap; }
+  .big41 small { font: 700 3cqw var(--font-head); margin-left: .1em; }
+  .gn-side { display: flex; flex-direction: column; gap: 1.4cqw; }
+  .gn-side p { font-size: 1.45cqw; line-height: 1.5; color: var(--text-dim); }
+  .gn-side p b { color: var(--text); font-weight: 600; }
+  .cause { display: grid; grid-template-columns: auto 1fr; gap: 1cqw; align-items: center; padding-top: 1.2cqw; border-top: 1px solid var(--border-bright); font-size: 1.35cqw; }
+  .bar-g { fill: var(--bar); }
+  .bar-g.hot { fill: var(--accent); }
+  .bar-g.risk { fill: var(--risk); }
+  .js .gbar { transform: scaleX(0); transform-box: fill-box; transform-origin: 0 50%; transition: transform .9s cubic-bezier(.16,1,.3,1); }
+  .slide.visible .gbar.base, .shown .gbar { transform: scaleX(1); }
+  .target-line { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 7; }
+
+  /* 7 · 2027 */
+  .s-plan { gap: 2cqw; }
+  .s-plan .road { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 3.6cqw; margin-top: auto; }
+  .s-plan .road::before { content: ''; position: absolute; left: 0; right: 0; top: 4.2cqw; height: 2px; background: var(--border-bright); }
+  .q { position: relative; padding-right: 2cqw; display: flex; flex-direction: column; gap: 0.7cqw; }
+  .q__dot { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); margin-bottom: 0.8cqw; position: relative; z-index: 1; }
+  .q.first .q__dot { background: var(--accent); }
+  .q__when { font: 600 1cqw var(--font-mono); color: var(--accent); letter-spacing: .06em; }
+  .q__when span { color: var(--text-dim); font-weight: 500; margin-left: .6em; }
+  .q__what { font-size: 2.5cqw; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
+  .q__why { font-size: 1.15cqw; color: var(--text-dim); line-height: 1.45; }
+  .q .chip { margin-top: 0.3cqw; }
+  .goals { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--border-bright); }
+  .goal { padding: 1.6cqw 3cqw 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2.6cqw; align-items: end; }
+  .goal + .goal { padding-left: 3cqw; border-left: 1px solid var(--border); }
+  .goal__k { font: 600 0.95cqw var(--font-mono); letter-spacing: .08em; color: var(--text-dim); margin-bottom: .6cqw; }
+  .goal__v { font: 400 7cqw/1 var(--font-display); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .goal__v small { font: 700 1.6cqw var(--font-body); margin-left: .2em; }
+  .path { display: flex; align-items: flex-end; gap: 0.7cqw; padding-bottom: 0.3cqw; }
+  .path__col { display: flex; flex-direction: column; align-items: center; gap: 0.5cqw; font-size: 1cqw; color: var(--text-dim); }
+  .path__bar { width: 4.2cqw; background: var(--bar); border-radius: 3px 3px 0 0; }
+  .path__bar.hot { background: var(--accent); }
+  .path__bar.goal-bar { background: transparent; border: 2px dashed var(--accent); border-bottom: 0; }
+  .path__num { font-size: 1.15cqw; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  @media (max-width: 768px) { .deck-hints { display: none; } }
+  @media (max-height: 500px) { .deck-dots { display: none; } }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- 1 · 표지 -->
+  <section class="slide">
+    <div class="frame s-cover">
+      <div class="brand reveal">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="17" r="9" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M20 26v10" stroke="currentColor" stroke-width="3.5"/></svg>
+        한끼배달
+      </div>
+      <svg class="cover-route reveal" viewBox="0 0 520 300" aria-hidden="true">
+        <path class="street" d="M0 70H520M0 170H520M0 260H520M90 0V300M230 0V300M380 0V300"/>
+        <path class="route" d="M90 260V170H230V70H380"/>
+        <circle class="pin" cx="90" cy="260" r="11"/>
+        <rect class="home" x="368" y="56" width="24" height="24" rx="3"/>
+      </svg>
+      <p class="label reveal"><span>2027년 1월</span><span>전사 타운홀</span></p>
+      <h1 class="hero reveal"><span class="yr">2026</span>년 하반기 실적과<br><span class="yr">2027</span>년 계획</h1>
+      <p class="greet reveal"><q>올 한 해도 정말 고생 많으셨습니다.</q></p>
+      <ol class="agenda reveal">
+        <li><span>01</span><div>함께 만든 숫자<small>주문 · 거래액 · 핵심 지표</small></div></li>
+        <li><span>02</span><div>아쉬웠던 점<small>결제 장애 · 강남 배달 시간</small></div></li>
+        <li><span>03</span><div>2027년에 할 일<small>분기별 우선순위 · 목표</small></div></li>
+      </ol>
+    </div>
+    <aside class="notes">
+      <p>[약 1분 30초] 올 한 해도 정말 고생 많으셨습니다.</p>
+      <p>오늘은 세 가지를 나누려고 합니다. 하반기에 우리가 함께 만든 숫자, 아쉬웠던 점, 그리고 2027년에 할 일입니다.</p>
+      <p>하반기에 84명이 새로 들어와, 지금 전체 직원은 612명입니다. 새로 오신 분들도 오늘 같은 숫자로 회사를 보시면 좋겠습니다.</p>
+      <p>개발, 영업, 운영 어디에 계시든 오늘 보는 숫자는 모두 같은 기준입니다. 질문은 마지막에 받겠습니다.</p>
+    </aside>
+  </section>
+
+  <!-- 2 · 주문 수 · 거래액 -->
+  <section class="slide">
+    <div class="frame s-growth">
+      <div class="head reveal">
+        <p class="label"><span>01 함께 만든 숫자</span><span>주문 · 거래액</span></p>
+        <h2 class="slide__heading">하반기 주문 <em>2,836만 건</em>, 상반기보다 18.7% 늘었습니다</h2>
+      </div>
+      <div class="body">
+        <figure class="reveal">
+          <svg viewBox="0 0 760 470" role="img" aria-label="2026년 7월부터 12월까지 월별 주문 수: 412, 438, 455, 481, 503, 547만 건">
+            <line x1="20" y1="420" x2="740" y2="420" stroke="var(--border-bright)" stroke-width="1.5"/>
+            <rect class="bar-m grow" x="52"  y="164.6" width="76" height="255.4"/>
+            <rect class="bar-m grow" x="168" y="148.4" width="76" height="271.6" style="transition-delay:.08s"/>
+            <rect class="bar-m grow" x="284" y="137.9" width="76" height="282.1" style="transition-delay:.16s"/>
+            <rect class="bar-m grow" x="400" y="121.8" width="76" height="298.2" style="transition-delay:.24s"/>
+            <rect class="bar-m grow" x="516" y="108.1" width="76" height="311.9" style="transition-delay:.32s"/>
+            <rect class="bar-m hot grow" x="632" y="80.9" width="76" height="339.1" style="transition-delay:.4s"/>
+            <g class="t-num" font-size="22" font-weight="600" text-anchor="middle">
+              <text x="90"  y="152">412</text>
+              <text x="206" y="136">438</text>
+              <text x="322" y="126">455</text>
+              <text x="438" y="110">481</text>
+              <text x="554" y="96">503</text>
+              <text x="670" y="68" class="t-accent" font-size="26" font-weight="700">547</text>
+            </g>
+            <g class="t-dim" font-size="20" text-anchor="middle">
+              <text x="90" y="452">7월</text><text x="206" y="452">8월</text><text x="322" y="452">9월</text>
+              <text x="438" y="452">10월</text><text x="554" y="452">11월</text><text x="670" y="452">12월</text>
+            </g>
+            <line x1="322" y1="62" x2="322" y2="102" stroke="var(--text-dim)" stroke-width="1.5"/>
+            <circle cx="322" cy="62" r="3.5" fill="var(--text-dim)"/>
+            <text x="20" y="22" font-size="19" font-weight="600">9월 ‘한끼데이’ 고객 12만 명 참여</text>
+            <text x="20" y="48" font-size="19" class="t-dim">앱 마켓 음식 배달 분야 3위 → 2위</text>
+            <line x1="20" y1="58" x2="322" y2="58" stroke="var(--border-bright)" stroke-width="1"/>
+          </svg>
+          <figcaption><b>월별 주문 수</b> (단위: 만 건) · 7월부터 12월까지 매달 늘었습니다.</figcaption>
+        </figure>
+        <div class="cmp">
+          <div class="cmp-block step" data-step="1">
+            <div class="cmp-top"><span class="cmp-name">주문 수 · 반기 합계</span><span class="cmp-delta">+18.7%</span></div>
+            <div class="hbar"><span>상반기</span><div class="hbar__track"><div class="hbar__fill grow-x" style="width:84.27%"><span class="hbar__val">2,390만 건</span></div></div></div>
+            <div class="hbar"><span>하반기</span><div class="hbar__track"><div class="hbar__fill hot grow-x" style="width:100%"><span class="hbar__val">2,836만 건</span></div></div></div>
+          </div>
+          <div class="cmp-block step" data-step="2">
+            <div class="cmp-top"><span class="cmp-name">거래액 · 반기 합계</span><span class="cmp-delta">+15.9%</span></div>
+            <div class="hbar"><span>상반기</span><div class="hbar__track"><div class="hbar__fill grow-x" style="width:86.31%"><span class="hbar__val">2,710억 원</span></div></div></div>
+            <div class="hbar"><span>하반기</span><div class="hbar__track"><div class="hbar__fill hot grow-x" style="width:100%"><span class="hbar__val">3,140억 원</span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>[약 2분] 먼저 주문입니다. 7월 412만 건에서 시작해 12월 547만 건까지, 매달 늘었습니다.</p>
+      <p>9월에는 ‘한끼데이’ 캠페인에 고객 12만 명이 참여했고, 앱 마켓 음식 배달 분야 순위가 3위에서 2위로 올랐습니다. 마케팅팀 고생 많으셨습니다.</p>
+      <p>(→) 반기로 묶으면 하반기 주문은 2,836만 건입니다. 상반기 2,390만 건보다 18.7% 늘었습니다.</p>
+      <p>(→) 거래액은 하반기 3,140억 원으로, 상반기 2,710억 원보다 15.9% 늘었습니다.</p>
+    </aside>
+  </section>
+
+  <!-- 3 · 핵심 지표 -->
+  <section class="slide">
+    <div class="frame s-metrics">
+      <div class="head reveal">
+        <p class="label"><span>01 함께 만든 숫자</span><span>핵심 지표 · 상반기 → 하반기</span></p>
+        <h2 class="slide__heading">배달은 빨라지고 배차 실패는 줄었습니다</h2>
+      </div>
+      <div class="body reveal">
+        <div class="metric step" data-step="1">
+          <div class="metric__name">평균 배달 시간</div>
+          <div class="metric__dir">짧을수록 좋습니다</div>
+          <div class="metric__val">29<small>분</small></div>
+          <div class="metric__from">상반기 <b>34분</b>에서</div>
+          <span class="chip chip--ok">▼ 개선</span>
+          <div class="mini">
+            <div class="vcol"><b>34분</b><div class="vbar vgrow" style="height:68%"></div><span>상반기</span></div>
+            <div class="vcol hot"><b>29분</b><div class="vbar vgrow" style="height:58%"></div><span>하반기</span></div>
+          </div>
+        </div>
+        <div class="metric step" data-step="2">
+          <div class="metric__name">배차 실패율</div>
+          <div class="metric__dir">낮을수록 좋습니다</div>
+          <div class="metric__val">2.6<small>%</small></div>
+          <div class="metric__from">상반기 <b>4.2%</b>에서</div>
+          <span class="chip chip--ok">▼ 개선</span>
+          <div class="mini">
+            <div class="vcol"><b>4.2%</b><div class="vbar vgrow" style="height:68%"></div><span>상반기</span></div>
+            <div class="vcol hot"><b>2.6%</b><div class="vbar vgrow" style="height:42.09%"></div><span>하반기</span></div>
+          </div>
+        </div>
+        <div class="metric step" data-step="3">
+          <div class="metric__name">고객 만족도</div>
+          <div class="metric__dir">5점 만점 · 높을수록 좋습니다</div>
+          <div class="metric__val">4.4<small>점</small></div>
+          <div class="metric__from">상반기 <b>4.1점</b>에서</div>
+          <span class="chip chip--ok">▲ 개선</span>
+          <div class="mini">
+            <div class="vcol"><b>4.1</b><div class="vbar vgrow" style="height:55.76%"></div><span>상반기</span></div>
+            <div class="vcol hot"><b>4.4</b><div class="vbar vgrow" style="height:59.84%"></div><span>하반기</span></div>
+          </div>
+        </div>
+        <div class="metric step" data-step="4">
+          <div class="metric__name">활성 라이더</div>
+          <div class="metric__dir">많을수록 좋습니다</div>
+          <div class="metric__val">2.3<small>만 명</small></div>
+          <div class="metric__from">상반기 <b>1.8만 명</b>에서</div>
+          <span class="chip chip--ok">▲ 개선</span>
+          <div class="mini">
+            <div class="vcol"><b>1.8만</b><div class="vbar vgrow" style="height:53.22%"></div><span>상반기</span></div>
+            <div class="vcol hot"><b>2.3만</b><div class="vbar vgrow" style="height:68%"></div><span>하반기</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>[약 2분] 주문만 늘어난 게 아닙니다. 배달 품질도 좋아졌습니다. 네 가지 핵심 지표를 상반기와 하반기로 비교합니다.</p>
+      <p>(→) 평균 배달 시간은 34분에서 29분으로 줄었습니다.</p>
+      <p>(→) 배차 실패율은 4.2%에서 2.6%로 낮아졌습니다.</p>
+      <p>(→) 고객 만족도는 5점 만점에 4.1점에서 4.4점으로 올랐습니다.</p>
+      <p>(→) 활성 라이더는 1.8만 명에서 2.3만 명으로 늘었습니다. 다음 장에서 이 숫자 뒤에 있던 변화를 보겠습니다.</p>
+    </aside>
+  </section>
+
+  <!-- 4 · 잘된 일 -->
+  <section class="slide">
+    <div class="frame s-wins">
+      <div class="head reveal">
+        <p class="label"><span>01 함께 만든 숫자</span><span>잘된 일</span></p>
+        <h2 class="slide__heading">하반기에 배차 · 배달 · 정산 방식을 바꿨습니다</h2>
+      </div>
+      <div class="body">
+        <div class="win step" data-step="1">
+          <span class="win__tag">배차</span>
+          <div class="win__title">배차 반경 1.5km → 3km</div>
+          <div class="win__fig">
+            <svg viewBox="0 0 320 230" role="img" aria-label="가게를 중심으로 반경 1.5km 안에 후보 라이더가 없으면 3km까지 넓혀 라이더를 찾는 그림">
+              <circle class="d-zone" cx="130" cy="115" r="104" style="fill-opacity:.9"/>
+              <circle class="d-dash" cx="130" cy="115" r="52"/>
+              <circle class="d-pin" cx="130" cy="115" r="9"/>
+              <circle class="d-rider" cx="205" cy="62" r="9"/>
+              <circle class="d-rider" cx="62" cy="168" r="9"/>
+              <path class="d-hot" d="M196 68 L140 108"/>
+              <line x1="130" y1="115" x2="78" y2="115" stroke="var(--text-dim)" stroke-width="1.5"/>
+              <text x="84" y="101" font-size="14" class="t-dim t-num">1.5km</text>
+              <text x="244" y="104" font-size="20" font-weight="700" class="t-accent t-num">3km</text>
+              <text x="244" y="128" font-size="16" class="t-dim">넓힌 반경</text>
+              <line x1="234" y1="115" x2="242" y2="115" stroke="var(--accent)" stroke-width="2"/>
+            </svg>
+          </div>
+          <p class="win__text">후보 라이더가 없을 때 반경을 넓혀 <b>배차 실패가 줄었습니다.</b></p>
+        </div>
+        <div class="win step" data-step="2">
+          <span class="win__tag">배달</span>
+          <div class="win__title">묶음 배달 도입</div>
+          <div class="win__fig">
+            <svg viewBox="0 0 320 230" role="img" aria-label="라이더 한 명이 가게에서 주문 두 건을 받아 두 집에 차례로 배달하는 그림">
+              <rect class="d-node" x="18" y="92" width="64" height="46" rx="4"/>
+              <text x="50" y="121" font-size="17" text-anchor="middle" font-weight="600">가게</text>
+              <path class="d-hot" d="M82 115 H150 L230 52"/>
+              <path class="d-hot" d="M150 115 L230 178"/>
+              <circle class="d-rider" cx="150" cy="115" r="12"/>
+              <text x="128" y="164" font-size="16" text-anchor="middle" class="t-dim">라이더 1명</text>
+              <rect class="d-node" x="232" y="30" width="58" height="44" rx="4"/>
+              <text x="261" y="58" font-size="16" text-anchor="middle" font-weight="600">1건</text>
+              <rect class="d-node" x="232" y="156" width="58" height="44" rx="4"/>
+              <text x="261" y="184" font-size="16" text-anchor="middle" font-weight="600">2건</text>
+            </svg>
+          </div>
+          <p class="win__text">라이더 한 명이 <b>두 건을 함께</b> 나릅니다.</p>
+        </div>
+        <div class="win step" data-step="3">
+          <span class="win__tag">정산</span>
+          <div class="win__title">사장님 정산 주 1회 → 매일</div>
+          <div class="win__fig">
+            <svg viewBox="0 0 320 230" role="img" aria-label="일주일 7일 중 정산일: 이전에는 한 번, 지금은 매일">
+              <g font-size="15" class="t-dim" text-anchor="middle">
+                <text x="106" y="40">월</text><text x="138" y="40">화</text><text x="170" y="40">수</text><text x="202" y="40">목</text><text x="234" y="40">금</text><text x="266" y="40">토</text><text x="298" y="40">일</text>
+              </g>
+              <text x="0" y="86" font-size="16" class="t-dim">이전</text>
+              <text x="0" y="104" font-size="16" font-weight="600">주 1회</text>
+              <g><rect class="d-cell" x="92" y="70" width="28" height="36" rx="3"/><rect class="d-cell" x="124" y="70" width="28" height="36" rx="3"/><rect class="d-cell" x="156" y="70" width="28" height="36" rx="3"/><rect class="d-cell" x="188" y="70" width="28" height="36" rx="3"/><rect class="d-cell" x="220" y="70" width="28" height="36" rx="3" style="fill:var(--bar-text)"/><rect class="d-cell" x="252" y="70" width="28" height="36" rx="3"/><rect class="d-cell" x="284" y="70" width="28" height="36" rx="3"/></g>
+              <text x="0" y="166" font-size="16" class="t-dim">지금</text>
+              <text x="0" y="184" font-size="16" font-weight="700" class="t-accent">매일</text>
+              <g class="d-paid"><rect x="92" y="150" width="28" height="36" rx="3"/><rect x="124" y="150" width="28" height="36" rx="3"/><rect x="156" y="150" width="28" height="36" rx="3"/><rect x="188" y="150" width="28" height="36" rx="3"/><rect x="220" y="150" width="28" height="36" rx="3"/><rect x="252" y="150" width="28" height="36" rx="3"/><rect x="284" y="150" width="28" height="36" rx="3"/></g>
+              <text x="92" y="218" font-size="14" class="t-dim">칠한 칸 = 정산하는 날</text>
+            </svg>
+          </div>
+          <p class="win__text">사장님은 이제 <b>매일</b> 정산받습니다.</p>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>[약 2분] 하반기에 일하는 방식을 세 가지 바꿨습니다.</p>
+      <p>(→) 첫째, 배차입니다. 후보 라이더가 없을 때 배차 반경을 1.5km에서 3km로 넓혔습니다. 그 결과 배차 실패가 줄었습니다. 앞 장의 4.2%에서 2.6%로 내려간 그 지표입니다.</p>
+      <p>(→) 둘째, 라이더 한 명이 두 건을 함께 나르는 묶음 배달을 도입했습니다.</p>
+      <p>(→) 셋째, 사장님 정산 주기를 주 1회에서 매일로 바꿨습니다. 영업팀이 현장에서 가장 많이 들은 요청이었습니다.</p>
+      <p>개발, 운영, 영업이 함께 만든 변화입니다.</p>
+    </aside>
+  </section>
+
+  <!-- 5 · 결제 장애 -->
+  <section class="slide">
+    <div class="frame s-incident">
+      <div class="head reveal">
+        <p class="label"><span>02 아쉬웠던 점</span><span>11월 23일 결제 장애</span></p>
+        <h2 class="slide__heading">11월 23일 결제 장애 <em class="risk">47분</em>, 주문 약 3.1만 건이 실패했습니다</h2>
+      </div>
+      <div class="body">
+        <div class="left">
+          <figure class="reveal">
+            <svg viewBox="0 0 660 270" role="img" aria-label="결제 대행사 API가 느려지자 결제 서버의 재시도가 한꺼번에 몰려 결제 서버가 멈춘 과정">
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--text-dim)"/></marker>
+                <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--risk)"/></marker>
+              </defs>
+              <rect class="box" x="4" y="50" width="120" height="84" rx="6"/>
+              <text x="64" y="99" font-size="22" text-anchor="middle" font-weight="600">고객 주문</text>
+              <path class="edge" d="M126 92 H232" marker-end="url(#ah)"/>
+              <text x="179" y="72" font-size="17" text-anchor="middle" class="t-dim">결제 요청</text>
+              <rect class="box" x="236" y="50" width="164" height="84" rx="6"/>
+              <text x="318" y="99" font-size="22" text-anchor="middle" font-weight="600">결제 서버</text>
+              <path class="edge" d="M402 72 H500" marker-end="url(#ah)"/>
+              <text x="451" y="60" font-size="17" text-anchor="middle" class="t-dim">승인 요청</text>
+              <rect class="box ext" x="504" y="50" width="150" height="84" rx="6"/>
+              <text x="579" y="86" font-size="20" text-anchor="middle" font-weight="600">결제 대행사</text>
+              <text x="579" y="112" font-size="20" text-anchor="middle" font-weight="600">API</text>
+              <text x="579" y="30" font-size="15" text-anchor="middle" class="t-dim t-mono">외부</text>
+
+              <g class="step" data-step="1">
+                <rect x="520" y="146" width="118" height="34" rx="4" fill="var(--risk-dim)"/>
+                <circle cx="540" cy="163" r="9" fill="none" stroke="var(--risk)" stroke-width="2.5"/>
+                <path d="M540 157 V163 H545" fill="none" stroke="var(--risk)" stroke-width="2.5"/>
+                <text x="556" y="170" font-size="18" font-weight="700" class="t-risk">① 느려짐</text>
+              </g>
+              <g class="step" data-step="2">
+                <path class="edge-retry" d="M402 92 H500" marker-end="url(#ahr)"/>
+                <path class="edge-retry" d="M402 106 H500" marker-end="url(#ahr)"/>
+                <path class="edge-retry" d="M402 120 H500" marker-end="url(#ahr)"/>
+                <text x="451" y="164" font-size="18" text-anchor="middle" font-weight="700" class="t-risk">② 재시도</text>
+                <text x="451" y="186" font-size="18" text-anchor="middle" font-weight="700" class="t-risk">한꺼번에 몰림</text>
+              </g>
+              <g class="step" data-step="3">
+                <rect class="risk-box" x="236" y="50" width="164" height="84" rx="6" style="fill:none"/>
+                <path d="M169 83 L189 103 M189 83 L169 103" stroke="var(--risk)" stroke-width="3.5"/>
+                <text x="318" y="164" font-size="18" text-anchor="middle" font-weight="700" class="t-risk">③ 결제 서버 멈춤</text>
+                <rect x="4" y="206" width="650" height="56" rx="6" class="risk-box"/>
+                <text x="24" y="242" font-size="22" font-weight="700" class="t-risk t-num">47분 동안 주문 약 3.1만 건 실패</text>
+                <text x="634" y="242" font-size="17" text-anchor="end" class="t-dim t-mono">11.23</text>
+              </g>
+            </svg>
+          </figure>
+          <div class="fixes step" data-step="5">
+            <div class="fixes__head">후속 조치</div>
+            <div class="fix"><span class="chip chip--ok">✓ 완료</span><span>재시도 간격 늘리기</span></div>
+            <div class="fix"><span class="chip chip--plan">◷ 2027년 1분기</span><span>결제 대행사 2곳 이중화</span></div>
+          </div>
+        </div>
+        <figure class="step" data-step="4">
+          <svg viewBox="0 0 470 430" role="img" aria-label="월별 고객센터 상담 건수: 7월 18.2, 8월 17.9, 9월 17.1, 10월 16.4, 11월 19.8, 12월 15.6만 건">
+            <line x1="0" y1="380" x2="470" y2="380" stroke="var(--border-bright)" stroke-width="1.5"/>
+            <rect class="bar-cs" x="12"  y="161.6" width="56" height="218.4"/>
+            <rect class="bar-cs" x="88"  y="165.2" width="56" height="214.8"/>
+            <rect class="bar-cs" x="164" y="174.8" width="56" height="205.2"/>
+            <rect class="bar-cs" x="240" y="183.2" width="56" height="196.8"/>
+            <rect class="bar-cs risk" x="316" y="142.4" width="56" height="237.6"/>
+            <rect class="bar-cs" x="392" y="192.8" width="56" height="187.2"/>
+            <g class="t-num" font-size="19" font-weight="600" text-anchor="middle">
+              <text x="40" y="150">18.2</text><text x="116" y="153">17.9</text><text x="192" y="163">17.1</text>
+              <text x="268" y="171">16.4</text><text x="344" y="130" class="t-risk" font-size="23" font-weight="700">19.8</text><text x="420" y="181">15.6</text>
+            </g>
+            <g class="t-dim" font-size="18" text-anchor="middle">
+              <text x="40" y="410">7월</text><text x="116" y="410">8월</text><text x="192" y="410">9월</text>
+              <text x="268" y="410">10월</text><text x="344" y="410" class="t-risk" font-weight="700">11월</text><text x="420" y="410">12월</text>
+            </g>
+            <line x1="344" y1="40" x2="344" y2="106" stroke="var(--risk)" stroke-width="1.5"/>
+            <text x="344" y="30" font-size="19" font-weight="700" text-anchor="middle" class="t-risk">결제 장애로 증가</text>
+          </svg>
+          <figcaption><b>월별 고객센터 상담 건수</b> (단위: 만 건)</figcaption>
+        </figure>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>[약 3분] 이제 아쉬웠던 점입니다. 가장 큰 일은 11월 23일 결제 장애입니다. 47분 동안 주문 약 3.1만 건이 실패했습니다.</p>
+      <p>평소에는 고객 주문이 결제 서버를 거쳐 결제 대행사 API로 승인 요청을 보냅니다.</p>
+      <p>(→) ① 그날 결제 대행사 API가 느려졌습니다.</p>
+      <p>(→) ② 응답이 늦자 재시도가 한꺼번에 몰렸습니다.</p>
+      <p>(→) ③ 그 부하로 결제 서버가 멈췄고, 47분 동안 주문 약 3.1만 건이 실패했습니다.</p>
+      <p>(→) 고객센터도 바로 영향을 받았습니다. 상담 건수는 7월 18.2만 건에서 10월 16.4만 건까지 줄고 있었는데, 11월에 19.8만 건으로 늘었습니다. 결제 장애 때문입니다. 12월에는 15.6만 건으로 다시 내려왔습니다. 그날 응대해 주신 고객센터와 운영팀께 감사드립니다.</p>
+      <p>(→) 후속 조치입니다. 재시도 간격 늘리기는 끝냈습니다. 결제 대행사 2곳 이중화는 2027년 1분기에 합니다. 마지막 장의 첫 번째 우선순위입니다.</p>
+    </aside>
+  </section>
+
+  <!-- 6 · 강남 -->
+  <section class="slide">
+    <div class="frame s-gangnam">
+      <div class="head reveal">
+        <p class="label"><span>02 아쉬웠던 점</span><span>강남 저녁 피크</span></p>
+        <h2 class="slide__heading">강남은 라이더가 부족해 저녁 피크 배달이 <em class="risk">41분</em> 걸렸습니다</h2>
+      </div>
+      <div class="body">
+        <div class="gn-side reveal">
+          <div class="big41">41<small>분</small></div>
+          <p><b>강남 · 저녁 피크</b><br>평균 배달 시간</p>
+          <div class="cause"><span class="chip chip--risk">▲ 원인</span><span>라이더 부족</span></div>
+        </div>
+        <figure class="reveal">
+          <svg viewBox="0 0 820 330" role="img" aria-label="평균 배달 시간 비교: 상반기 34분, 하반기 29분, 강남 저녁 피크 41분, 2027년 목표 25분">
+            <line x1="200" y1="10" x2="200" y2="290" stroke="var(--border-bright)" stroke-width="1.5"/>
+            <g font-size="20" text-anchor="end">
+              <text x="184" y="64" class="t-dim">상반기 평균</text>
+              <text x="184" y="144">하반기 평균</text>
+            </g>
+            <rect class="bar-g gbar base" x="200" y="32" width="476" height="48"/>
+            <rect class="bar-g hot gbar base" x="200" y="112" width="406" height="48" style="transition-delay:.15s"/>
+            <text x="688" y="64" font-size="22" font-weight="600" class="t-num">34분</text>
+            <text x="618" y="144" font-size="22" font-weight="700" class="t-num t-accent">29분</text>
+            <g class="step" data-step="1">
+              <text x="184" y="216" font-size="20" text-anchor="end" font-weight="700" class="t-risk">강남 저녁 피크</text>
+              <rect class="bar-g risk gbar" x="200" y="192" width="574" height="48"/>
+              <text x="786" y="224" font-size="24" font-weight="700" class="t-num t-risk">41분</text>
+            </g>
+            <g class="step" data-step="2">
+              <line class="target-line" x1="550" y1="14" x2="550" y2="262"/>
+              <text x="550" y="292" font-size="19" font-weight="700" text-anchor="middle" class="t-accent">2027년 목표 25분</text>
+            </g>
+            <g class="t-dim t-num" font-size="15">
+              <text x="200" y="318" text-anchor="middle">0</text>
+              <text x="410" y="318" text-anchor="middle">15</text>
+              <text x="760" y="318" text-anchor="middle">40분</text>
+            </g>
+          </svg>
+          <figcaption><b>평균 배달 시간</b> (단위: 분) · 막대는 0분에서 시작합니다.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>[약 1분 30초] 두 번째 아쉬운 점은 강남입니다.</p>
+      <p>전체 평균 배달 시간은 상반기 34분에서 하반기 29분으로 줄었습니다.</p>
+      <p>(→) 그런데 강남의 저녁 피크 평균 배달 시간은 41분이었습니다. 원인은 라이더 부족입니다. 주문이 가장 많은 시간과 지역에서 라이더가 모자랐습니다.</p>
+      <p>(→) 2027년 목표는 평균 25분입니다. 강남 저녁 피크처럼 라이더가 부족한 구간을 풀어야 이 선까지 갈 수 있습니다.</p>
+    </aside>
+  </section>
+
+  <!-- 7 · 2027 -->
+  <section class="slide">
+    <div class="frame s-plan">
+      <div class="head reveal">
+        <p class="label"><span>03 2027년에 할 일</span><span>분기별 우선순위 · 목표</span></p>
+        <h2 class="slide__heading">2027년에는 분기마다 한 가지 우선순위에 집중합니다</h2>
+      </div>
+      <div class="road">
+        <div class="q first step" data-step="1">
+          <div class="q__dot"></div>
+          <div class="q__when">1분기<span>1–3월</span></div>
+          <div class="q__what">결제 이중화</div>
+          <div class="q__why">결제 대행사 2곳</div>
+          <span class="chip chip--risk">← 11월 23일 결제 장애</span>
+        </div>
+        <div class="q step" data-step="2">
+          <div class="q__dot"></div>
+          <div class="q__when">2분기<span>4–6월</span></div>
+          <div class="q__what">라이더 보험 확대</div>
+        </div>
+        <div class="q step" data-step="3">
+          <div class="q__dot"></div>
+          <div class="q__when">3분기<span>7–9월</span></div>
+          <div class="q__what">부산 진출</div>
+        </div>
+        <div class="q step" data-step="4">
+          <div class="q__dot"></div>
+          <div class="q__when">4분기<span>10–12월</span></div>
+          <div class="q__what">AI 배차 정식 도입</div>
+        </div>
+      </div>
+      <div class="goals step" data-step="5">
+        <div class="goal">
+          <div>
+            <div class="goal__k">2027년 목표 · 평균 배달 시간</div>
+            <div class="goal__v">25<small>분</small></div>
+          </div>
+          <div class="path" aria-label="상반기 34분, 하반기 29분, 2027년 목표 25분">
+            <div class="path__col"><span class="path__num">34분</span><div class="path__bar" style="height:9.52cqw"></div><span>상반기</span></div>
+            <div class="path__col"><span class="path__num">29분</span><div class="path__bar hot" style="height:8.12cqw"></div><span>하반기</span></div>
+            <div class="path__col"><span class="path__num" style="color:var(--accent)">25분</span><div class="path__bar goal-bar" style="height:7cqw"></div><span>목표</span></div>
+          </div>
+        </div>
+        <div class="goal">
+          <div>
+            <div class="goal__k">2027년 목표 · 배차 실패율</div>
+            <div class="goal__v">2<small>% 미만</small></div>
+          </div>
+          <div class="path" aria-label="상반기 4.2%, 하반기 2.6%, 2027년 목표 2% 미만">
+            <div class="path__col"><span class="path__num">4.2%</span><div class="path__bar" style="height:9.52cqw"></div><span>상반기</span></div>
+            <div class="path__col"><span class="path__num">2.6%</span><div class="path__bar hot" style="height:5.89cqw"></div><span>하반기</span></div>
+            <div class="path__col"><span class="path__num" style="color:var(--accent)">2% 미만</span><div class="path__bar goal-bar" style="height:4.53cqw"></div><span>목표</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>[약 3분] 마지막으로 2027년에 할 일입니다. 분기마다 한 가지 우선순위에 집중합니다.</p>
+      <p>(→) 1분기에는 결제 이중화를 합니다. 결제 대행사를 2곳으로 나눠, 11월 23일 같은 장애를 한 곳에 묶이지 않게 합니다.</p>
+      <p>(→) 2분기에는 라이더 보험을 확대합니다.</p>
+      <p>(→) 3분기에는 부산에 진출합니다.</p>
+      <p>(→) 4분기에는 AI 배차를 정식 도입합니다.</p>
+      <p>(→) 그리고 목표는 두 가지입니다. 평균 배달 시간 25분, 배차 실패율 2% 미만. 상반기 34분과 4.2%, 하반기 29분과 2.6%를 지나 여기까지 갑니다.</p>
+      <p>참고로 3월에는 성수동 새 사옥으로 이사합니다. 자세한 일정은 따로 안내드리겠습니다. 이제 질문을 받겠습니다.</p>
+    </aside>
+  </section>
+
+</div>
+
+<script>
+  // ===== DELIVERY CHECK (measures the 16:9 frame) =====
+  function autoFit() {
+    document.querySelectorAll('.metric__val, .goal__v, .cmp-delta, .big41').forEach(function(el) {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        el.style.transform = 'scale(' + el.clientWidth / el.scrollWidth + ')'; el.style.transformOrigin = 'left top';
+        el.closest('.slide').setAttribute('data-auto-fit', 'KPI value');
+      }
+    });
+  }
+  function checkSlideOverflow() {
+    var failures = [];
+    document.querySelectorAll('.slide').forEach(function(slide, i) {
+      var box = slide.querySelector('.frame') || slide;
+      var excess = Math.ceil(box.scrollHeight - box.clientHeight), fit = slide.getAttribute('data-auto-fit');
+      var wide = Math.ceil(box.scrollWidth - box.clientWidth);
+      if (wide > 1 && excess <= 1) excess = 0;
+      if (excess > 1 || wide > 1 || fit) {
+        var label = excess > 1 ? 'OVERFLOW — split or reduce (' + excess + 'px)' : wide > 1 ? 'OVERFLOW — too wide (' + wide + 'px)' : 'AUTO-FIT USED — review budget (' + fit + ')';
+        slide.setAttribute('data-slide-check', excess > 1 || wide > 1 ? 'overflow' : 'auto-fit');
+        slide.setAttribute('data-slide-check-label', label);
+        failures.push('Slide ' + (i + 1) + ': ' + label);
+      } else {
+        slide.removeAttribute('data-slide-check'); slide.removeAttribute('data-slide-check-label');
+      }
+    });
+    if (failures.length) console.error('Slide delivery check failed. ' + failures.join(' | ') + '. Split or reduce content; autoFit is only a safety net.');
+    else console.info('Slide delivery check passed: no vertical overflow or autoFit fallback.');
+    return failures;
+  }
+  function finishSlideRender() {
+    autoFit();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function() { requestAnimationFrame(checkSlideOverflow); });
+  }
+
+  // ===== ENGINE (template engine + in-slide steps, notes, presenter window) =====
+  function SlideEngine() {
+    this.deck = document.querySelector('.deck');
+    this.slides = [].slice.call(document.querySelectorAll('.slide'));
+    this.current = 0; this.total = this.slides.length;
+    this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.storeKey = ['visual-explainer:slide-deck', location.pathname, document.title, this.total].join(':');
+    this.slides.forEach(function(s) { s._step = 0; });
+    this.buildChrome(); this.bindEvents(); this.observe(); this.restore(); this.update();
+  }
+  SlideEngine.prototype.titleOf = function(i) {
+    var el = this.slides[i].querySelector('.hero,.slide__heading,blockquote');
+    var t = el ? el.textContent.trim().replace(/\s+/g, ' ') : (i + 1) + '장';
+    return t.length > 58 ? t.slice(0, 56) + '…' : t;
+  };
+  SlideEngine.prototype.make = function(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
+  SlideEngine.prototype.stepsOf = function(i) {
+    var max = 0;
+    this.slides[i].querySelectorAll('.step[data-step]').forEach(function(el) { max = Math.max(max, +el.getAttribute('data-step')); });
+    return max;
+  };
+  SlideEngine.prototype.setStep = function(i, n) {
+    var s = this.slides[i], max = this.stepsOf(i); n = Math.max(0, Math.min(n, max)); s._step = n;
+    s.querySelectorAll('.step[data-step]').forEach(function(el) { el.classList.toggle('shown', +el.getAttribute('data-step') <= n); });
+    if (i === this.current) this.update();
+  };
+  SlideEngine.prototype.buildChrome = function() {
+    var self = this;
+    this.bar = document.body.appendChild(this.make('div', 'deck-progress'));
+    var dots = this.make('nav', 'deck-dots'); dots.setAttribute('aria-label', '슬라이드 이동');
+    this.slides.forEach(function(_, i) {
+      var title = self.titleOf(i), d = self.make('button', 'deck-dot');
+      d.type = 'button'; d.setAttribute('aria-label', (i + 1) + '장으로 이동: ' + title);
+      d.appendChild(self.make('span', 'deck-dot-label', title)); d.onclick = function() { self.jump(i); };
+      dots.appendChild(d);
+    });
+    document.body.appendChild(dots); this.dots = [].slice.call(dots.children);
+    this.counter = document.body.appendChild(this.make('div', 'deck-counter')); this.counter.setAttribute('aria-live', 'polite');
+    this.hints = document.body.appendChild(this.make('div', 'deck-hints', '← → 넘기기 · N 노트 · P 발표자 화면 · O 목차 · ? 도움말'));
+    this.hintTimer = setTimeout(function() { self.hints.classList.add('faded'); }, 5000);
+    this.overlay = this.make('div', 'deck-overlay'); this.overlay.setAttribute('aria-hidden', 'true');
+    this.panel = this.make('div', 'deck-panel'); this.panel.setAttribute('role', 'dialog'); this.panel.setAttribute('aria-modal', 'true'); this.panel.tabIndex = -1;
+    this.overlay.appendChild(this.panel); document.body.appendChild(this.overlay);
+    this.overlay.addEventListener('click', function(e) { if (e.target === self.overlay) self.closeOverlay(); });
+    this.drawer = document.body.appendChild(this.make('aside', 'notes-drawer')); this.drawer.setAttribute('aria-label', '발표자 노트');
+  };
+  SlideEngine.prototype.openOverlay = function(mode) {
+    var self = this, title = mode === 'help' ? '키보드' : '목차';
+    this.panel.replaceChildren(this.make('div', 'deck-panel__header', title)); this.panel.setAttribute('aria-label', title);
+    if (mode === 'help') {
+      [['다음 (단계 → 장)', '→ / ↓ / Space'], ['이전', '← / ↑'], ['처음 / 끝', 'Home / End'], ['발표자 노트', 'N'], ['발표자 화면 (새 창)', 'P'], ['목차', 'O'], ['도움말', '?'], ['닫기', 'Esc']].forEach(function(r) {
+        var row = self.make('div', 'deck-help-row'); row.append(self.make('span', '', r[0]), self.make('kbd', '', r[1])); self.panel.appendChild(row);
+      });
+    } else {
+      this.slides.forEach(function(_, i) {
+        var b = self.make('button', 'deck-panel__button'); b.type = 'button';
+        if (i === self.current) b.setAttribute('aria-current', 'true');
+        b.append(self.make('span', 'deck-panel__number', String(i + 1)), self.make('span', '', self.titleOf(i)));
+        b.onclick = function() { self.jump(i); self.closeOverlay(); }; self.panel.appendChild(b);
+      });
+    }
+    this.lastFocus = document.activeElement; this.overlay.classList.add('open'); this.overlay.setAttribute('aria-hidden', 'false'); this.panel.focus(); this.fadeHints();
+  };
+  SlideEngine.prototype.closeOverlay = function() {
+    this.overlay.classList.remove('open'); this.overlay.setAttribute('aria-hidden', 'true');
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  };
+  SlideEngine.prototype.next = function() {
+    var c = this.current;
+    if (this.slides[c]._step < this.stepsOf(c)) { this.setStep(c, this.slides[c]._step + 1); this.sync(); return; }
+    if (c < this.total - 1) { this.setStep(c + 1, 0); this.goTo(c + 1); }
+  };
+  SlideEngine.prototype.prev = function() {
+    var c = this.current;
+    if (this.slides[c]._step > 0) { this.setStep(c, this.slides[c]._step - 1); this.sync(); return; }
+    if (c > 0) { this.setStep(c - 1, this.stepsOf(c - 1)); this.goTo(c - 1); }
+  };
+  SlideEngine.prototype.jump = function(i) { this.setStep(i, 0); this.goTo(i); };
+  SlideEngine.prototype.handleKey = function(e) {
+    var open = this.overlay.classList.contains('open');
+    if (e.key === 'Escape' && open) { e.preventDefault(); this.closeOverlay(); return; }
+    if (e.key === 'o' || e.key === 'O' || e.key === '?') { e.preventDefault(); open ? this.closeOverlay() : this.openOverlay(e.key === '?' ? 'help' : 'outline'); return; }
+    if (open) return;
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); this.drawer.classList.toggle('open'); this.fadeHints(); return; }
+    if (e.key === 'p' || e.key === 'P') { e.preventDefault(); this.openPresenter(); this.fadeHints(); return; }
+    if (['ArrowDown', 'ArrowRight', ' ', 'PageDown', 'Enter'].indexOf(e.key) > -1) { e.preventDefault(); this.next(); }
+    else if (['ArrowUp', 'ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) > -1) { e.preventDefault(); this.prev(); }
+    else if (e.key === 'Home') { e.preventDefault(); this.jump(0); }
+    else if (e.key === 'End') { e.preventDefault(); this.setStep(this.total - 1, this.stepsOf(this.total - 1)); this.goTo(this.total - 1); }
+    this.fadeHints();
+  };
+  SlideEngine.prototype.bindEvents = function() {
+    var self = this;
+    document.addEventListener('keydown', function(e) {
+      if (e.target.closest('.diagram-shell,.fig-scroll,.table-scroll,.code-scroll,input,textarea,select,[contenteditable]')) return;
+      self.handleKey(e);
+    });
+    addEventListener('hashchange', function() { var i = self.fromHash(); if (i !== null && i !== self.current) self.jump(i); });
+    var y0, x0;
+    this.deck.addEventListener('touchstart', function(e) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, { passive: true });
+    this.deck.addEventListener('touchend', function(e) {
+      var dy = y0 - e.changedTouches[0].clientY, dx = x0 - e.changedTouches[0].clientX, d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (Math.abs(d) > 50) d > 0 ? self.next() : self.prev();
+    });
+    this.deck.addEventListener('wheel', function(e) { e.preventDefault(); if (self.wheelLock) return; self.wheelLock = true; setTimeout(function() { self.wheelLock = false; }, 650); e.deltaY > 0 ? self.next() : self.prev(); }, { passive: false });
+    addEventListener('beforeunload', function() { if (self.pw && !self.pw.closed) self.pw.close(); });
+  };
+  SlideEngine.prototype.fromHash = function() { var m = /^#(?:slide-)?(\d+)$/.exec(location.hash); var i = m ? +m[1] - 1 : -1; return i >= 0 && i < this.total ? i : null; };
+  SlideEngine.prototype.restore = function() {
+    var i = this.fromHash();
+    if (i === null) { try { var j = parseInt(localStorage.getItem(this.storeKey), 10); if (j > 0 && j < this.total) i = j; } catch (e) {} }
+    if (this.reduced) { var self0 = this; this.slides.forEach(function(_, k) { self0.setStep(k, self0.stepsOf(k)); }); }
+    if (i) { var self = this; this.current = i; this.setStep(i, this.stepsOf(i)); setTimeout(function() { self.slides[i].scrollIntoView({ block: 'start', behavior: 'instant' }); }, 60); }
+  };
+  SlideEngine.prototype.observe = function() {
+    var self = this, obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) { if (en.isIntersecting) { en.target.classList.add('visible'); self.current = self.slides.indexOf(en.target); self.update(); } });
+    }, { threshold: .5 });
+    this.slides.forEach(function(s) { obs.observe(s); });
+  };
+  SlideEngine.prototype.goTo = function(i) { this.slides[Math.max(0, Math.min(i, this.total - 1))].scrollIntoView({ behavior: 'smooth' }); };
+  SlideEngine.prototype.notesOf = function(i) { var n = this.slides[i].querySelector('.notes'); return n ? n.innerHTML : ''; };
+  SlideEngine.prototype.update = function() {
+    var c = this.current, pct = Math.round((c + 1) / this.total * 100), steps = this.stepsOf(c), at = this.slides[c]._step;
+    this.bar.style.width = pct + '%';
+    this.dots.forEach(function(d, i) { i === c ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
+    this.counter.replaceChildren();
+    var b = this.make('b', '', String(c + 1)); this.counter.append(b, document.createTextNode(' / ' + this.total));
+    this.counter.setAttribute('aria-label', this.total + '장 중 ' + (c + 1) + '번째 장');
+    if (steps) {
+      var pips = this.make('span', 'deck-pips'); pips.setAttribute('aria-hidden', 'true');
+      for (var k = 1; k <= steps; k++) pips.appendChild(this.make('i', k <= at ? 'on' : ''));
+      this.counter.appendChild(pips);
+    }
+    this.drawer.innerHTML = '<div class="notes-drawer__head"><span>발표자 노트 · ' + (c + 1) + ' / ' + this.total + '</span><span>N 닫기</span></div>' + this.notesOf(c);
+    this.sync();
+    try { history.replaceState(null, '', '#slide-' + (c + 1)); } catch (e) {}
+    try { localStorage.setItem(this.storeKey, String(c)); } catch (e) {}
+  };
+  SlideEngine.prototype.openPresenter = function() {
+    var self = this;
+    if (this.pw && !this.pw.closed) { this.pw.focus(); return; }
+    var w = window.open('', 'hankki-presenter', 'width=980,height=720');
+    if (!w) { this.drawer.classList.add('open'); return; }
+    this.pw = w; this.t0 = Date.now();
+    var css = 'body{margin:0;padding:28px 34px;font:18px/1.7 "Pretendard Variable","Malgun Gothic",sans-serif;background:#12110f;color:#f3efe8;word-break:keep-all}' +
+      '.top{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-bottom:1px solid #3a362f;padding-bottom:14px;margin-bottom:18px}' +
+      '.no{font:600 30px "JetBrains Mono",monospace}.no small{font-size:16px;color:#a9a297}.timer{font:600 30px "JetBrains Mono",monospace;color:#ff9a4d}' +
+      '.title{font-size:22px;font-weight:700;margin-bottom:6px}.step{font:500 14px "JetBrains Mono",monospace;color:#a9a297;margin-bottom:14px}' +
+      '.notes p{margin:0 0 12px;font-size:21px;line-height:1.65}.next{margin-top:22px;padding-top:14px;border-top:1px solid #3a362f;color:#a9a297;font-size:16px}' +
+      '.keys{position:fixed;bottom:14px;right:24px;color:#6e685f;font:13px "JetBrains Mono",monospace}';
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>발표자 화면 · 한끼배달</title><style>' + css + '</style></head><body>' +
+      '<div class="top"><div class="no" id="no"></div><div class="timer" id="timer">00:00</div></div>' +
+      '<div class="title" id="title"></div><div class="step" id="step"></div><div class="notes" id="notes"></div><div class="next" id="next"></div>' +
+      '<div class="keys">← → 넘기기 · 이 창에서도 조작됩니다</div></body></html>');
+    w.document.close();
+    w.document.addEventListener('keydown', function(e) { if (e.key === 'p' || e.key === 'P') return; self.handleKey(e); });
+    clearInterval(this.timerId);
+    this.timerId = setInterval(function() {
+      if (!self.pw || self.pw.closed) { clearInterval(self.timerId); return; }
+      var s = Math.floor((Date.now() - self.t0) / 1000), el = self.pw.document.getElementById('timer');
+      if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }, 1000);
+    this.sync();
+  };
+  SlideEngine.prototype.sync = function() {
+    if (!this.pw || this.pw.closed) return;
+    var d = this.pw.document, c = this.current, steps = this.stepsOf(c), at = this.slides[c]._step;
+    if (!d.getElementById('no')) return;
+    d.getElementById('no').innerHTML = (c + 1) + ' <small>/ ' + this.total + '</small>';
+    d.getElementById('title').textContent = this.titleOf(c);
+    d.getElementById('step').textContent = steps ? '단계 ' + at + ' / ' + steps + (at < steps ? ' · 다음 → 는 이 장의 다음 단계' : ' · 다음 → 는 다음 장') : '단계 없음';
+    d.getElementById('notes').innerHTML = this.notesOf(c);
+    d.getElementById('next').textContent = c < this.total - 1 ? '다음 장: ' + this.titleOf(c + 1) : '마지막 장입니다';
+  };
+  SlideEngine.prototype.fadeHints = function() { clearTimeout(this.hintTimer); this.hints.classList.add('faded'); };
+
+  new SlideEngine();
+  finishSlideRender();
+</script>
+</body>
+</html>

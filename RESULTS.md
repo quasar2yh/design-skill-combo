@@ -13,138 +13,222 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 85회 · 성공 85회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다.
+실행 121회 · 성공 121회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/wireframe/wireframe__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 9/9 | 1.8분 | $0.40 | 2 | 12.8k | 1 |
-| [baseline](docs/results/wireframe/wireframe__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 9/9 | 3.7분 | $0.82 | 4 | 27.0k | 1 |
-| [baseline](docs/results/wireframe/wireframe__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 9/9 | 12.5분 | $2.39 | 22 | 65.3k | 1 |
-| [baseline](docs/results/wireframe/wireframe__baseline__opus__xhigh/meta.json) | Opus 5.5 | xhigh | 성공 | – | 9/9 | 25.0분 | $5.83 | 31 | 173.4k | 1 |
-| [baseline](docs/results/wireframe/wireframe__baseline__opus__max/meta.json) | Opus 5.5 | max | 성공 | – | 9/9 | 39.0분 | $7.68 | 40 | 269.4k | 4 |
-| [baseline](docs/results/wireframe/wireframe__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 9/9 | 6.3분 | $0.90 | 22 | 50.0k | 1 |
-| [baseline](docs/results/wireframe/wireframe__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 8/9 | 5.3분 | $0.07 | 7 | 81.4k | 3 |
-| [auto](docs/results/wireframe/wireframe__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 9/9 | 11.0분 | $2.33 | 30 | 61.7k | 1 |
-| [effective-html-wireframe](docs/results/wireframe/wireframe__effective-html-wireframe__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-wireframe` | 9/9 | 11.4분 | $2.41 | 25 | 70.3k | 1 |
-| [taste-skill](docs/results/wireframe/wireframe__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 9/9 | 13.3분 | $2.46 | 18 | 71.2k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/wireframe/wireframe__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 82.5 | 9/9 | 1.8분 | $0.40 | 2 | 12.8k | 1 |
+| [baseline](docs/results/wireframe/wireframe__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 85.0 | 9/9 | 3.7분 | $0.82 | 4 | 27.0k | 1 |
+| [baseline](docs/results/wireframe/wireframe__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | 9/9 | 12.5분 | $2.39 | 22 | 65.3k | 1 |
+| [baseline](docs/results/wireframe/wireframe__baseline__opus__xhigh/meta.json) | Opus 5.5 | xhigh | 성공 | – | 90.0 | 9/9 | 25.0분 | $5.83 | 31 | 173.4k | 1 |
+| [baseline](docs/results/wireframe/wireframe__baseline__opus__max/meta.json) | Opus 5.5 | max | 성공 | – | 86.0 | 9/9 | 39.0분 | $7.68 | 40 | 269.4k | 4 |
+| [baseline](docs/results/wireframe/wireframe__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 91.0 | 9/9 | 6.3분 | $0.90 | 22 | 50.0k | 1 |
+| [baseline](docs/results/wireframe/wireframe__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 73.5† | 8/9 | 5.3분 | $0.07 | 7 | 81.4k | 3 |
+| [auto](docs/results/wireframe/wireframe__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 94.0 | 9/9 | 11.0분 | $2.33 | 30 | 61.7k | 1 |
+| [effective-html-wireframe](docs/results/wireframe/wireframe__effective-html-wireframe__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-wireframe` | 94.0 | 9/9 | 11.4분 | $2.41 | 25 | 70.3k | 1 |
+| [taste-skill](docs/results/wireframe/wireframe__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 86.5 | 9/9 | 13.3분 | $2.46 | 18 | 71.2k | 1 |
 
 ### diagram — 가상의 음식 배달 플랫폼 "한끼배달"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/diagram/diagram__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 9/10 | 3.8분 | $0.77 | 2 | 25.8k | 1 |
-| [baseline #2](docs/results/diagram/diagram__baseline__opus__low__r2/meta.json) | Opus 5.5 | low | 성공 | – | 10/10 | 3.7분 | $0.95 | 8 | 24.6k | 1 |
-| [baseline #3](docs/results/diagram/diagram__baseline__opus__low__r3/meta.json) | Opus 5.5 | low | 성공 | – | 9/10 | 3.6분 | $0.91 | 7 | 22.5k | 1 |
-| [baseline](docs/results/diagram/diagram__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 9/10 | 7.6분 | $1.56 | 8 | 49.6k | 1 |
-| [baseline #2](docs/results/diagram/diagram__baseline__opus__medium__r2/meta.json) | Opus 5.5 | medium | 성공 | – | 10/10 | 4.5분 | $1.06 | 12 | 29.9k | 1 |
-| [baseline #3](docs/results/diagram/diagram__baseline__opus__medium__r3/meta.json) | Opus 5.5 | medium | 성공 | – | 10/10 | 4.6분 | $0.98 | 9 | 28.8k | 1 |
-| [baseline](docs/results/diagram/diagram__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 18.0분 | $3.35 | 13 | 109.8k | 1 |
-| [baseline #2](docs/results/diagram/diagram__baseline__opus__high__r2/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 8.4분 | $2.21 | 23 | 59.2k | 1 |
-| [baseline #3](docs/results/diagram/diagram__baseline__opus__high__r3/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 7.2분 | $1.78 | 17 | 47.9k | 1 |
-| [baseline](docs/results/diagram/diagram__baseline__opus__xhigh/meta.json) | Opus 5.5 | xhigh | 성공 | – | 10/10 | 38.7분 | $6.63 | 19 | 250.8k | 1 |
-| [baseline](docs/results/diagram/diagram__baseline__opus__max/meta.json) | Opus 5.5 | max | 성공 | – | 10/10 | 62.1분 | $10.38 | 22 | 411.9k | 1 |
-| [baseline](docs/results/diagram/diagram__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 10/10 | 5.2분 | $0.63 | 13 | 37.2k | 1 |
-| [baseline #2](docs/results/diagram/diagram__baseline__sonnet__high__r2/meta.json) | Sonnet 5.5 | high | 성공 | – | 10/10 | 3.5분 | $0.65 | 12 | 33.4k | 1 |
-| [baseline #3](docs/results/diagram/diagram__baseline__sonnet__high__r3/meta.json) | Sonnet 5.5 | high | 성공 | – | 10/10 | 3.1분 | $0.54 | 10 | 29.3k | 1 |
-| [baseline](docs/results/diagram/diagram__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 9/10 | 7.1분 | $0.16 | 5 | 98.5k | 1 |
-| [baseline](docs/results/diagram/diagram__baseline__gpt-6.1-terra__high/meta.json) | gpt-6.1-terra | high | 성공 | – | 10/10 | 2.2분 | – | – | 6.9k | 1 |
-| [auto](docs/results/diagram/diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:diagram-design` | 10/10 | 15.1분 | $3.31 | 18 | 88.8k | 1 |
-| [effective-html-diagram](docs/results/diagram/diagram__effective-html-diagram__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-diagram` | 10/10 | 17.5분 | $3.65 | 17 | 109.8k | 1 |
-| [archify](docs/results/diagram/diagram__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 10/10 | 15.5분 | $2.94 | 27 | 75.6k | 1 |
-| [diagram-design](docs/results/diagram/diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 10/10 | 12.8분 | $2.99 | 22 | 73.2k | 1 |
-| [diagram-design #2](docs/results/diagram/diagram__diagram-design__opus__high__r2/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 9/10 | 5.4분 | $1.68 | 13 | 35.3k | 1 |
-| [diagram-design #3](docs/results/diagram/diagram__diagram-design__opus__high__r3/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 10/10 | 5.7분 | $1.78 | 17 | 37.3k | 1 |
-| [visual-explainer](docs/results/diagram/diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 10/10 | 16.6분 | $2.91 | 14 | 89.2k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/diagram/diagram__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 67.0 | 9/10 | 3.8분 | $0.77 | 2 | 25.8k | 1 |
+| [baseline #2](docs/results/diagram/diagram__baseline__opus__low__r2/meta.json) | Opus 5.5 | low | 성공 | – | 94.0 | 10/10 | 3.7분 | $0.95 | 8 | 24.6k | 1 |
+| [baseline #3](docs/results/diagram/diagram__baseline__opus__low__r3/meta.json) | Opus 5.5 | low | 성공 | – | 90.0 | 9/10 | 3.6분 | $0.91 | 7 | 22.5k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 87.0 | 9/10 | 7.6분 | $1.56 | 8 | 49.6k | 1 |
+| [baseline #2](docs/results/diagram/diagram__baseline__opus__medium__r2/meta.json) | Opus 5.5 | medium | 성공 | – | 94.0 | 10/10 | 4.5분 | $1.06 | 12 | 29.9k | 1 |
+| [baseline #3](docs/results/diagram/diagram__baseline__opus__medium__r3/meta.json) | Opus 5.5 | medium | 성공 | – | 94.0 | 10/10 | 4.6분 | $0.98 | 9 | 28.8k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 91.0 | 10/10 | 18.0분 | $3.35 | 13 | 109.8k | 1 |
+| [baseline #2](docs/results/diagram/diagram__baseline__opus__high__r2/meta.json) | Opus 5.5 | high | 성공 | – | 94.0 | 10/10 | 8.4분 | $2.21 | 23 | 59.2k | 1 |
+| [baseline #3](docs/results/diagram/diagram__baseline__opus__high__r3/meta.json) | Opus 5.5 | high | 성공 | – | 91.0 | 10/10 | 7.2분 | $1.78 | 17 | 47.9k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__opus__xhigh/meta.json) | Opus 5.5 | xhigh | 성공 | – | 91.0 | 10/10 | 38.7분 | $6.63 | 19 | 250.8k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__opus__max/meta.json) | Opus 5.5 | max | 성공 | – | 81.0 | 10/10 | 62.1분 | $10.38 | 22 | 411.9k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 88.0† | 10/10 | 5.2분 | $0.63 | 13 | 37.2k | 1 |
+| [baseline #2](docs/results/diagram/diagram__baseline__sonnet__high__r2/meta.json) | Sonnet 5.5 | high | 성공 | – | 91.0 | 10/10 | 3.5분 | $0.65 | 12 | 33.4k | 1 |
+| [baseline #3](docs/results/diagram/diagram__baseline__sonnet__high__r3/meta.json) | Sonnet 5.5 | high | 성공 | – | 91.0 | 10/10 | 3.1분 | $0.54 | 10 | 29.3k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 80.0 | 9/10 | 7.1분 | $0.16 | 5 | 98.5k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__gpt-6.1-terra__high/meta.json) | gpt-6.1-terra | high | 성공 | – | 59.0† | 10/10 | 2.2분 | – | – | 6.9k | 1 |
+| [auto](docs/results/diagram/diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:diagram-design` | 79.0 | 10/10 | 15.1분 | $3.31 | 18 | 88.8k | 1 |
+| [effective-html-diagram](docs/results/diagram/diagram__effective-html-diagram__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-diagram` | 85.0 | 10/10 | 17.5분 | $3.65 | 17 | 109.8k | 1 |
+| [archify](docs/results/diagram/diagram__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 79.0 | 10/10 | 15.5분 | $2.94 | 27 | 75.6k | 1 |
+| [diagram-design](docs/results/diagram/diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 82.0 | 10/10 | 12.8분 | $2.99 | 22 | 73.2k | 1 |
+| [diagram-design #2](docs/results/diagram/diagram__diagram-design__opus__high__r2/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 79.0 | 9/10 | 5.4분 | $1.68 | 13 | 35.3k | 1 |
+| [diagram-design #3](docs/results/diagram/diagram__diagram-design__opus__high__r3/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 91.0 | 10/10 | 5.7분 | $1.78 | 17 | 37.3k | 1 |
+| [visual-explainer](docs/results/diagram/diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 82.0 | 10/10 | 16.6분 | $2.91 | 14 | 89.2k | 1 |
 
 ### prototype — 가상의 동네 물건 대여 서비스 "모음(Moeum)"의 '대여 요청' 흐름을 직접 눌러 볼 수 있는 모바일 프로토타입을 만들어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/prototype/prototype__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 6/6 | 2.3분 | $0.64 | 2 | 17.7k | 1 |
-| [baseline](docs/results/prototype/prototype__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 6/6 | 4.0분 | $1.01 | 3 | 30.3k | 1 |
-| [baseline](docs/results/prototype/prototype__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 6/6 | 9.6분 | $2.07 | 23 | 62.8k | 1 |
-| [baseline](docs/results/prototype/prototype__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 6/6 | 4.6분 | $0.75 | 16 | 41.8k | 1 |
-| [baseline](docs/results/prototype/prototype__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 6/6 | 7.5분 | $0.30 | 28 | 104.4k | 1 |
-| [auto](docs/results/prototype/prototype__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 6/6 | 7.7분 | $1.60 | 21 | 45.1k | 1 |
-| [effective-html-prototype](docs/results/prototype/prototype__effective-html-prototype__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-prototype` | 6/6 | 13.8분 | $2.80 | 28 | 80.3k | 1 |
-| [taste-skill](docs/results/prototype/prototype__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 6/6 | 26.9분 | $3.08 | 43 | 68.4k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/prototype/prototype__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 83.5 | 6/6 | 2.3분 | $0.64 | 2 | 17.7k | 1 |
+| [baseline](docs/results/prototype/prototype__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 79.0 | 6/6 | 4.0분 | $1.01 | 3 | 30.3k | 1 |
+| [baseline](docs/results/prototype/prototype__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 91.0 | 6/6 | 9.6분 | $2.07 | 23 | 62.8k | 1 |
+| [baseline](docs/results/prototype/prototype__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 89.0† | 6/6 | 4.6분 | $0.75 | 16 | 41.8k | 1 |
+| [baseline](docs/results/prototype/prototype__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 84.5 | 6/6 | 7.5분 | $0.30 | 28 | 104.4k | 1 |
+| [auto](docs/results/prototype/prototype__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 86.5 | 6/6 | 7.7분 | $1.60 | 21 | 45.1k | 1 |
+| [effective-html-prototype](docs/results/prototype/prototype__effective-html-prototype__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-prototype` | 91.0 | 6/6 | 13.8분 | $2.80 | 28 | 80.3k | 1 |
+| [taste-skill](docs/results/prototype/prototype__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 91.0 | 6/6 | 26.9분 | $3.08 | 43 | 68.4k | 1 |
 
 ### landing — 가상의 동네 물건 대여 서비스 "모음(Moeum)"의 서비스 소개 랜딩 페이지를 만들어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/landing/landing__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 10/10 | 2.2분 | $0.49 | 2 | 15.9k | 1 |
-| [baseline](docs/results/landing/landing__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 10/10 | 4.8분 | $1.13 | 14 | 34.7k | 1 |
-| [baseline](docs/results/landing/landing__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 12.5분 | $2.80 | 39 | 76.1k | 1 |
-| [baseline](docs/results/landing/landing__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 10/10 | 4.2분 | $0.74 | 29 | 40.9k | 1 |
-| [baseline](docs/results/landing/landing__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 10/10 | 2.7분 | $0.03 | 5 | 41.6k | 1 |
-| [auto](docs/results/landing/landing__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `taste-skill:taste-skill` | 10/10 | 57.3분 | $8.42 | 109 | 105.4k | 4 |
-| [taste-skill](docs/results/landing/landing__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 10/10 | 96.5분 | $12.63 | 189 | 144.2k | 2 |
-| [effective-html](docs/results/landing/landing__effective-html__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html` | 10/10 | 15.4분 | $2.95 | 41 | 73.3k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/landing/landing__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 81.0 | 10/10 | 2.2분 | $0.49 | 2 | 15.9k | 1 |
+| [baseline](docs/results/landing/landing__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 93.5 | 10/10 | 4.8분 | $1.13 | 14 | 34.7k | 1 |
+| [baseline](docs/results/landing/landing__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 91.5 | 10/10 | 12.5분 | $2.80 | 39 | 76.1k | 1 |
+| [baseline](docs/results/landing/landing__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 93.5† | 10/10 | 4.2분 | $0.74 | 29 | 40.9k | 1 |
+| [baseline](docs/results/landing/landing__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 86.0 | 10/10 | 2.7분 | $0.03 | 5 | 41.6k | 1 |
+| [auto](docs/results/landing/landing__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `taste-skill:taste-skill` | 79.5 | 10/10 | 57.3분 | $8.42 | 109 | 105.4k | 4 |
+| [taste-skill](docs/results/landing/landing__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 84.0 | 10/10 | 96.5분 | $12.63 | 189 | 144.2k | 2 |
+| [effective-html](docs/results/landing/landing__effective-html__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html` | 93.5 | 10/10 | 15.4분 | $2.95 | 41 | 73.3k | 1 |
 
 ### explainer — 가상의 음식 배달 플랫폼 "한끼배달"이 주문 하나에 라이더를 어떻게 배정하는지, 처음 보는 사람도 이해할 수 있게 한 페이지로 설명해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/explainer/explainer__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 9/10 | 1.4분 | $0.34 | 2 | 10.5k | 1 |
-| [baseline](docs/results/explainer/explainer__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 10/10 | 4.6분 | $0.93 | 3 | 31.1k | 1 |
-| [baseline](docs/results/explainer/explainer__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 9.9분 | $1.84 | 17 | 54.7k | 1 |
-| [baseline](docs/results/explainer/explainer__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 9/10 | 2.5분 | $0.44 | 14 | 24.6k | 1 |
-| [baseline](docs/results/explainer/explainer__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 10/10 | 2.6분 | $0.03 | 3 | 39.0k | 1 |
-| [auto](docs/results/explainer/explainer__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `archify:archify` | 10/10 | 8.5분 | $1.92 | 18 | 50.9k | 1 |
-| [archify](docs/results/explainer/explainer__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 10/10 | 3.1분 | $0.75 | 12 | 16.0k | 1 |
-| [visual-explainer](docs/results/explainer/explainer__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 9/10 | 15.8분 | $3.07 | 21 | 92.0k | 1 |
-| [effective-html](docs/results/explainer/explainer__effective-html__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html` | 10/10 | 14.6분 | $2.60 | 30 | 73.1k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/explainer/explainer__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 86.5 | 9/10 | 1.4분 | $0.34 | 2 | 10.5k | 1 |
+| [baseline](docs/results/explainer/explainer__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 98.0† | 10/10 | 4.6분 | $0.93 | 3 | 31.1k | 1 |
+| [baseline](docs/results/explainer/explainer__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 98.0 | 10/10 | 9.9분 | $1.84 | 17 | 54.7k | 1 |
+| [baseline](docs/results/explainer/explainer__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 98.0 | 9/10 | 2.5분 | $0.44 | 14 | 24.6k | 1 |
+| [baseline](docs/results/explainer/explainer__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 93.0 | 10/10 | 2.6분 | $0.03 | 3 | 39.0k | 1 |
+| [auto](docs/results/explainer/explainer__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `archify:archify` | 100.0 | 10/10 | 8.5분 | $1.92 | 18 | 50.9k | 1 |
+| [archify](docs/results/explainer/explainer__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 77.0† | 10/10 | 3.1분 | $0.75 | 12 | 16.0k | 1 |
+| [visual-explainer](docs/results/explainer/explainer__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 98.5 | 9/10 | 15.8분 | $3.07 | 21 | 92.0k | 1 |
+| [effective-html](docs/results/explainer/explainer__effective-html__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html` | 97.5 | 10/10 | 14.6분 | $2.60 | 30 | 73.1k | 1 |
 
 ### mermaid-redraw — 작업 폴더의 order-flow.mmd는 팀 위키에 있던 주문 처리 흐름도(Mermaid)야. 발표 자료에 넣을 수 있게 읽기 쉬운 다이어그램으로 다시 그려줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 8/8 | 0.6분 | $0.16 | 4 | 3.7k | 1 |
-| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 8/8 | 6.0분 | $1.21 | 10 | 36.7k | 1 |
-| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 8/8 | 13.7분 | $2.52 | 11 | 80.8k | 1 |
-| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 8/8 | 2.7분 | $0.43 | 9 | 23.6k | 1 |
-| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 8/8 | 5.5분 | $0.06 | 12 | 67.2k | 1 |
-| [auto](docs/results/mermaid-redraw/mermaid-redraw__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:import-mermaid` | 8/8 | 12.3분 | $2.76 | 26 | 68.5k | 1 |
-| [archify](docs/results/mermaid-redraw/mermaid-redraw__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 8/8 | 9.2분 | $1.86 | 23 | 39.6k | 1 |
-| [visual-explainer](docs/results/mermaid-redraw/mermaid-redraw__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 8/8 | 16.1분 | $2.66 | 21 | 73.0k | 1 |
-| [diagram-design-import-mermaid](docs/results/mermaid-redraw/mermaid-redraw__diagram-design-import-mermaid__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:import-mermaid` | 8/8 | 12.8분 | $2.85 | 22 | 70.0k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 75.0 | 8/8 | 0.6분 | $0.16 | 4 | 3.7k | 1 |
+| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 92.0 | 8/8 | 6.0분 | $1.21 | 10 | 36.7k | 1 |
+| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 94.0 | 8/8 | 13.7분 | $2.52 | 11 | 80.8k | 1 |
+| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 88.0 | 8/8 | 2.7분 | $0.43 | 9 | 23.6k | 1 |
+| [baseline](docs/results/mermaid-redraw/mermaid-redraw__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 88.0 | 8/8 | 5.5분 | $0.06 | 12 | 67.2k | 1 |
+| [auto](docs/results/mermaid-redraw/mermaid-redraw__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:import-mermaid` | 84.0 | 8/8 | 12.3분 | $2.76 | 26 | 68.5k | 1 |
+| [archify](docs/results/mermaid-redraw/mermaid-redraw__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 82.0 | 8/8 | 9.2분 | $1.86 | 23 | 39.6k | 1 |
+| [visual-explainer](docs/results/mermaid-redraw/mermaid-redraw__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 78.0 | 8/8 | 16.1분 | $2.66 | 21 | 73.0k | 1 |
+| [diagram-design-import-mermaid](docs/results/mermaid-redraw/mermaid-redraw__diagram-design-import-mermaid__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:import-mermaid` | 91.0† | 8/8 | 12.8분 | $2.85 | 22 | 70.0k | 1 |
 
 ### repo-diagram — 작업 폴더에 있는 코드 저장소를 읽고, 프롬프트 하나가 실행되어 웹 갤러리에서 결과를 볼 수 있게 되기까지의 구조와 데이터 흐름을 다이어그램으로 그려줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/repo-diagram/repo-diagram__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 10/10 | 1.7분 | $0.59 | 6 | 12.3k | 1 |
-| [baseline](docs/results/repo-diagram/repo-diagram__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 10/10 | 5.5분 | $1.48 | 20 | 37.0k | 1 |
-| [baseline](docs/results/repo-diagram/repo-diagram__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 12.5분 | $2.88 | 16 | 78.0k | 1 |
-| [baseline](docs/results/repo-diagram/repo-diagram__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 10/10 | 3.0분 | $0.68 | 15 | 28.8k | 1 |
-| [baseline](docs/results/repo-diagram/repo-diagram__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 10/10 | 2.9분 | $0.04 | 19 | 40.8k | 1 |
-| [auto](docs/results/repo-diagram/repo-diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | 선택 안 함 | 10/10 | 17.3분 | $4.19 | 51 | 105.4k | 1 |
-| [archify](docs/results/repo-diagram/repo-diagram__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 8/10 | 12.0분 | $2.69 | 32 | 48.5k | 1 |
-| [diagram-design](docs/results/repo-diagram/repo-diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 10/10 | 11.9분 | $3.35 | 29 | 72.9k | 1 |
-| [visual-explainer](docs/results/repo-diagram/repo-diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 10/10 | 13.6분 | $3.16 | 22 | 79.4k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/repo-diagram/repo-diagram__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 76.0 | 10/10 | 1.7분 | $0.59 | 6 | 12.3k | 1 |
+| [baseline](docs/results/repo-diagram/repo-diagram__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 82.0 | 10/10 | 5.5분 | $1.48 | 20 | 37.0k | 1 |
+| [baseline](docs/results/repo-diagram/repo-diagram__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 81.0 | 10/10 | 12.5분 | $2.88 | 16 | 78.0k | 1 |
+| [baseline](docs/results/repo-diagram/repo-diagram__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 82.0 | 10/10 | 3.0분 | $0.68 | 15 | 28.8k | 1 |
+| [baseline](docs/results/repo-diagram/repo-diagram__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 83.0 | 10/10 | 2.9분 | $0.04 | 19 | 40.8k | 1 |
+| [auto](docs/results/repo-diagram/repo-diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | 선택 안 함 | 81.0 | 10/10 | 17.3분 | $4.19 | 51 | 105.4k | 1 |
+| [archify](docs/results/repo-diagram/repo-diagram__archify__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/archify:archify` | 75.0 | 8/10 | 12.0분 | $2.69 | 32 | 48.5k | 1 |
+| [diagram-design](docs/results/repo-diagram/repo-diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 85.0 | 10/10 | 11.9분 | $3.35 | 29 | 72.9k | 1 |
+| [visual-explainer](docs/results/repo-diagram/repo-diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 84.0 | 10/10 | 13.6분 | $3.16 | 22 | 79.4k | 1 |
 
 ### data-chart — 가상의 음식 배달 플랫폼 "한끼배달"의 2026년 11월 정산 데이터로, 고객이 낸 돈이 어디로 나뉘어 가는지 보여주는 차트 페이지를 만들어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/data-chart/data-chart__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 7/7 | 0.9분 | $0.23 | 2 | 6.7k | 1 |
-| [baseline](docs/results/data-chart/data-chart__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 7/7 | 1.8분 | $0.41 | 3 | 12.8k | 1 |
-| [baseline](docs/results/data-chart/data-chart__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 7/7 | 3.6분 | $0.86 | 7 | 23.3k | 1 |
-| [baseline](docs/results/data-chart/data-chart__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 7/7 | 1.3분 | $0.23 | 4 | 13.1k | 1 |
-| [baseline](docs/results/data-chart/data-chart__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 7/7 | 2.5분 | $0.03 | 10 | 33.2k | 1 |
-| [auto](docs/results/data-chart/data-chart__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 7/7 | 6.0분 | $1.34 | 15 | 36.2k | 1 |
-| [diagram-design](docs/results/data-chart/data-chart__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 7/7 | 6.7분 | $1.85 | 17 | 37.3k | 1 |
-| [visual-explainer](docs/results/data-chart/data-chart__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 7/7 | 7.9분 | $1.51 | 16 | 44.2k | 1 |
-| [effective-html](docs/results/data-chart/data-chart__effective-html__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html` | 7/7 | 5.6분 | $1.18 | 14 | 32.5k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/data-chart/data-chart__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 83.5† | 7/7 | 0.9분 | $0.23 | 2 | 6.7k | 1 |
+| [baseline](docs/results/data-chart/data-chart__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 89.5 | 7/7 | 1.8분 | $0.41 | 3 | 12.8k | 1 |
+| [baseline](docs/results/data-chart/data-chart__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 89.5 | 7/7 | 3.6분 | $0.86 | 7 | 23.3k | 1 |
+| [baseline](docs/results/data-chart/data-chart__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 94.0 | 7/7 | 1.3분 | $0.23 | 4 | 13.1k | 1 |
+| [baseline](docs/results/data-chart/data-chart__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 82.0 | 7/7 | 2.5분 | $0.03 | 10 | 33.2k | 1 |
+| [auto](docs/results/data-chart/data-chart__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 94.0 | 7/7 | 6.0분 | $1.34 | 15 | 36.2k | 1 |
+| [diagram-design](docs/results/data-chart/data-chart__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 91.0 | 7/7 | 6.7분 | $1.85 | 17 | 37.3k | 1 |
+| [visual-explainer](docs/results/data-chart/data-chart__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 100.0† | 7/7 | 7.9분 | $1.51 | 16 | 44.2k | 1 |
+| [effective-html](docs/results/data-chart/data-chart__effective-html__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html` | 94.0 | 7/7 | 5.6분 | $1.18 | 14 | 32.5k | 1 |
+
+### slides-lesson-brief — 중학교 2학년 과학 수업에서 쓸 "광합성" 슬라이드를 만들어줘. 수업은 45분이고, 목표는 학생들이 광합성의 재료와 결과물을 말하고 빛이 왜 필요한지 설명할 수 있게 되는 거야.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-lesson-brief/slides-lesson-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 97.5 | 7/7 | 11.0분 | $2.57 | 26 | 67.8k | 1 |
+| [auto-slides](docs/results/slides-lesson-brief/slides-lesson-brief__auto-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `visual-explainer:generate-slides` | 98.5 | 7/7 | 11.8분 | $2.97 | 28 | 75.3k | 1 |
+| [frontend-slides](docs/results/slides-lesson-brief/slides-lesson-brief__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 94.0 | 7/7 | 11.6분 | $2.80 | 35 | 73.4k | 1 |
+| [huashu-design](docs/results/slides-lesson-brief/slides-lesson-brief__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 97.5 | 7/7 | 12.6분 | $3.15 | 45 | 75.6k | 1 |
+| [html-ppt](docs/results/slides-lesson-brief/slides-lesson-brief__html-ppt__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/html-ppt:html-ppt` | 98.5 | 7/7 | 11.4분 | $2.97 | 28 | 74.2k | 1 |
+| [visual-explainer-slides](docs/results/slides-lesson-brief/slides-lesson-brief__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` ↳ `visual-explainer:visual-explainer` | 98.5 | 7/7 | 11.4분 | $2.56 | 21 | 74.2k | 1 |
+
+### slides-earnings-full — 가상의 음식 배달 플랫폼 "한끼배달"이 2027년 1월 전사 타운홀에서 발표할 "2026년 하반기 실적과 2027년 계획" 슬라이드를 아래 원고로 만들어줘. 청중은 개발 · 영업 · 운영 직원 300명이고, 발표는 15분이야. 목표는 직원들이 하반기의 성과와 문제를 같은 숫자로 이해하고 2027년 우선순위에 공감하는 거야.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-earnings-full/slides-earnings-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 96.0 | 9/9 | 5.5분 | $1.43 | 19 | 37.7k | 1 |
+| [auto-slides](docs/results/slides-earnings-full/slides-earnings-full__auto-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | 선택 안 함 | 87.0 | 9/9 | 5.9분 | $1.62 | 26 | 39.2k | 1 |
+| [frontend-slides](docs/results/slides-earnings-full/slides-earnings-full__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 95.0 | 9/9 | 7.8분 | $2.20 | 26 | 52.5k | 1 |
+| [huashu-design](docs/results/slides-earnings-full/slides-earnings-full__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 92.0 | 9/9 | 8.8분 | $2.07 | 27 | 50.4k | 1 |
+| [html-ppt](docs/results/slides-earnings-full/slides-earnings-full__html-ppt__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/html-ppt:html-ppt` | 88.5 | 9/9 | 10.7분 | $3.28 | 44 | 70.5k | 1 |
+| [visual-explainer-slides](docs/results/slides-earnings-full/slides-earnings-full__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` | 95.0 | 9/9 | 11.3분 | $3.13 | 32 | 76.4k | 1 |
+
+### slides-lesson-full — 중학교 2학년 과학 수업에서 쓸 "광합성" 슬라이드를 아래 수업 원고로 만들어줘. 수업은 45분이고, 학습 목표는 두 가지야.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-lesson-full/slides-lesson-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 90.0 | 9/9 | 8.4분 | $2.30 | 25 | 56.4k | 1 |
+| [frontend-slides](docs/results/slides-lesson-full/slides-lesson-full__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 81.0 | 9/9 | 12.8분 | $3.23 | 26 | 84.3k | 1 |
+| [huashu-design](docs/results/slides-lesson-full/slides-lesson-full__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 88.0 | 9/9 | 12.3분 | $3.25 | 39 | 73.7k | 1 |
+| [visual-explainer-slides](docs/results/slides-lesson-full/slides-lesson-full__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` | 85.5 | 9/9 | 14.0분 | $3.23 | 20 | 92.7k | 1 |
+
+### slides-earnings-brief — 가상의 음식 배달 플랫폼 "한끼배달"이 2027년 1월 전사 타운홀에서 발표할 "2026년 하반기 실적과 2027년 계획" 슬라이드를 만들어줘. 청중은 개발 · 영업 · 운영 직원 300명이고, 발표는 15분이야. 목표는 직원들이 하반기의 성과와 문제를 같은 숫자로 이해하고 2027년 우선순위에 공감하는 거야.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-earnings-brief/slides-earnings-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 98.5 | 6/6 | 10.1분 | $2.30 | 17 | 67.7k | 1 |
+| [frontend-slides](docs/results/slides-earnings-brief/slides-earnings-brief__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 98.5 | 6/6 | 11.6분 | $2.80 | 21 | 76.4k | 1 |
+| [huashu-design](docs/results/slides-earnings-brief/slides-earnings-brief__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 96.0 | 6/6 | 11.7분 | $2.56 | 30 | 63.9k | 1 |
+| [visual-explainer-slides](docs/results/slides-earnings-brief/slides-earnings-brief__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` ↳ `visual-explainer:visual-explainer` | 96.0 | 6/6 | 13.2분 | $2.98 | 21 | 89.1k | 1 |
+
+### slides-proposal-brief — 가상의 음식 배달 플랫폼 "한끼배달"이 직원 600명 규모의 IT 기업 인사팀에 사내 식대 서비스 "한끼배달 비즈니스" 도입을 제안하는 슬라이드를 만들어줘. 발표는 20분 미팅 안에서 하고, 목표는 인사팀이 한 팀 시범 운영에 동의하는 거야.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-proposal-brief/slides-proposal-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 98.0 | 6/6 | 7.7분 | $1.80 | 15 | 51.8k | 1 |
+| [frontend-slides](docs/results/slides-proposal-brief/slides-proposal-brief__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 98.0 | 6/6 | 11.3분 | $2.59 | 27 | 69.0k | 1 |
+| [huashu-design](docs/results/slides-proposal-brief/slides-proposal-brief__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 97.0 | 6/6 | 16.2분 | $4.09 | 73 | 78.2k | 2 |
+| [visual-explainer-slides](docs/results/slides-proposal-brief/slides-proposal-brief__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` ↳ `visual-explainer:visual-explainer` | 98.0 | 6/6 | 13.7분 | $3.21 | 34 | 90.7k | 1 |
+
+### slides-proposal-full — 가상의 음식 배달 플랫폼 "한끼배달"이 가상의 IT 기업 "노을소프트" 인사팀에 사내 식대 서비스 "한끼배달 비즈니스" 도입을 제안하는 슬라이드를 아래 원고로 만들어줘. 발표는 20분 미팅 안에서 하고, 목표는 노을소프트 인사팀이 한 팀 시범 운영에 동의하는 거야.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-proposal-full/slides-proposal-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 90.0 | 9/9 | 4.9분 | $1.34 | 20 | 33.0k | 1 |
+| [frontend-slides](docs/results/slides-proposal-full/slides-proposal-full__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 90.5 | 9/9 | 8.9분 | $2.34 | 23 | 59.5k | 1 |
+| [huashu-design](docs/results/slides-proposal-full/slides-proposal-full__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 94.0 | 9/9 | 9.5분 | $2.76 | 51 | 55.3k | 1 |
+| [visual-explainer-slides](docs/results/slides-proposal-full/slides-proposal-full__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` | 90.5 | 9/9 | 10.7분 | $2.68 | 30 | 70.0k | 1 |
+
+### slides-trend-brief — 가상의 음식 배달 플랫폼 "한끼배달"의 경영진 전략 회의에서 발표할 "2026년 음식 배달 · 퀵커머스 업계 주요 트렌드" 리포트 슬라이드를 만들어줘. 목표는 경영진이 2027년에 어디에 투자할지 정하는 데 쓸 근거를 얻는 거야.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-trend-brief/slides-trend-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 89.5 | 5/5 | 7.3분 | $2.11 | 34 | 46.9k | 1 |
+| [frontend-slides](docs/results/slides-trend-brief/slides-trend-brief__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 95.5 | 5/5 | 11.4분 | $3.22 | 41 | 69.6k | 1 |
+| [huashu-design](docs/results/slides-trend-brief/slides-trend-brief__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 89.5 | 5/5 | 16.5분 | $4.85 | 81 | 82.9k | 2 |
+| [visual-explainer-slides](docs/results/slides-trend-brief/slides-trend-brief__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` ↳ `visual-explainer:visual-explainer` | 91.0 | 5/5 | 13.3분 | $3.96 | 64 | 82.6k | 1 |
+
+### slides-trend-full — 가상의 음식 배달 플랫폼 "한끼배달"의 경영진 전략 회의에서 발표할 "2026년 음식 배달 · 퀵커머스 업계 주요 트렌드" 리포트 슬라이드를 아래 시장 조사 원고로 만들어줘. 목표는 경영진이 2027년에 어디에 투자할지 정하는 데 쓸 근거를 얻는 거야. 원고의 조사 기관, 회사, 숫자는 모두 가상이야.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-trend-full/slides-trend-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 87.5 | 9/9 | 6.1분 | $1.44 | 22 | 41.4k | 1 |
+| [frontend-slides](docs/results/slides-trend-full/slides-trend-full__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 88.5 | 9/9 | 10.0분 | $2.40 | 25 | 59.7k | 1 |
+| [huashu-design](docs/results/slides-trend-full/slides-trend-full__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 91.0 | 9/9 | 9.8분 | $2.45 | 37 | 53.5k | 2 |
+| [visual-explainer-slides](docs/results/slides-trend-full/slides-trend-full__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` | 85.0 | 9/9 | 9.7분 | $2.26 | 13 | 67.3k | 1 |
 
 <!-- RESULTS:END -->
 
 ## 현재까지 관찰
 
 다이어그램의 다섯 조건만 3회씩, 나머지는 1회씩 실행했으므로 추천이 아니라 관찰입니다. 프롬프트별 자세한 메모는 [notes/](notes/)와 갤러리의 프롬프트 설명에 있습니다.
+
+- **자동 평가 (2026-12-23, Opus 5.5 `high`, 85회 전부)**: 점수와 근거는 갤러리 평가 탭과 위 표의 "평가" 열에 있습니다. 채점 비용은 $15.63입니다.
+  - **반복하면 점수가 크게 흔들립니다.** 다이어그램에서 같은 조건을 3회 돌리면 Opus `low`는 67 · 94 · 90점, diagram-design은 82 · 79 · 91점이었습니다. Opus `high`(91 · 94 · 91)와 Sonnet `high`(88 · 91 · 91)는 비교적 고르게 나왔습니다. 1회 실행끼리 10점 안쪽 차이는 우열로 보기 어렵습니다.
+  - **스킬이 모델만 쓴 Opus `high`보다 높았던 곳**: 와이어프레임(effective-html-wireframe · auto +8.5), 데이터 차트(visual-explainer +10.5, 단 이 실행은 100점으로 고정한 기준 예시), 저장소 다이어그램(diagram-design +4, visual-explainer +3).
+  - **낮았던 곳**: 다이어그램(스킬 5종 모두 첫 실행 기준 −6 ~ −12), Mermaid(archify −12, visual-explainer −16), 랜딩(taste-skill −7.5, taste-skill을 고른 auto −12), 설명 페이지의 archify(−21).
+  - **카테고리 평균**: 설계도는 모델만 쓴 Opus `high`(89.0)가 1위이고, Sonnet `high`와 diagram-design이 86.7로 같았습니다. UX/UI 설계는 effective-html(92.8), 모델만 쓴 Sonnet `high`(91.2), Opus `high`(89.3) 순입니다.
+  - **effort를 올려도 점수는 오르지 않았습니다.** 와이어프레임은 `high` 85.5, `xhigh` 90, `max` 86점이고, 다이어그램 `max`는 81점으로 `high`(91)보다 낮았습니다.
+  - **비용 대비**: 모델만 쓴 Sonnet `high`는 UX/UI 평균 91.2점을 실행당 평균 $0.80에, 데이터 차트 94점을 $0.23에 냈습니다. Haiku는 설명 페이지 93점을 $0.03에 냈습니다.
 
 - **다이어그램, 같은 버전끼리 비교**: 다섯 조건을 Claude Code 2.1.351로 2회씩 다시 돌린 평균은 Opus `low` 3.7분 · $0.93, `medium` 4.5분 · $1.02, `high` 7.8분 · $1.99, Sonnet `high` 3.3분 · $0.60, diagram-design 5.6분 · $1.73입니다. `low`와 `medium`은 거의 차이가 없고, `high`에서 시간 1.7배 · 비용 2배로 뜁니다. "모델만" 결과 여덟 장은 모두 토픽마다 가로줄을 긋는 배치, 번호 붙은 실패 경로 두 갈래, 경로별 보기 버튼을 갖췄고 1440px 안에 들어왔습니다. 첫 실행에서 라벨이 겹치고 화면 밖으로 넘쳤던 `low`도, 화면을 캡처해 확인한 반복 실행에서는 그림만 보고 `medium` · `high`와 구분하기 어려웠습니다. Sonnet은 세 번 모두 10/10이지만 그림 글자가 Opus보다 작습니다. 조건마다 2회라 작은 차이에는 의미를 두지 않습니다.
 - **나머지 여섯 프롬프트, 모델·effort 비교 (2026-12-18, 같은 버전)**: 프로토타입 · 랜딩 · 설명 페이지 · Mermaid · 저장소 다이어그램 · 데이터 차트를 모델만 쓴 Sonnet · Haiku `high`와 Opus `low` · `medium`으로 한 번씩, 모두 24회 돌렸습니다 (Claude Code 2.1.351, 합계 $12.35). 24회 모두 요구한 동작 · 숫자 · 연결을 지켰습니다 (프로토타입은 직접 눌러 보고, 점수와 금액은 다시 계산하고, Mermaid와 저장소 다이어그램은 정답과 대조). 여섯 프롬프트 평균은 Opus `low` 1.5분 · $0.41, `medium` 4.4분 · $1.03, Sonnet `high` 3.1분 · $0.54, Haiku `high` 3.9분 · $0.08입니다. 차이는 정확도가 아니라 마무리에서 났습니다. Opus `low`는 Mermaid 원본을 그대로 붙여 Mermaid 라이브러리로 그리게 하고 0.6분에 끝내거나, 저장소 다이어그램을 틀보다 넓은 채로 두는 등 손을 덜 댔습니다. `medium`은 SVG를 직접 그리고, 상자를 누르면 근거 코드를 보여 주거나, 선 교차에 건너뛰기 표시를 넣는 등 장치를 더했습니다. 프로토타입의 대여일 수는 프롬프트가 셈법을 정하지 않아 갈렸습니다. Opus `low` · `medium`만 박 수로 세어 5–7일을 2일로 계산했고 (다른 결과는 3일), 이 셈법을 답변에 밝혔습니다. 절반 넘는 실행이 답변에서 브라우저로 직접 확인하지 않았다고 밝혔지만, 열어 보니 JS 오류는 없었습니다. 같은 프롬프트의 Opus `high`는 2.1.334 · 2.1.337에서 돌린 첫 실행뿐이라, 시간과 비용은 대략으로만 비교하세요.
@@ -191,15 +275,32 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 - **스킬 버전 고정**: 스킬 저장소는 커밋 SHA로 고정해 `.cache/`에 받아 씁니다.
 - **익명화**: 공개 전에 트랜스크립트와 산출물의 로컬 경로·사용자명을 `~`, `<work>`로 바꾸고, 서명·머신 정보는 지웁니다.
 
+## 자동 평가
+
+- 카테고리마다 기준표로 실행마다 기준별 1–5점과 근거를 매기고, 가중치를 곱해 100점 만점 종합 점수를 냅니다. 카테고리는 설계도 · 설명 · 데이터 · UX/UI 넷이고, 기준은 카테고리마다 5개입니다([`evals/rubrics.json`](evals/rubrics.json)).
+- 평가 모델은 Opus 5.5 `high`입니다(`npm run judge`, [`bench.config.json`](bench.config.json)의 `judge`). 어떤 모델이나 스킬로 만들었는지는 알려 주지 않습니다.
+- 평가 모델이 보는 자료:
+  - 1440px 첫 화면과 전체 화면 스크린샷, UX/UI는 390px 화면도
+  - check 측정값과 자동 클릭 기록
+  - 페이지 글과 정답 자료
+  - 만든 모델의 마지막 답변
+- 기술 완성도는 평가 모델이 아니라 check 측정값(가로 넘침, 잘린 글자, JS 오류, UX/UI의 390px 문제)으로 계산합니다.
+- 카테고리마다 점수를 고정한 기준 예시 2–3개를 눈금으로 함께 줍니다. 표에서 †로 표시합니다.
+- 슬라이드 기준표 4개는 실행마다 3번 채점해 기준별 중앙값을 씁니다. 기준 예시는 모델 · effort 비교가 끝난 뒤에 정하므로, 그때까지의 슬라이드 점수는 기준 예시 없이 매긴 것입니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)).
+- 평가는 실행 폴더의 `eval.json`에 남깁니다. 평가 모델, effort, 사고 토큰, 지시문 · 기준표 버전을 함께 적습니다. 이 중 하나나 대표 HTML이 바뀌면 "평가 대기"가 되고 다시 채점합니다.
+
 ## 요구 항목 검사
 
-[`checks/<프롬프트>.json`](checks/)에 프롬프트가 요구한 항목을 정규식으로 적어 두면, `npm run shots`(또는 `npm run check`)가 스크린샷 뒤에 브라우저로 결과 HTML을 열어 렌더된 글자에서 항목을 찾고 가로 넘침과 JS 오류를 기록합니다. 숨겨진 탭의 글자도 읽고, 결과가 여러 파일이면 모두 읽습니다. 아이콘만 있는 버튼처럼 이름이 `aria-label`·`title`·`alt`에 있는 요소도 셉니다. 1440px 화면에서 잘려 어떤 스크롤로도 볼 수 없는 글자(`clipped`)와 옆으로 스크롤해야 보이는 글자(`scrollX`)도 함께 셉니다. 글자가 있는지만 보므로 빠진 것은 잡지만 잘못 그린 것은 못 잡습니다.
+[`checks/<프롬프트>.json`](checks/)에 프롬프트가 요구한 항목을 정규식으로 적어 두면, `npm run shots`(또는 `npm run check`)가 스크린샷 뒤에 브라우저로 결과 HTML을 열어 렌더된 글자에서 항목을 찾고 가로 넘침과 JS 오류를 기록합니다. 숨겨진 탭의 글자도 읽고, 결과가 여러 파일이면 모두 읽습니다. 아이콘만 있는 버튼처럼 이름이 `aria-label`·`title`·`alt`에 있는 요소도 셉니다. 1440px 화면에서 잘려 어떤 스크롤로도 볼 수 없는 글자(`clipped`)와 옆으로 스크롤해야 보이는 글자(`scrollX`)도 함께 셉니다. 무한 반복 애니메이션(티커)처럼 페이지가 스스로 움직여 보여 주는 글자와, 옆에서 기다리다 넘겨 보이는 패널의 글자는 세지 않습니다. 글자가 있는지만 보므로 빠진 것은 잡지만 잘못 그린 것은 못 잡습니다.
 
 ## 한계
 
 - **대부분 1회 실행**입니다. 3회 돌린 것은 다이어그램의 다섯 조건뿐입니다. LLM 출력은 매번 달라서 한 번의 결과로 우열을 단정하기 어렵습니다.
 - **실행 시기가 다릅니다.** Claude Code 버전이 실행마다 다를 수 있습니다 (각 `meta.json`의 `claudeVersion`). 버전이 다른 실행끼리는 시간과 비용을 대략으로만 비교하세요. 결론을 내리려면 `--repeat`로 반복하세요.
-- "좋은 결과"는 사람이 판단할 몫이라 종합 점수는 매기지 않습니다. 자동으로 보는 것은 요구 항목이 글자로 있는지뿐입니다. 갤러리의 **블라인드 평가**로 이름을 가리고 비교한 뒤, 투표를 GitHub 이슈로 공유할 수 있습니다.
+- **자동 평가는 한 모델의 판단입니다.**
+  - 같은 결과물을 같은 조건으로 다시 채점해도 종합 점수가 4점쯤 달라질 수 있습니다.
+  - 같은 과제의 기준 예시가 있으면, 그와 스타일이 다른 결과의 시각 완성도를 0.5점(종합 약 3점) 낮게 보는 경향이 시험 채점에서 보였습니다. 지시문으로 줄이려 했지만 남아 있습니다.
+  - 점수 차가 몇 점뿐이면 우열로 읽지 말고, 갤러리의 **토너먼트**로 이름을 가린 채 직접 골라 보세요.
 - 비용은 토큰 사용량을 API 단가로 환산한 값입니다. 구독 요금제로 돌렸다면 실제 청구액이 아닌 참고값입니다.
 - 스킬은 사용자가 `claude plugin install`로 설치했을 때와 같은 상태로 씁니다 (추가 `npm install` 없음). 스킬이 선택적으로 쓰는 도구(예: Playwright)가 없으면 스킬이 스스로 대체 경로를 택합니다.
 - 일부 산출물은 CDN 폰트·라이브러리를 불러오므로 오프라인에서는 모양이 다를 수 있습니다.

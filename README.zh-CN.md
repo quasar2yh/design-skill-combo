@@ -16,7 +16,11 @@
 - **隔离的运行环境**：每次运行都从一个空的临时文件夹开始，运行者自己的技能、插件、MCP 和 CLAUDE.md 都不会带入，只加载该变体指定的插件。技能固定到提交 SHA。
 - **自动采集**：每次运行把耗时、费用（按 API 单价换算）、轮次与 token、模型实际调用的技能、生成的文件和完整对话记录写入 `meta.json`，并用浏览器给结果 HTML 截图。
 - **需求项检查**：把提示词要求的项目写成正则表达式，工具会在渲染后的页面上找出缺失项、被截断的文字和 JS 错误。
-- **对比画廊**：缩略图画廊、最多 4 个结果并排的实时对比、指标表，以及隐藏名称的盲测 A/B 投票（投票通过 GitHub issue 共享），发布在 GitHub Pages 上。
+- **自动评估**：按类别的评分标准（设计图 · 说明 · 数据 · UX/UI）为每次运行逐项打分并给出理由，合计为满分 100 的综合分。评估模型只看截图和测量值，不知道结果是哪个模型或技能做的。
+- **对比画廊**，发布在 GitHub Pages 上：
+  - 缩略图画廊，以及最多 4 个结果并排的实时对比
+  - 评估页：按综合、最佳结果、Token 效率和核心标准排名，并附质量–Token 散点图
+  - 锦标赛：在隐藏条件的结果中一轮一轮地挑选，直到只剩一个冠军。点赞和冠军可以匿名收集，无需登录。
 - **可续跑**：已成功的运行会被跳过；因用量上限而停止的运行会被记录下来，用同一条命令即可重跑。
 
 ## 对比图
@@ -68,6 +72,7 @@
 
 共 8 个提示词、85 次运行（Claude 84 次，GPT 1 次）。只有图表的五个条件各运行了 3 次，其余条件各运行 1 次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
 
+- 用**自动评估**（Opus 5.5 `high`）给全部 85 次运行打了分。技能在线框图、数据图表和代码仓库图上高于只用模型的 Opus `high`，在设计图、Mermaid 和落地页上则更低。同一条件重复运行，分数最多相差 27 分，所以单次运行之间几分的差距不能当作优劣。
 - 几乎所有运行都满足了全部需求项；我们重新验算过数字的数据图表和说明页也全部正确。技能改变的与其说是内容，不如说是**呈现方式**（布局、风格，以及流程播放器、方案切换之类的设计）。
 - `auto` 会自己挑选合适的技能（图表 → diagram-design，Mermaid → import-mermaid，说明页 → archify，落地页 → taste-skill，其余 → effective-html）。在仓库结构图上它没有调用任何技能。
 - 不用技能的 Sonnet `high` 和 Opus `low` 比 Opus `high` 的技能运行更便宜、更快，同时几乎满足了全部需求项。在用同一版本重复运行的图表中，diagram-design 的费用是 Sonnet 的 2.9 倍、Opus `low` 的 1.9 倍。
@@ -75,6 +80,27 @@
 - 在线框图中，把 Opus 的 effort 从 `low` 提到 `max`，每升一级耗时和费用大约翻一倍，但满足的需求项和方案构成几乎不变。在重复运行的图表中，`low` 与 `medium` 几乎相同（平均 $0.93 和 $1.02），到 `high` 时费用翻倍（$1.99）。
 - 面向网站的技能 taste-skill 做一张落地页要 57–97 分钟、$8–13。其他变体大约 15 分钟、$3。
 - 重复运行图表后，耗时和费用与首次运行相差很大。Opus `high` 的耗时不到首次的一半，费用为首次的 53–66%；而 `low` 的费用反而增加了 19–25%。期间 Claude Code 的版本也变了，因此耗时和费用只应在同一版本的运行之间比较。
+
+## 运行环境
+
+各变体之间只有两处不同：**加载的插件，以及加在提示词前面的技能调用**。其余条件完全相同。
+
+| 变体 | 加载的插件 | 提示词 |
+|---|---|---|
+| `baseline` | 无 | 原文 |
+| `auto` | 全部 5 个 | 原文；是否使用技能由模型决定 |
+| `auto-slides` | 加上 3 个幻灯片技能，共 8 个 | 用于幻灯片提示词；原文 |
+| 技能变体 | 包含该技能的那一个插件 | 前面加上 `/插件:技能` |
+
+- **即使本机装了技能，也不会进入 baseline。** 每次运行都在仓库外的空临时文件夹中新启动一个 `claude -p`。
+  - `--setting-sources project` 让它不读取用户文件夹（`~/.claude`）的设置。
+  - 工作文件夹在仓库外，所以本仓库的 `.claude/settings.json` 也不会被读取。
+  - 插件只通过 `--plugin-dir` 加入变体指定的那些。
+- Claude Code 自带的技能也会关闭，且不接入任何 MCP 服务器。baseline 的模型拿不到技能列表，因此无法自行调用技能。
+- 系统提示词、公共指令、允许的工具以及时间和费用上限，所有变体都相同。baseline 不是通过 API 只调用模型，而是没有技能的 Claude Code。
+- 运行开始时 Claude Code 报告的技能和插件列表会记入 `meta.json`，可以据此确认确实没有带入技能。
+
+各参数的说明、Codex CLI 的隔离方式、检查命令和局限见 [HOW-IT-WORKS.md](HOW-IT-WORKS.md)（韩语）。
 
 ## 安装并亲自运行
 
@@ -103,7 +129,7 @@
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
 npm ci                 # 安装截图用的 Playwright
-npm run setup          # 按固定提交拉取 5 个技能，并只安装在本仓库内
+npm run setup          # 按固定提交拉取 8 个技能，并只安装在本仓库内
 npm run doctor         # 一次性检查准备项、登录状态和技能安装
 ```
 
@@ -116,14 +142,14 @@ npm run doctor         # 一次性检查准备项、登录状态和技能安装
 | 位置 | 用途 | git |
 |---|---|---|
 | `.cache/plugins/` | 基准测试运行。每个变体只用 `--plugin-dir` 加载自己需要的插件 | 忽略 |
-| `.claude/settings.json` | 在本仓库中打开的 Claude Code 会话里，以项目范围启用这 5 个插件 | 纳入 |
+| `.claude/settings.json` | 在本仓库中打开的 Claude Code 会话里，以项目范围启用这 8 个插件 | 纳入 |
 | `.claude/settings.local.json` | 上述插件文件夹在本机上的路径 | 忽略 |
 | `.agents/skills/design-skill-combo/` | 在本仓库中打开的 Codex 会话使用的技能 | 忽略 |
 
 - **更新**：修改 `bench.config.json` 中的提交，再运行一次 `npm run setup`。
 - **移除**：`npm run setup -- --remove` 会删除上表中不纳入 git 的文件和注册，让仓库回到刚克隆时的状态。
 - **只用于基准测试**：`npm run setup -- --bench-only` 只生成 `.cache/plugins/`，不为 Claude Code 和 Codex 会话注册。
-- 本仓库中的 Claude Code 会话会始终带上这 5 个插件（29 个技能）的说明，约 2,000 个 token。
+- 本仓库中的 Claude Code 会话会始终带上这 8 个插件（32 个技能）的说明，约 2,500 个 token。
 - 基准测试每次都在空文件夹中运行，因此既不读取用户文件夹中的技能，也不读取本仓库的项目设置。如果用户文件夹中也有同名技能，`npm run doctor` 会提示。
 
 ### 3. 运行
@@ -159,7 +185,9 @@ npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 
 ```bash
 npm run shots          # 结果 HTML 截图 + 需求项检查
+npm run judge          # 按评分标准自动评估（只评没有评估或评估已过期的运行；通过 Claude Code 运行）
 npm run site           # 更新画廊数据（docs/results/index.json）和 RESULTS.md 表格
+npm run update         # 依次运行 shots → judge → site
 npm run compare        # 更新 README 用的对比图（docs/compare/*.jpg）
 npm run serve          # 在 http://localhost:4173 查看画廊
 ```
@@ -222,9 +250,11 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 docs/
   index.html                         画廊（GitHub Pages）
   compare/<prompt>.jpg               README 对比图（npm run compare）
+  share/<run-id>.html                锦标赛冠军的分享页（npm run site）
   results/index.json                 所有运行的摘要（npm run site）
   results/<prompt>/<run-id>/
     meta.json                        指标、加载/调用的技能、文件列表
+    eval.json                        自动评估分数和理由（npm run judge）
     command.txt                      实际执行的 CLI 命令
     response.md                      模型的最后一条回复
     transcript.jsonl                 完整的流记录（本地路径和用户名已匿名化）
@@ -232,7 +262,7 @@ docs/
     shots/<n>.jpg, <n>.full.jpg      截图（首屏、整页）
 ```
 
-要接着跑之前的实验，请参考 [RESUME.md](RESUME.md)（韩语）。
+要接着跑之前的实验，请参考 [RESUME.md](RESUME.md)（韩语）。要从多人那里收集点赞和冠军，请按 [votes/SETUP.md](votes/SETUP.md)（韩语）操作。
 
 ## 许可
 

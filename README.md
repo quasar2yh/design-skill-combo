@@ -15,7 +15,11 @@
 - **격리된 실행 환경**: 매 실행은 빈 임시 폴더에서 돌고, 실행자 개인의 스킬·플러그인·MCP·CLAUDE.md는 빠지며 변형이 지정한 플러그인만 들어갑니다. 스킬은 커밋 SHA로 고정합니다.
 - **자동 수집**: 실행마다 시간, 비용(API 단가 환산), 턴·토큰, 모델이 실제로 호출한 스킬, 생성 파일, 전체 트랜스크립트를 `meta.json`에 남기고 결과 HTML을 브라우저로 스크린샷합니다.
 - **요구 항목 검사**: 프롬프트가 요구한 항목을 정규식으로 적어 두면, 렌더된 화면에서 빠진 항목·잘린 글자·JS 오류를 찾아 줍니다.
-- **비교 갤러리**: 썸네일 갤러리, 최대 4개를 나란히 띄우는 실시간 비교, 지표 표, 이름을 가린 블라인드 A/B 평가(투표는 GitHub 이슈로 공유)를 GitHub Pages로 보여 줍니다.
+- **자동 평가**: 카테고리별 기준표(설계도 · 설명 · 데이터 · UX/UI)로 실행마다 기준별 점수와 근거를 매겨 100점 만점 종합 점수를 냅니다. 평가 모델은 어떤 모델과 스킬로 만들었는지 모른 채 스크린샷과 측정값을 봅니다.
+- **비교 갤러리**: GitHub Pages로 보여 줍니다.
+  - 썸네일 갤러리와, 최대 4개를 나란히 띄우는 실시간 비교
+  - 평가 탭: 종합 · 최고 결과 · 토큰 효율 · 핵심 기준별 순위와 품질 · 토큰 산점도
+  - 토너먼트: 조건을 가린 결과를 한 판씩 골라 우승작을 정합니다. 좋아요와 우승작은 로그인 없이 익명으로 모을 수 있습니다.
 - **이어서 실행**: 이미 성공한 실행은 건너뛰고, 사용 한도로 멈춘 실행은 기록해 두었다가 같은 명령으로 다시 돌립니다.
 
 ## 비교 화면
@@ -67,6 +71,7 @@
 
 프롬프트 8개, 85회 실행했습니다 (Claude 84회 · GPT 1회). 다이어그램 다섯 조건만 3회씩, 나머지는 1회씩 실행했으니 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
 
+- **자동 평가**(Opus 5.5 `high`)로 85회를 모두 채점했습니다. 스킬이 모델만 쓴 Opus `high`보다 높았던 곳은 와이어프레임 · 데이터 차트 · 저장소 다이어그램이고, 다이어그램 · Mermaid · 랜딩에서는 낮았습니다. 같은 조건을 반복해도 점수가 최대 27점 달라져, 1회 실행끼리 몇 점 차이는 우열로 보기 어렵습니다.
 - 요구 항목은 거의 모든 실행이 다 채웠고, 숫자를 다시 계산해 본 데이터 차트·설명 페이지도 모두 정확했습니다. 스킬이 바꾼 것은 내용보다 **표현 방식**(배치, 스타일, 흐름 재생기·시안 전환 같은 장치)입니다.
 - `auto`는 프롬프트에 맞는 스킬을 스스로 골랐습니다 (다이어그램 → diagram-design, Mermaid → import-mermaid, 설명 페이지 → archify, 랜딩 → taste-skill, 그 외 → effective-html). 저장소 다이어그램에서는 아무 스킬도 부르지 않았습니다.
 - 모델만 쓴 Sonnet `high`와 Opus `low`가 Opus `high` 스킬 실행보다 싸고 빠르면서 요구 항목은 거의 다 채웠습니다. 같은 버전으로 반복한 다이어그램에서는 diagram-design이 Sonnet의 2.9배, Opus `low`의 1.9배 비용이 들었습니다.
@@ -74,6 +79,27 @@
 - 와이어프레임에서 Opus effort를 `low`에서 `max`로 올리면 단계마다 시간과 비용이 대략 두 배씩 늘었지만, 요구 항목과 시안 구성은 거의 같았습니다. 반복한 다이어그램에서는 `low`와 `medium`이 거의 같고(평균 $0.93 · $1.02) `high`에서 두 배가 됐습니다($1.99).
 - 웹사이트용 스킬인 taste-skill은 랜딩 한 장에 57–97분 · $8–13이 들었습니다. 다른 변형은 15분 · $3 안팎이었습니다.
 - 다이어그램을 반복하니 시간과 비용이 첫 실행과 많이 달랐습니다. Opus `high`는 시간이 절반 이하, 비용이 53–66%로 줄었지만, `low`는 비용이 오히려 19–25% 늘었습니다. 그 사이 Claude Code 버전도 바뀌었으니 시간과 비용은 같은 버전끼리만 비교하세요.
+
+## 실행 환경
+
+변형끼리 다른 것은 **불러오는 플러그인과 프롬프트 앞의 스킬 호출**뿐이고, 나머지 조건은 모두 같습니다.
+
+| 변형 | 불러오는 플러그인 | 프롬프트 |
+|---|---|---|
+| `baseline` | 없음 | 원문 그대로 |
+| `auto` | 5개 모두 | 원문 그대로. 스킬을 쓸지는 모델이 정합니다 |
+| `auto-slides` | 슬라이드 스킬 3개를 더한 8개 모두 | 슬라이드 프롬프트용. 원문 그대로 |
+| 스킬 변형 | 그 스킬의 플러그인 하나 | 앞에 `/플러그인:스킬`을 붙입니다 |
+
+- **스킬이 설치돼 있어도 baseline에는 들어가지 않습니다.** 실행마다 저장소 밖 빈 임시 폴더에서 `claude -p`를 새로 띄웁니다.
+  - 사용자 폴더(`~/.claude`)의 설정은 `--setting-sources project`로 읽지 않습니다.
+  - 작업 폴더가 저장소 밖이라 이 저장소의 `.claude/settings.json`도 읽히지 않습니다.
+  - 플러그인은 변형이 지정한 것만 `--plugin-dir`로 넣습니다.
+- Claude Code 번들 스킬도 끄고 MCP 서버는 붙이지 않습니다. 그래서 baseline 모델은 스킬 목록을 받지 못하고, 스킬을 스스로 부를 수 없습니다.
+- 시스템 프롬프트, 공통 지시, 허용 도구, 시간·비용 상한은 모든 변형이 같습니다. baseline은 API로 모델만 부른 것이 아니라 스킬 없는 Claude Code입니다.
+- 실행이 시작될 때 Claude Code가 보고한 스킬·플러그인 목록을 `meta.json`에 남겨, 실제로 빠졌는지 확인합니다.
+
+플래그별 설명, Codex CLI의 격리 방식, 확인 명령과 한계는 [HOW-IT-WORKS.md](HOW-IT-WORKS.md)에 있습니다.
 
 ## 설치하고 직접 돌려보기
 
@@ -102,7 +128,7 @@
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
 npm ci                 # 스크린샷용 Playwright 설치
-npm run setup          # 스킬 5종을 고정 커밋으로 받아 이 저장소 안에 설치
+npm run setup          # 스킬 8종을 고정 커밋으로 받아 이 저장소 안에 설치
 npm run doctor         # 준비물 · 로그인 · 스킬 설치를 한 번에 점검
 ```
 
@@ -115,14 +141,14 @@ npm run doctor         # 준비물 · 로그인 · 스킬 설치를 한 번에 �
 | 위치 | 용도 | git |
 |---|---|---|
 | `.cache/plugins/` | 벤치마크 실행. 변형마다 필요한 플러그인만 `--plugin-dir`로 불러옵니다 | 제외 |
-| `.claude/settings.json` | 이 저장소에서 연 Claude Code 세션에 플러그인 5개를 프로젝트 범위로 켭니다 | 포함 |
+| `.claude/settings.json` | 이 저장소에서 연 Claude Code 세션에 플러그인 8개를 프로젝트 범위로 켭니다 | 포함 |
 | `.claude/settings.local.json` | 위 플러그인 폴더의 이 컴퓨터 경로 | 제외 |
 | `.agents/skills/design-skill-combo/` | 이 저장소에서 연 Codex 세션의 스킬 | 제외 |
 
 - **업데이트**: `bench.config.json`의 커밋을 바꾸고 `npm run setup`을 다시 실행합니다.
 - **제거**: `npm run setup -- --remove`는 위에서 git에 포함되지 않는 파일과 등록을 지워, 저장소를 처음 받은 상태로 되돌립니다.
 - **벤치마크용만**: `npm run setup -- --bench-only`는 `.cache/plugins/`만 만들고, Claude Code와 Codex 세션에는 등록하지 않습니다.
-- 이 저장소의 Claude Code 세션에는 플러그인 5개(스킬 29개)의 설명이 항상 약 2,000토큰 붙습니다.
+- 이 저장소의 Claude Code 세션에는 플러그인 8개(스킬 32개)의 설명이 항상 약 2,500토큰 붙습니다.
 - 벤치마크 실행은 매번 빈 폴더에서 돌기 때문에, 사용자 폴더의 스킬도 이 저장소의 프로젝트 설정도 읽지 않습니다. 같은 이름의 스킬이 사용자 폴더에도 있으면 `npm run doctor`가 알려 줍니다.
 
 ### 3. 실행
@@ -158,7 +184,9 @@ npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 
 ```bash
 npm run shots          # 결과 HTML 스크린샷 + 요구 항목 검사
+npm run judge          # 기준표로 자동 평가 (평가가 없거나 낡은 실행만, Claude Code로 실행)
 npm run site           # 갤러리 데이터(docs/results/index.json)와 RESULTS.md 표 갱신
+npm run update         # shots → judge → site를 차례로
 npm run compare        # README용 비교 이미지(docs/compare/*.jpg) 갱신
 npm run serve          # http://localhost:4173 에서 갤러리 보기
 ```
@@ -221,9 +249,11 @@ npm run serve          # http://localhost:4173 에서 갤러리 보기
 docs/
   index.html                         갤러리 (GitHub Pages)
   compare/<prompt>.jpg               README 비교 이미지 (npm run compare)
+  share/<run-id>.html                토너먼트 우승작 공유 페이지 (npm run site)
   results/index.json                 모든 실행 요약 (npm run site)
   results/<prompt>/<run-id>/
     meta.json                        지표, 로드/호출된 스킬, 파일 목록
+    eval.json                        자동 평가 점수와 근거 (npm run judge)
     command.txt                      실행한 CLI 명령
     response.md                      모델의 마지막 응답
     transcript.jsonl                 전체 스트림 (로컬 경로·사용자명 익명화)
@@ -231,7 +261,7 @@ docs/
     shots/<n>.jpg, <n>.full.jpg      스크린샷 (첫 화면, 전체 페이지)
 ```
 
-이전 실험을 이어서 돌리려면 [RESUME.md](RESUME.md)를 참고하세요.
+이전 실험을 이어서 돌리려면 [RESUME.md](RESUME.md)를 참고하세요. 좋아요와 우승작을 여러 사람에게서 모으려면 [votes/SETUP.md](votes/SETUP.md)를 따르세요.
 
 ## 라이선스
 

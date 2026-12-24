@@ -35,6 +35,27 @@
       "pluginDir": ".",
       "pluginName": "taste-skill",
       "license": "MIT"
+    },
+    "frontend-slides": {
+      "repo": "https://github.com/zarazhangrui/frontend-slides",
+      "commit": "9906a34d640d2111f724544cbc50f7f130569ae1",
+      "pluginDir": "plugins/frontend-slides",
+      "pluginName": "frontend-slides",
+      "license": "MIT"
+    },
+    "huashu-design": {
+      "repo": "https://github.com/alchaincyf/huashu-design",
+      "commit": "6ac2c1cd578d84efe7064cafaaf8b99e152785d8",
+      "wrap": { "name": "huashu-design", "version": "3.5.0", "skills": [{ "from": ".", "name": "huashu-design" }] },
+      "pluginName": "huashu-design",
+      "license": "MIT"
+    },
+    "html-ppt": {
+      "repo": "https://github.com/lewislulu/html-ppt-skill",
+      "commit": "fd1629067909ff55b36b905476de4e5f26062a1f",
+      "wrap": { "name": "html-ppt", "version": "0.0.0-fd16290", "skills": [{ "from": ".", "name": "html-ppt" }] },
+      "pluginName": "html-ppt",
+      "license": "MIT"
     }
   },
 
@@ -92,6 +113,30 @@
       "plugins": ["diagram-design"],
       "invoke": "diagram-design:import-mermaid",
       "invokeArgs": "order-flow.mmd --format=html"
+    },
+    "auto-slides": {
+      "label": "8개 스킬 모두 설치 · 모델이 선택",
+      "plugins": ["effective-html", "archify", "diagram-design", "visual-explainer", "taste-skill", "frontend-slides", "huashu-design", "html-ppt"]
+    },
+    "frontend-slides": {
+      "label": "frontend-slides",
+      "plugins": ["frontend-slides"],
+      "invoke": "frontend-slides:frontend-slides"
+    },
+    "huashu-design": {
+      "label": "huashu-design",
+      "plugins": ["huashu-design"],
+      "invoke": "huashu-design:huashu-design"
+    },
+    "html-ppt": {
+      "label": "html-ppt",
+      "plugins": ["html-ppt"],
+      "invoke": "html-ppt:html-ppt"
+    },
+    "visual-explainer-slides": {
+      "label": "visual-explainer · generate-slides",
+      "plugins": ["visual-explainer"],
+      "invoke": "visual-explainer:generate-slides"
     }
   },
 
@@ -151,7 +196,31 @@
       { "prompt": "diagram", "variants": ["baseline", "diagram-design"], "models": ["gpt"], "efforts": ["high"] },
       { "prompt": "wireframe", "variants": ["baseline", "effective-html-wireframe"], "models": ["gpt"], "efforts": ["high"] },
       { "prompt": "data-chart", "variants": ["baseline", "visual-explainer"], "models": ["gpt"], "efforts": ["high"] }
+    ],
+    "slides-pilot": [
+      { "prompt": ["slides-lesson-brief", "slides-earnings-full"], "variants": ["baseline", "auto-slides", "frontend-slides", "huashu-design", "html-ppt", "visual-explainer-slides"], "models": ["opus"], "efforts": ["high"] }
+    ],
+    "slides": [
+      { "prompt": ["slides-lesson-full", "slides-earnings-brief", "slides-proposal-brief", "slides-proposal-full", "slides-trend-brief", "slides-trend-full"], "variants": ["baseline", "visual-explainer-slides", "huashu-design", "frontend-slides"], "models": ["opus"], "efforts": ["high"] }
+    ],
+    "slides-models": [
+      { "prompt": ["slides-lesson-brief", "slides-earnings-full", "slides-proposal-brief", "slides-trend-full"], "variants": ["baseline", "huashu-design", "frontend-slides"], "models": ["sonnet", "haiku"], "efforts": ["high"] },
+      { "prompt": ["slides-lesson-brief", "slides-earnings-full", "slides-proposal-brief", "slides-trend-full"], "variants": ["baseline", "huashu-design", "frontend-slides"], "models": ["opus"], "efforts": ["low", "medium"] }
     ]
+  },
+
+  "judge": {
+    "$comment": "The evaluation model for npm run judge. Changing model or effort re-scores every run (docs/adr/0001).",
+    "model": "opus",
+    "effort": "high",
+    "concurrency": 2,
+    "timeoutMinutes": 10,
+    "maxBudgetUsd": 3
+  },
+
+  "site": {
+    "$comment": "votesEndpoint: the Apps Script web app URL (…/exec) that takes likes and tournament champions. Empty keeps them in each browser only. Setup: votes/SETUP.md (docs/adr/0002).",
+    "votesEndpoint": ""
   },
 
   "run": {

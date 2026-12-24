@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한끼배달 비즈니스 도입 제안 — 노을소프트 인사팀</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c2410c'/%3E%3Cpath d='M16 30h32a16 16 0 0 1-32 0z' fill='none' stroke='%23fbf9f5' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --font-display: 'Noto Serif KR', 'Nanum Myeongjo', 'Batang', Georgia, serif;
+    --font-body: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --page: #e7e2d8;
+    --bg: #fbf9f5; --surface: #f2eee6; --border: #e2dbcf; --border-bright: #8e8578;
+    --text: #1c1a16; --text-dim: #5b554b; --ink: #3a352e;
+    --accent: #c2410c; --accent-dim: rgba(194,65,12,.11);
+    --ok: #1d6b40; --risk: #a3123a; --risk-dim: rgba(163,18,58,.07);
+    --ease: cubic-bezier(.16,1,.3,1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-body); color: var(--text); background: var(--page); overflow: hidden; -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
+  ::selection { background: var(--accent-dim); }
+
+  /* ===== ENGINE ===== */
+  .deck { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  .slide {
+    height: 100dvh; scroll-snap-align: start; overflow: hidden; position: relative; isolation: isolate;
+    display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 2.5vh, 28px);
+    padding: clamp(40px, 7vh, 88px) clamp(32px, 8vw, 128px);
+    transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);
+  }
+  .js .slide { opacity: 0; transform: translateY(32px); }
+  .slide.visible { opacity: 1; transform: none; }
+  .js .slide .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; }
+  .slide.visible .reveal { opacity: 1; transform: none; }
+  .slide.visible .reveal:nth-child(2) { transition-delay: .08s; }
+  .slide.visible .reveal:nth-child(3) { transition-delay: .16s; }
+  .slide.visible .reveal:nth-child(4) { transition-delay: .24s; }
+
+  /* ===== DELIVERY CHECK: reduced motion doubles as the fit test ===== */
+  @media (prefers-reduced-motion: reduce) {
+    .deck { scroll-behavior: auto; }
+    .slide, .slide .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .slide[data-slide-check] { outline: 4px solid var(--risk); outline-offset: -4px; }
+    .slide[data-slide-check="auto-fit"] { outline-color: var(--accent); }
+    .slide[data-slide-check]::after {
+      content: attr(data-slide-check-label); position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 20; padding: 6px 10px; border-radius: 4px; color: var(--bg); background: var(--risk); font: 600 12px/1.2 var(--font-mono); pointer-events: none;
+    }
+    .slide[data-slide-check="auto-fit"]::after { background: var(--accent); }
+  }
+
+  /* ===== CHROME ===== */
+  .deck-progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); z-index: 100; transition: width .3s; pointer-events: none; }
+  .deck-dots {
+    position: fixed; right: clamp(12px, 2vw, 24px); top: 50%; transform: translateY(-50%); z-index: 100;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding: 6px; width: 32px;
+    max-height: min(70dvh, 560px); overflow-y: auto; border-radius: 10px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(6px); transition: width .2s;
+  }
+  .deck-dots:hover, .deck-dots:focus-within { align-items: stretch; width: min(320px, calc(100vw - 32px)); border: 1px solid var(--border); }
+  .deck-dot {
+    display: grid; grid-template-columns: 8px minmax(0,1fr); align-items: center; gap: 0; width: 20px; min-height: 24px;
+    padding: 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-dim);
+    font: 500 12px/1.2 var(--font-body); text-align: left; cursor: pointer;
+  }
+  .deck-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; justify-self: center; }
+  .deck-dot-label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; text-overflow: ellipsis; transition: max-width .2s, opacity .2s; }
+  .deck-dots:hover .deck-dot, .deck-dots:focus-within .deck-dot { gap: 10px; width: 100%; }
+  .deck-dots:hover .deck-dot-label, .deck-dots:focus-within .deck-dot-label { max-width: 260px; opacity: 1; }
+  .deck-dot:hover { color: var(--text); }
+  .deck-dot[aria-current="true"] { color: var(--accent); }
+  .deck-dot[aria-current="true"]::before { opacity: 1; transform: scale(1.4); }
+  .deck-dot:focus-visible, .deck-panel__button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .deck-counter, .deck-hints { position: fixed; bottom: clamp(12px, 2vh, 24px); z-index: 100; font: 500 13px var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-counter { right: clamp(16px, 2vw, 28px); padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text); }
+  .deck-hints { left: 50%; transform: translateX(-50%); transition: opacity .5s; white-space: nowrap; font-family: var(--font-body); padding: 4px 12px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); }
+  .deck-hints.faded { opacity: 0; pointer-events: none; }
+  .deck-overlay { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; padding: 24px; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); }
+  .deck-overlay.open { display: grid; }
+  .deck-panel { width: min(560px, 86vw); max-height: 80dvh; overflow: auto; padding: 16px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-family: var(--font-mono); box-shadow: 0 24px 64px rgba(0,0,0,.25); }
+  .deck-panel:focus { outline: none; }
+  .deck-panel__header { margin: 2px 10px 10px; font: 600 13px var(--font-body); letter-spacing: .04em; color: var(--text-dim); }
+  .deck-panel__button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: 15px/1.4 var(--font-body); text-align: left; cursor: pointer; }
+  .deck-panel__button:hover, .deck-panel__button[aria-current="true"] { background: var(--accent-dim); color: var(--text); }
+  .deck-panel__number { min-width: 22px; font: 500 12px/1.8 var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-help-row { display: flex; justify-content: space-between; gap: 24px; padding: 7px 10px; font: 14px var(--font-body); }
+  .deck-help-row kbd { padding: 2px 8px; border: 1px solid var(--border-bright); border-radius: 4px; font: 13px var(--font-mono); }
+
+  /* ===== ADD-ON CHROME: step status + speaker notes ===== */
+  .deck-steps { position: fixed; left: clamp(16px, 2vw, 28px); bottom: clamp(12px, 2vh, 24px); z-index: 100; padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font: 500 13px var(--font-body); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-steps[hidden], .deck-notes[hidden] { display: none; }
+  .deck-notes {
+    position: fixed; left: 50%; bottom: clamp(52px, 7vh, 72px); transform: translateX(-50%); z-index: 150;
+    width: min(1000px, calc(100vw - 32px)); max-height: 40dvh; overflow: auto; padding: 16px 24px 18px;
+    border-radius: 10px; background: #1f1c18; color: #f3efe7; box-shadow: 0 20px 56px rgba(0,0,0,.3);
+    font: 17px/1.7 var(--font-body);
+  }
+  .deck-notes__head { margin-bottom: 8px; font: 600 13px var(--font-body); letter-spacing: .03em; color: #e9a37c; }
+  .deck-notes__body p + p { margin-top: 8px; }
+  .deck-notes .cue { display: inline-block; margin-right: 6px; padding: 0 6px; border: 1px solid #e9a37c; border-radius: 4px; color: #e9a37c; font: 600 12px/1.6 var(--font-mono); vertical-align: 1px; }
+  .slide .notes { display: none; }
+
+  /* ===== SKIN ===== */
+  .slide { padding: 0; align-items: center; background: var(--page); }
+  .stage {
+    position: relative; flex: none; container-type: size; overflow: hidden;
+    width: min(100vw, calc(100dvh * 16 / 9)); height: min(100dvh, calc(100vw * 9 / 16));
+    background: var(--bg); box-shadow: 0 0 0 1px var(--border);
+  }
+  .frame { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 2.2cqw; padding: 3.6cqw 5.6cqw 3.6cqw; }
+  .slide__head { display: flex; flex-direction: column; gap: .8cqw; }
+  .slide__label { font: 600 1.05cqw/1.3 var(--font-body); letter-spacing: .06em; color: var(--accent); }
+  .slide__heading { font: 700 2.9cqw/1.3 var(--font-display); letter-spacing: -.02em; max-width: 30em; text-wrap: balance; }
+  .slide__hero { font: 700 5.2cqw/1.2 var(--font-display); letter-spacing: -.03em; }
+  .slide__body { font-size: 1.5cqw; line-height: 1.55; color: var(--text-dim); max-width: 34em; text-wrap: pretty; }
+  .slide__meta { display: flex; gap: 2.4cqw; padding-top: 1.2cqw; border-top: 1px solid var(--border); font: 500 1.1cqw var(--font-body); color: var(--text-dim); }
+  .fig-title { font: 600 1.15cqw/1.35 var(--font-body); color: var(--text-dim); }
+  .fig-title b { color: var(--text); font-weight: 700; }
+  figcaption.cap { font-size: 1.2cqw; line-height: 1.5; color: var(--text-dim); }
+  .num { font-family: var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .chip { display: inline-flex; align-items: center; gap: .4cqw; width: fit-content; padding: .25cqw .7cqw; border-radius: 4px; font: 600 1cqw/1.4 var(--font-body); background: var(--surface); color: var(--text); border: 1px solid var(--border-bright); }
+  .chip--accent { background: var(--accent-dim); border-color: var(--accent); }
+
+  /* in-slide steps */
+  .js .step { opacity: 0; transform: translateY(.8cqw); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+  .js .step.is-on { opacity: 1; transform: none; }
+  .bar__fill { position: absolute; top: 0; bottom: 0; left: var(--from, 0%); width: var(--w); border-radius: 2px; transform-origin: left center; transition: transform .9s var(--ease) .12s; }
+  .js .bar__fill { transform: scaleX(0); }
+  .js .slide.visible .bar__fill { transform: scaleX(1); }
+  .js .slide.visible .step:not(.is-on) .bar__fill { transform: scaleX(0); }
+  .bar--ink { background: var(--ink); }
+  .bar--muted { background: #b9b0a2; }
+  .bar--accent { background: var(--accent); }
+  .bar--neg { transform-origin: right center; background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 2px var(--ink); }
+  @media (prefers-reduced-motion: reduce) {
+    .step, .bar__fill { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
+
+  /* horizontal bar row: label | track (value sits right after the bar end) */
+  .hbar { display: grid; grid-template-columns: var(--lab, 8cqw) 1fr; align-items: center; gap: 1.2cqw; }
+  .hbar__label { font: 600 1.2cqw/1.3 var(--font-body); color: var(--text-dim); }
+  .hbar__track { position: relative; width: 76%; height: var(--bh, 2cqw); }
+  .hbar__track--scale { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); border-radius: 2px; }
+  .hbar__val { position: absolute; left: calc(var(--w) + 1cqw); top: 50%; transform: translateY(-50%); white-space: nowrap; font: 700 1.6cqw/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .hbar__track--scale .hbar__val { left: calc(100% + 1.2cqw); }
+  .hbar__val small { font: 600 .7em var(--font-body); color: var(--text-dim); margin-left: .2em; }
+
+  /* 1 · cover */
+  .frame--cover { display: grid; grid-template-columns: 7fr 5fr; grid-template-rows: auto 1fr auto; column-gap: 4cqw; row-gap: 2cqw; }
+  .frame--cover .slide__label { grid-column: 1 / -1; }
+  .cover__text { align-self: end; display: flex; flex-direction: column; gap: 2cqw; }
+  .cover__fig { align-self: end; display: flex; flex-direction: column; gap: 1.4cqw; padding: 2cqw 0 .4cqw 2.4cqw; border-left: 1px solid var(--border-bright); --lab: 8.4cqw; --bh: 2.2cqw; }
+  .frame--cover .slide__meta { grid-column: 1 / -1; }
+  .cover__mark { position: absolute; right: 5.6cqw; top: 3.4cqw; display: flex; align-items: center; gap: .8cqw; font: 700 1.3cqw var(--font-body); }
+  .cover__mark svg { width: 2.4cqw; height: 2.4cqw; }
+
+  /* 2 · today */
+  .split { flex: 1; display: grid; gap: 4cqw; min-height: 0; }
+  .split--8-4 { grid-template-columns: 8fr 4fr; }
+  .split--center { align-items: center; }
+  .split--center .node { min-height: 13cqw; }
+  .split--center .node__t { font-size: 1.75cqw; }
+  .split--center .node__big { font-size: 3.1cqw; }
+  .split--center .survey { padding-block: 1.5cqw; }
+  .split--7-5 { grid-template-columns: 7fr 5fr; }
+  .flow-fig { display: flex; flex-direction: column; gap: 1.6cqw; }
+  .flow3 { display: grid; grid-template-columns: 1fr 7.6cqw 1fr 7.6cqw 1fr; align-items: stretch; }
+  .node { position: relative; display: flex; flex-direction: column; justify-content: center; gap: .45cqw; min-height: 11cqw; padding: 1.3cqw 1.4cqw; border: 1.5px solid var(--border-bright); border-radius: 6px; background: var(--bg); }
+  .node__k { font: 600 1.05cqw/1.35 var(--font-body); color: var(--text-dim); }
+  .node__t { font: 700 1.55cqw/1.35 var(--font-body); }
+  .node__d { font-size: 1.1cqw; line-height: 1.45; color: var(--text-dim); }
+  .node__big { font: 700 2.7cqw/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .node--key { border: 2.5px solid var(--accent); box-shadow: 0 0 0 .55cqw var(--accent-dim); }
+  .node--key .node__big { color: var(--accent); }
+  .node--receipt { border: 0; background: var(--surface); padding-bottom: 2cqw;
+    --z: .7cqw; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%;
+            mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%; }
+  .node--receipt .rule { display: block; height: 0; border-top: 1.5px dashed var(--border-bright); margin: .3cqw 0; }
+  .edge { display: grid; grid-template-rows: 1fr auto 1fr; padding: 0 .5cqw; }
+  .edge__label { align-self: end; padding-bottom: .5cqw; text-align: center; font: 600 1.02cqw/1.35 var(--font-body); color: var(--text-dim); }
+  .edge__line { position: relative; height: 2.5px; margin-right: .9cqw; background: var(--text-dim); }
+  .edge__line::after { content: ''; position: absolute; right: -1cqw; top: 50%; transform: translateY(-50%); border-left: 1.1cqw solid var(--text-dim); border-block: .6cqw solid transparent; }
+  .risk-row { display: grid; grid-template-columns: 1fr 7.6cqw 1fr 7.6cqw 1fr; }
+  .risk { grid-column: 3 / 6; position: relative; display: flex; align-items: center; gap: 1.2cqw; padding: 1.1cqw 1.4cqw; border: 2px dashed var(--risk); border-radius: 6px; background: var(--risk-dim); color: var(--risk); }
+  .risk::before { content: ''; position: absolute; right: 16%; top: calc(-1.6cqw - 2px); height: 1.6cqw; border-left: 2px dashed var(--risk); }
+  .risk svg { flex: none; width: 2.6cqw; height: 2.6cqw; }
+  .risk strong { display: block; font: 700 1.45cqw/1.3 var(--font-body); color: var(--text); }
+  .risk span { font: 600 1.05cqw/1.4 var(--font-body); color: var(--risk); }
+  .survey { display: flex; flex-direction: column; gap: 2cqw; padding-left: 3cqw; border-left: 1px solid var(--border); --bh: 2.8cqw; }
+  .survey .fig-title { font-size: 1.3cqw; }
+  .survey .fig-title b { font: 700 1.9cqw var(--font-display); }
+  .pbar { display: flex; flex-direction: column; gap: .6cqw; }
+  .pbar__q { font: 600 1.35cqw/1.3 var(--font-body); }
+  .pbar .hbar__track { width: 72%; }
+  .pbar .hbar__val { font-size: 2.2cqw; }
+
+  /* 3 · how it works */
+  .flow4 { display: grid; grid-template-columns: 1fr 6.4cqw 1fr 6.4cqw 1fr 6.4cqw 1fr; align-items: stretch; }
+  .flow4 .node { justify-content: flex-start; min-height: 15cqw; padding: 1.5cqw 1.4cqw; }
+  .node__icon { width: 2.6cqw; height: 2.6cqw; margin-bottom: .3cqw; color: var(--text-dim); }
+  .node--key .node__icon { color: var(--accent); }
+  .rulebox { margin-top: .5cqw; padding: .7cqw .9cqw; border-radius: 4px; background: var(--surface); font-size: 1.05cqw; line-height: 1.45; }
+  .rulebox b { display: block; font-weight: 700; }
+  .fixes { display: grid; grid-template-columns: 1fr 6.4cqw 1fr 6.4cqw 1fr 6.4cqw 1fr; row-gap: .8cqw; }
+  .fixes__title { grid-column: 1 / -1; font: 600 1.05cqw var(--font-body); letter-spacing: .06em; color: var(--text-dim); }
+  .fix { display: flex; flex-direction: column; gap: .35cqw; padding-top: 1cqw; border-top: 2px solid var(--ink); }
+  .fix--wide { grid-column: 5 / 8; }
+  .fix__was { font-size: 1.1cqw; line-height: 1.4; color: var(--text-dim); }
+  .fix__was s { text-decoration-thickness: 1.5px; }
+  .fix__now { font: 700 1.35cqw/1.35 var(--font-body); }
+  .fix__now::before { content: '→ '; color: var(--accent); }
+
+  /* 4 · case */
+  .case { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; align-content: center; column-gap: 4cqw; row-gap: 3cqw; min-height: 0; }
+  .panel { display: flex; flex-direction: column; gap: 2cqw; padding: 1.6cqw 0 0; border-top: 2px solid var(--ink); --lab: 9cqw; --bh: 3.4cqw; }
+  .panel .fig-title { font-size: 1.35cqw; color: var(--text); }
+  .panel .fig-title span { color: var(--text-dim); font-weight: 500; }
+  .panel .hbar__val { font-size: 2.4cqw; }
+  .panel .cap { margin-top: .2cqw; }
+  .bridge { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.6cqw; padding: 1.2cqw 1.6cqw; border-radius: 6px; background: var(--surface); font-size: 1.4cqw; }
+  .bridge b { font: 700 1.7cqw var(--font-display); }
+  .bridge .arrow { color: var(--accent); font-weight: 700; }
+
+  /* 5 · cost */
+  .ledger { display: flex; flex-direction: column; justify-content: center; gap: 0; }
+  .ledger .fig-title { margin-bottom: 1.2cqw; }
+  .lrow { display: grid; grid-template-columns: 18cqw 1fr 9.4cqw; align-items: center; gap: 1.4cqw; padding: 1.15cqw 0; border-top: 1px solid var(--border); }
+  .lrow__name { font: 700 1.35cqw/1.3 var(--font-body); }
+  .lrow__how { display: block; margin-top: .2cqw; font: 500 1.05cqw/1.35 var(--font-body); color: var(--text-dim); }
+  .lrow__track { position: relative; height: 2.6cqw; }
+  .lrow__amt { text-align: right; font: 700 1.9cqw/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lrow__amt small { font: 600 .62em var(--font-body); margin-left: .15em; }
+  .lrow--total { border-top: 2.5px solid var(--ink); }
+  .lrow--total .lrow__amt { color: var(--accent); font-size: 2.3cqw; }
+  .zero-tick { position: absolute; left: 0; top: -.2cqw; bottom: -.2cqw; border-left: 2.5px solid var(--ink); }
+  .zero-tick + span { position: absolute; left: 1cqw; top: 50%; transform: translateY(-50%); font: 600 1.05cqw var(--font-body); color: var(--text-dim); white-space: nowrap; }
+  .guide { position: absolute; top: -1.15cqw; bottom: -1.15cqw; border-left: 1.5px dashed var(--border-bright); }
+  .hero-panel { display: flex; flex-direction: column; justify-content: center; gap: 1.2cqw; padding-left: 3.2cqw; border-left: 1px solid var(--border-bright); }
+  .hero-panel__val { font: 700 6cqw/1 var(--font-display); color: var(--accent); letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hero-panel__val small { font: 700 .4em var(--font-body); color: var(--text); margin-left: .1em; letter-spacing: 0; }
+  .hero-panel__how { font: 600 1.35cqw var(--font-body); }
+  .excluded { margin-top: 1cqw; padding: 1.2cqw 1.4cqw; border-radius: 6px; background: var(--surface); font-size: 1.1cqw; line-height: 1.55; color: var(--text-dim); }
+  .excluded b { display: block; margin-bottom: .3cqw; color: var(--text); }
+
+  /* 6 · timeline */
+  .tl { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2.4cqw; min-height: 0; }
+  .tl__weeks { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6cqw; list-style: none; }
+  .tl__weeks::before { content: ''; position: absolute; left: 0; right: 0; top: 4.7cqw; border-top: 2.5px solid var(--ink); }
+  .wk { position: relative; display: grid; grid-template-rows: 3.6cqw 2.2cqw auto; align-items: start; padding: 0 1.4cqw 1.6cqw 0; }
+  .wk__no { align-self: end; font: 700 2.1cqw/1 var(--font-display); }
+  .wk__dot { width: 1.6cqw; height: 1.6cqw; margin-top: .3cqw; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--ink); }
+  .wk__body { display: flex; flex-direction: column; gap: .5cqw; padding-top: 1.2cqw; }
+  .wk__t { font: 700 1.9cqw/1.35 var(--font-body); }
+  .wk__d { font-size: 1.35cqw; line-height: 1.45; color: var(--text-dim); }
+  .wk--key { margin: -1.2cqw 0 0 -1.2cqw; padding: 1.2cqw 1.4cqw 1.6cqw 1.2cqw; border-radius: 6px; background: var(--accent-dim); }
+  .wk--key .wk__no { color: var(--accent); }
+  .wk--key .wk__dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 .5cqw rgba(194,65,12,.2); }
+  .phases { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.6cqw; }
+  .phase { padding-top: .7cqw; border-top: 1.5px solid var(--border-bright); font: 600 1.1cqw var(--font-body); color: var(--text-dim); }
+  .phase--key { border-top: 2.5px solid var(--accent); color: var(--text); }
+
+  /* 7 · ask */
+  .plan { display: flex; flex-direction: column; justify-content: center; }
+  .prow { display: grid; grid-template-columns: 11cqw 1fr; gap: 2cqw; align-items: start; padding: 1.5cqw 0; border-top: 1px solid var(--border); }
+  .prow:first-child { border-top: 2.5px solid var(--ink); }
+  .prow__when { font: 700 1.5cqw/1.3 var(--font-display); }
+  .prow__who { display: block; font: 600 1.05cqw/1.4 var(--font-body); color: var(--text-dim); margin-bottom: .2cqw; }
+  .prow__what { font: 700 1.5cqw/1.4 var(--font-body); }
+  .prow__what span { display: block; margin-top: .2cqw; font: 500 1.15cqw/1.45 var(--font-body); color: var(--text-dim); }
+  .prow.prow--key { margin: 0 -1.4cqw; padding: 1.6cqw 1.4cqw; border-radius: 6px; background: var(--accent-dim); border-top: 0; }
+  .prow--key .prow__when { font-size: 2.6cqw; line-height: 1.05; color: var(--accent); }
+  .prow--key .prow__when small { display: block; font: 600 1.05cqw var(--font-body); color: var(--text); margin-top: .3cqw; }
+  .prow--key .prow__what { font-size: 1.75cqw; }
+  .faq { display: flex; flex-direction: column; justify-content: center; gap: 0; padding-left: 3cqw; border-left: 1px solid var(--border); }
+  .faq .fig-title { margin-bottom: 1cqw; }
+  .faq__row { display: flex; flex-direction: column; gap: .3cqw; padding: 1.2cqw 0; border-top: 1px solid var(--border); }
+  .faq__q { font: 600 1.15cqw/1.4 var(--font-body); color: var(--text-dim); }
+  .faq__a { font: 700 1.45cqw/1.4 var(--font-body); }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- 1 · 표지 -->
+  <section class="slide slide--title">
+    <div class="stage"><div class="frame frame--cover">
+      <p class="slide__label reveal">한끼배달 비즈니스 · 사내 식대 서비스 도입 제안</p>
+      <div class="cover__text">
+        <h1 class="slide__hero reveal">식대 정산,<br>매달 46시간에서<br>약 5시간으로</h1>
+        <p class="slide__body reveal">노을소프트 한 팀에서 먼저 시범 운영해 보시기를 제안합니다.</p>
+      </div>
+      <figure class="cover__fig reveal" aria-label="인사팀 식대 정산 시간: 지금 월 46시간, 도입 후 예상 약 5시간">
+        <figcaption class="fig-title">인사팀 식대 정산 시간 · 월</figcaption>
+        <div class="hbar" style="--w:100%"><span class="hbar__label">지금</span><div class="hbar__track"><i class="bar__fill bar--muted"></i><b class="hbar__val">46<small>시간</small></b></div></div>
+        <div class="hbar" style="--w:10.87%"><span class="hbar__label">도입 후 예상</span><div class="hbar__track"><i class="bar__fill bar--accent"></i><b class="hbar__val">약 5<small>시간</small></b></div></div>
+      </figure>
+      <p class="slide__meta reveal"><span>노을소프트 인사팀 미팅</span><span>제안: 한끼배달</span></p>
+    </div></div>
+    <aside class="notes" data-time="약 1분">
+      <p>안녕하세요, 한끼배달입니다. 오늘 드릴 말씀은 하나입니다. 인사팀이 매달 46시간 쓰시는 식대 정산을 약 5시간으로 줄이는 방법입니다.</p>
+      <p>한끼배달은 2019년에 창업했고, 2025년에 시리즈 C 투자를 받았습니다. 전국 가맹점은 8.2만 곳입니다.</p>
+      <p>오늘 미팅이 끝날 때 한 가지를 여쭙겠습니다. 한 팀에서 먼저 시범 운영해 보실 수 있는지입니다. 결정은 그 한 가지면 됩니다.</p>
+    </aside>
+  </section>
+
+  <!-- 2 · 현황 -->
+  <section class="slide">
+    <div class="stage"><div class="frame">
+      <header class="slide__head">
+        <p class="slide__label reveal">노을소프트의 지금</p>
+        <h2 class="slide__heading reveal">종이 영수증 정산에 인사팀이 매달 46시간을 씁니다</h2>
+      </header>
+      <div class="split split--8-4 split--center">
+        <figure class="flow-fig">
+          <div class="flow3 step" data-step="1">
+            <div class="node">
+              <span class="node__k">직원 620명</span>
+              <span class="node__t">1인당 식대<br>월 20만 원</span>
+            </div>
+            <div class="edge"><span class="edge__label">종이 영수증<br>제출</span><i class="edge__line"></i></div>
+            <div class="node node--receipt">
+              <span class="node__k">종이 영수증</span>
+              <span class="rule"></span>
+              <span class="node__t">한곳에 모으기</span>
+              <span class="rule"></span>
+            </div>
+            <div class="edge"><span class="edge__label">모아서<br>정산</span><i class="edge__line"></i></div>
+            <div class="node node--key">
+              <span class="node__k">인사팀 식대 정산</span>
+              <span class="node__big">매달 46시간</span>
+            </div>
+          </div>
+          <div class="risk-row step" data-step="2">
+            <div class="risk">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22.5 20.5h-21Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="currentColor"/></svg>
+              <div><strong>야근 식대 오용 의심 3건</strong><span>지난 분기 · 영수증은 쓴 뒤에야 확인</span></div>
+            </div>
+          </div>
+          <figcaption class="cap step" data-step="1">지금은 직원 620명의 종이 영수증을 인사팀이 모아서 정산합니다.</figcaption>
+        </figure>
+        <figure class="survey step" data-step="3">
+          <p class="fig-title">직원 설문 · <b>412명</b> 응답</p>
+          <div class="pbar" style="--w:73%">
+            <p class="pbar__q">정산이 번거롭다</p>
+            <div class="hbar__track hbar__track--scale"><i class="bar__fill bar--ink"></i><b class="hbar__val">73%</b></div>
+          </div>
+          <div class="pbar" style="--w:61%">
+            <p class="pbar__q">점심 선택지가 적다</p>
+            <div class="hbar__track hbar__track--scale"><i class="bar__fill bar--ink"></i><b class="hbar__val">61%</b></div>
+          </div>
+          <figcaption class="cap">인사팀만이 아니라 직원도 정산과 점심 선택지를 불편해합니다.</figcaption>
+        </figure>
+      </div>
+    </div></div>
+    <aside class="notes" data-time="약 3분">
+      <p>먼저 지금 상황을 정리했습니다. 노을소프트는 판교에 있는 직원 620명의 회사이고, 직원마다 식대를 월 20만 원씩 드립니다.</p>
+      <p>정산은 종이 영수증을 모아서 합니다. 그래서 인사팀이 식대 정산에만 매달 46시간을 씁니다.</p>
+      <p><span class="cue">→</span>지난 분기에는 야근 식대를 잘못 쓴 것으로 보이는 사례가 3건 있었습니다. 영수증 방식은 쓰고 난 뒤에야 확인할 수 있습니다.</p>
+      <p><span class="cue">→</span>직원 설문에는 412명이 답했습니다. 73%가 정산이 번거롭다고, 61%가 점심 선택지가 적다고 답했습니다. 인사팀과 직원이 같은 문제를 겪고 있습니다.</p>
+      <p>여기서 잠깐 확인을 부탁드립니다. 이 숫자들이 실제 느낌과 맞는지 여쭤보세요.</p>
+    </aside>
+  </section>
+
+  <!-- 3 · 서비스 구조 -->
+  <section class="slide">
+    <div class="stage"><div class="frame">
+      <header class="slide__head">
+        <p class="slide__label reveal">한끼배달 비즈니스는 이렇게 움직입니다</p>
+        <h2 class="slide__heading reveal">포인트를 주고 규칙을 정하면, 정산 리포트는 매달 자동으로 나옵니다</h2>
+      </header>
+      <figure style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2.4cqw;">
+        <div class="flow4">
+          <div class="node step" data-step="1">
+            <svg class="node__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+            <span class="node__k">회사 (인사팀)</span>
+            <span class="node__t">식대 포인트 지급</span>
+            <div class="rulebox"><b>쓸 수 있는 시간대 · 가게 종류를 회사가 정함</b>예: 야근 식대는 평일 19시 이후에만</div>
+          </div>
+          <div class="edge step" data-step="2"><span class="edge__label">포인트</span><i class="edge__line"></i></div>
+          <div class="node step" data-step="2">
+            <svg class="node__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 18.5h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+            <span class="node__k">직원</span>
+            <span class="node__t">한끼배달 앱에서 바로 결제</span>
+            <span class="node__d">전국 가맹점 8.2만 곳에서 고름</span>
+          </div>
+          <div class="edge step" data-step="3"><span class="edge__label">결제 내역</span><i class="edge__line"></i></div>
+          <div class="node node--key step" data-step="3">
+            <svg class="node__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M9 17v-3M12.5 17v-6M16 17v-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+            <span class="node__k">자동</span>
+            <span class="node__t">매달 정산 리포트 생성</span>
+            <span class="node__d">종이 영수증을 모을 필요가 없음</span>
+          </div>
+          <div class="edge step" data-step="4"><span class="edge__label">연동</span><i class="edge__line"></i></div>
+          <div class="node step" data-step="4">
+            <svg class="node__icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M5 5.5v13c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-13M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
+            <span class="node__k">회계 시스템</span>
+            <span class="node__t">더존 · SAP</span>
+            <span class="node__d">정산 리포트가 그대로 연동됨</span>
+          </div>
+        </div>
+        <div class="fixes step" data-step="5">
+          <p class="fixes__title">지금의 문제가 이렇게 바뀝니다</p>
+          <div class="fix"><span class="fix__was">야근 식대 오용 의심 3건</span><span class="fix__now">규칙 밖 결제는 처음부터 막힘</span></div>
+          <div class="fix" style="grid-column:3"><span class="fix__was">점심 선택지가 적다 61%</span><span class="fix__now">가맹점 8.2만 곳</span></div>
+          <div class="fix fix--wide"><span class="fix__was">정산이 번거롭다 73% · 인사팀 매달 46시간</span><span class="fix__now">영수증 없이 리포트로 정산</span></div>
+        </div>
+      </figure>
+    </div></div>
+    <aside class="notes" data-time="약 4분">
+      <p>한끼배달 비즈니스는 네 단계로 움직입니다. 한 단계씩 보여 드리겠습니다.</p>
+      <p><span class="cue">→</span>첫째, 회사가 직원에게 식대 포인트를 줍니다. 쓸 수 있는 시간대와 가게 종류는 회사가 정합니다. 예를 들어 야근 식대는 평일 19시 이후에만 쓰게 할 수 있습니다.</p>
+      <p><span class="cue">→</span>둘째, 직원은 한끼배달 앱에서 포인트로 바로 결제합니다. 전국 가맹점 8.2만 곳에서 고를 수 있습니다.</p>
+      <p><span class="cue">→</span>셋째, 결제 내역으로 정산 리포트가 매달 자동으로 만들어집니다.</p>
+      <p><span class="cue">→</span>넷째, 이 리포트는 더존, SAP 같은 회계 시스템과 연동됩니다. 노을소프트가 쓰시는 회계 시스템을 여기서 여쭤보세요.</p>
+      <p><span class="cue">→</span>앞 장의 문제와 연결하면 이렇습니다. 오용 의심 사례는 규칙으로, 점심 선택지는 가맹점 수로, 정산 부담은 자동 리포트로 풀립니다.</p>
+    </aside>
+  </section>
+
+  <!-- 4 · 도입 사례 -->
+  <section class="slide">
+    <div class="stage"><div class="frame">
+      <header class="slide__head">
+        <p class="slide__label reveal">도입 사례 · 파랑랩 (IT 기업, 직원 480명)</p>
+        <h2 class="slide__heading reveal">파랑랩은 도입 3개월 뒤 정산 시간이 52시간에서 5시간으로 줄었습니다</h2>
+      </header>
+      <div class="case">
+        <figure class="panel">
+          <p class="fig-title">인사팀 식대 정산 시간 <span>· 월</span></p>
+          <div class="hbar step" data-step="1" style="--w:100%"><span class="hbar__label">도입 전</span><div class="hbar__track"><i class="bar__fill bar--muted"></i><b class="hbar__val">52<small>시간</small></b></div></div>
+          <div class="hbar step" data-step="2" style="--w:9.62%"><span class="hbar__label">3개월 뒤</span><div class="hbar__track"><i class="bar__fill bar--accent"></i><b class="hbar__val">5<small>시간</small></b></div></div>
+          <figcaption class="cap step" data-step="2">인사팀이 식대 정산에 쓰는 시간이 크게 줄었습니다.</figcaption>
+        </figure>
+        <figure class="panel">
+          <p class="fig-title">직원 식대 만족도 <span>· 5점 만점</span></p>
+          <div class="hbar step" data-step="1" style="--w:64%"><span class="hbar__label">도입 전</span><div class="hbar__track hbar__track--scale"><i class="bar__fill bar--muted"></i><b class="hbar__val">3.2<small>점</small></b></div></div>
+          <div class="hbar step" data-step="2" style="--w:86%"><span class="hbar__label">3개월 뒤</span><div class="hbar__track hbar__track--scale"><i class="bar__fill bar--accent"></i><b class="hbar__val">4.3<small>점</small></b></div></div>
+          <figcaption class="cap step" data-step="2">정산이 줄어든 동안 직원 만족도는 올랐습니다.</figcaption>
+        </figure>
+        <div class="bridge step" data-step="3">
+          <span class="chip chip--accent">노을소프트에 적용하면</span>
+          <span>직원 620명 · 매달 <b>46시간</b> <span class="arrow">→</span> <b>약 5시간</b> 예상</span>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes" data-time="약 3분">
+      <p>실제로 써 본 회사의 결과입니다. 파랑랩은 직원 480명의 IT 기업으로, 노을소프트와 업종이 같고 규모도 비슷합니다.</p>
+      <p><span class="cue">→</span>도입 전에는 인사팀이 식대 정산에 매달 52시간을 썼고, 직원 식대 만족도는 5점 만점에 3.2점이었습니다.</p>
+      <p><span class="cue">→</span>도입 3개월 뒤 정산 시간은 5시간으로 줄었고, 만족도는 4.3점으로 올랐습니다. 인사팀 일은 줄고 직원 만족도는 올랐습니다.</p>
+      <p><span class="cue">→</span>노을소프트에 적용하면 지금 46시간인 정산 시간이 약 5시간으로 줄어들 것으로 봅니다. 이 차이를 돈으로 바꾸면 다음 장과 같습니다.</p>
+    </aside>
+  </section>
+
+  <!-- 5 · 비용과 절감 -->
+  <section class="slide">
+    <div class="stage"><div class="frame">
+      <header class="slide__head">
+        <p class="slide__label reveal">비용과 절감 효과 · 노을소프트 620명 기준</p>
+        <h2 class="slide__heading reveal">관리비 월 62만 원을 빼도 1년에 1,224만 원이 절감됩니다</h2>
+      </header>
+      <div class="split split--8-4">
+        <figure class="ledger">
+          <p class="fig-title">한 달 기준</p>
+          <div class="lrow step" data-step="1" style="--w:100%">
+            <p class="lrow__name">인사팀 정산 시간 절감<span class="lrow__how">46시간 → 약 5시간, 41시간 × 시급 4만 원</span></p>
+            <div class="lrow__track"><i class="bar__fill bar--ink"></i></div>
+            <p class="lrow__amt">+164<small>만 원</small></p>
+          </div>
+          <div class="lrow step" data-step="2">
+            <p class="lrow__name">결제 수수료<span class="lrow__how">가게가 부담</span></p>
+            <div class="lrow__track"><i class="zero-tick"></i><span>고객사 부담 없음</span></div>
+            <p class="lrow__amt">0<small>원</small></p>
+          </div>
+          <div class="lrow step" data-step="2" style="--from:62.195%; --w:37.805%">
+            <p class="lrow__name">관리비<span class="lrow__how">직원 1명당 월 1,000원 × 620명</span></p>
+            <div class="lrow__track"><i class="guide" style="left:100%"></i><i class="bar__fill bar--neg"></i></div>
+            <p class="lrow__amt">−62<small>만 원</small></p>
+          </div>
+          <div class="lrow lrow--total step" data-step="3" style="--w:62.195%">
+            <p class="lrow__name">월 절감액</p>
+            <div class="lrow__track"><i class="guide" style="left:62.195%"></i><i class="bar__fill bar--accent"></i></div>
+            <p class="lrow__amt">102<small>만 원</small></p>
+          </div>
+        </figure>
+        <div class="hero-panel step" data-step="4">
+          <p class="fig-title">1년 절감액</p>
+          <p class="hero-panel__val">1,224<small>만 원</small></p>
+          <p class="hero-panel__how">월 102만 원 × 12개월</p>
+          <div class="excluded"><b>계산에 넣지 않은 효과</b>잘못 쓰이는 식대를 막는 효과, 직원 만족도. 보수적으로 잡은 숫자입니다.</div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes" data-time="약 4분">
+      <p>비용과 절감 효과를 한 달 기준으로 보겠습니다.</p>
+      <p><span class="cue">→</span>정산 시간이 46시간에서 약 5시간으로, 41시간 줄어듭니다. 인사팀 시급을 4만 원으로 잡으면 월 164만 원입니다. 시급은 가정한 값이라, 실제 기준을 주시면 다시 계산해 드립니다.</p>
+      <p><span class="cue">→</span>비용은 두 가지입니다. 결제 수수료는 가게가 부담하므로 노을소프트가 내는 돈은 0원입니다. 관리비는 직원 1명당 월 1,000원이라, 620명이면 월 62만 원입니다.</p>
+      <p><span class="cue">→</span>164만 원에서 62만 원을 빼면 월 102만 원이 절감됩니다.</p>
+      <p><span class="cue">→</span>1년이면 1,224만 원입니다. 잘못 쓰이는 식대를 막는 효과와 직원 만족도는 이 계산에 넣지 않았습니다.</p>
+    </aside>
+  </section>
+
+  <!-- 6 · 도입 절차 -->
+  <section class="slide">
+    <div class="stage"><div class="frame">
+      <header class="slide__head">
+        <p class="slide__label reveal">도입 절차 · 4주</p>
+        <h2 class="slide__heading reveal">3주차에 한 팀이 먼저 써 보고, 4주차에 전사로 넓힙니다</h2>
+      </header>
+      <div class="tl">
+        <ol class="tl__weeks">
+          <li class="wk step" data-step="1"><span class="wk__no">1주차</span><i class="wk__dot"></i><div class="wk__body"><span class="wk__t">계약</span><span class="wk__d">관리자 계정 만들기</span></div></li>
+          <li class="wk step" data-step="2"><span class="wk__no">2주차</span><i class="wk__dot"></i><div class="wk__body"><span class="wk__t">직원 초대</span><span class="wk__d">사용 규칙 정하기<br>(시간대 · 가게 종류)</span></div></li>
+          <li class="wk wk--key step" data-step="3"><span class="wk__no">3주차</span><i class="wk__dot"></i><div class="wk__body"><span class="wk__t">한 팀 시범 운영</span><span class="chip chip--accent">오늘 요청드리는 단계</span></div></li>
+          <li class="wk step" data-step="4"><span class="wk__no">4주차</span><i class="wk__dot"></i><div class="wk__body"><span class="wk__t">전사 확대</span><span class="wk__d">직원 620명 전체</span></div></li>
+        </ol>
+        <div class="phases step" data-step="4">
+          <span class="phase">준비 · 한끼배달과 인사팀</span>
+          <span class="phase phase--key">시범 · 한 팀</span>
+          <span class="phase">확대 · 전사</span>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes" data-time="약 2분">
+      <p>도입은 4주면 됩니다.</p>
+      <p><span class="cue">→</span>1주차에는 계약을 하고 관리자 계정을 만듭니다.</p>
+      <p><span class="cue">→</span>2주차에는 직원을 초대하고 사용 규칙을 정합니다. 앞에서 본 야근 식대 규칙 같은 것을 이때 정합니다.</p>
+      <p><span class="cue">→</span>3주차에는 한 팀이 먼저 써 봅니다. 오늘 요청드리는 것이 바로 이 단계입니다.</p>
+      <p><span class="cue">→</span>4주차에 전사로 넓힙니다. 시범 운영 결과는 함께 보면서 확대를 정하시면 됩니다.</p>
+    </aside>
+  </section>
+
+  <!-- 7 · 요청 사항 -->
+  <section class="slide">
+    <div class="stage"><div class="frame">
+      <header class="slide__head">
+        <p class="slide__label reveal">요청 사항</p>
+        <h2 class="slide__heading reveal">1월 15일까지 시범 운영할 팀 한 곳을 알려 주세요</h2>
+      </header>
+      <div class="split split--7-5">
+        <div class="plan">
+          <div class="prow prow--key step" data-step="1">
+            <p class="prow__when">1월 15일<small>까지</small></p>
+            <div><span class="prow__who">노을소프트 인사팀</span><p class="prow__what">시범 운영할 팀을 정해 알려 주기</p></div>
+          </div>
+          <div class="prow step" data-step="2">
+            <p class="prow__when">알려 주시면 바로</p>
+            <div><span class="prow__who">한끼배달</span><p class="prow__what">2주차 준비 시작<span>직원 초대 · 사용 규칙 정하기</span></p></div>
+          </div>
+          <div class="prow step" data-step="2">
+            <p class="prow__when">3주차</p>
+            <div><span class="prow__who">시범 팀</span><p class="prow__what">한 팀 시범 운영<span>결과를 보고 4주차 전사 확대</span></p></div>
+          </div>
+        </div>
+        <div class="faq step" data-step="3">
+          <p class="fig-title">자주 묻는 질문</p>
+          <div class="faq__row"><span class="faq__q">퇴사자의 포인트는?</span><span class="faq__a">자동으로 회수됩니다</span></div>
+          <div class="faq__row"><span class="faq__q">포인트 유효 기간은?</span><span class="faq__a">지급한 달의 말일까지</span></div>
+          <div class="faq__row"><span class="faq__q">문의는 언제 하나요?</span><span class="faq__a">고객센터 평일 9–18시</span></div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes" data-time="약 3분 + 질의응답">
+      <p>오늘 부탁드릴 것은 하나입니다. 1월 15일까지 시범 운영할 팀 한 곳을 정해 알려 주세요.</p>
+      <p><span class="cue">→</span>알려 주시면 저희가 2주차 준비, 곧 직원 초대와 사용 규칙 정하기를 바로 시작합니다. 그리고 3주차에 그 팀에서 시범 운영을 합니다.</p>
+      <p><span class="cue">→</span>도입을 검토하실 때 자주 받는 질문도 미리 정리했습니다. 퇴사자 포인트는 자동으로 회수되고, 포인트 유효 기간은 지급한 달의 말일까지입니다. 고객센터는 평일 9시부터 18시까지 운영합니다.</p>
+      <p>이 장을 띄워 둔 채로 질문을 받습니다. 마지막에 시범 팀 후보가 있는지, 1월 15일 일정이 가능한지 꼭 확인하세요.</p>
+    </aside>
+  </section>
+
+</div>
+
+<script>
+  // ===== DELIVERY CHECK (copy as is) =====
+  function autoFit() {
+    document.querySelectorAll('.slide__kpi-val').forEach(function(el) {
+      if (el.scrollWidth > el.clientWidth) {
+        el.style.transform = 'scale(' + el.clientWidth / el.scrollWidth + ')'; el.style.transformOrigin = 'left top';
+        el.closest('.slide').setAttribute('data-auto-fit', 'KPI value');
+      }
+    });
+    document.querySelectorAll('.slide--quote blockquote').forEach(function(el) {
+      var len = el.textContent.trim().length;
+      if (len > 150) {
+        el.style.fontSize = Math.max(16, Math.round(parseFloat(getComputedStyle(el).fontSize) * Math.max(.5, 150 / len))) + 'px';
+        el.closest('.slide').setAttribute('data-auto-fit', 'quote');
+      }
+    });
+  }
+  function checkSlideOverflow() {
+    var failures = [];
+    document.querySelectorAll('.slide').forEach(function(slide, i) {
+      var excess = Math.ceil(slide.scrollHeight - slide.clientHeight), fit = slide.getAttribute('data-auto-fit');
+      if (excess > 1 || fit) {
+        slide.setAttribute('data-slide-check', excess > 1 ? 'overflow' : 'auto-fit');
+        slide.setAttribute('data-slide-check-label', excess > 1 ? 'OVERFLOW — split or reduce (' + excess + 'px)' : 'AUTO-FIT USED — review budget (' + fit + ')');
+        failures.push('Slide ' + (i + 1) + ': ' + (excess > 1 ? 'vertical overflow ' + excess + 'px' : 'autoFit: ' + fit));
+      } else {
+        slide.removeAttribute('data-slide-check'); slide.removeAttribute('data-slide-check-label');
+      }
+    });
+    if (failures.length) console.error('Slide delivery check failed. ' + failures.join(' | ') + '. Split or reduce content; autoFit is only a safety net.');
+    else console.info('Slide delivery check passed: no vertical overflow or autoFit fallback.');
+    return failures;
+  }
+  function finishSlideRender() {
+    autoFit();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function() { requestAnimationFrame(checkSlideOverflow); });
+  }
+
+  // ===== ENGINE (copy as is; labels translated, N key added to help) =====
+  function SlideEngine() {
+    this.deck = document.querySelector('.deck');
+    this.slides = [].slice.call(document.querySelectorAll('.slide'));
+    this.current = 0; this.total = this.slides.length;
+    this.storeKey = ['visual-explainer:slide-deck', location.pathname, document.title, this.total].join(':');
+    this.buildChrome(); this.bindEvents(); this.observe(); this.restore(); this.update();
+  }
+  SlideEngine.prototype.titleOf = function(i) {
+    var el = this.slides[i].querySelector('.slide__hero,.slide__heading,blockquote');
+    var t = el ? el.textContent.trim().replace(/\s+/g, ' ') : 'Slide ' + (i + 1);
+    return t.length > 58 ? t.slice(0, 56) + '…' : t;
+  };
+  SlideEngine.prototype.make = function(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
+  SlideEngine.prototype.buildChrome = function() {
+    var self = this;
+    this.bar = document.body.appendChild(this.make('div', 'deck-progress'));
+    var dots = this.make('nav', 'deck-dots'); dots.setAttribute('aria-label', '슬라이드 이동');
+    this.slides.forEach(function(_, i) {
+      var title = self.titleOf(i), d = self.make('button', 'deck-dot');
+      d.type = 'button'; d.setAttribute('aria-label', (i + 1) + '번째 장으로 이동: ' + title);
+      d.appendChild(self.make('span', 'deck-dot-label', title)); d.onclick = function() { self.goTo(i); };
+      dots.appendChild(d);
+    });
+    document.body.appendChild(dots); this.dots = [].slice.call(dots.children);
+    this.counter = document.body.appendChild(this.make('div', 'deck-counter')); this.counter.setAttribute('aria-live', 'polite');
+    this.hints = document.body.appendChild(this.make('div', 'deck-hints', '← → 넘기기 · N 발표자 노트 · O 목차 · ? 도움말'));
+    this.hintTimer = setTimeout(function() { self.hints.classList.add('faded'); }, 4500);
+    this.overlay = this.make('div', 'deck-overlay'); this.overlay.setAttribute('aria-hidden', 'true');
+    this.panel = this.make('div', 'deck-panel'); this.panel.setAttribute('role', 'dialog'); this.panel.setAttribute('aria-modal', 'true'); this.panel.tabIndex = -1;
+    this.overlay.appendChild(this.panel); document.body.appendChild(this.overlay);
+    this.overlay.addEventListener('click', function(e) { if (e.target === self.overlay) self.closeOverlay(); });
+  };
+  SlideEngine.prototype.openOverlay = function(mode) {
+    var self = this, title = mode === 'help' ? '키보드' : '목차';
+    this.panel.replaceChildren(this.make('div', 'deck-panel__header', title)); this.panel.setAttribute('aria-label', title);
+    if (mode === 'help') {
+      [['다음 단계 / 다음 장', '→ / ↓ / Space'], ['이전 단계 / 이전 장', '← / ↑'], ['처음 / 마지막 장', 'Home / End'], ['발표자 노트', 'N'], ['목차', 'O'], ['도움말', '?'], ['닫기', 'Esc']].forEach(function(r) {
+        var row = self.make('div', 'deck-help-row'); row.append(self.make('span', '', r[0]), self.make('kbd', '', r[1])); self.panel.appendChild(row);
+      });
+    } else {
+      this.slides.forEach(function(_, i) {
+        var b = self.make('button', 'deck-panel__button'); b.type = 'button';
+        if (i === self.current) b.setAttribute('aria-current', 'true');
+        b.append(self.make('span', 'deck-panel__number', String(i + 1)), self.make('span', '', self.titleOf(i)));
+        b.onclick = function() { self.goTo(i); self.closeOverlay(); }; self.panel.appendChild(b);
+      });
+    }
+    this.lastFocus = document.activeElement; this.overlay.classList.add('open'); this.overlay.setAttribute('aria-hidden', 'false'); this.panel.focus(); this.fadeHints();
+  };
+  SlideEngine.prototype.closeOverlay = function() {
+    this.overlay.classList.remove('open'); this.overlay.setAttribute('aria-hidden', 'true');
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  };
+  SlideEngine.prototype.bindEvents = function() {
+    var self = this;
+    document.addEventListener('keydown', function(e) {
+      if (e.target.closest('.diagram-shell,.fig-scroll,.table-scroll,.code-scroll,input,textarea,select,[contenteditable]')) return;
+      var open = self.overlay.classList.contains('open');
+      if (e.key === 'Escape' && open) { e.preventDefault(); self.closeOverlay(); return; }
+      if (e.key === 'o' || e.key === 'O' || e.key === '?') { e.preventDefault(); open ? self.closeOverlay() : self.openOverlay(e.key === '?' ? 'help' : 'outline'); return; }
+      if (open) return;
+      if (['ArrowDown', 'ArrowRight', ' ', 'PageDown'].indexOf(e.key) > -1) { e.preventDefault(); self.goTo(self.current + 1); }
+      else if (['ArrowUp', 'ArrowLeft', 'PageUp'].indexOf(e.key) > -1) { e.preventDefault(); self.goTo(self.current - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); self.goTo(0); }
+      else if (e.key === 'End') { e.preventDefault(); self.goTo(self.total - 1); }
+      self.fadeHints();
+    });
+    addEventListener('hashchange', function() { var i = self.fromHash(); if (i !== null && i !== self.current) self.goTo(i); });
+    var y0;
+    this.deck.addEventListener('touchstart', function(e) { y0 = e.touches[0].clientY; }, { passive: true });
+    this.deck.addEventListener('touchend', function(e) { var dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 50) self.goTo(self.current + (dy > 0 ? 1 : -1)); });
+  };
+  SlideEngine.prototype.fromHash = function() { var m = /^#(?:slide-)?(\d+)$/.exec(location.hash); var i = m ? +m[1] - 1 : -1; return i >= 0 && i < this.total ? i : null; };
+  SlideEngine.prototype.restore = function() {
+    var i = this.fromHash();
+    if (i === null) { try { var j = parseInt(localStorage.getItem(this.storeKey), 10); if (j > 0 && j < this.total) i = j; } catch (e) {} }
+    if (i) { var self = this; this.current = i; setTimeout(function() { self.slides[i].scrollIntoView({ block: 'start', behavior: 'instant' }); }, 60); }
+  };
+  SlideEngine.prototype.observe = function() {
+    var self = this, obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) { if (en.isIntersecting) { en.target.classList.add('visible'); self.current = self.slides.indexOf(en.target); self.update(); } });
+    }, { threshold: .5 });
+    this.slides.forEach(function(s) { obs.observe(s); });
+  };
+  SlideEngine.prototype.goTo = function(i) { this.slides[Math.max(0, Math.min(i, this.total - 1))].scrollIntoView({ behavior: 'smooth' }); };
+  SlideEngine.prototype.update = function() {
+    var c = this.current, pct = Math.round((c + 1) / this.total * 100);
+    this.bar.style.width = pct + '%';
+    this.dots.forEach(function(d, i) { i === c ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
+    this.counter.textContent = (c + 1) + ' / ' + this.total + ' · ' + pct + '%';
+    try { history.replaceState(null, '', '#slide-' + (c + 1)); } catch (e) {}
+    try { localStorage.setItem(this.storeKey, String(c)); } catch (e) {}
+  };
+  SlideEngine.prototype.fadeHints = function() { clearTimeout(this.hintTimer); this.hints.classList.add('faded'); };
+
+  var engine = new SlideEngine();
+  finishSlideRender();
+
+  // ===== ADD-ONS: in-slide steps, speaker notes, 16:9 frame check =====
+  (function() {
+    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var slides = engine.slides;
+    var maxStep = slides.map(function(s) {
+      var m = 0; s.querySelectorAll('[data-step]').forEach(function(el) { m = Math.max(m, +el.getAttribute('data-step')); }); return m;
+    });
+    var shown = maxStep.map(function(m) { return reduced ? m : 0; });
+    var stepsEl = document.body.appendChild(engine.make('div', 'deck-steps'));
+    var notes = document.body.appendChild(engine.make('aside', 'deck-notes'));
+    notes.setAttribute('aria-label', '발표자 노트'); notes.setAttribute('aria-live', 'polite'); notes.hidden = true;
+
+    function status() {
+      var i = engine.current, m = maxStep[i];
+      stepsEl.hidden = !m || reduced;
+      stepsEl.textContent = m ? '단계 ' + shown[i] + ' / ' + m + (shown[i] < m ? ' · → 다음 단계' : ' · → 다음 장') : '';
+    }
+    function apply(i) {
+      slides[i].querySelectorAll('[data-step]').forEach(function(el) { el.classList.toggle('is-on', +el.getAttribute('data-step') <= shown[i]); });
+      if (i === engine.current) status();
+    }
+    function renderNotes() {
+      if (notes.hidden) return;
+      var i = engine.current, src = slides[i].querySelector('.notes');
+      var head = '발표자 노트 · ' + (i + 1) + ' / ' + engine.total + ' · ' + engine.titleOf(i) + (src && src.dataset.time ? ' · ' + src.dataset.time : '');
+      notes.replaceChildren(engine.make('div', 'deck-notes__head', head));
+      if (src) { var body = engine.make('div', 'deck-notes__body'); body.innerHTML = src.innerHTML; notes.appendChild(body); }
+    }
+    slides.forEach(function(_, i) { apply(i); });
+
+    var last = engine.current, baseUpdate = engine.update;
+    engine.update = function() {
+      baseUpdate.call(engine);
+      var c = engine.current;
+      if (c !== last) { if (!reduced) { shown[c] = c > last ? 0 : maxStep[c]; apply(c); } last = c; }
+      status(); renderNotes();
+    };
+    status();
+
+    addEventListener('keydown', function(e) {
+      if (e.target.closest && e.target.closest('.diagram-shell,.fig-scroll,.table-scroll,.code-scroll,input,textarea,select,[contenteditable]')) return;
+      if (engine.overlay.classList.contains('open') || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'n' || e.key === 'N') { e.preventDefault(); notes.hidden = !notes.hidden; renderNotes(); engine.fadeHints(); return; }
+      if (reduced) return;
+      var i = engine.current;
+      var fwd = ['ArrowRight', 'ArrowDown', ' ', 'PageDown'].indexOf(e.key) > -1;
+      var back = ['ArrowLeft', 'ArrowUp', 'PageUp'].indexOf(e.key) > -1;
+      if (fwd && shown[i] < maxStep[i]) shown[i]++;
+      else if (back && shown[i] > 0) shown[i]--;
+      else return;
+      e.preventDefault(); e.stopImmediatePropagation(); apply(i); engine.fadeHints();
+    }, true);
+
+    function checkFrames() {
+      var bad = [];
+      slides.forEach(function(s, i) {
+        var f = s.querySelector('.frame'); if (!f) return;
+        var ey = Math.ceil(f.scrollHeight - f.clientHeight), ex = Math.ceil(f.scrollWidth - f.clientWidth);
+        if (ey > 1 || ex > 1) {
+          s.setAttribute('data-slide-check', 'overflow');
+          s.setAttribute('data-slide-check-label', '16:9 OVERFLOW — split or reduce (' + Math.max(ey, ex) + 'px)');
+          bad.push('Slide ' + (i + 1) + ': 16:9 frame overflow ' + ey + 'px tall / ' + ex + 'px wide');
+        }
+      });
+      if (bad.length) console.error('Slide delivery check failed. ' + bad.join(' | '));
+      else console.info('16:9 frame check passed: every slide fits its stage.');
+    }
+    if (reduced) (document.fonts ? document.fonts.ready : Promise.resolve()).then(function() { requestAnimationFrame(function() { requestAnimationFrame(checkFrames); }); });
+  })();
+</script>
+</body>
+</html>

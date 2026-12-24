@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>광합성 · 중학교 2학년 과학</title>
+
+<!-- ===========================================
+     FONTS (Google Fonts)
+     - Hahmlet: 제목용 한글 세리프
+     - IBM Plex Sans KR: 본문
+     - Nanum Pen Script: 손글씨 메모
+     - IBM Plex Mono: 숫자·데이터
+     =========================================== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (THEME)
+   색을 바꾸려면 여기만 고치면 됩니다.
+   재료·결과물 색 코드: CO₂=회청, 물=파랑, 포도당=주황, 산소=청록
+   =========================================== */
+:root {
+    --stage-bg: #0b1a12;
+    --slide-bg: #F4EFE1;
+
+    --paper: #F4EFE1;
+    --paper-2: #EAE2CB;
+    --card: #FBF8EE;
+    --ink: #16271D;
+    --ink-soft: #4F5F54;
+    --line: rgba(22, 39, 29, 0.14);
+
+    --leaf-900: #0F3324;
+    --leaf-700: #1F5A3B;
+    --leaf-500: #3F8F55;
+    --leaf-300: #A3CB84;
+    --leaf-100: #E3EFD2;
+
+    --sun: #F2B705;
+    --sun-soft: #FBE6A0;
+
+    --co2: #5E6B73;
+    --h2o: #2456A6;
+    --glu: #D9822B;
+    --o2: #1E9AAE;
+    --starch: #2E3570;
+
+    --font-display: 'Hahmlet', serif;
+    --font-body: 'IBM Plex Sans KR', sans-serif;
+    --font-hand: 'Nanum Pen Script', cursive;
+    --font-num: 'IBM Plex Mono', monospace;
+
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===========================================
+   BASE RESET
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   (viewport-base.css 전체 내용)
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   SLIDE TRANSITION + TYPOGRAPHY BASE
+   =========================================== */
+.slide {
+    font-family: var(--font-body);
+    color: var(--ink);
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+    word-break: keep-all;          /* 한글 낱말 중간에서 줄이 바뀌지 않도록 */
+    overflow-wrap: break-word;
+}
+.notes { display: none; }   /* 발표자 노트: 화면에는 숨기고 노트 패널/발표자 창에서 보여 줌 */
+
+/* 종이 + 모눈 배경 (본문 장 공통) */
+.paper {
+    background:
+        radial-gradient(ellipse 900px 520px at 92% -6%, rgba(242, 183, 5, 0.20), transparent 70%),
+        linear-gradient(rgba(31, 90, 59, 0.055) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(31, 90, 59, 0.055) 1px, transparent 1px) 0 0 / 48px 48px,
+        var(--paper);
+}
+.paper::after {           /* 왼쪽 여백선 — 실험 노트 느낌 */
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: 60px;
+    width: 2px;
+    background: rgba(31, 90, 59, 0.18);
+}
+
+/* ===========================================
+   TOP BAR (장마다 반복되는 머리글)
+   =========================================== */
+.topbar {
+    position: absolute;
+    left: 96px; right: 96px; top: 52px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 24px;
+    color: var(--ink-soft);
+}
+.topbar .brand { display: flex; align-items: center; gap: 14px; }
+.topbar .brand svg { width: 30px; height: 30px; }
+.topbar .brand b { font-family: var(--font-display); font-weight: 800; color: var(--leaf-900); font-size: 26px; }
+.topbar .brand i { width: 2px; height: 24px; background: var(--line); display: inline-block; }
+.goal-tags { display: flex; gap: 10px; }
+.goal-tag {
+    font-size: 21px; font-weight: 600;
+    padding: 6px 16px; border-radius: 999px;
+    border: 2px solid var(--leaf-500); color: var(--leaf-700);
+    background: rgba(227, 239, 210, 0.7);
+}
+
+.ttl {
+    position: absolute;
+    left: 96px; top: 128px; right: 96px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 66px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--leaf-900);
+}
+.lede {
+    position: absolute;
+    left: 96px; right: 96px;
+    font-size: 30px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+}
+.hand { font-family: var(--font-hand); }
+
+/* 공통 카드 */
+.card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 24px;
+    box-shadow: 0 2px 0 rgba(22, 39, 29, 0.06), 0 22px 44px -28px rgba(22, 39, 29, 0.45);
+}
+
+/* 색 코드 텍스트 */
+.t-co2 { color: var(--co2); }
+.t-h2o { color: var(--h2o); }
+.t-glu { color: var(--glu); }
+.t-o2  { color: var(--o2); }
+.t-sun { color: #B98700; }
+.t-leaf { color: var(--leaf-700); }
+
+/* ===========================================
+   ANIMATIONS
+   .reveal  : 장이 열릴 때 자동으로 순서대로 등장 (--d = 순서)
+   .step    : → 키를 누를 때마다 하나씩 등장 (data-step = 단계 번호)
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    transition-delay: calc(var(--d, 0) * 0.12s + 0.1s);
+}
+.slide.visible .reveal { opacity: 1; transform: none; }
+.slide:not(.visible) .reveal { transition: none; }
+
+.step {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+    transition-delay: calc(var(--sd, 0) * 1s);
+}
+.step.shown { opacity: 1; transform: none; }
+svg .step { transform: none; }
+
+/* SVG 화살표가 그려지는 효과 (길이는 JS가 --len으로 넣음) */
+.draw .stroke {
+    stroke-dasharray: var(--len, 1000);
+    stroke-dashoffset: var(--len, 1000);
+    transition: stroke-dashoffset 0.9s var(--ease) 0.05s;
+}
+.draw.shown .stroke { stroke-dashoffset: 0; }
+.draw .head { opacity: 0; transition: opacity 0.25s ease 0.7s; }
+.draw.shown .head { opacity: 1; }
+
+/* ===========================================
+   SLIDE 1 — 표지
+   =========================================== */
+.cover {
+    background:
+        radial-gradient(ellipse 1100px 800px at 10% 110%, rgba(63, 143, 85, 0.35), transparent 70%),
+        linear-gradient(160deg, #123B2A 0%, #0C2A1D 60%, #0A2318 100%);
+    color: var(--paper);
+}
+.cover .sun {
+    position: absolute;
+    right: -260px; top: -300px;
+    width: 1000px; height: 1000px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 183, 5, 0.95) 0 11%, rgba(242, 183, 5, 0.22) 12% 26%, rgba(242, 183, 5, 0.07) 27% 46%, transparent 62%);
+}
+.cover .rays {
+    position: absolute;
+    right: -560px; top: -600px;
+    width: 1600px; height: 1600px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, rgba(242, 183, 5, 0.11) 0deg 3deg, transparent 3deg 11deg);
+    -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 58%);
+            mask: radial-gradient(circle, #000 0 18%, transparent 58%);
+    animation: spin 120s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.cover .bigleaf {
+    position: absolute;
+    right: 480px; bottom: -260px;
+    width: 820px; height: 820px;
+    opacity: 0.22;
+    transform: rotate(-28deg);
+}
+.cover .kicker {
+    position: absolute; left: 140px; top: 170px;
+    font-size: 30px; font-weight: 600; letter-spacing: 0.02em;
+    color: var(--sun);
+    display: flex; gap: 18px; align-items: center;
+}
+.cover .kicker span { width: 56px; height: 3px; background: var(--sun); display: inline-block; }
+.cover h1 {
+    position: absolute; left: 124px; top: 230px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 300px;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: #F7F2E2;
+}
+.cover h1 .ch { display: inline-block; }
+.cover .sub {
+    position: absolute; left: 140px; top: 590px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 54px;
+    color: #D9E6C9;
+}
+.cover .sub b { font-weight: 700; color: var(--sun); }
+.cover .goals {
+    position: absolute; left: 140px; top: 730px; width: 1640px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+}
+.cover .goals-label {
+    position: absolute; left: 140px; top: 690px;
+    font-size: 24px; font-weight: 600; letter-spacing: 0.12em; color: rgba(244, 239, 225, 0.6);
+}
+.cover .goal {
+    display: flex; gap: 24px; align-items: flex-start;
+    padding: 30px 34px;
+    border-radius: 22px;
+    background: rgba(244, 239, 225, 0.07);
+    border: 1.5px solid rgba(244, 239, 225, 0.16);
+    border-left: 8px solid var(--sun);
+    min-height: 196px;
+}
+.cover .goal .no {
+    font-family: var(--font-display); font-weight: 900; font-size: 64px; line-height: 1;
+    color: var(--sun);
+}
+.cover .goal p { font-size: 36px; line-height: 1.45; font-weight: 500; color: #F4EFE1; }
+
+/* ===========================================
+   SLIDE 2 — 도입: 반 헬몬트
+   =========================================== */
+.vh-left {
+    position: absolute; left: 96px; top: 336px; width: 780px; height: 470px;
+    padding: 34px 40px;
+}
+.vh-left .era { font-family: var(--font-display); font-weight: 800; font-size: 34px; color: var(--leaf-700); }
+.vh-left .era small { font-family: var(--font-body); font-weight: 500; font-size: 26px; color: var(--ink-soft); margin-left: 12px; }
+.vh-left svg { display: block; margin: 8px auto 0; width: 700px; height: 290px; }
+.vh-left p { font-size: 29px; line-height: 1.45; text-align: center; }
+.vh-left p b { color: var(--h2o); }
+
+.vh-right {
+    position: absolute; left: 920px; top: 336px; width: 904px; height: 470px;
+    padding: 34px 44px;
+}
+.vh-right h3 { font-family: var(--font-display); font-weight: 800; font-size: 34px; color: var(--leaf-700); margin-bottom: 14px; }
+.cmp-row { margin-bottom: 24px; }
+.cmp-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.cmp-name { font-size: 34px; font-weight: 700; }
+.cmp-val { font-family: var(--font-num); font-weight: 600; font-size: 50px; letter-spacing: -0.02em; }
+.cmp-val .ap { font-family: var(--font-body); font-weight: 600; font-size: 30px; margin-right: 6px; }
+.cmp-val em { font-family: var(--font-body); font-style: normal; font-weight: 600; font-size: 28px; margin-left: 8px; }
+.cmp-val.tree { color: var(--leaf-700); }
+.cmp-val.soil { color: #8A5A2B; }
+.cmp-track { position: relative; height: 56px; border-radius: 12px; background: rgba(22, 39, 29, 0.06); }
+.cmp-bar {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    border-radius: 12px;
+    transform: scaleX(0); transform-origin: left center;
+    transition: transform 1.2s var(--ease) 0.25s;
+}
+.step.shown .cmp-bar { transform: scaleX(1); }
+.cmp-bar.tree { width: 100%; background: repeating-linear-gradient(135deg, var(--leaf-500) 0 18px, #4C9C61 18px 36px); }
+.cmp-bar.soil { width: 2px; background: #8A5A2B; border-radius: 0; }
+.cmp-track .hand { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); font-size: 44px; color: #8A5A2B; }
+.cmp-cap { font-size: 23px; color: var(--ink-soft); margin-top: 0; }
+
+.vh-band {
+    position: absolute; left: 96px; top: 846px; width: 1728px; height: 150px;
+    display: grid; grid-template-columns: 1fr 80px 1.55fr; align-items: center;
+}
+.idea {
+    height: 150px; border-radius: 24px; padding: 22px 34px;
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+}
+.idea .tag { font-size: 23px; font-weight: 600; letter-spacing: 0.04em; }
+.idea b { font-family: var(--font-display); font-weight: 800; font-size: 38px; line-height: 1.25; white-space: nowrap; }
+.idea.then { background: rgba(22, 39, 29, 0.06); border: 2px dashed rgba(22, 39, 29, 0.25); color: var(--ink-soft); }
+.idea.then b u { text-decoration: none; color: var(--h2o); }
+.idea.now { background: var(--leaf-900); color: var(--paper); }
+.idea.now .tag { color: var(--sun); }
+.idea.now b u { text-decoration: none; color: var(--sun); }
+.vh-band .arr { text-align: center; font-size: 56px; color: var(--leaf-500); font-weight: 700; }
+
+/* ===========================================
+   SLIDE 3 — 광합성 식 (재료 → 결과물)
+   =========================================== */
+.def em { font-style: normal; font-weight: 700; }
+.eq {
+    position: absolute; left: 96px; top: 400px; width: 1728px; height: 400px;
+}
+.eq-group { position: absolute; top: 0; width: 596px; height: 400px; }
+.eq-group.in  { left: 0; }
+.eq-group.out { right: 0; }
+.bracket {
+    height: 64px; display: flex; align-items: flex-start; justify-content: center;
+    border-top: 4px solid currentColor; border-left: 4px solid currentColor; border-right: 4px solid currentColor;
+    border-radius: 18px 18px 0 0;
+    margin: 0 30px;
+}
+.bracket span {
+    font-family: var(--font-display); font-weight: 900; font-size: 38px;
+    background: var(--paper); padding: 0 22px; transform: translateY(-30px);
+}
+.eq-group.in .bracket { color: var(--leaf-700); }
+.eq-group.out .bracket { color: var(--glu); }
+.eq-cards { display: flex; align-items: center; justify-content: space-between; margin-top: -24px; }
+.eq-cards .plus { width: 56px; text-align: center; font-size: 60px; font-weight: 700; color: var(--ink-soft); }
+.mol {
+    width: 270px; height: 300px; padding: 26px 20px 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    border-top: 10px solid currentColor;
+}
+.mol svg { width: 150px; height: 110px; margin-bottom: 14px; }
+.mol .nm { font-family: var(--font-display); font-weight: 800; font-size: 46px; line-height: 1.1; }
+.mol .from { margin-top: 12px; font-size: 24px; color: var(--ink-soft); text-align: center; line-height: 1.35; }
+
+.eq-center {
+    position: absolute; left: 596px; top: 0; width: 536px; height: 400px;
+}
+.eq-center .light {
+    position: absolute; left: 0; right: 0; top: -12px;
+    display: flex; flex-direction: column; align-items: center;
+}
+.eq-center .light svg { width: 96px; height: 96px; }
+.eq-center .light b { font-size: 30px; font-weight: 700; color: #A87A00; margin-top: 2px; }
+.eq-center .chloro { position: absolute; left: 0; top: 150px; width: 536px; height: 200px; }
+.eq-center .cap {
+    position: absolute; left: 0; right: 0; top: 330px; text-align: center;
+}
+.eq-center .cap b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 36px; color: var(--leaf-700); }
+.eq-center .cap span { font-size: 24px; color: var(--ink-soft); }
+
+.formula {
+    position: absolute; left: 50%; top: 884px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 28px;
+    padding: 18px 34px; border-radius: 999px;
+    background: rgba(22, 39, 29, 0.05); border: 2px dashed rgba(22, 39, 29, 0.22);
+    white-space: nowrap;
+}
+.formula.step { transform: translate(-50%, 22px); }
+.formula.step.shown { transform: translate(-50%, 0); }
+.formula .lbl { font-size: 25px; color: var(--ink-soft); font-weight: 600; }
+.formula .f { font-family: var(--font-num); font-weight: 600; font-size: 38px; color: var(--ink); }
+.formula .f sub { font-size: 0.6em; }
+.formula .hs { font-size: 23px; font-weight: 600; color: var(--leaf-700); background: var(--leaf-100); padding: 6px 16px; border-radius: 999px; }
+
+/* ===========================================
+   SLIDE 4 — 잎 단면 + 이동
+   =========================================== */
+.leaf-wrap { position: absolute; left: 96px; top: 330px; width: 1000px; height: 660px; }
+.leaf-wrap svg { width: 1000px; height: 660px; overflow: visible; }
+.c-epi { fill: #F3F7EA; stroke: #3B6B45; stroke-width: 2; }
+.c-pal { fill: #D6EABB; stroke: #3B6B45; stroke-width: 2; }
+.c-spo { fill: #E3EFCF; stroke: #3B6B45; stroke-width: 2; }
+.chl   { fill: #3F8F55; }
+.guard { fill: #A3CB84; stroke: #2F5D3A; stroke-width: 2; }
+.svg-lbl { font-family: var(--font-body); font-size: 26px; font-weight: 700; fill: var(--ink); }
+.svg-sub { font-family: var(--font-hand); font-size: 32px; fill: var(--leaf-700); }
+.svg-small { font-family: var(--font-body); font-size: 20px; font-weight: 600; fill: var(--ink-soft); }
+.svg-arrow-lbl { font-family: var(--font-body); font-size: 28px; font-weight: 700; paint-order: stroke; stroke: #F4EFE1; stroke-width: 8px; stroke-linejoin: round; }
+
+.flow { position: absolute; left: 1150px; top: 330px; width: 674px; list-style: none; }
+.flow li {
+    display: grid; grid-template-columns: 62px 1fr; gap: 18px; align-items: start;
+    padding: 18px 22px; margin-bottom: 14px;
+    border-radius: 20px; background: var(--card); border: 2px solid var(--line);
+}
+.flow .badge {
+    width: 62px; height: 62px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff; font-family: var(--font-display); font-weight: 900; font-size: 32px;
+}
+.flow b { font-family: var(--font-display); font-weight: 800; font-size: 32px; display: block; line-height: 1.2; }
+.flow p { font-size: 26px; line-height: 1.42; color: var(--ink); margin-top: 4px; }
+.flow p .arrow { color: var(--ink-soft); font-weight: 700; }
+.starch {
+    position: absolute; left: 1150px; top: 902px; width: 674px; height: 92px;
+    display: flex; align-items: center; gap: 18px;
+    padding: 0 22px; border-radius: 20px;
+    background: rgba(46, 53, 112, 0.07); border: 2px dashed rgba(46, 53, 112, 0.35);
+    font-size: 24px; line-height: 1.35;
+}
+.starch .sw { flex: none; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #4B54A8, var(--starch) 70%); box-shadow: 0 0 0 4px rgba(46, 53, 112, 0.15); }
+.starch b { color: var(--starch); }
+
+/* ===========================================
+   SLIDE 5 — 실험 설계
+   =========================================== */
+.app-wrap { position: absolute; left: 96px; top: 350px; width: 1000px; height: 520px; }
+.app-wrap svg { width: 1000px; height: 520px; overflow: visible; }
+.bub { fill: rgba(255, 255, 255, 0.85); stroke: var(--o2); stroke-width: 2; animation: rise 2.6s ease-in infinite; }
+@keyframes rise {
+    0% { transform: translateY(0); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateY(-74px); opacity: 0; }
+}
+.kit {
+    position: absolute; left: 96px; top: 906px; width: 1000px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.kit .lbl { font-size: 24px; font-weight: 700; color: var(--leaf-700); margin-right: 6px; }
+.kit .chip { font-size: 24px; padding: 8px 18px; border-radius: 999px; background: var(--card); border: 2px solid var(--line); }
+
+.vars { position: absolute; left: 1180px; top: 350px; width: 644px; }
+.var {
+    padding: 26px 30px; margin-bottom: 22px; border-left: 10px solid currentColor;
+}
+.var .k { font-size: 23px; font-weight: 700; letter-spacing: 0.06em; }
+.var .v { font-family: var(--font-display); font-weight: 800; font-size: 40px; color: var(--ink); margin-top: 6px; line-height: 1.2; }
+.var .s { font-size: 25px; color: var(--ink-soft); margin-top: 8px; line-height: 1.4; }
+.var.change { color: #B98700; }
+.var.count { color: var(--leaf-700); }
+.var.gas { color: var(--o2); }
+
+/* ===========================================
+   SLIDE 6 — 실험 결과 (막대그래프 + 해석)
+   =========================================== */
+.chart { position: absolute; left: 96px; top: 322px; width: 1000px; height: 680px; padding: 30px 40px 24px; }
+.chart .yl { font-size: 24px; font-weight: 600; color: var(--ink-soft); }
+.plot {
+    position: absolute; left: 60px; right: 40px; top: 80px; height: 470px;
+    display: grid; grid-template-columns: repeat(4, 1fr); align-items: end;
+    border-bottom: 3px solid var(--ink);
+}
+.col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.col .val { font-family: var(--font-num); font-weight: 600; font-size: 54px; line-height: 1; color: var(--ink); margin-bottom: 10px; }
+.col .val small { font-family: var(--font-body); font-size: 24px; font-weight: 600; margin-left: 4px; color: var(--ink-soft); }
+.bar {
+    width: 140px; border-radius: 14px 14px 0 0;
+    background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.55) 0 5px, transparent 6px) 0 0 / 34px 34px,
+        radial-gradient(circle at 70% 70%, rgba(255,255,255,0.35) 0 3px, transparent 4px) 0 0 / 26px 26px,
+        linear-gradient(180deg, #34B6C8, var(--o2));
+    transform: scaleY(0); transform-origin: bottom center;
+    transition: transform 1s var(--ease);
+    transition-delay: calc(var(--d, 0) * 0.18s + 0.35s);
+}
+.slide.visible .bar { transform: scaleY(1); }
+.slide:not(.visible) .bar { transition: none; }
+.xl {
+    position: absolute; left: 60px; right: 40px; top: 562px;
+    display: grid; grid-template-columns: repeat(4, 1fr); text-align: center;
+    font-family: var(--font-num); font-weight: 600; font-size: 34px;
+}
+.lightbar {
+    position: absolute; left: 60px; right: 40px; top: 618px; height: 40px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--sun) 0%, #F6D86A 35%, #DCD6C3 100%);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+    font-size: 22px; font-weight: 700; color: #4A3A00;
+}
+.lightbar span:last-child { color: var(--ink-soft); }
+
+.chain { position: absolute; left: 1150px; top: 322px; width: 674px; }
+.node {
+    height: 74px; display: flex; align-items: center; gap: 18px;
+    padding: 0 26px; border-radius: 18px;
+    background: var(--card); border: 2px solid var(--line);
+    font-family: var(--font-display); font-weight: 800; font-size: 34px;
+}
+.node .ic { width: 44px; height: 44px; flex: none; }
+.node.last { background: var(--o2); color: #fff; border-color: var(--o2); }
+.down { height: 30px; display: flex; justify-content: center; align-items: center; color: var(--leaf-500); font-size: 28px; font-weight: 900; line-height: 1; }
+.more {
+    position: absolute; left: 1150px; top: 742px; width: 674px; height: 258px;
+    display: grid; grid-template-columns: 250px 1fr; gap: 20px; align-items: center;
+    padding: 20px 26px;
+    background: var(--leaf-900); color: var(--paper); border-radius: 24px;
+}
+.more svg { width: 250px; height: 200px; }
+.more .tag { font-size: 22px; font-weight: 700; color: var(--sun); letter-spacing: 0.06em; }
+.more p { font-size: 27px; line-height: 1.45; margin-top: 8px; }
+.more p.sm { font-size: 22px; color: rgba(244, 239, 225, 0.72); margin-top: 10px; }
+
+/* ===========================================
+   SLIDE 7 — 확인 문제
+   =========================================== */
+.quiz {
+    position: absolute; left: 96px; top: 272px; width: 1728px; height: 656px;
+    display: grid; grid-template-columns: 520px 520px 1fr; gap: 26px;
+}
+.q { padding: 28px 32px; overflow: hidden; display: flex; flex-direction: column; }
+.q .qn { font-family: var(--font-display); font-weight: 900; font-size: 54px; color: var(--leaf-500); line-height: 1; }
+.q .qt { font-size: 31px; font-weight: 600; line-height: 1.45; margin-top: 12px; min-height: 136px; }
+.q hr { border: none; border-top: 2px dashed var(--line); margin: 14px 0 18px; }
+.ans .atag {
+    display: inline-block; font-size: 21px; font-weight: 700; color: #fff; background: var(--leaf-700);
+    padding: 4px 14px; border-radius: 999px; margin-bottom: 14px;
+}
+.ans .big { font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1.3; }
+.ans p { font-size: 26px; line-height: 1.5; margin-top: 10px; color: var(--ink); }
+.ans .pair { display: flex; gap: 14px; align-items: center; margin-top: 6px; }
+.ans .pill { font-family: var(--font-display); font-weight: 800; font-size: 40px; padding: 14px 26px; border-radius: 18px; color: #fff; }
+.ans .x { color: #C2412F; }
+table.dn { border-collapse: separate; border-spacing: 0; margin-top: 8px; width: 100%; font-size: 28px; }
+table.dn th, table.dn td { padding: 6px 14px; text-align: center; border-bottom: 2px solid var(--line); }
+table.dn thead th { font-weight: 700; color: var(--ink-soft); font-size: 24px; }
+table.dn tbody th { text-align: left; font-family: var(--font-display); font-weight: 800; }
+table.dn td.o { color: var(--leaf-500); font-weight: 900; font-size: 34px; }
+table.dn td.no { color: #C2412F; font-weight: 900; font-size: 30px; }
+table.dn td .why { display: block; font-size: 18px; font-weight: 600; color: var(--ink-soft); }
+.nextup {
+    position: absolute; left: 96px; top: 952px; height: 64px;
+    display: flex; align-items: center; gap: 18px;
+    font-size: 27px; color: var(--ink-soft);
+}
+.nextup b { font-weight: 700; color: var(--leaf-900); }
+.nextup .tag { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: var(--leaf-900); color: var(--sun); }
+
+/* ===========================================
+   DECK UI (스테이지 밖: 쪽 번호, 진행 막대, 노트, 도움말)
+   =========================================== */
+.progress { position: fixed; top: 0; left: 0; height: 5px; width: 0; background: var(--sun); z-index: 1001; transition: width 0.4s var(--ease); }
+.deck-ui {
+    position: fixed; right: 18px; bottom: 16px; z-index: 1000;
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 10px 8px 18px; border-radius: 999px;
+    background: rgba(15, 51, 36, 0.88); color: #F4EFE1;
+    font-family: var(--font-num); font-size: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.deck-ui .count b { color: var(--sun); font-size: 18px; }
+.deck-ui .dots { display: flex; gap: 5px; }
+.deck-ui .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(244, 239, 225, 0.3); }
+.deck-ui .dots i.on { background: var(--sun); }
+.deck-ui button {
+    font-family: 'IBM Plex Sans KR', sans-serif; font-size: 13px; font-weight: 600;
+    background: rgba(244, 239, 225, 0.12); color: #F4EFE1; border: none; border-radius: 999px;
+    padding: 5px 11px; cursor: pointer;
+}
+.deck-ui button:hover { background: rgba(244, 239, 225, 0.24); }
+
+.notes-drawer {
+    position: fixed; left: 50%; bottom: 0; z-index: 1002;
+    width: min(1100px, 96vw); max-height: 44vh; overflow: auto;
+    transform: translate(-50%, 105%); transition: transform 0.4s var(--ease);
+    background: rgba(10, 26, 18, 0.97); color: #F4EFE1;
+    border-radius: 18px 18px 0 0; padding: 20px 28px 26px;
+    font-family: 'IBM Plex Sans KR', sans-serif; font-size: 17px; line-height: 1.65;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+}
+.notes-drawer.open { transform: translate(-50%, 0); }
+.notes-drawer h4 { font-size: 14px; letter-spacing: 0.08em; color: var(--sun); margin-bottom: 8px; }
+.notes-drawer ul { padding-left: 1.2em; }
+.notes-drawer p { margin: 4px 0; }
+
+.hint {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 999;
+    font-family: 'IBM Plex Sans KR', sans-serif; font-size: 14px; color: #F4EFE1;
+    background: rgba(15, 51, 36, 0.85); padding: 8px 16px; border-radius: 999px;
+    transition: opacity 0.8s ease; white-space: nowrap;
+}
+.hint.hide { opacity: 0; pointer-events: none; }
+
+/* ===========================================
+   INLINE EDITING (E 키 또는 왼쪽 위 모서리)
+   =========================================== */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 16px; left: 16px; z-index: 10001;
+    padding: 8px 14px; border-radius: 999px; border: none; cursor: pointer;
+    font-family: 'IBM Plex Sans KR', sans-serif; font-size: 14px; font-weight: 600;
+    background: var(--sun); color: #2A2000;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-bar {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10001;
+    display: none; gap: 8px; align-items: center;
+    padding: 8px 12px; border-radius: 999px; background: rgba(15, 51, 36, 0.92); color: #F4EFE1;
+    font-family: 'IBM Plex Sans KR', sans-serif; font-size: 14px;
+}
+.edit-bar button { font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 5px 12px; cursor: pointer; background: rgba(244,239,225,0.15); color: #F4EFE1; }
+body.editing .edit-bar { display: flex; }
+body.editing [contenteditable="true"] { outline: 2px dashed rgba(242, 183, 5, 0.7); outline-offset: 4px; border-radius: 4px; }
+body.editing [contenteditable="true"]:focus { outline-style: solid; }
+
+/* 인쇄할 때는 모든 단계를 펼쳐서 보여 줌 */
+@media print {
+    .reveal, .step, .bar, .cmp-bar { opacity: 1 !important; transform: none !important; }
+    .formula.step { transform: translateX(-50%) !important; }
+    .draw .stroke { stroke-dashoffset: 0 !important; }
+    .draw .head { opacity: 1 !important; }
+    .deck-ui, .progress, .notes-drawer, .hint, .edit-toggle, .edit-hotzone, .edit-bar { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- =====================================================
+     SLIDE 1 — 표지 + 학습 목표
+     ===================================================== -->
+<section class="slide cover active" data-title="표지 · 학습 목표" aria-label="표지">
+    <div class="rays"></div>
+    <div class="sun"></div>
+    <svg class="bigleaf" viewBox="0 0 400 400" aria-hidden="true">
+        <path d="M200 380 C 60 300 40 150 200 20 C 360 150 340 300 200 380 Z" fill="none" stroke="#A3CB84" stroke-width="4"/>
+        <path d="M200 380 L200 40" stroke="#A3CB84" stroke-width="4"/>
+        <path d="M200 300 L120 240 M200 300 L280 240 M200 230 L110 165 M200 230 L290 165 M200 160 L135 100 M200 160 L265 100" stroke="#A3CB84" stroke-width="3" fill="none"/>
+    </svg>
+
+    <div class="kicker reveal" style="--d:0"><span></span>중학교 2학년 과학 · 교과서 112–119쪽</div>
+    <h1 aria-label="광합성"><span class="ch reveal" style="--d:1">광</span><span class="ch reveal" style="--d:2">합</span><span class="ch reveal" style="--d:3">성</span></h1>
+    <p class="sub reveal" style="--d:4">식물은 <b>무엇으로</b> 자랄까?</p>
+
+    <div class="goals-label reveal" style="--d:5">오늘의 학습 목표</div>
+    <div class="goals">
+        <div class="goal reveal" style="--d:6"><span class="no">1</span><p>광합성의 재료와 결과물을 말할 수 있다.</p></div>
+        <div class="goal reveal" style="--d:7"><span class="no">2</span><p>빛의 세기에 따라 광합성량이 어떻게 달라지는지 실험 결과로 설명할 수 있다.</p></div>
+    </div>
+
+    <aside class="notes">
+        <h4>⏱ 권장 시간 약 4분 (공지 · 복습 · 학습 목표)</h4>
+        <p><b>공지</b></p>
+        <ul>
+            <li>다음 주 화요일 5교시에 식물 단원 수행평가(관찰 보고서)가 있습니다.</li>
+            <li>4월 22일 과학의 날 행사 — 반마다 2명씩 신청합니다.</li>
+            <li>오늘 범위는 교과서 112–119쪽입니다.</li>
+        </ul>
+        <p><b>복습 질문</b> "식물 세포에는 있고 동물 세포에는 없는 것 두 가지는?" → 세포벽, 엽록체. "오늘은 그중 <b>엽록체</b>가 하는 일을 알아봅니다."</p>
+        <p><b>학습 목표</b> 두 가지를 함께 소리 내어 읽고, 수업 끝에 확인 문제로 점검한다고 알려 줍니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 2 — 도입: 반 헬몬트의 버드나무 실험
+     ===================================================== -->
+<section class="slide paper" data-title="도입 · 반 헬몬트의 버드나무" aria-label="도입">
+    <div class="topbar reveal" style="--d:0">
+        <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 28 C4 22 3 10 15 2 C27 10 26 22 15 28Z" fill="#3F8F55"/><path d="M15 28 L15 6" stroke="#F4EFE1" stroke-width="2"/></svg><b>광합성</b><i></i><span>도입 · 생각 열기</span></div>
+        <div class="goal-tags"><span class="goal-tag">학습 목표 1</span></div>
+    </div>
+    <h2 class="ttl reveal" style="--d:1">나무는 밥을 먹지 않는데<br>어떻게 몇십 년 동안 자랄까?</h2>
+
+    <div class="vh-left card step" data-step="1">
+        <div class="era">1600년대<small>반 헬몬트의 실험</small></div>
+        <svg viewBox="0 0 700 290" aria-label="화분에 심은 작은 버드나무가 5년 뒤 큰 나무가 된 그림">
+            <!-- 처음 -->
+            <path d="M118 200 L118 140" stroke="#5B3B1E" stroke-width="7" stroke-linecap="round"/>
+            <ellipse cx="100" cy="150" rx="22" ry="10" fill="#3F8F55" transform="rotate(-30 100 150)"/>
+            <ellipse cx="138" cy="160" rx="22" ry="10" fill="#4C9C61" transform="rotate(25 138 160)"/>
+            <path d="M40 200 L196 200 L182 282 L54 282 Z" fill="#C9744A" stroke="#8A4A2B" stroke-width="3"/>
+            <rect x="34" y="192" width="168" height="18" rx="5" fill="#B5643C" stroke="#8A4A2B" stroke-width="3"/>
+            <!-- 화살표 + 물만 -->
+            <path d="M232 214 L438 214" stroke="#2456A6" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 14"/>
+            <path d="M432 200 L452 214 L432 228" fill="none" stroke="#2456A6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M335 128 C 335 128 318 150 318 162 A17 17 0 0 0 352 162 C 352 150 335 128 335 128 Z" fill="#2456A6" opacity="0.85"/>
+            <text x="335" y="262" text-anchor="middle" font-family="Nanum Pen Script, cursive" font-size="40" fill="#2456A6">5년 동안 물만</text>
+            <!-- 5년 뒤 -->
+            <path d="M560 200 L560 120" stroke="#5B3B1E" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="522" cy="104" r="46" fill="#3F8F55"/>
+            <circle cx="598" cy="100" r="48" fill="#3F8F55"/>
+            <circle cx="560" cy="62" r="54" fill="#4C9C61"/>
+            <circle cx="540" cy="58" r="16" fill="#6DB07A" opacity="0.7"/>
+            <path d="M482 200 L638 200 L624 282 L496 282 Z" fill="#C9744A" stroke="#8A4A2B" stroke-width="3"/>
+            <rect x="476" y="192" width="168" height="18" rx="5" fill="#B5643C" stroke="#8A4A2B" stroke-width="3"/>
+        </svg>
+        <p>화분에 버드나무를 심고 <b>5년 동안 물만</b> 주었다.</p>
+    </div>
+
+    <div class="vh-right card step" data-step="2">
+        <h3>5년 뒤, 무게는 얼마나 변했을까?</h3>
+        <div class="cmp-row">
+            <div class="cmp-head"><span class="cmp-name">나무</span><span class="cmp-val tree"><span class="ap">약</span>74kg<em>무거워짐</em></span></div>
+            <div class="cmp-track"><div class="cmp-bar tree"></div></div>
+        </div>
+        <div class="cmp-row">
+            <div class="cmp-head"><span class="cmp-name">흙</span><span class="cmp-val soil"><span class="ap">약</span>57g<em>줄어듦</em></span></div>
+            <div class="cmp-track"><div class="cmp-bar soil"></div><span class="hand">← 거의 그대로!</span></div>
+        </div>
+        <p class="cmp-cap">※ 같은 눈금으로 그리면 흙의 막대는 거의 보이지 않는다.</p>
+    </div>
+
+    <div class="vh-band step" data-step="3">
+        <div class="idea then"><span class="tag">반 헬몬트의 생각</span><b>나무는 <u>물</u>로 자란다</b></div>
+        <div class="arr">→</div>
+        <div class="idea now"><span class="tag">지금 우리가 아는 것</span><b>물과 함께 공기 중의 <u>이산화탄소</u>도 중요한 재료다</b></div>
+    </div>
+
+    <aside class="notes">
+        <h4>⏱ 권장 시간 약 6분 · 단계 3개 (→ 키로 하나씩)</h4>
+        <p><b>시작(제목만 보이는 상태)</b> "나무는 밥을 먹지 않는데 어떻게 몇십 년 동안 자랄까?" 짝과 잠깐 이야기하게 하고 몇 명의 생각을 듣습니다. 정답은 아직 말하지 않습니다.</p>
+        <p><b>① 실험</b> 1600년대 반 헬몬트는 화분에 버드나무를 심고 5년 동안 물만 주었습니다.</p>
+        <p><b>② 결과</b> 나무는 약 74kg 무거워졌지만 흙은 약 57g만 줄었습니다. "늘어난 무게는 흙에서 온 걸까?" → 흙은 거의 그대로라는 점을 막대로 강조합니다.</p>
+        <p><b>③ 결론</b> 반 헬몬트는 나무가 물로 자란다고 생각했지만, 지금은 공기 중의 이산화탄소도 중요한 재료라는 것을 압니다. "그럼 물과 이산화탄소로 무엇을 어떻게 만들까?"로 다음 장에 연결합니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 3 — 광합성의 정의와 식 (재료 → 결과물)
+     ===================================================== -->
+<section class="slide paper" data-title="광합성의 재료와 결과물" aria-label="광합성의 식">
+    <div class="topbar reveal" style="--d:0">
+        <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 28 C4 22 3 10 15 2 C27 10 26 22 15 28Z" fill="#3F8F55"/><path d="M15 28 L15 6" stroke="#F4EFE1" stroke-width="2"/></svg><b>광합성</b><i></i><span>개념 · 광합성이란?</span></div>
+        <div class="goal-tags"><span class="goal-tag">학습 목표 1</span></div>
+    </div>
+    <h2 class="ttl reveal" style="--d:1">광합성: 빛으로 양분을 만드는 과정</h2>
+    <p class="lede def reveal" style="--d:2; top:226px">식물이 <em class="t-sun">빛 에너지</em>를 이용해 <em class="t-co2">이산화탄소</em>와 <em class="t-h2o">물</em>로 <em class="t-glu">포도당</em>을 만들고 <em class="t-o2">산소</em>를 내놓는 과정</p>
+
+    <div class="eq">
+        <!-- 재료 -->
+        <div class="eq-group in step" data-step="1">
+            <div class="bracket"><span>재료</span></div>
+            <div class="eq-cards">
+                <div class="mol card" style="color:var(--co2)">
+                    <svg viewBox="0 0 150 110" aria-hidden="true"><circle cx="30" cy="55" r="24" fill="#8E9AA2"/><circle cx="75" cy="55" r="28" fill="#5E6B73"/><circle cx="120" cy="55" r="24" fill="#8E9AA2"/></svg>
+                    <div class="nm">이산화탄소</div>
+                    <div class="from">공기에서</div>
+                </div>
+                <div class="plus">+</div>
+                <div class="mol card" style="color:var(--h2o)">
+                    <svg viewBox="0 0 150 110" aria-hidden="true"><circle cx="75" cy="44" r="30" fill="#2456A6"/><circle cx="36" cy="76" r="20" fill="#7FA3DA"/><circle cx="114" cy="76" r="20" fill="#7FA3DA"/></svg>
+                    <div class="nm">물</div>
+                    <div class="from">뿌리에서</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 빛 에너지 + 엽록체 -->
+        <div class="eq-center step" data-step="2">
+            <div class="light">
+                <svg viewBox="0 0 96 96" aria-hidden="true">
+                    <g stroke="#F2B705" stroke-width="6" stroke-linecap="round">
+                        <path d="M48 4 V16 M48 80 V92 M4 48 H16 M80 48 H92 M17 17 L25 25 M71 71 L79 79 M17 79 L25 71 M71 25 L79 17"/>
+                    </g>
+                    <circle cx="48" cy="48" r="22" fill="#F2B705"/>
+                </svg>
+                <b>빛 에너지</b>
+            </div>
+            <svg class="chloro" viewBox="0 0 536 200" aria-label="엽록체 그림">
+                <!-- 화살표: 재료 → 엽록체 -->
+                <path d="M14 100 H104" stroke="#3F8F55" stroke-width="8" stroke-linecap="round"/>
+                <path d="M94 84 L114 100 L94 116" fill="none" stroke="#3F8F55" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- 빛 화살표 -->
+                <path d="M268 6 V34" stroke="#F2B705" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 10"/>
+                <!-- 엽록체 -->
+                <ellipse cx="268" cy="104" rx="140" ry="74" fill="#A3CB84" stroke="#1F5A3B" stroke-width="5"/>
+                <ellipse cx="268" cy="104" rx="124" ry="60" fill="#C7E0A8"/>
+                <g fill="#2F7A44">
+                    <rect x="170" y="74" width="40" height="10" rx="5"/><rect x="170" y="88" width="40" height="10" rx="5"/><rect x="170" y="102" width="40" height="10" rx="5"/><rect x="170" y="116" width="40" height="10" rx="5"/>
+                    <rect x="248" y="62" width="40" height="10" rx="5"/><rect x="248" y="76" width="40" height="10" rx="5"/><rect x="248" y="90" width="40" height="10" rx="5"/><rect x="248" y="104" width="40" height="10" rx="5"/><rect x="248" y="118" width="40" height="10" rx="5"/><rect x="248" y="132" width="40" height="10" rx="5"/>
+                    <rect x="326" y="80" width="40" height="10" rx="5"/><rect x="326" y="94" width="40" height="10" rx="5"/><rect x="326" y="108" width="40" height="10" rx="5"/><rect x="326" y="122" width="40" height="10" rx="5"/>
+                </g>
+                <path d="M210 96 H248 M288 110 H326" stroke="#2F7A44" stroke-width="4"/>
+                <!-- 화살표: 엽록체 → 결과물 -->
+                <path d="M422 100 H512" stroke="#D9822B" stroke-width="8" stroke-linecap="round"/>
+                <path d="M502 84 L522 100 L502 116" fill="none" stroke="#D9822B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="cap"><b>엽록체</b><span>엽록체 안의 엽록소가 빛을 흡수</span></div>
+        </div>
+
+        <!-- 결과물 -->
+        <div class="eq-group out step" data-step="3">
+            <div class="bracket"><span>결과물</span></div>
+            <div class="eq-cards">
+                <div class="mol card" style="color:var(--glu)">
+                    <svg viewBox="0 0 150 110" aria-hidden="true"><polygon points="75,10 117,33 117,79 75,102 33,79 33,33" fill="#F3C08F" stroke="#D9822B" stroke-width="7" stroke-linejoin="round"/><circle cx="75" cy="56" r="10" fill="#D9822B"/></svg>
+                    <div class="nm">포도당</div>
+                    <div class="from">식물의 양분</div>
+                </div>
+                <div class="plus">+</div>
+                <div class="mol card" style="color:var(--o2)">
+                    <svg viewBox="0 0 150 110" aria-hidden="true"><circle cx="52" cy="55" r="30" fill="#1E9AAE"/><circle cx="98" cy="55" r="30" fill="#5FC0CF"/></svg>
+                    <div class="nm">산소</div>
+                    <div class="from">공기 중으로</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="formula step" data-step="4">
+        <span class="lbl">화학식으로 쓰면</span>
+        <span class="f">6CO<sub>2</sub> + 6H<sub>2</sub>O → C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6O<sub>2</sub></span>
+        <span class="hs">고등학교에서 자세히 배워요</span>
+    </div>
+
+    <aside class="notes">
+        <h4>⏱ 권장 시간 약 7분 · 단계 4개 · 학습 목표 1의 핵심 장</h4>
+        <p><b>정의</b> 맨 위 문장을 함께 읽습니다. 색이 칠해진 다섯 낱말(빛 에너지, 이산화탄소, 물, 포도당, 산소)에 주목하게 합니다.</p>
+        <p><b>① 재료</b> 이산화탄소 + 물. 앞 장의 반 헬몬트 이야기와 연결: "물만이 아니라 이산화탄소도 재료!"</p>
+        <p><b>② 빛 에너지와 엽록체</b> 광합성은 주로 잎 세포 안의 엽록체에서 일어나고, 엽록체 안의 엽록소가 빛을 흡수합니다. 빛은 재료가 아니라 <b>에너지</b>라는 점을 짚어 줍니다(자주 헷갈리는 부분).</p>
+        <p><b>③ 결과물</b> 포도당 + 산소. "재료 두 가지, 결과물 두 가지"를 학생들이 소리 내어 말하게 합니다.</p>
+        <p><b>④ 화학식</b> 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ — 보여 주기만 하고, 화학식은 고등학교에서 자세히 배운다고 안내합니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 4 — 잎 단면: 장소와 재료·결과물의 이동
+     ===================================================== -->
+<section class="slide paper" data-title="잎에서 재료와 결과물의 이동" aria-label="잎 단면과 이동">
+    <div class="topbar reveal" style="--d:0">
+        <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 28 C4 22 3 10 15 2 C27 10 26 22 15 28Z" fill="#3F8F55"/><path d="M15 28 L15 6" stroke="#F4EFE1" stroke-width="2"/></svg><b>광합성</b><i></i><span>개념 · 장소와 이동</span></div>
+        <div class="goal-tags"><span class="goal-tag">학습 목표 1</span></div>
+    </div>
+    <h2 class="ttl reveal" style="--d:1">재료는 어디로 들어오고, 결과물은 어디로 갈까?</h2>
+    <p class="lede reveal" style="--d:2; top:224px">광합성은 주로 잎 세포의 <b class="t-leaf">엽록체</b>에서 일어난다. 엽록체는 <b class="t-leaf">울타리 조직</b>에 가장 많다.</p>
+
+    <div class="leaf-wrap reveal" style="--d:3">
+        <svg viewBox="0 0 1000 660" aria-label="잎의 단면: 위 표피, 울타리 조직, 해면 조직, 아래 표피와 기공">
+            <!-- 세포는 JS(buildLeaf)가 그립니다 -->
+            <rect x="0" y="22" width="720" height="560" rx="6" fill="#EEF4E2"/>
+            <g id="leafCells"></g>
+            <!-- 잎맥 (물관 · 체관) -->
+            <g>
+                <circle cx="340" cy="404" r="76" fill="#EAF2DC" stroke="#2F5D3A" stroke-width="4"/>
+                <circle cx="306" cy="378" r="15" fill="#DCE7F7" stroke="#2456A6" stroke-width="3"/>
+                <circle cx="340" cy="366" r="18" fill="#DCE7F7" stroke="#2456A6" stroke-width="3"/>
+                <circle cx="374" cy="378" r="15" fill="#DCE7F7" stroke="#2456A6" stroke-width="3"/>
+                <circle cx="322" cy="406" r="11" fill="#DCE7F7" stroke="#2456A6" stroke-width="3"/>
+                <circle cx="358" cy="406" r="11" fill="#DCE7F7" stroke="#2456A6" stroke-width="3"/>
+                <circle cx="310" cy="436" r="10" fill="#F8E3CB" stroke="#D9822B" stroke-width="3"/>
+                <circle cx="333" cy="446" r="10" fill="#F8E3CB" stroke="#D9822B" stroke-width="3"/>
+                <circle cx="356" cy="446" r="10" fill="#F8E3CB" stroke="#D9822B" stroke-width="3"/>
+                <circle cx="377" cy="434" r="10" fill="#F8E3CB" stroke="#D9822B" stroke-width="3"/>
+            </g>
+            <rect x="262" y="484" width="156" height="36" rx="18" fill="#FBF8EE" stroke="rgba(22,39,29,0.25)" stroke-width="2"/>
+            <text x="340" y="509" text-anchor="middle" class="svg-small"><tspan fill="#2456A6">물관</tspan> · <tspan fill="#D9822B">체관</tspan></text>
+
+            <!-- 오른쪽 층 이름 -->
+            <g>
+                <path d="M724 56 H748" stroke="#16271D" stroke-width="2"/>
+                <text x="758" y="65" class="svg-lbl">위 표피</text>
+                <rect x="724" y="88" width="6" height="196" fill="#F2B705"/>
+                <path d="M724 160 H748" stroke="#16271D" stroke-width="2"/>
+                <text x="758" y="170" class="svg-lbl">울타리 조직</text>
+                <text x="758" y="210" class="svg-sub">엽록체가 가장 많다!</text>
+                <path d="M724 400 H748" stroke="#16271D" stroke-width="2"/>
+                <text x="758" y="409" class="svg-lbl">해면 조직</text>
+                <path d="M724 548 H748" stroke="#16271D" stroke-width="2"/>
+                <text x="758" y="557" class="svg-lbl">아래 표피</text>
+                <text x="758" y="596" class="svg-sub">기공이 많다</text>
+            </g>
+            <text x="126" y="606" text-anchor="end" class="svg-small">기공</text>
+            <text x="546" y="606" text-anchor="end" class="svg-small">기공</text>
+
+            <!-- ① 이산화탄소: 기공으로 들어옴 -->
+            <g class="step draw" data-step="1">
+                <path class="stroke" data-head d="M570 650 L570 530 Q572 430 612 320" fill="none" stroke="#5E6B73" stroke-width="9" stroke-linecap="round"/>
+                <text x="590" y="646" class="svg-arrow-lbl" fill="#5E6B73">이산화탄소</text>
+            </g>
+            <!-- ② 물: 물관에서 잎 세포로 -->
+            <g class="step draw" data-step="2">
+                <path class="stroke" data-head d="M318 352 Q300 280 270 200" fill="none" stroke="#2456A6" stroke-width="9" stroke-linecap="round"/>
+                <text x="232" y="318" text-anchor="middle" class="svg-arrow-lbl" fill="#2456A6">물</text>
+            </g>
+            <!-- ③ 포도당: 체관으로 -->
+            <g class="step draw" data-step="3">
+                <path class="stroke" data-head d="M440 196 Q440 330 384 432" fill="none" stroke="#D9822B" stroke-width="9" stroke-linecap="round"/>
+                <text x="452" y="320" class="svg-arrow-lbl" fill="#D9822B">포도당</text>
+            </g>
+            <!-- ④ 산소: 기공으로 나감 -->
+            <g class="step draw" data-step="4">
+                <path class="stroke" data-head d="M112 320 Q148 420 150 530 L150 650" fill="none" stroke="#1E9AAE" stroke-width="9" stroke-linecap="round"/>
+                <text x="170" y="646" class="svg-arrow-lbl" fill="#1E9AAE">산소</text>
+            </g>
+        </svg>
+    </div>
+
+    <ol class="flow">
+        <li class="step" data-step="1"><span class="badge" style="background:var(--co2)">1</span><div><b class="t-co2">이산화탄소</b><p>잎의 <b style="display:inline;font-size:inherit;font-family:inherit;font-weight:700">기공</b>으로 들어온다.</p></div></li>
+        <li class="step" data-step="2"><span class="badge" style="background:var(--h2o)">2</span><div><b class="t-h2o">물</b><p>뿌리에서 흡수 <span class="arrow">→</span> 물관을 따라 올라온다.</p></div></li>
+        <li class="step" data-step="3"><span class="badge" style="background:var(--glu)">3</span><div><b class="t-glu">포도당</b><p>잎에서 잠시 녹말로 저장 <span class="arrow">→</span> 밤에 설탕으로 바뀌어 체관을 따라 온몸으로</p></div></li>
+        <li class="step" data-step="4"><span class="badge" style="background:var(--o2)">4</span><div><b class="t-o2">산소</b><p>기공으로 나간다.</p></div></li>
+    </ol>
+    <div class="starch step" data-step="5">
+        <span class="sw" aria-hidden="true"></span>
+        <div><b>녹말 확인</b> 아이오딘-아이오딘화 칼륨 용액을 떨어뜨려 <b>청람색</b>으로 변하면 녹말이 있다.</div>
+    </div>
+
+    <aside class="notes">
+        <h4>⏱ 권장 시간 약 8분 · 단계 5개</h4>
+        <p><b>잎의 단면</b> 위에서부터 위 표피 → 울타리 조직 → 해면 조직 → 아래 표피 순서를 손으로 짚으며 읽습니다. 엽록체(초록 점)가 울타리 조직에 가장 많고, 아래 표피에 기공이 많다는 것을 그림에서 찾게 합니다. (질문: "엽록체는 왜 잎의 위쪽에 많을까?" → 빛을 많이 받는 쪽)</p>
+        <p><b>① 이산화탄소</b> 잎의 기공으로 들어옵니다.</p>
+        <p><b>② 물</b> 뿌리에서 흡수되어 물관을 따라 올라옵니다.</p>
+        <p><b>③ 포도당</b> 잎에서 잠시 녹말로 저장되었다가, 밤에 설탕으로 바뀌어 체관을 따라 온몸으로 옮겨집니다.</p>
+        <p><b>④ 산소</b> 기공으로 나갑니다.</p>
+        <p><b>⑤ 녹말 확인</b> 아이오딘-아이오딘화 칼륨 용액을 떨어뜨려 청람색으로 변하는지 봅니다. 수행평가(관찰 보고서)와 연결될 수 있으니 방법을 기억하게 합니다.</p>
+        <p>정리 질문: "들어오는 것 두 가지, 나가는 것 하나, 옮겨지는 것 하나는?"</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 5 — 실험 설계: 검정말과 전등
+     ===================================================== -->
+<section class="slide paper" data-title="실험 · 검정말과 전등" aria-label="실험 설계">
+    <div class="topbar reveal" style="--d:0">
+        <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 28 C4 22 3 10 15 2 C27 10 26 22 15 28Z" fill="#3F8F55"/><path d="M15 28 L15 6" stroke="#F4EFE1" stroke-width="2"/></svg><b>광합성</b><i></i><span>탐구 · 실험 설계</span></div>
+        <div class="goal-tags"><span class="goal-tag">학습 목표 2</span></div>
+    </div>
+    <h2 class="ttl reveal" style="--d:1">빛이 세지면 광합성량도 늘어날까?</h2>
+    <p class="lede reveal" style="--d:2; top:224px">검정말을 탄산수소나트륨 수용액에 넣고, 전등과의 거리를 바꾸며 1분 동안 나오는 기포 수를 센다.</p>
+
+    <div class="app-wrap reveal" style="--d:3">
+        <svg viewBox="0 0 1000 520" aria-label="비커 속 검정말과 전등, 거리를 재는 자">
+            <defs>
+                <linearGradient id="cone" x1="1" y1="0" x2="0" y2="0">
+                    <stop offset="0" stop-color="#F2B705" stop-opacity="0.55"/>
+                    <stop offset="1" stop-color="#F2B705" stop-opacity="0.06"/>
+                </linearGradient>
+            </defs>
+            <!-- 빛 -->
+            <polygon points="460,290 300,170 300,420" fill="url(#cone)"/>
+            <!-- 비커 -->
+            <rect x="64" y="176" width="232" height="258" fill="rgba(36,86,166,0.14)"/>
+            <path d="M64 176 H296" stroke="#2456A6" stroke-width="3" opacity="0.6"/>
+            <g id="elodea"></g>
+            <path d="M52 120 L60 128 L60 428 Q60 440 72 440 L288 440 Q300 440 300 428 L300 128 L308 120" fill="none" stroke="#16271D" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M70 230 H90 M70 290 H90 M70 350 H90" stroke="#16271D" stroke-width="2" opacity="0.5"/>
+            <!-- 받침 -->
+            <path d="M20 442 H990" stroke="#16271D" stroke-width="3" opacity="0.35"/>
+            <!-- 자 -->
+            <rect x="300" y="452" width="680" height="44" rx="6" fill="#F6E7B8" stroke="#8A6A1E" stroke-width="2.5"/>
+            <g id="rulerTicks" stroke="#8A6A1E" stroke-width="2"></g>
+            <g font-family="IBM Plex Mono, monospace" font-size="20" font-weight="600" fill="#5A4510" text-anchor="middle">
+                <text x="460" y="490">10cm</text><text x="620" y="490">20cm</text><text x="780" y="490">30cm</text><text x="940" y="490">40cm</text>
+            </g>
+            <!-- 전등 (실선 = 지금 위치, 점선 = 옮길 위치) -->
+            <g id="lamps"></g>
+            <text x="760" y="200" text-anchor="middle" font-family="Nanum Pen Script, cursive" font-size="40" fill="#8A6A1E">전등을 옮기며 거리를 바꾼다</text>
+            <path d="M560 222 Q700 196 900 230" fill="none" stroke="#8A6A1E" stroke-width="3" stroke-dasharray="6 8"/>
+            <path d="M888 218 L904 232 L884 238" fill="none" stroke="#8A6A1E" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div class="kit reveal" style="--d:4">
+        <span class="lbl">준비물</span>
+        <span class="chip">검정말</span><span class="chip">전등</span><span class="chip">비커</span><span class="chip">탄산수소나트륨</span><span class="chip">자</span><span class="chip">초시계</span>
+    </div>
+
+    <div class="vars">
+        <div class="var card change step" data-step="1">
+            <div class="k">바꾸는 것</div>
+            <div class="v">전등과의 거리</div>
+            <div class="s">전등이 가까울수록 빛이 세다 → <b>빛의 세기</b>를 바꾸는 셈</div>
+        </div>
+        <div class="var card count step" data-step="2">
+            <div class="k">세는 것</div>
+            <div class="v">1분 동안 나오는 기포 수</div>
+            <div class="s">기포가 많을수록 광합성이 활발하다</div>
+        </div>
+        <div class="var card gas step" data-step="3">
+            <div class="k">기포의 정체는?</div>
+            <div class="v">광합성으로 나온 산소</div>
+            <div class="s">광합성의 결과물 중 하나 (앞에서 배운 식!)</div>
+        </div>
+    </div>
+
+    <aside class="notes">
+        <h4>⏱ 권장 시간 약 6분 · 단계 3개 · 학습 목표 2 시작</h4>
+        <p><b>실험 소개</b> 검정말을 탄산수소나트륨 수용액에 넣고, 전등과의 거리를 바꾸며 1분 동안 나오는 기포 수를 셉니다. 준비물: 검정말, 전등, 비커, 탄산수소나트륨, 자, 초시계.</p>
+        <p><b>① 바꾸는 것</b> 전등과의 거리 = 빛의 세기. 전등이 가까울수록 빛이 셉니다.</p>
+        <p><b>② 세는 것</b> 1분 동안 나오는 기포 수.</p>
+        <p><b>③ 기포의 정체</b> 먼저 "이 기포는 무엇일까?"라고 묻고 답을 들은 뒤 보여 줍니다 → 광합성으로 나온 산소. 앞 장의 결과물(산소)과 연결합니다.</p>
+        <p><b>예상하기</b> 다음 장으로 넘어가기 전에 "전등이 가까워지면 기포 수는 어떻게 될까?" 손을 들어 예상하게 합니다.</p>
+        <p>(참고) 탄산수소나트륨 수용액은 물속에 이산화탄소를 공급하는 역할을 합니다. 학생이 물으면 설명합니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 6 — 실험 결과: 막대그래프 + 해석
+     ===================================================== -->
+<section class="slide paper" data-title="실험 결과 해석" aria-label="실험 결과">
+    <div class="topbar reveal" style="--d:0">
+        <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 28 C4 22 3 10 15 2 C27 10 26 22 15 28Z" fill="#3F8F55"/><path d="M15 28 L15 6" stroke="#F4EFE1" stroke-width="2"/></svg><b>광합성</b><i></i><span>탐구 · 결과 해석</span></div>
+        <div class="goal-tags"><span class="goal-tag">학습 목표 2</span></div>
+    </div>
+    <h2 class="ttl reveal" style="--d:1">전등이 가까울수록 기포가 많다</h2>
+    <p class="lede reveal" style="--d:2; top:224px">검정말 실험 결과 — 전등과의 거리에 따른 1분 동안의 기포 수</p>
+
+    <div class="chart card reveal" style="--d:3" role="img" aria-label="막대그래프: 10cm 42개, 20cm 25개, 30cm 13개, 40cm 6개">
+        <div class="yl">1분 동안 나온 기포 수 (개)</div>
+        <div class="plot">
+            <div class="col"><div class="val">42<small>개</small></div><div class="bar" style="height:378px; --d:0"></div></div>
+            <div class="col"><div class="val">25<small>개</small></div><div class="bar" style="height:225px; --d:1"></div></div>
+            <div class="col"><div class="val">13<small>개</small></div><div class="bar" style="height:117px; --d:2"></div></div>
+            <div class="col"><div class="val">6<small>개</small></div><div class="bar" style="height:54px; --d:3"></div></div>
+        </div>
+        <div class="xl"><span>10cm</span><span>20cm</span><span>30cm</span><span>40cm</span></div>
+        <div class="lightbar"><span>◀ 가깝다 · 빛이 세다</span><span>멀다 · 빛이 약하다 ▶</span></div>
+    </div>
+
+    <div class="chain">
+        <div class="node step" data-step="1">
+            <svg class="ic" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 14 L28 6 L28 30 L8 22 Z" fill="#16271D"/><circle cx="8" cy="18" r="6" fill="#F2B705"/><path d="M28 18 H40 M34 18 V40" stroke="#16271D" stroke-width="3"/></svg>
+            전등이 가깝다
+        </div>
+        <div class="down step" data-step="2">▼</div>
+        <div class="node step" data-step="2">
+            <svg class="ic" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="#F2B705"/><g stroke="#F2B705" stroke-width="4" stroke-linecap="round"><path d="M22 2 V7 M22 37 V42 M2 22 H7 M37 22 H42 M8 8 L11 11 M33 33 L36 36 M8 36 L11 33 M33 11 L36 8"/></g></svg>
+            빛이 세다
+        </div>
+        <div class="down step" data-step="3">▼</div>
+        <div class="node step" data-step="3">
+            <svg class="ic" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="19" ry="12" fill="#A3CB84" stroke="#1F5A3B" stroke-width="3"/><path d="M12 20 H20 M12 24 H20 M24 18 H32 M24 22 H32 M24 26 H32" stroke="#1F5A3B" stroke-width="2.5"/></svg>
+            광합성이 활발해진다
+        </div>
+        <div class="down step" data-step="4">▼</div>
+        <div class="node last step" data-step="4">
+            <svg class="ic" viewBox="0 0 44 44" aria-hidden="true"><circle cx="14" cy="28" r="9" fill="none" stroke="#fff" stroke-width="3"/><circle cx="30" cy="16" r="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="34" r="4" fill="none" stroke="#fff" stroke-width="3"/></svg>
+            산소(기포)가 많이 나온다
+        </div>
+    </div>
+
+    <div class="more step" data-step="5">
+        <svg viewBox="0 0 250 200" aria-label="빛의 세기와 광합성량의 관계를 나타낸 모식 그래프">
+            <path d="M30 14 V170 H240" fill="none" stroke="rgba(244,239,225,0.7)" stroke-width="3"/>
+            <path d="M24 22 L30 12 L36 22 M232 164 L242 170 L232 176" fill="none" stroke="rgba(244,239,225,0.7)" stroke-width="3"/>
+            <path d="M32 168 C 70 110, 100 62, 150 54 S 220 52, 236 52" fill="none" stroke="#F2B705" stroke-width="6" stroke-linecap="round"/>
+            <path d="M150 40 V166" stroke="rgba(244,239,225,0.35)" stroke-width="2" stroke-dasharray="5 6"/>
+            <text x="136" y="194" text-anchor="middle" font-family="IBM Plex Sans KR, sans-serif" font-size="17" font-weight="600" fill="#F4EFE1">빛의 세기 →</text>
+            <text x="44" y="34" font-family="IBM Plex Sans KR, sans-serif" font-size="17" font-weight="600" fill="#F4EFE1">광합성량</text>
+        </svg>
+        <div>
+            <div class="tag">더 알아보기</div>
+            <p>빛이 어느 정도보다 세지면 광합성량은 <b style="color:var(--sun)">더 늘지 않는다.</b></p>
+            <p class="sm">이산화탄소 농도도 같은 경향을 보인다.</p>
+        </div>
+    </div>
+
+    <aside class="notes">
+        <h4>⏱ 권장 시간 약 8분 · 단계 5개 · 학습 목표 2의 핵심 장</h4>
+        <p><b>그래프 읽기(장이 열리면 막대가 자동으로 올라옴)</b> 10cm 42개, 20cm 25개, 30cm 13개, 40cm 6개. 앞 장에서 한 예상과 맞았는지 확인합니다. "거리가 멀어질수록 기포 수는?" → 줄어든다.</p>
+        <p><b>①–④ 해석 사슬</b> 한 칸씩 넘기며 학생이 먼저 다음 칸을 말하게 합니다: 전등이 가깝다 → 빛이 세다 → 광합성이 활발해진다 → 산소(기포)가 많이 나온다. 기포는 광합성으로 나온 산소라는 점을 다시 강조합니다.</p>
+        <p><b>학습 목표 2 점검</b> "실험 결과를 근거로 빛의 세기와 광합성량의 관계를 한 문장으로 말해 보자." 예시 답: "전등이 가까울수록(빛이 셀수록) 1분 동안 나오는 기포 수가 많으므로 광합성량이 많아진다."</p>
+        <p><b>⑤ 더 알아보기</b> 광합성량은 빛의 세기, 이산화탄소 농도, 온도에 따라 달라집니다. 빛의 세기와 이산화탄소 농도는 높아질수록 광합성량이 늘다가 어느 정도를 넘으면 더 늘지 않습니다. 온도는 35–40℃ 정도까지는 광합성량이 늘지만 그보다 높으면 급격히 줄어듭니다(온도는 말로만 덧붙임).</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 7 — 확인 문제 + 흔한 오해 + 예고
+     ===================================================== -->
+<section class="slide paper" data-title="확인 문제" aria-label="확인 문제">
+    <div class="topbar reveal" style="--d:0">
+        <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 28 C4 22 3 10 15 2 C27 10 26 22 15 28Z" fill="#3F8F55"/><path d="M15 28 L15 6" stroke="#F4EFE1" stroke-width="2"/></svg><b>광합성</b><i></i><span>정리 · 확인 문제</span></div>
+        <div class="goal-tags"><span class="goal-tag">학습 목표 1</span><span class="goal-tag">학습 목표 2</span></div>
+    </div>
+    <h2 class="ttl reveal" style="--d:1">확인 문제 — 먼저 답해 보고 확인하자</h2>
+
+    <div class="quiz">
+        <div class="q card reveal" style="--d:2">
+            <div class="qn">Q1</div>
+            <p class="qt">광합성의 재료 두 가지는 무엇인가?</p>
+            <hr>
+            <div class="ans step" data-step="1">
+                <span class="atag">정답</span>
+                <div class="pair"><span class="pill" style="background:var(--co2)">이산화탄소</span><span class="pill" style="background:var(--h2o)">물</span></div>
+                <p>결과물은 포도당과 산소!</p>
+            </div>
+        </div>
+        <div class="q card reveal" style="--d:3">
+            <div class="qn">Q2</div>
+            <p class="qt">전등을 검정말에 가까이하면 기포 수는 어떻게 되고, 그 까닭은 무엇인가?</p>
+            <hr>
+            <div class="ans step" data-step="2">
+                <span class="atag">정답</span>
+                <div class="big">기포 수가 많아진다.</div>
+                <p>빛이 세져서 광합성이 활발해지고, 광합성으로 나오는 산소가 많아지기 때문이다.</p>
+            </div>
+        </div>
+        <div class="q card reveal" style="--d:4">
+            <div class="qn">Q3</div>
+            <p class="qt">"식물은 밤에만 호흡한다"는 말은 맞는가?</p>
+            <hr>
+            <div class="ans step" data-step="3">
+                <span class="atag">정답</span>
+                <div class="big"><span class="x">틀렸다.</span> 호흡은 낮과 밤 모두 한다.</div>
+                <table class="dn">
+                    <thead><tr><th></th><th>낮</th><th>밤</th></tr></thead>
+                    <tbody>
+                        <tr><th>광합성</th><td class="o">○</td><td class="no">✕<span class="why">빛이 없음</span></td></tr>
+                        <tr><th>호흡</th><td class="o">○</td><td class="o">○</td></tr>
+                    </tbody>
+                </table>
+                <p>낮에는 광합성량이 호흡량보다 많아 산소를 내놓는다.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="nextup reveal" style="--d:5"><span class="tag">다음 시간</span><b>식물의 호흡과 증산 작용</b></div>
+
+    <aside class="notes">
+        <h4>⏱ 권장 시간 약 6분 · 단계 3개 (문제를 읽고 답을 들은 뒤 → 키로 정답 공개)</h4>
+        <p><b>Q1</b> 이산화탄소, 물 → 학습 목표 1 확인. 결과물(포도당, 산소)도 함께 말하게 합니다.</p>
+        <p><b>Q2</b> 기포 수가 많아진다. 빛이 세져 광합성이 활발해지고 산소가 많이 나오기 때문 → 학습 목표 2 확인. 실험 결과(10cm 42개 → 40cm 6개)를 근거로 말한 학생을 칭찬합니다.</p>
+        <p><b>Q3 · 흔한 오해</b> "식물은 낮에는 광합성만 하고 밤에는 호흡만 한다"는 틀렸습니다. 호흡은 낮과 밤 모두 하고, 광합성은 빛이 있을 때만 합니다. 낮에는 광합성량이 호흡량보다 많아 산소를 내놓습니다. 표의 '낮–호흡 ○' 칸을 가리키며 강조합니다.</p>
+        <p><b>예고</b> 다음 시간에는 식물의 호흡과 증산 작용을 배웁니다. 마지막으로 다음 주 화요일 5교시 수행평가(관찰 보고서)를 한 번 더 상기시킵니다.</p>
+    </aside>
+</section>
+
+</main>
+</div>
+
+<!-- ===========================================
+     DECK UI (스테이지 밖)
+     =========================================== -->
+<div class="progress" id="progress"></div>
+<nav class="deck-ui" aria-label="슬라이드 위치">
+    <span class="count" id="count" aria-live="polite"><b>1</b> / 7</span>
+    <span class="dots" id="dots"></span>
+    <button type="button" id="btnNotes" title="발표자 노트 (N)">노트</button>
+    <button type="button" id="btnPresenter" title="발표자 창 (P)">발표자 창</button>
+</nav>
+<div class="notes-drawer" id="notesDrawer" aria-live="polite"></div>
+<div class="hint" id="hint">→ · Space 다음 &nbsp;|&nbsp; ← 이전 &nbsp;|&nbsp; N 노트 &nbsp;|&nbsp; P 발표자 창 &nbsp;|&nbsp; F 전체 화면 &nbsp;|&nbsp; E 편집</div>
+
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" type="button" title="편집 모드 (E)">✏️ 편집</button>
+<div class="edit-bar" id="editBar">글자를 눌러 고치세요 · 자동 저장
+    <button type="button" id="editSave">HTML로 저장 (Ctrl+S)</button>
+    <button type="button" id="editReset">편집 되돌리기</button>
+    <button type="button" id="editDone">완료 (Esc)</button>
+</div>
+
+<script>
+/* ===========================================
+   SVG BUILDERS
+   반복이 많은 그림(잎 세포, 검정말, 자 눈금, 전등)을 코드로 그립니다.
+   =========================================== */
+const NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+}
+
+/* 잎 단면 세포 */
+function buildLeaf() {
+    const g = document.getElementById('leafCells');
+    if (!g || g.childElementCount) return;
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+    // 위 표피
+    for (let x = 0; x < 720; x += 60) svgEl('rect', { x: x + 1, y: 32, width: 58, height: 50, rx: 10, class: 'c-epi' }, g);
+    // 울타리 조직 (세로로 긴 세포 + 엽록체 많이)
+    for (let x = 0; x < 720; x += 40) {
+        svgEl('rect', { x: x + 2, y: 88, width: 36, height: 196, rx: 16, class: 'c-pal' }, g);
+        for (let k = 0; k < 7; k++) {
+            svgEl('ellipse', { cx: x + 11, cy: 106 + k * 26, rx: 5, ry: 9, class: 'chl' }, g);
+            svgEl('ellipse', { cx: x + 29, cy: 119 + k * 26, rx: 5, ry: 9, class: 'chl' }, g);
+        }
+    }
+    // 해면 조직 (느슨한 세포, 엽록체 적게) — 잎맥과 기공 아래 공간은 비움
+    const holes = [{ x: 340, y: 404, r: 80 }, { x: 150, y: 488, r: 46 }, { x: 570, y: 488, r: 46 }];
+    for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 11; col++) {
+            const cx = 34 + col * 68 + (row % 2 ? 34 : 0) + (rnd() - 0.5) * 12;
+            const cy = 322 + row * 58 + (rnd() - 0.5) * 10;
+            if (cx > 696) continue;
+            if (holes.some(h => Math.hypot(cx - h.x, cy - h.y) < h.r + 24)) continue;
+            svgEl('ellipse', { cx, cy, rx: 25 + rnd() * 6, ry: 19 + rnd() * 5, class: 'c-spo' }, g);
+            svgEl('circle', { cx: cx - 10, cy: cy - 6, r: 4.5, class: 'chl' }, g);
+            svgEl('circle', { cx: cx + 9, cy: cy + 5, r: 4.5, class: 'chl' }, g);
+        }
+    }
+    // 아래 표피 + 기공 (공변세포 한 쌍)
+    [150, 570].forEach(sx => {
+        svgEl('ellipse', { cx: sx - 15, cy: 549, rx: 13, ry: 24, class: 'guard' }, g);
+        svgEl('ellipse', { cx: sx + 15, cy: 549, rx: 13, ry: 24, class: 'guard' }, g);
+    });
+    for (let x = 0; x < 720; x += 60) {
+        if (x + 30 === 150 || x + 30 === 570) continue;
+        svgEl('rect', { x: x + 1, y: 526, width: 58, height: 46, rx: 10, class: 'c-epi' }, g);
+    }
+}
+
+/* 검정말 + 기포 */
+function buildElodea() {
+    const g = document.getElementById('elodea');
+    if (!g || g.childElementCount) return;
+    const stems = [
+        { x0: 130, x1: 112, xc: 150, top: 262 },
+        { x0: 180, x1: 190, xc: 160, top: 236 },
+        { x0: 232, x1: 248, xc: 214, top: 270 }
+    ];
+    stems.forEach((s, si) => {
+        const P = t => {
+            const y0 = 432, y1 = s.top, yc = (y0 + y1) / 2;
+            return {
+                x: (1 - t) * (1 - t) * s.x0 + 2 * (1 - t) * t * s.xc + t * t * s.x1,
+                y: (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * yc + t * t * y1
+            };
+        };
+        svgEl('path', { d: `M${s.x0} 432 Q${s.xc} ${(432 + s.top) / 2} ${s.x1} ${s.top}`, fill: 'none', stroke: '#2F6B3F', 'stroke-width': 4 }, g);
+        for (let t = 0.1; t <= 1.001; t += 0.09) {
+            const p = P(t);
+            const L = 15 - t * 5;
+            svgEl('ellipse', { cx: p.x - L * 0.7, cy: p.y, rx: L, ry: 4.5, fill: '#3F8F55', transform: `rotate(-28 ${p.x - L * 0.7} ${p.y})` }, g);
+            svgEl('ellipse', { cx: p.x + L * 0.7, cy: p.y, rx: L, ry: 4.5, fill: '#4C9C61', transform: `rotate(28 ${p.x + L * 0.7} ${p.y})` }, g);
+        }
+        // 기포
+        for (let b = 0; b < 3; b++) {
+            const c = svgEl('circle', { cx: s.x1 + (b - 1) * 7, cy: s.top - 8, r: 4 + (b % 2) * 2, class: 'bub' }, g);
+            c.style.animationDelay = `${(si * 0.7 + b * 0.85).toFixed(2)}s`;
+        }
+    });
+}
+
+/* 자 눈금 (1cm = 16px, 비커 벽 x=300이 0) */
+function buildRuler() {
+    const g = document.getElementById('rulerTicks');
+    if (!g || g.childElementCount) return;
+    for (let i = 1; i <= 42; i++) {
+        const x = 300 + i * 16;
+        const h = i % 10 === 0 ? 18 : (i % 5 === 0 ? 12 : 7);
+        svgEl('path', { d: `M${x} 452 V${452 + h}` }, g);
+    }
+}
+
+/* 전등: 10cm 위치는 실선, 20·30·40cm는 점선 */
+function buildLamps() {
+    const g = document.getElementById('lamps');
+    if (!g || g.childElementCount) return;
+    [460, 620, 780, 940].forEach((bx, i) => {
+        const ghost = i > 0;
+        const lg = svgEl('g', { opacity: ghost ? 0.32 : 1 }, g);
+        const x = bx + 30;
+        const dash = ghost ? { 'stroke-dasharray': '6 6' } : {};
+        svgEl('path', Object.assign({ d: `M${x + 22} 300 V436 M${x - 6} 438 H${x + 50}`, stroke: '#16271D', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }, dash), lg);
+        svgEl('path', Object.assign({ d: `M${x - 34} 256 L${x + 22} 282 L${x + 22} 318 L${x - 34} 344 Z`, fill: ghost ? 'none' : '#16271D', stroke: '#16271D', 'stroke-width': 4, 'stroke-linejoin': 'round' }, dash), lg);
+        svgEl('circle', Object.assign({ cx: bx, cy: 300, r: 22, fill: ghost ? 'none' : '#F2B705', stroke: ghost ? '#16271D' : '#C99600', 'stroke-width': 3 }, dash), lg);
+    });
+}
+
+/* SVG 화살표: 길이 측정(그려지는 효과) + 화살촉 추가 */
+function prepareArrows() {
+    document.querySelectorAll('.draw .stroke').forEach(path => {
+        const L = path.getTotalLength();
+        path.style.setProperty('--len', L.toFixed(1));
+        if (path.hasAttribute('data-head') && !path.parentNode.querySelector('.head')) {
+            const end = path.getPointAtLength(L);
+            const pre = path.getPointAtLength(Math.max(0, L - 2));
+            const ang = Math.atan2(end.y - pre.y, end.x - pre.x);
+            const s = 24, w = 15;
+            const tip = { x: end.x + Math.cos(ang) * 10, y: end.y + Math.sin(ang) * 10 };
+            const bx = tip.x - Math.cos(ang) * s, by = tip.y - Math.sin(ang) * s;
+            const pts = [
+                [tip.x, tip.y],
+                [bx + Math.cos(ang + Math.PI / 2) * w, by + Math.sin(ang + Math.PI / 2) * w],
+                [bx - Math.cos(ang + Math.PI / 2) * w, by - Math.sin(ang + Math.PI / 2) * w]
+            ].map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+            svgEl('polygon', { points: pts, class: 'head', fill: path.getAttribute('stroke') }, path.parentNode);
+        }
+    });
+}
+
+/* ===========================================
+   INLINE EDITOR
+   E 키 / 왼쪽 위 모서리 → 글자 수정, localStorage 자동 저장, Ctrl+S로 HTML 내려받기
+   =========================================== */
+const Editor = {
+    isActive: false,
+    key: 'photosynthesis-g8-deck:v1',
+    timer: null,
+    targets() {
+        const sel = 'h1, h2, h3, p, li, td, th, .ed';
+        return [...document.querySelectorAll('.deck-stage .slide :is(' + sel + ')')]
+            .filter(el => !el.closest('.notes') && !el.closest('svg') && !(el.parentElement && el.parentElement.closest(sel)));
+    },
+    restore() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(this.key) || 'null');
+            const t = this.targets();
+            if (Array.isArray(saved) && saved.length === t.length) t.forEach((el, i) => { el.innerHTML = saved[i]; });
+        } catch (e) { /* 저장된 내용이 없거나 깨졌으면 무시 */ }
+    },
+    save() {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+            try { localStorage.setItem(this.key, JSON.stringify(this.targets().map(el => el.innerHTML))); } catch (e) {}
+        }, 300);
+    },
+    toggle(force) {
+        this.isActive = typeof force === 'boolean' ? force : !this.isActive;
+        this.targets().forEach(el => {
+            if (this.isActive) el.setAttribute('contenteditable', 'true');
+            else el.removeAttribute('contenteditable');
+        });
+        document.body.classList.toggle('editing', this.isActive);
+        const btn = document.getElementById('editToggle');
+        btn.classList.toggle('active', this.isActive);
+        if (!this.isActive) { btn.classList.remove('show'); if (document.activeElement) document.activeElement.blur(); }
+    },
+    download() {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        clone.querySelectorAll('.active, .visible, .shown, .open, .show').forEach(el => el.classList.remove('active', 'visible', 'shown', 'open', 'show'));
+        clone.querySelector('body').classList.remove('editing');
+        const first = clone.querySelector('.slide'); if (first) first.classList.add('active');
+        ['leafCells', 'elodea', 'rulerTicks', 'lamps'].forEach(id => { const n = clone.querySelector('#' + id); if (n) n.innerHTML = ''; });
+        clone.querySelectorAll('.draw .head').forEach(n => n.remove());
+        clone.querySelectorAll('[style*="--len"]').forEach(n => n.style.removeProperty('--len'));
+        const st = clone.querySelector('#deckStage'); if (st) st.removeAttribute('style');
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        a.download = 'photosynthesis.html';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+};
+
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   - 장 전환, 장 안의 단계(.step) 공개, 쪽 번호, 노트, 발표자 창
+   - 주소 끝 #3 → 3번째 장, #3.2 → 3번째 장 2단계
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.stage = document.getElementById('deckStage');
+        this.maxSteps = this.slides.map(s => Math.max(0, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step)));
+        this.index = 0;
+        this.step = 0;
+        this.presenter = null;
+        this.startTime = Date.now();
+
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        this.setupButtons();
+
+        const h = this.parseHash();
+        this.go(h.index, h.step);
+        setTimeout(() => document.getElementById('hint').classList.add('hide'), 5000);
+    }
+
+    /* 1920×1080 스테이지를 창 크기에 맞게 통째로 확대/축소 */
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    parseHash() {
+        const m = location.hash.match(/^#(\d+)(?:\.(\d+))?/);
+        if (!m) return { index: 0, step: 0 };
+        const index = Math.min(Math.max(0, +m[1] - 1), this.slides.length - 1);
+        const step = m[2] === undefined ? 0 : Math.min(+m[2], this.maxSteps[index]);
+        return { index, step };
+    }
+
+    go(index, step = 0) {
+        this.index = Math.min(Math.max(0, index), this.slides.length - 1);
+        this.step = Math.min(Math.max(0, step), this.maxSteps[this.index]);
+        this.render();
+    }
+
+    next() {
+        if (this.step < this.maxSteps[this.index]) { this.step++; this.render(); }
+        else if (this.index < this.slides.length - 1) this.go(this.index + 1, 0);
+    }
+
+    prev() {
+        if (this.step > 0) { this.step--; this.render(); }
+        else if (this.index > 0) this.go(this.index - 1, this.maxSteps[this.index - 1]);
+    }
+
+    render() {
+        this.slides.forEach((s, i) => {
+            const on = i === this.index;
+            s.classList.toggle('active', on);
+            s.classList.toggle('visible', on);
+            s.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+        const cur = this.slides[this.index];
+        cur.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('shown', +el.dataset.step <= this.step));
+
+        // 쪽 번호 + 단계 점
+        const n = this.slides.length;
+        document.getElementById('count').innerHTML = `<b>${this.index + 1}</b> / ${n}`;
+        const dots = document.getElementById('dots');
+        const max = this.maxSteps[this.index];
+        dots.innerHTML = max ? Array.from({ length: max }, (_, k) => `<i class="${k < this.step ? 'on' : ''}"></i>`).join('') : '';
+        dots.title = max ? `장 안 단계 ${this.step} / ${max}` : '';
+        document.getElementById('progress').style.width = `${((this.index + 1) / n) * 100}%`;
+
+        // 노트
+        const notes = cur.querySelector('.notes');
+        document.getElementById('notesDrawer').innerHTML =
+            `<h4>발표자 노트 · ${this.index + 1} / ${n} · ${cur.dataset.title || ''}</h4>` + (notes ? notes.innerHTML : '');
+
+        history.replaceState(null, '', `#${this.index + 1}${this.step ? '.' + this.step : ''}`);
+        this.updatePresenter();
+    }
+
+    onKey(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); Editor.download(); return; }
+        if (Editor.isActive && e.target && e.target.isContentEditable) {
+            if (e.key === 'Escape') Editor.toggle(false);
+            return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+            case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown': case 'Enter':
+                e.preventDefault(); this.next(); break;
+            case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace':
+                e.preventDefault(); this.prev(); break;
+            case 'Home': e.preventDefault(); this.go(0, 0); break;
+            case 'End': e.preventDefault(); this.go(this.slides.length - 1, this.maxSteps[this.slides.length - 1]); break;
+            case 'n': case 'N': this.toggleNotes(); break;
+            case 'p': case 'P': this.openPresenter(); break;
+            case 'f': case 'F': this.toggleFullscreen(); break;
+            case 'e': case 'E': Editor.toggle(); break;
+            case 'Escape': if (Editor.isActive) Editor.toggle(false); else document.getElementById('notesDrawer').classList.remove('open'); break;
+        }
+    }
+
+    setupKeyboardNav() { document.addEventListener('keydown', e => this.onKey(e)); }
+
+    setupTouchNav() {
+        let sx = 0, sy = 0;
+        document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        document.addEventListener('touchend', e => {
+            if (Editor.isActive) return;
+            const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? this.next() : this.prev());
+        }, { passive: true });
+    }
+
+    setupWheelNav() {
+        let lock = false;
+        window.addEventListener('wheel', e => {
+            if (Editor.isActive || lock || Math.abs(e.deltaY) < 30) return;
+            if (e.target.closest && e.target.closest('.notes-drawer')) return;
+            lock = true; setTimeout(() => { lock = false; }, 700);
+            e.deltaY > 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+
+    setupButtons() {
+        document.getElementById('btnNotes').addEventListener('click', () => this.toggleNotes());
+        document.getElementById('btnPresenter').addEventListener('click', () => this.openPresenter());
+    }
+
+    toggleNotes() { document.getElementById('notesDrawer').classList.toggle('open'); }
+
+    toggleFullscreen() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        else document.exitFullscreen && document.exitFullscreen();
+    }
+
+    /* 발표자 창: 현재 노트 · 다음 장 · 경과 시간 (두 번째 모니터용) */
+    openPresenter() {
+        if (this.presenter && !this.presenter.closed) { this.presenter.focus(); return; }
+        const w = window.open('', 'photosynthesis-presenter', 'width=980,height=720');
+        if (!w) { alert('팝업이 막혀 있습니다. 이 페이지의 팝업을 허용한 뒤 P를 다시 눌러 주세요.'); return; }
+        w.document.open();
+        w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>발표자 창 · 광합성</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F2419;color:#F4EFE1;font-family:'IBM Plex Sans KR',sans-serif;}
+header{display:flex;gap:24px;align-items:center;padding:16px 26px;background:#0A1A12;font-family:'IBM Plex Mono',monospace;font-size:18px}
+header b{color:#F2B705;font-size:24px}
+main{padding:20px 28px 90px;font-size:19px;line-height:1.7}
+h2{margin:0 0 10px;font-size:28px}
+h4{color:#F2B705;font-size:15px;letter-spacing:.06em;margin:4px 0 10px}
+footer{position:fixed;left:0;right:0;bottom:0;padding:14px 26px;background:#0A1A12;color:#A3CB84;font-size:17px}
+ul{padding-left:1.2em}
+</style></head><body>
+<header><span>장 <b id="pc"></b></span><span>단계 <span id="ps"></span></span><span>경과 <span id="pt">00:00</span></span><span style="margin-left:auto;opacity:.6;font-size:14px">→/← 로 이 창에서도 넘길 수 있어요</span></header>
+<main><h2 id="ptitle"></h2><div id="pnotes"></div></main>
+<footer>다음: <span id="pnext"></span></footer></body></html>`);
+        w.document.close();
+        w.document.addEventListener('keydown', e => this.onKey(e));
+        this.presenter = w;
+        clearInterval(this.clock);
+        this.clock = setInterval(() => {
+            if (!this.presenter || this.presenter.closed) { clearInterval(this.clock); return; }
+            const s = Math.floor((Date.now() - this.startTime) / 1000);
+            const el = this.presenter.document.getElementById('pt');
+            if (el) el.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        }, 1000);
+        this.updatePresenter();
+    }
+
+    updatePresenter() {
+        const w = this.presenter;
+        if (!w || w.closed) return;
+        const d = w.document, cur = this.slides[this.index], n = this.slides.length;
+        const $ = id => d.getElementById(id);
+        if (!$('pc')) return;
+        $('pc').textContent = `${this.index + 1} / ${n}`;
+        $('ps').textContent = this.maxSteps[this.index] ? `${this.step} / ${this.maxSteps[this.index]}` : '없음';
+        $('ptitle').textContent = cur.dataset.title || '';
+        const notes = cur.querySelector('.notes');
+        $('pnotes').innerHTML = notes ? notes.innerHTML : '';
+        let nextLabel;
+        if (this.step < this.maxSteps[this.index]) nextLabel = `같은 장 ${this.step + 1}단계 공개`;
+        else if (this.index < n - 1) nextLabel = `${this.index + 2}장 · ${this.slides[this.index + 1].dataset.title}`;
+        else nextLabel = '마지막 장입니다';
+        $('pnext').textContent = nextLabel;
+    }
+}
+
+/* ===========================================
+   EDIT TOGGLE WIRING (hover 400ms 유예)
+   =========================================== */
+function setupEditUI() {
+    const hot = document.getElementById('editHotzone');
+    const btn = document.getElementById('editToggle');
+    let hideT = null;
+    const hideLater = () => { hideT = setTimeout(() => { if (!Editor.isActive) btn.classList.remove('show'); }, 400); };
+    hot.addEventListener('mouseenter', () => { clearTimeout(hideT); btn.classList.add('show'); });
+    hot.addEventListener('mouseleave', hideLater);
+    btn.addEventListener('mouseenter', () => clearTimeout(hideT));
+    btn.addEventListener('mouseleave', hideLater);
+    hot.addEventListener('click', () => Editor.toggle());
+    btn.addEventListener('click', () => Editor.toggle());
+    document.getElementById('editSave').addEventListener('click', () => Editor.download());
+    document.getElementById('editDone').addEventListener('click', () => Editor.toggle(false));
+    document.getElementById('editReset').addEventListener('click', () => {
+        if (confirm('저장된 편집 내용을 지우고 원래 내용으로 되돌릴까요?')) { localStorage.removeItem(Editor.key); location.reload(); }
+    });
+    document.getElementById('deckStage').addEventListener('input', () => Editor.save());
+}
+
+/* ===========================================
+   INIT
+   =========================================== */
+buildLeaf();
+buildElodea();
+buildRuler();
+buildLamps();
+prepareArrows();
+Editor.restore();
+setupEditUI();
+window.deck = new SlidePresentation();
+</script>
+</body>
+</html>

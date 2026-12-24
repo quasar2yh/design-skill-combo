@@ -1,0 +1,48 @@
+{
+  "rubric": "blueprint",
+  "scores": {
+    "accuracy": {
+      "score": 4.5,
+      "note": "All requested elements appear in the diagram: 3 clients, Gateway and auth, 7 services, 5 topics, PostgreSQL per service, Redis (GEO), the DW and the 3 boundaries. Normal flow 1–21, F1 (PG approval failure → payment.failed → order cancellation) and F2 (retry ×3 → 15-minute timeout → dispatch.failed → order.cancelled → refund) are drawn as lines with step badges. The added FCM/APNs and failure topics are disclosed in the final answer. However, at 1440px the boxes and connections into the external zone (map API, FCM, SMS, PG) are cut off by the right edge, so they can't be checked in the screenshot."
+    },
+    "readability": {
+      "score": 3,
+      "note": "At 1440px the 'external systems · 3rd-' zone is cut off at the right edge by the step panel, leaving only fragments such as '경로', 'FC' and 'S' visible, and 9 text items are visible only by scrolling sideways. 38% of text is under 12px: service subtitles and line labels are about 7–9px, which is hard to read. The Kafka zone is crowded, with orange and red vertical lines running through 8 lanes."
+    },
+    "structure": {
+      "score": 4.5,
+      "note": "The public, internal VPC and external zones are separated by colored dashed boxes, and Kafka is split into normal topic lanes and a '▼ failure · compensation topics' lane, so the layers are clear. Failure paths use red lines with a pink outline and F1/F2 tags, clearly distinct from the normal-flow blue and orange lines and the navy numbers. The legend matches the diagram's marks one to one. The only gap is that the external zone is cut off, so its boundary isn't fully visible."
+    },
+    "aids": {
+      "score": 4.5,
+      "note": "There are 전체/정상 흐름/실패 경로 filter buttons, '▶ 단계별 재생' (step playback), hover highlighting with click-to-pin on panel items and badges, ←/→ key navigation and #step links. The click log shows 4 of 5 controls change the view. The side panel doesn't cover the diagram, but it takes up width and pushes the external zone outside the view."
+    }
+  },
+  "summary": "A detailed, interactive architecture diagram that draws both the normal flow and failure paths with numbers and highlights them through its controls, but at 1440px the external zone is cut off and much of the diagram text is too small to read easily.",
+  "judge": {
+    "model": "opus",
+    "modelId": "claude-opus-5-5",
+    "modelResolved": "claude-opus-5-5",
+    "effort": "high",
+    "thinking": "adaptive",
+    "thinkingTokens": 666,
+    "claudeVersion": "2.1.351",
+    "prompt": "649ba6fa39e4",
+    "rubric": "33890efc201f"
+  },
+  "input": {
+    "primary": "output/hankki-order-architecture.html",
+    "primaryHash": "1a5f6208d9be",
+    "images": 1,
+    "textChars": 4302
+  },
+  "usage": {
+    "input": 2,
+    "output": 1632,
+    "cacheRead": 1782,
+    "cacheWrite": 16706
+  },
+  "costUsd": 0.16665239999999998,
+  "durationMs": 16122,
+  "at": "2026-12-23T06:58:03.851Z"
+}

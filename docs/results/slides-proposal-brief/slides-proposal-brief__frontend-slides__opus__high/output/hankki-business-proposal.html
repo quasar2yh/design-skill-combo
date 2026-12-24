@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한끼배달 비즈니스 · 사내 식대 서비스 도입 제안</title>
+
+<!-- Fonts: Hahmlet(제목·숫자), IBM Plex Sans KR(본문), IBM Plex Mono(영수증·라벨) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (THEME)
+   색·글꼴을 바꾸려면 여기만 수정하세요.
+   =========================================== */
+:root {
+    --stage-bg: #1a1613;          /* 화면 바깥 여백(레터박스) */
+    --slide-bg: #F4EDE1;          /* 슬라이드 바탕: 크림색 종이 */
+    --paper-2: #EAE0CF;
+    --receipt: #FFFDF7;           /* 영수증·카드 종이 */
+    --ink: #1D1915;
+    --ink-2: #4A423B;
+    --muted: #8A7E72;
+    --line: rgba(29, 25, 21, .16);
+    --tomato: #E2462A;            /* 브랜드 포인트 */
+    --tomato-deep: #B8341C;
+    --leaf: #2D5B4B;              /* 절감·개선 */
+    --leaf-soft: #DCE6DD;
+    --mustard: #EFB23B;           /* 하이라이트·추가 비용 */
+    --asis: #6B5F55;              /* 현재 상태 */
+
+    --font-display: 'Hahmlet', 'IBM Plex Sans KR', serif;
+    --font-body: 'IBM Plex Sans KR', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace;
+
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE — viewport-base.css (전체 포함)
+   =========================================== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   SLIDE BASE — 종이 질감 + 공통 타이포
+   =========================================== */
+body { font-family: var(--font-body); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.slide { word-break: keep-all; }
+.slide::before {               /* 종이 노이즈 */
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background:
+        radial-gradient(ellipse 70% 60% at 85% 10%, rgba(239, 178, 59, .10), transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.slide > *:not(.notes) { z-index: 1; }
+.notes { display: none; }
+
+/* --- 상단 크롬: 브랜드 / 섹션 / 식권 번호 --- */
+.chrome {
+    position: absolute; top: 46px; left: 96px; right: 96px; height: 48px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+.brand svg { width: 38px; height: 38px; }
+.brand .sec { font-weight: 500; color: var(--muted); padding-left: 16px; margin-left: 4px; border-left: 2px solid var(--line); }
+.ticket-no { display: flex; align-items: center; gap: 16px; font-family: var(--font-mono); font-size: 20px; letter-spacing: .08em; color: var(--ink-2); }
+.ticket-no b { font-weight: 600; color: var(--ink); }
+.step-dots { display: flex; gap: 6px; }
+.step-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); transition: background .3s, border-color .3s; }
+.step-dots i.on { background: var(--tomato); border-color: var(--tomato); }
+
+/* --- 절취선(식권처럼 양 끝에 구멍) --- */
+.perf { position: absolute; top: 118px; left: 30px; right: 30px; border-top: 2px dashed rgba(29, 25, 21, .22); }
+.perf::before, .perf::after {
+    content: ""; position: absolute; top: -19px; width: 36px; height: 36px; border-radius: 50%; background: var(--stage-bg);
+}
+.perf::before { left: -48px; }
+.perf::after { right: -48px; }
+
+/* --- 제목 영역 --- */
+.head { position: absolute; left: 96px; right: 96px; top: 160px; }
+.kicker { font-family: var(--font-mono); font-weight: 600; font-size: 22px; letter-spacing: .06em; color: var(--tomato); margin-bottom: 16px; }
+.head h2 { font-family: var(--font-display); font-weight: 800; font-size: 64px; line-height: 1.16; letter-spacing: -0.025em; }
+.head h2 em { font-style: normal; color: var(--tomato); }
+.lede { margin-top: 14px; font-size: 26px; color: var(--ink-2); }
+
+.foot {
+    position: absolute; left: 96px; right: 96px; bottom: 40px;
+    font-size: 18px; color: var(--muted); display: flex; justify-content: space-between; gap: 40px;
+}
+.mono { font-family: var(--font-mono); }
+
+/* ===========================================
+   ANIMATIONS
+   .rv  : 장이 열릴 때 자동으로 순차 등장 (--d 로 지연)
+   .st  : 방향키(→)를 누를 때마다 data-step 순서로 등장
+   =========================================== */
+.rv { opacity: 0; transform: translateY(22px);
+      transition: opacity .7s var(--ease) var(--d, 0s), transform .9s var(--ease) var(--d, 0s); }
+.slide.visible .rv { opacity: 1; transform: none; }
+
+.st { opacity: 0; transform: translateY(26px); transition: opacity .55s var(--ease), transform .75s var(--ease); }
+.st.shown { opacity: 1; transform: none; }
+.st.grow { transform: scaleY(0); transform-origin: bottom; }
+.st.grow.down { transform-origin: top; }
+.st.grow.shown { transform: scaleY(1); }
+.st.fade { transform: none; }
+
+@keyframes print-out { from { transform: translateY(-101%); } to { transform: translateY(0); } }
+@keyframes stamp-in { 0% { opacity: 0; transform: rotate(-14deg) scale(1.8); } 60% { opacity: 1; transform: rotate(-14deg) scale(.94); } 100% { opacity: 1; transform: rotate(-14deg) scale(1); } }
+
+/* ===========================================
+   SHARED COMPONENT — 영수증 종이 (톱니 가장자리)
+   =========================================== */
+.receipt { position: relative; background: var(--receipt); box-shadow: 0 18px 40px -18px rgba(60, 40, 20, .35), 0 2px 0 rgba(0,0,0,.03); }
+.receipt.zig::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -13px; height: 14px;
+    background: conic-gradient(from -45deg at 50% 100%, var(--receipt) 90deg, transparent 0) 0 0 / 26px 14px repeat-x;
+}
+.r-hr { border: 0; border-top: 2px dashed rgba(29, 25, 21, .25); margin: 20px 0; }
+.r-row { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-mono); font-size: 22px; line-height: 1.95; color: var(--ink-2); }
+.r-row b { font-weight: 600; color: var(--ink); }
+.r-title { font-family: var(--font-mono); font-size: 18px; letter-spacing: .14em; color: var(--muted); margin-bottom: 4px; }
+
+/* ===========================================
+   SLIDE 1 — 표지
+   =========================================== */
+.cover-left { position: absolute; left: 96px; top: 236px; width: 1060px; }
+.cover-left h1 {
+    font-family: var(--font-display); font-weight: 900; font-size: 122px; line-height: 1.1; letter-spacing: -0.04em; margin-top: 6px;
+}
+.cover-left h1 em {
+    font-style: normal; color: var(--tomato);
+    background: linear-gradient(transparent 72%, rgba(239, 178, 59, .55) 72%, rgba(239, 178, 59, .55) 92%, transparent 92%);
+}
+.cover-lede { margin-top: 42px; font-size: 32px; line-height: 1.5; color: var(--ink-2); }
+.cover-lede b { color: var(--ink); }
+.cover-meta { position: absolute; left: 96px; bottom: 96px; display: flex; gap: 72px; }
+.cover-meta div { border-top: 2px solid var(--ink); padding-top: 14px; min-width: 220px; }
+.cover-meta dt { font-family: var(--font-mono); font-size: 17px; letter-spacing: .12em; color: var(--muted); }
+.cover-meta dd { font-size: 24px; font-weight: 600; margin-top: 6px; }
+
+.printer {
+    position: absolute; left: 1214px; top: 128px; width: 612px; height: 42px; border-radius: 21px;
+    background: linear-gradient(#2b2520, #14110e); box-shadow: 0 10px 24px -10px rgba(0,0,0,.6);
+}
+.printer::after { content: ""; position: absolute; left: 30px; right: 30px; top: 26px; height: 5px; border-radius: 3px; background: #000; }
+.receipt-well { position: absolute; left: 1250px; top: 154px; width: 540px; height: 900px; overflow: hidden; z-index: 0 !important; padding: 0 0 20px; }
+.cover-receipt { padding: 40px 42px 34px; transform: translateY(-101%); }
+.slide.visible .cover-receipt { animation: print-out 2s cubic-bezier(.3, .7, .2, 1) .35s both; }
+.cover-receipt .r-brand { font-family: var(--font-display); font-weight: 800; font-size: 34px; text-align: center; letter-spacing: -0.02em; }
+.cover-receipt .r-sub { font-family: var(--font-mono); font-size: 17px; color: var(--muted); text-align: center; margin-top: 6px; }
+.cover-receipt .r-row.big { font-size: 26px; }
+.cover-receipt .r-row.big b { color: var(--tomato); font-size: 32px; }
+.r-status { font-family: var(--font-mono); font-size: 19px; text-align: center; color: var(--ink-2); letter-spacing: .04em; }
+.barcode { height: 64px; margin: 16px 10px 10px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 6px, transparent 6px 10px, var(--ink) 10px 14px, transparent 14px 16px, var(--ink) 16px 17px, transparent 17px 21px); }
+.r-tiny { font-family: var(--font-mono); font-size: 15px; color: var(--muted); text-align: center; }
+.stamp {
+    position: absolute; left: 1150px; top: 770px; width: 176px; height: 176px; border-radius: 50%;
+    border: 4px solid var(--tomato); color: var(--tomato); display: grid; place-items: center; text-align: center;
+    font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1.15; opacity: 0;
+    box-shadow: inset 0 0 0 6px var(--slide-bg), inset 0 0 0 8px var(--tomato); background: rgba(244, 237, 225, .55);
+}
+.stamp small { display: block; font-family: var(--font-mono); font-size: 15px; font-weight: 600; letter-spacing: .1em; margin-top: 4px; }
+.slide.visible .stamp { animation: stamp-in .6s cubic-bezier(.3, 1.4, .5, 1) 2.3s both; }
+
+/* ===========================================
+   SLIDE 2 — 문제: 세 장의 영수증 카드
+   =========================================== */
+.prob-row { position: absolute; left: 96px; right: 96px; top: 380px; display: flex; gap: 48px; }
+.prob { flex: 1; padding: 40px 40px 36px; min-height: 500px; }
+.prob .tag { font-family: var(--font-mono); font-size: 19px; font-weight: 600; letter-spacing: .1em; color: var(--tomato); }
+.prob .big { font-family: var(--font-display); font-weight: 800; font-size: 136px; line-height: 1; letter-spacing: -0.04em; margin-top: 18px; }
+.prob .big small { font-size: 46px; font-weight: 700; letter-spacing: -0.02em; margin-left: 6px; }
+.prob .cap { font-size: 28px; font-weight: 700; margin-top: 14px; }
+.prob .r-row { font-size: 20px; line-height: 1.9; }
+.prob .r-row span { font-family: var(--font-body); }
+.limit-bars { margin-top: 4px; }
+.lb { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 14px; margin: 10px 0; font-size: 19px; color: var(--ink-2); }
+.lb .track { position: relative; height: 30px; }
+.lb .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--asis); border-radius: 3px; }
+.lb .over { position: absolute; top: 0; bottom: 0; background: var(--tomato); border-radius: 0 3px 3px 0; }
+.lb .val { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--font-mono); font-size: 17px; font-weight: 600; color: #fff; left: 12px; }
+.limit-line { position: absolute; top: -8px; bottom: -8px; width: 0; border-left: 2px dashed var(--ink); }
+
+/* ===========================================
+   SLIDE 3 — 해결: 4단계 흐름도 + 전후 비교
+   =========================================== */
+.flow { position: absolute; left: 96px; right: 96px; top: 372px; display: flex; align-items: stretch; }
+.node { width: 372px; flex: none; background: var(--receipt); border: 2px solid var(--ink); border-radius: 18px; padding: 28px 30px 26px; position: relative; }
+.node .num { width: 54px; height: 54px; border-radius: 50%; background: var(--tomato); color: #fff; display: grid; place-items: center; font-family: var(--font-mono); font-weight: 600; font-size: 22px; }
+.node .who { position: absolute; top: 40px; right: 28px; font-family: var(--font-mono); font-size: 17px; color: var(--muted); letter-spacing: .02em; }
+.node h3 { font-family: var(--font-display); font-weight: 800; font-size: 38px; letter-spacing: -0.02em; margin-top: 20px; }
+.node p { font-size: 22px; line-height: 1.55; color: var(--ink-2); margin-top: 10px; }
+.node p b { color: var(--ink); }
+.arrow { width: 80px; flex: none; position: relative; }
+.arrow::before { content: ""; position: absolute; left: 10px; right: 18px; top: 50%; border-top: 3px dashed var(--ink); }
+.arrow::after { content: ""; position: absolute; right: 8px; top: calc(50% - 9px); border: 10px solid transparent; border-left: 14px solid var(--ink); border-right: 0; }
+.change { position: absolute; left: 96px; right: 96px; top: 748px; }
+.change .label { font-family: var(--font-mono); font-size: 19px; font-weight: 600; letter-spacing: .12em; color: var(--leaf); margin-bottom: 16px; }
+.change-row { display: flex; gap: 32px; }
+.chg { flex: 1; background: var(--leaf-soft); border-radius: 16px; padding: 24px 30px; }
+.chg .k { font-size: 21px; font-weight: 600; color: var(--leaf); }
+.chg .ba { display: flex; align-items: baseline; gap: 18px; margin-top: 8px; }
+.chg .b { font-family: var(--font-mono); font-size: 24px; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.chg .ar { font-size: 26px; color: var(--leaf); }
+.chg .a { font-family: var(--font-display); font-weight: 800; font-size: 44px; color: var(--leaf); letter-spacing: -0.02em; }
+.chg .a small { font-size: 22px; font-weight: 600; margin-left: 4px; }
+
+/* ===========================================
+   SLIDE 4 — 도입 사례 표 + 인용
+   =========================================== */
+.case-table { position: absolute; left: 96px; top: 380px; width: 1140px; border-collapse: collapse; }
+.case-table th { text-align: left; font-family: var(--font-mono); font-weight: 500; font-size: 17px; letter-spacing: .06em; color: var(--muted); padding: 0 16px 14px; border-bottom: 2px solid var(--ink); }
+.case-table td { padding: 0 16px; height: 96px; border-bottom: 1px solid var(--line); font-size: 22px; vertical-align: middle; }
+.case-table td.co { font-family: var(--font-display); font-weight: 800; font-size: 28px; letter-spacing: -0.02em; }
+.case-table td.sub { color: var(--ink-2); font-size: 20px; }
+.case-table td.num { font-family: var(--font-mono); font-weight: 600; font-size: 24px; }
+.case-table .cbar { display: flex; align-items: center; gap: 14px; }
+.case-table .cbar i { display: block; height: 22px; background: var(--leaf); border-radius: 2px; }
+.case-table .cbar span { font-family: var(--font-mono); font-weight: 600; font-size: 24px; color: var(--leaf); }
+.case-table .sat { font-family: var(--font-mono); font-size: 23px; color: var(--muted); }
+.case-table .sat b { color: var(--ink); font-weight: 600; }
+.case-table tr.avg td { border-bottom: 2px solid var(--ink); background: rgba(45, 91, 75, .07); }
+.case-table tr.avg td.co { font-size: 24px; color: var(--leaf); }
+.quote-card { position: absolute; left: 1284px; top: 372px; width: 540px; padding: 44px 44px 40px; }
+.quote-card .qmark { font-family: var(--font-display); font-size: 120px; line-height: .6; color: var(--tomato); height: 52px; }
+.quote-card blockquote { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1.42; letter-spacing: -0.02em; margin-top: 10px; }
+.quote-card .who { margin-top: 22px; font-size: 20px; color: var(--muted); }
+.path { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.path .pill { flex: 1; text-align: center; padding: 14px 8px; border-radius: 12px; border: 2px solid var(--ink); font-size: 19px; line-height: 1.35; }
+.path .pill b { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 800; }
+.path .pill.end { background: var(--ink); color: var(--receipt); }
+.path .to { font-family: var(--font-mono); font-size: 16px; color: var(--muted); text-align: center; line-height: 1.3; }
+
+/* ===========================================
+   SLIDE 5 — 비용: 폭포 차트 + 계산표
+   =========================================== */
+.wf { position: absolute; left: 96px; top: 368px; width: 980px; height: 600px; }
+.wf .plot { position: absolute; left: 100px; right: 10px; top: 46px; height: 440px; border-bottom: 2px solid var(--ink); }
+.wf .grid { position: absolute; left: -100px; right: 0; height: 0; border-top: 1px solid var(--line); }
+.wf .grid span { position: absolute; left: 0; top: -12px; width: 84px; text-align: right; font-family: var(--font-mono); font-size: 16px; color: var(--muted); }
+.wf .bar { position: absolute; width: 116px; border-radius: 4px 4px 0 0; }
+.wf .bar.asis { background: var(--asis); }
+.wf .bar.save { background: var(--leaf); border-radius: 0; }
+.wf .bar.cost { background: var(--mustard); border-radius: 0; }
+.wf .bar.tobe { background: var(--tomato); }
+.wf .brk { position: absolute; left: -6px; right: -6px; bottom: 22px; height: 9px; background: var(--slide-bg); transform: skewY(-7deg); }
+.wf .val { position: absolute; width: 160px; margin-left: -22px; text-align: center; font-family: var(--font-mono); font-weight: 600; font-size: 22px; }
+.wf .val.save { color: var(--leaf); }
+.wf .val.cost { color: #A87308; }
+.wf .val.tobe { color: var(--tomato); font-size: 26px; }
+.wf .conn { position: absolute; height: 0; border-top: 2px dashed rgba(29, 25, 21, .45); }
+.wf .cat { position: absolute; top: 500px; width: 170px; margin-left: -27px; text-align: center; font-size: 19px; line-height: 1.35; font-weight: 600; }
+.wf .cat small { display: block; font-family: var(--font-mono); font-size: 15px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.wf .axis-note { position: absolute; left: 0; top: 0; font-family: var(--font-mono); font-size: 16px; color: var(--muted); }
+
+.calc { position: absolute; left: 1124px; top: 384px; width: 700px; border-collapse: collapse; }
+.calc th { font-family: var(--font-mono); font-weight: 500; font-size: 16px; letter-spacing: .04em; color: var(--muted); text-align: right; padding: 0 12px 12px; border-bottom: 2px solid var(--ink); }
+.calc th:first-child, .calc td:first-child { text-align: left; padding-left: 0; }
+.calc td { padding: 0 12px; height: 80px; border-bottom: 1px solid var(--line); text-align: right; font-family: var(--font-mono); font-size: 22px; }
+.calc td:first-child { font-family: var(--font-body); font-weight: 600; font-size: 22px; }
+.calc td:first-child small { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 15px; color: var(--muted); margin-top: 2px; }
+.calc td.d { font-weight: 600; color: var(--leaf); }
+.calc td.d.plus { color: #A87308; }
+.calc tr.total td { height: 72px; border-bottom: 2px solid var(--ink); font-weight: 600; font-size: 24px; }
+.calc tr.total td.d { color: var(--tomato); }
+.save-call { position: absolute; left: 1124px; top: 842px; width: 700px; background: var(--leaf); color: var(--receipt); border-radius: 14px; padding: 22px 30px; display: flex; align-items: center; justify-content: space-between; }
+.save-call .t { font-size: 20px; opacity: .85; }
+.save-call .n { font-family: var(--font-display); font-weight: 800; font-size: 46px; letter-spacing: -0.02em; line-height: 1.1; }
+.save-call .pct { font-family: var(--font-mono); font-size: 30px; font-weight: 600; background: var(--receipt); color: var(--leaf); padding: 6px 16px; border-radius: 10px; }
+
+/* ===========================================
+   SLIDE 6 — 도입 절차: 간트 차트 + 성공 기준
+   =========================================== */
+.gantt { position: absolute; left: 96px; top: 364px; width: 1728px; }
+.g-head { display: grid; grid-template-columns: 360px repeat(6, 1fr); border-bottom: 2px solid var(--ink); }
+.g-head div { font-family: var(--font-mono); font-size: 18px; color: var(--muted); padding: 0 0 12px 14px; }
+.g-head div b { display: block; font-size: 22px; color: var(--ink); font-weight: 600; }
+.g-body { position: relative; }
+.g-body .cols { position: absolute; left: 360px; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr); pointer-events: none; }
+.g-body .cols i { border-left: 1px dashed var(--line); }
+.g-row { position: relative; height: 72px; border-bottom: 1px solid var(--line); }
+.g-row .lab { position: absolute; left: 0; top: 0; bottom: 0; width: 350px; display: flex; flex-direction: column; justify-content: center; }
+.g-row .lab b { font-size: 24px; font-weight: 700; }
+.g-row .lab span { font-size: 17px; color: var(--muted); margin-top: 2px; }
+.g-track { position: absolute; left: 360px; right: 0; top: 0; bottom: 0; }
+.g-bar { position: absolute; top: 16px; height: 40px; border-radius: 8px; display: flex; align-items: center; padding: 0 16px; font-size: 18px; font-weight: 600; color: #fff; white-space: nowrap; transform-origin: left center; }
+.g-bar.ink { background: var(--ink); }
+.g-bar.tom { background: var(--tomato); }
+.g-bar.leaf { background: var(--leaf); }
+.g-bar.mus { background: var(--mustard); color: var(--ink); }
+.g-dia { position: absolute; top: 24px; width: 24px; height: 24px; margin-left: -12px; background: var(--mustard); border: 2px solid var(--ink); transform: rotate(45deg); }
+.g-dia-lab { position: absolute; top: 22px; font-family: var(--font-mono); font-size: 16px; color: var(--ink-2); margin-left: 22px; }
+.kpi { position: absolute; left: 96px; right: 96px; top: 820px; display: grid; grid-template-columns: 250px 1fr 1fr 1fr 1.15fr; gap: 20px; align-items: stretch; }
+.kpi .kl { display: flex; flex-direction: column; justify-content: center; }
+.kpi .kl b { font-family: var(--font-display); font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+.kpi .kl span { font-size: 18px; color: var(--muted); margin-top: 4px; }
+.kpi .kc { background: var(--receipt); border: 2px solid var(--ink); border-radius: 14px; padding: 18px 24px; }
+.kpi .kc span { font-size: 19px; color: var(--ink-2); font-weight: 600; }
+.kpi .kc b { display: block; font-family: var(--font-display); font-size: 40px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; }
+.kpi .kc.dark { background: var(--ink); color: var(--receipt); border-color: var(--ink); }
+.kpi .kc.dark span { color: rgba(255, 253, 247, .7); }
+.kpi .kc.dark b { font-size: 32px; color: var(--mustard); line-height: 1.25; }
+
+/* ===========================================
+   SLIDE 7 — 요청 사항: 식권 3장 + 제공 영수증
+   =========================================== */
+.asks { position: absolute; left: 96px; top: 364px; width: 1060px; display: flex; flex-direction: column; gap: 26px; }
+.ask { display: flex; height: 160px; background: var(--receipt); border-radius: 16px; position: relative; box-shadow: 0 14px 30px -18px rgba(60, 40, 20, .4); }
+.ask .stub { width: 168px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 3px dashed rgba(29, 25, 21, .25); position: relative; }
+.ask .stub::before, .ask .stub::after { content: ""; position: absolute; right: -15px; width: 28px; height: 28px; border-radius: 50%; background: var(--slide-bg); }
+.ask .stub::before { top: -14px; }
+.ask .stub::after { bottom: -14px; }
+.ask .stub b { font-family: var(--font-display); font-weight: 900; font-size: 70px; color: var(--tomato); line-height: 1; }
+.ask .stub span { font-family: var(--font-mono); font-size: 16px; letter-spacing: .16em; color: var(--muted); margin-top: 6px; }
+.ask .main { flex: 1; padding: 0 36px; display: flex; flex-direction: column; justify-content: center; }
+.ask .main h3 { font-family: var(--font-display); font-weight: 800; font-size: 36px; letter-spacing: -0.02em; }
+.ask .main p { font-size: 22px; color: var(--ink-2); margin-top: 8px; line-height: 1.45; }
+.ask .due { width: 210px; flex: none; display: flex; flex-direction: column; justify-content: center; padding-right: 32px; text-align: right; }
+.ask .due span { font-family: var(--font-mono); font-size: 16px; color: var(--muted); letter-spacing: .06em; }
+.ask .due b { font-family: var(--font-mono); font-size: 24px; font-weight: 600; margin-top: 4px; }
+.give { position: absolute; left: 1222px; top: 356px; width: 602px; padding: 36px 40px 30px; }
+.give .r-title { color: var(--tomato); font-weight: 600; }
+.give h3 { font-family: var(--font-display); font-weight: 800; font-size: 34px; letter-spacing: -0.02em; }
+.give .r-row { font-size: 21px; line-height: 2.0; }
+.give .r-row span { font-family: var(--font-body); }
+.give .r-row.tot { font-size: 24px; }
+.give .r-row.tot b { color: var(--tomato); font-family: var(--font-display); font-weight: 800; font-size: 32px; }
+.closing-line { position: absolute; left: 96px; top: 944px; font-family: var(--font-display); font-weight: 700; font-size: 40px; letter-spacing: -0.02em; }
+.closing-line em { font-style: normal; color: var(--tomato); }
+
+/* ===========================================
+   PRESENTER UI (슬라이드 바깥) — 진행 막대, 노트 패널, 안내
+   =========================================== */
+.progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--tomato); z-index: 1001; transition: width .4s var(--ease); }
+.notes-panel {
+    position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 130%); width: min(1100px, 94vw); max-height: 42vh; overflow: auto;
+    background: rgba(26, 22, 19, .96); color: #F4EDE1; border-radius: 14px; padding: 20px 26px 22px; z-index: 1002;
+    font-family: var(--font-body); font-size: 17px; line-height: 1.65; box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    transition: transform .35s var(--ease);
+}
+.notes-panel.open { transform: translate(-50%, 0); }
+.notes-panel h4 { font-family: var(--font-mono); font-weight: 500; font-size: 13px; letter-spacing: .12em; color: var(--mustard); margin-bottom: 8px; }
+.notes-panel p { margin: 6px 0; }
+.notes-panel b { color: #fff; }
+.hint {
+    position: fixed; right: 18px; bottom: 18px; z-index: 1003; background: rgba(26, 22, 19, .9); color: #F4EDE1;
+    font: 500 13px/1.6 var(--font-mono); padding: 10px 14px; border-radius: 10px; transition: opacity .6s; pointer-events: none;
+}
+.hint.hide { opacity: 0; }
+
+/* --- Inline editing (E 키 또는 좌상단 모서리) --- */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 16px; left: 16px; z-index: 10001; width: 44px; height: 44px; border-radius: 50%; border: 0;
+    background: var(--tomato); color: #fff; font-size: 20px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing [contenteditable="true"] { outline: 2px dashed rgba(226, 70, 42, .5); outline-offset: 4px; cursor: text; }
+
+@media print {
+    .rv, .st, .cover-receipt, .stamp { opacity: 1 !important; transform: none !important; animation: none !important; }
+    .stamp { transform: rotate(-14deg) !important; }
+    .progress, .notes-panel, .hint, .edit-hotzone, .edit-toggle { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- 재사용 로고 심볼: 김이 나는 그릇 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="20" fill="#E2462A"/>
+        <path d="M8.5 19.5h23a11.5 11.5 0 0 1-23 0z" fill="#FFFDF7"/>
+        <path d="M15 15.5c0-2 2-2 2-4.5M20 15.5c0-2 2-2 2-4.5M25 15.5c0-2 2-2 2-4.5" stroke="#FFFDF7" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </symbol>
+</svg>
+
+<div class="progress" id="progress"></div>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- =========================================================
+     SLIDE 1 — 표지 (제안의 결론을 영수증으로 먼저 보여 줌)
+     ========================================================= -->
+<section class="slide s-cover" data-title="표지">
+    <header class="chrome">
+        <div class="brand"><svg><use href="#logo"/></svg>한끼배달 비즈니스</div>
+        <div class="ticket-no">No. <b class="pg-now">01</b> / <span class="pg-total">07</span><span class="step-dots"></span></div>
+    </header>
+    <div class="perf"></div>
+
+    <div class="cover-left">
+        <p class="kicker rv">PROPOSAL · 사내 식대 서비스 도입 제안</p>
+        <h1 class="rv" style="--d:.12s">식대는 덜 새고,<br><em>정산은 자동으로.</em></h1>
+        <p class="cover-lede rv" style="--d:.3s">600명 규모 IT 기업 인사팀을 위한<br><b>「한끼배달 비즈니스」 한 팀 시범 운영</b> 제안</p>
+    </div>
+    <dl class="cover-meta rv" style="--d:.45s">
+        <div><dt>제안 대상</dt><dd>인사팀</dd></div>
+        <div><dt>일시</dt><dd>2026년 12월</dd></div>
+        <div><dt>제안</dt><dd>한끼배달 B2B사업팀</dd></div>
+    </dl>
+
+    <div class="printer"></div>
+    <div class="receipt-well">
+        <div class="receipt zig cover-receipt">
+            <div class="r-brand">한끼배달 비즈니스</div>
+            <div class="r-sub">제안서 No.2026-1224 · 인사팀 귀중</div>
+            <hr class="r-hr">
+            <div class="r-title">오늘의 제안</div>
+            <div class="r-row"><span>시범 대상</span><b>1개 팀 (약 40명)</b></div>
+            <div class="r-row"><span>운영 기간</span><b>4주</b></div>
+            <div class="r-row"><span>시범 이용료</span><b>0원</b></div>
+            <div class="r-row"><span>도입·설치비</span><b>0원</b></div>
+            <hr class="r-hr">
+            <div class="r-title">전사 도입 시 예상 절감</div>
+            <div class="r-row"><span>월</span><b>1,272만 원</b></div>
+            <div class="r-row big"><span>연</span><b>약 1.53억 원</b></div>
+            <hr class="r-hr">
+            <div class="r-status">승인 대기 ─ 인사팀 동의</div>
+            <div class="barcode"></div>
+            <div class="r-tiny">** 600명 · 출근율 70% 기준 추정 **</div>
+        </div>
+    </div>
+    <div class="stamp">시범<br>4주<small>PILOT</small></div>
+
+    <aside class="notes" data-time="1분">
+        <p><b>[0:00–1:00] 인사와 오늘의 요청</b></p>
+        <p>안녕하세요, 한끼배달 B2B사업팀입니다. 시간 내 주셔서 감사합니다. 20분 중 13분 정도 설명드리고, 나머지는 질문 시간으로 쓰겠습니다.</p>
+        <p>결론부터 말씀드리겠습니다. 오른쪽 영수증에 적힌 대로, 오늘은 <b>전사 도입이 아니라 한 팀, 약 40명이 4주 동안 써 보는 시범 운영</b>을 부탁드리러 왔습니다. 시범 이용료와 설치비는 없습니다.</p>
+        <p>전사로 넓히면 연 1.5억 원 정도 줄어들 것으로 보는데, 이 숫자가 어떻게 나왔는지는 5번째 장에서 보여 드리겠습니다. 먼저 지금 식대 관리가 어떤 상황인지부터 보겠습니다.</p>
+    </aside>
+</section>
+
+<!-- =========================================================
+     SLIDE 2 — 고객사가 겪는 문제 (→ 키로 카드 3장 순차 공개)
+     ========================================================= -->
+<section class="slide" data-title="지금의 문제">
+    <header class="chrome">
+        <div class="brand"><svg><use href="#logo"/></svg>한끼배달 비즈니스<span class="sec">지금의 문제</span></div>
+        <div class="ticket-no">No. <b class="pg-now">02</b> / <span class="pg-total">07</span><span class="step-dots"></span></div>
+    </header>
+    <div class="perf"></div>
+
+    <div class="head">
+        <p class="kicker rv">01 · PROBLEM</p>
+        <h2 class="rv" style="--d:.1s">식대는 매달 <em>세 군데</em>에서 비용이 새고 있습니다</h2>
+    </div>
+
+    <div class="prob-row">
+        <!-- 문제 1: 정산 업무 -->
+        <article class="prob receipt zig st" data-step="1">
+            <div class="tag">01 · 정산 업무</div>
+            <div class="big">120<small>시간</small></div>
+            <div class="cap">매달 식대 정산에 쓰는 시간</div>
+            <hr class="r-hr">
+            <div class="r-row"><span>영수증 수작업 대조</span><b>3,100건</b></div>
+            <div class="r-row"><span>취합하는 팀 법인카드</span><b>42장</b></div>
+            <div class="r-row"><span>투입 인원 (인사·재무)</span><b>3명</b></div>
+        </article>
+
+        <!-- 문제 2: 한도 초과 결제 -->
+        <article class="prob receipt zig st" data-step="2">
+            <div class="tag">02 · 새는 예산</div>
+            <div class="big">+9<small>%</small></div>
+            <div class="cap">한도를 넘는 1식 평균 결제액</div>
+            <hr class="r-hr">
+            <div class="limit-bars">
+                <div class="lb"><span>정책 한도</span>
+                    <div class="track"><div class="fill" style="width:300px"></div><span class="val">10,000원</span></div></div>
+                <div class="lb"><span>실제 평균</span>
+                    <div class="track"><div class="fill" style="width:300px;border-radius:3px 0 0 3px"></div><div class="over" style="left:300px;width:27px"></div><span class="val">10,900원</span>
+                    <i class="limit-line" style="left:300px"></i></div></div>
+            </div>
+            <div class="r-row" style="margin-top:8px"><span>월 초과 지출 (8,820식 × 900원)</span><b>794만 원</b></div>
+        </article>
+
+        <!-- 문제 3: 직원 만족도 -->
+        <article class="prob receipt zig st" data-step="3">
+            <div class="tag">03 · 직원 경험</div>
+            <div class="big">2.9<small>/ 5</small></div>
+            <div class="cap">식대 제도 직원 만족도</div>
+            <hr class="r-hr">
+            <div class="r-row"><span>재택근무일 식대 지원</span><b>0원</b></div>
+            <div class="r-row"><span>도보권 제휴 식당</span><b>23곳</b></div>
+            <div class="r-row"><span>1위 불만: 메뉴 선택지</span><b>41%</b></div>
+        </article>
+    </div>
+
+    <div class="foot rv" style="--d:.2s">
+        <span>* 600명 규모 IT 고객사 평균을 바탕으로 한 추정치입니다. 귀사의 실제 값은 시범 운영에서 직접 측정합니다.</span>
+    </div>
+
+    <aside class="notes" data-time="2분 30초">
+        <p><b>[1:00–3:30] 문제 정의 — → 키로 카드를 한 장씩 엽니다</b></p>
+        <p>귀사와 비슷한 600명 규모 IT 고객사들의 평균을 보면, 식대는 세 군데에서 비용이 생깁니다. 이 숫자는 추정치라는 점을 먼저 말씀드리고, 실제 값은 시범 운영에서 같이 재 보자고 제안드리려 합니다.</p>
+        <p><b>① 정산 업무:</b> 팀 법인카드 42장에서 나오는 영수증 월 3,100건을 인사·재무 3명이 손으로 맞춥니다. 한 달에 120시간, 거의 한 사람의 3주치 업무입니다.</p>
+        <p><b>② 새는 예산:</b> 정책 한도는 1만 원인데, 팀 카드로 몰아서 결제하다 보니 1인당 한도를 시스템이 막을 수 없습니다. 평균 결제액이 10,900원으로 9% 높고, 월 8,820식 기준으로 매달 약 794만 원이 한도 밖으로 나갑니다.</p>
+        <p><b>③ 직원 경험:</b> 재택근무일에는 식대가 없고, 걸어갈 수 있는 제휴 식당은 23곳뿐입니다. 만족도는 5점 만점에 2.9점이고, 불만 1위는 메뉴 선택지입니다.</p>
+        <p>(질문 유도) "귀사에서는 지금 정산에 어느 정도 시간이 드시나요?" — 답을 들으면 5번째 장 계산에 바로 연결합니다.</p>
+    </aside>
+</section>
+
+<!-- =========================================================
+     SLIDE 3 — 해결 방법 (흐름도 4단계 + 달라지는 것)
+     ========================================================= -->
+<section class="slide" data-title="해결 방법">
+    <header class="chrome">
+        <div class="brand"><svg><use href="#logo"/></svg>한끼배달 비즈니스<span class="sec">해결 방법</span></div>
+        <div class="ticket-no">No. <b class="pg-now">03</b> / <span class="pg-total">07</span><span class="step-dots"></span></div>
+    </header>
+    <div class="perf"></div>
+
+    <div class="head">
+        <p class="kicker rv">02 · HOW IT WORKS</p>
+        <h2 class="rv" style="--d:.1s">정책은 <em>한 번</em> 정하고, 나머지는 자동으로 돌아갑니다</h2>
+    </div>
+
+    <div class="flow">
+        <div class="node st" data-step="1">
+            <div class="num">01</div><div class="who">인사팀 · 최초 1회</div>
+            <h3>정책 설정</h3>
+            <p>1인 1일 <b>한도</b>, 사용 <b>시간대</b>, 대상 인원을 관리자 화면에서 정합니다.</p>
+        </div>
+        <div class="arrow st fade" data-step="2"></div>
+        <div class="node st" data-step="2">
+            <div class="num">02</div><div class="who">직원 · 매일</div>
+            <h3>주문·결제</h3>
+            <p>앱에서 주문하면 <b>한도 안에서 자동 차감</b>, 넘는 금액만 개인 결제. 가맹점 380곳.</p>
+        </div>
+        <div class="arrow st fade" data-step="3"></div>
+        <div class="node st" data-step="3">
+            <div class="num">03</div><div class="who">재무 · 월 1회</div>
+            <h3>통합 청구</h3>
+            <p>한 달 사용분을 <b>세금계산서 1장</b>으로 청구. 영수증 대조가 필요 없습니다.</p>
+        </div>
+        <div class="arrow st fade" data-step="4"></div>
+        <div class="node st" data-step="4">
+            <div class="num">04</div><div class="who">인사팀 · 상시</div>
+            <h3>리포트</h3>
+            <p>팀별 사용률·평균 결제액·만족도를 <b>대시보드</b>에서 바로 확인합니다.</p>
+        </div>
+    </div>
+
+    <div class="change st" data-step="5">
+        <div class="label">→ 그래서 달라지는 것 (앞 장의 세 가지 문제)</div>
+        <div class="change-row">
+            <div class="chg"><div class="k">① 월 정산 시간</div>
+                <div class="ba"><span class="b">120시간</span><span class="ar">→</span><span class="a">16<small>시간</small></span></div></div>
+            <div class="chg"><div class="k">② 1식 평균 결제액</div>
+                <div class="ba"><span class="b">10,900원</span><span class="ar">→</span><span class="a">9,700<small>원</small></span></div></div>
+            <div class="chg"><div class="k">③ 고를 수 있는 식당</div>
+                <div class="ba"><span class="b">23곳</span><span class="ar">→</span><span class="a">380<small>곳 · 재택일 포함 가능</small></span></div></div>
+        </div>
+    </div>
+
+    <aside class="notes" data-time="2분 30초">
+        <p><b>[3:30–6:00] 해결 방법 — → 키로 단계 하나씩, 마지막에 전후 비교</b></p>
+        <p><b>01 정책 설정:</b> 인사팀은 처음에 한 번만 정하시면 됩니다. 1인 1일 1만 원, 점심 11시~14시, 대상 팀 — 이 정도면 충분합니다.</p>
+        <p><b>02 주문·결제:</b> 직원은 평소처럼 한끼배달 앱으로 주문합니다. 회사 한도가 자동으로 차감되고, 넘는 금액은 본인 카드로 결제됩니다. 그래서 한도 초과가 구조적으로 생기지 않습니다. 사무실 배달 반경의 가맹점은 380곳입니다.</p>
+        <p><b>03 통합 청구:</b> 재무팀은 한 달에 한 번 세금계산서 1장만 받습니다. 영수증 3,100건을 맞출 필요가 없습니다.</p>
+        <p><b>04 리포트:</b> 팀별 사용률과 만족도를 실시간으로 보실 수 있어 제도를 바꿀 때 근거로 쓰실 수 있습니다.</p>
+        <p><b>전후 비교:</b> 정산은 예외 처리만 남아 16시간, 평균 결제액은 한도 안에서 9,700원(한도보다 적게 쓰는 날도 있어서), 선택지는 380곳으로 늘어납니다. 재택일 식대는 원하실 때 켜는 선택 사항입니다.</p>
+    </aside>
+</section>
+
+<!-- =========================================================
+     SLIDE 4 — 비슷한 회사의 도입 사례 (표 + 인용)
+     ========================================================= -->
+<section class="slide" data-title="도입 사례">
+    <header class="chrome">
+        <div class="brand"><svg><use href="#logo"/></svg>한끼배달 비즈니스<span class="sec">도입 사례</span></div>
+        <div class="ticket-no">No. <b class="pg-now">04</b> / <span class="pg-total">07</span><span class="step-dots"></span></div>
+    </header>
+    <div class="perf"></div>
+
+    <div class="head">
+        <p class="kicker rv">03 · CASES</p>
+        <h2 class="rv" style="--d:.1s">비슷한 규모의 IT 기업 세 곳이 <em>먼저</em> 바꿨습니다</h2>
+    </div>
+
+    <table class="case-table">
+        <colgroup><col style="width:200px"><col style="width:230px"><col style="width:130px"><col style="width:270px"><col style="width:140px"><col style="width:170px"></colgroup>
+        <thead><tr class="rv" style="--d:.2s"><th>기업</th><th>규모 · 근무 형태</th><th>도입</th><th>식대 지출</th><th>정산 시간</th><th>만족도 (5점)</th></tr></thead>
+        <tbody>
+            <tr class="st" data-step="1"><td class="co">핀테크 A사</td><td class="sub">520명 · 하이브리드</td><td class="num">2025.09</td>
+                <td><div class="cbar"><i style="width:144px"></i><span>−11.8%</span></div></td><td class="num">−85%</td><td class="sat">3.1 → <b>4.3</b></td></tr>
+            <tr class="st" data-step="2"><td class="co">게임 B사</td><td class="sub">900명 · 하이브리드</td><td class="num">2026.02</td>
+                <td><div class="cbar"><i style="width:115px"></i><span>−9.4%</span></div></td><td class="num">−88%</td><td class="sat">2.8 → <b>4.1</b></td></tr>
+            <tr class="st" data-step="3"><td class="co">커머스 C사</td><td class="sub">350명 · 전원 출근</td><td class="num">2026.05</td>
+                <td><div class="cbar"><i style="width:160px"></i><span>−13.1%</span></div></td><td class="num">−82%</td><td class="sat">3.3 → <b>4.4</b></td></tr>
+            <tr class="st avg" data-step="4"><td class="co">세 곳 평균</td><td class="sub">귀사 추정 −11.0%</td><td class="num"></td>
+                <td><div class="cbar"><i style="width:140px"></i><span>−11.4%</span></div></td><td class="num">−85%</td><td class="sat"><b>+1.2점</b></td></tr>
+        </tbody>
+    </table>
+
+    <div class="quote-card receipt zig st" data-step="5">
+        <div class="qmark">“</div>
+        <blockquote>한 팀 4주로 시작했는데, 그 결과 보고서가 곧 전사 도입 품의서가 됐습니다.</blockquote>
+        <div class="who">— 핀테크 A사 인사팀장</div>
+        <hr class="r-hr">
+        <div class="path">
+            <div class="pill"><b>35명</b>시범 1팀</div>
+            <div class="to">4주 시범<br>→<br>8주 뒤</div>
+            <div class="pill end"><b>520명</b>전사 확대</div>
+        </div>
+    </div>
+
+    <div class="foot rv" style="--d:.3s">
+        <span>* 고객사 요청으로 사명 비공개 · 도입 6개월 시점 측정 · 식대 지출은 같은 식사 수 기준 비교</span>
+    </div>
+
+    <aside class="notes" data-time="2분">
+        <p><b>[6:00–8:00] 도입 사례 — → 키로 한 줄씩, 마지막에 인용</b></p>
+        <p>"우리 회사에서도 될까"가 가장 궁금하실 것 같아, 규모와 근무 형태가 비슷한 세 곳을 골랐습니다.</p>
+        <p><b>A사</b>는 520명 핀테크로 귀사와 규모가 가장 비슷합니다. 식대 지출 11.8% 감소, 정산 시간 85% 감소, 만족도는 3.1에서 4.3으로 올랐습니다. <b>B사</b>는 900명 게임사로 하이브리드 근무여서 재택일 식대까지 넓혔는데도 지출이 9.4% 줄었습니다. <b>C사</b>는 전원 출근이라 사용량이 많아 절감 폭이 13.1%로 가장 컸습니다.</p>
+        <p><b>평균</b>은 식대 −11.4%입니다. 다음 장에서 귀사 추정치를 식대 −11.0%로 잡았는데, 사례 평균보다 조금 보수적으로 잡은 숫자입니다.</p>
+        <p><b>인용:</b> A사도 오늘 저희가 드리는 제안과 똑같이 35명 한 팀으로 시작해 8주 뒤 전사로 넓혔습니다. 시범 결과 보고서를 그대로 내부 품의에 쓰셨다고 합니다.</p>
+    </aside>
+</section>
+
+<!-- =========================================================
+     SLIDE 5 — 비용과 절감 효과 (폭포 차트 + 계산표, 단계 동기화)
+     차트 축척: 1만 원 = 0.2px, 세로축 8,000만 원부터
+     ========================================================= -->
+<section class="slide" data-title="비용과 절감">
+    <header class="chrome">
+        <div class="brand"><svg><use href="#logo"/></svg>한끼배달 비즈니스<span class="sec">비용과 절감</span></div>
+        <div class="ticket-no">No. <b class="pg-now">05</b> / <span class="pg-total">07</span><span class="step-dots"></span></div>
+    </header>
+    <div class="perf"></div>
+
+    <div class="head">
+        <p class="kicker rv">04 · COST &amp; SAVINGS</p>
+        <h2 class="rv" style="--d:.1s">전사 도입 시 월 <em>1,272만 원</em>, 연 1.53억 원이 줄어듭니다</h2>
+    </div>
+
+    <!-- 폭포 차트 -->
+    <div class="wf">
+        <div class="axis-note rv" style="--d:.2s">월 비용 (단위: 만 원) · 세로축은 8,000부터</div>
+        <div class="plot">
+            <div class="grid" style="bottom:0"><span>8,000</span></div>
+            <div class="grid" style="bottom:100px"><span>8,500</span></div>
+            <div class="grid" style="bottom:200px"><span>9,000</span></div>
+            <div class="grid" style="bottom:300px"><span>9,500</span></div>
+            <div class="grid" style="bottom:400px"><span>10,000</span></div>
+
+            <!-- 1. 현재 월 비용 10,033.8 -->
+            <div class="bar asis st grow" data-step="1" style="left:29px;bottom:0;height:406.76px"><div class="brk"></div></div>
+            <div class="val st" data-step="1" style="left:29px;bottom:418px">10,033.8</div>
+            <!-- 2. 한도 자동 적용 −1,058.4 -->
+            <div class="conn st fade" data-step="2" style="left:145px;width:58px;bottom:406.76px"></div>
+            <div class="bar save st grow down" data-step="2" style="left:203px;bottom:195.08px;height:211.68px"></div>
+            <div class="val save st" data-step="2" style="left:203px;bottom:418px">−1,058.4</div>
+            <!-- 3. 정산 자동화 −364 -->
+            <div class="conn st fade" data-step="3" style="left:319px;width:58px;bottom:195.08px"></div>
+            <div class="bar save st grow down" data-step="3" style="left:377px;bottom:122.28px;height:72.8px"></div>
+            <div class="val save st" data-step="3" style="left:377px;bottom:206px">−364</div>
+            <!-- 4. 서비스 이용료 +150 -->
+            <div class="conn st fade" data-step="4" style="left:493px;width:58px;bottom:122.28px"></div>
+            <div class="bar cost st grow" data-step="4" style="left:551px;bottom:122.28px;height:30px"></div>
+            <div class="val cost st" data-step="4" style="left:551px;bottom:164px">+150</div>
+            <!-- 5. 도입 후 월 비용 8,761.4 -->
+            <div class="conn st fade" data-step="5" style="left:667px;width:58px;bottom:152.28px"></div>
+            <div class="bar tobe st grow" data-step="5" style="left:725px;bottom:0;height:152.28px"><div class="brk"></div></div>
+            <div class="val tobe st" data-step="5" style="left:725px;bottom:164px">8,761.4</div>
+        </div>
+        <div style="position:absolute;left:100px;right:10px;top:0;height:100%">
+            <div class="cat st" data-step="1" style="left:29px">현재<small>월 비용</small></div>
+            <div class="cat st" data-step="2" style="left:203px">한도 자동 적용<small>1식 −1,200원</small></div>
+            <div class="cat st" data-step="3" style="left:377px">정산 자동화<small>120 → 16시간</small></div>
+            <div class="cat st" data-step="4" style="left:551px">서비스 이용료<small>600명 × 2,500원</small></div>
+            <div class="cat st" data-step="5" style="left:725px">도입 후<small>월 비용</small></div>
+        </div>
+    </div>
+
+    <!-- 계산표: 차트 단계와 같은 data-step으로 함께 등장 -->
+    <table class="calc">
+        <thead><tr class="rv" style="--d:.2s"><th>항목 (만 원/월)</th><th>현재</th><th>도입 후</th><th>차이</th></tr></thead>
+        <tbody>
+            <tr class="st" data-step="2"><td>식대 지출<small>8,820식 × 10,900원 → 9,700원</small></td><td>9,613.8</td><td>8,555.4</td><td class="d">−1,058.4</td></tr>
+            <tr class="st" data-step="3"><td>정산 인건비<small>120h → 16h × 시간당 3.5만 원</small></td><td>420.0</td><td>56.0</td><td class="d">−364.0</td></tr>
+            <tr class="st" data-step="4"><td>서비스 이용료<small>1인 월 2,500원 (시범 기간 0원)</small></td><td>0</td><td>150.0</td><td class="d plus">+150.0</td></tr>
+            <tr class="st total" data-step="5"><td>월 합계</td><td>10,033.8</td><td>8,761.4</td><td class="d">−1,272.4</td></tr>
+        </tbody>
+    </table>
+    <div class="save-call st" data-step="5">
+        <div><div class="t">연간 절감 (월 1,272.4만 × 12)</div><div class="n">1억 5,269만 원</div></div>
+        <div class="pct">−12.7%</div>
+    </div>
+
+    <div class="foot rv" style="--d:.3s">
+        <span>가정: 600명 × 출근율 70% × 월 21일 = 8,820식 · 1인 1일 한도 1만 원 · 도입 후 평균 결제액은 사례 3곳 실측 범위 적용</span>
+    </div>
+
+    <aside class="notes" data-time="2분 30초">
+        <p><b>[8:00–10:30] 비용과 절감 — → 키를 누를 때마다 차트 막대와 표의 줄이 함께 나옵니다</b></p>
+        <p><b>기준:</b> 600명 중 하루 평균 70%가 출근, 월 21일이면 8,820식입니다. 비교는 같은 식사 수로 했습니다.</p>
+        <p><b>① 현재</b> 월 비용은 식대 9,613.8만 원(8,820식 × 10,900원)에 정산 인건비 420만 원(120시간 × 3.5만 원)을 더해 10,033.8만 원입니다.</p>
+        <p><b>② 한도 자동 적용:</b> 평균 결제액이 9,700원으로 내려가면서 식대가 1,058.4만 원 줄어듭니다. 앞에서 본 한도 초과분 794만 원에, 한도보다 적게 쓰는 날의 차액이 더해진 금액입니다.</p>
+        <p><b>③ 정산 자동화:</b> 120시간이 16시간으로 줄어 364만 원.</p>
+        <p><b>④ 이용료:</b> 1인 월 2,500원, 600명이면 150만 원이 새로 듭니다. 1인당 절감액(약 2.1만 원)의 8분의 1 수준입니다.</p>
+        <p><b>⑤ 도입 후</b> 8,761.4만 원. 월 1,272.4만 원, 연 1억 5,269만 원, 총비용 12.7% 절감입니다. 이 절감액을 재택일 식대로 돌리면 월 약 1,300식을 더 지원할 수 있다는 점도 함께 말씀드립니다.</p>
+        <p>(예상 질문) "평균 9,700원은 근거가 있나?" → 사례 3곳 실측 범위이고, 바로 이 숫자를 시범에서 확인하자는 것이 오늘 제안입니다.</p>
+    </aside>
+</section>
+
+<!-- =========================================================
+     SLIDE 6 — 도입 절차 (간트 차트 + 시범 성공 기준)
+     주 너비 = (1728 − 360) / 6 = 228px
+     ========================================================= -->
+<section class="slide" data-title="도입 절차">
+    <header class="chrome">
+        <div class="brand"><svg><use href="#logo"/></svg>한끼배달 비즈니스<span class="sec">도입 절차</span></div>
+        <div class="ticket-no">No. <b class="pg-now">06</b> / <span class="pg-total">07</span><span class="step-dots"></span></div>
+    </header>
+    <div class="perf"></div>
+
+    <div class="head">
+        <p class="kicker rv">05 · PILOT PLAN</p>
+        <h2 class="rv" style="--d:.1s">한 팀이 <em>4주</em> 써 보고, 6주째에 판단하시면 됩니다</h2>
+    </div>
+
+    <div class="gantt">
+        <div class="g-head rv" style="--d:.2s">
+            <div></div>
+            <div><b>W1</b>1/11 주</div><div><b>W2</b>1/18 주</div><div><b>W3</b>1/25 주</div>
+            <div><b>W4</b>2/1 주</div><div><b>W5</b>2/8 주</div><div><b>W6</b>2/15 주</div>
+        </div>
+        <div class="g-body">
+            <div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="g-row st" data-step="1">
+                <div class="lab"><b>킥오프 · 정책 설정</b><span>인사팀 1시간 미팅 · 명단 연동</span></div>
+                <div class="g-track"><div class="g-bar ink" style="left:6px;width:136px">설정 3일</div></div>
+            </div>
+            <div class="g-row st" data-step="2">
+                <div class="lab"><b>직원 온보딩</b><span>15분 설명회 · 앱 초대</span></div>
+                <div class="g-track"><div class="g-bar mus" style="left:148px;width:76px">2일</div></div>
+            </div>
+            <div class="g-row st" data-step="3">
+                <div class="lab"><b>시범 운영</b><span>실제 점심 식대로 사용</span></div>
+                <div class="g-track"><div class="g-bar tom" style="left:232px;width:904px">시범 1팀 · 약 40명 · 4주</div></div>
+            </div>
+            <div class="g-row st" data-step="4">
+                <div class="lab"><b>주간 리포트</b><span>매주 월요일 발송</span></div>
+                <div class="g-track">
+                    <i class="g-dia" style="left:456px"></i><i class="g-dia" style="left:684px"></i>
+                    <i class="g-dia" style="left:912px"></i><i class="g-dia" style="left:1140px"></i>
+                    <span class="g-dia-lab" style="left:1140px">최종 데이터</span>
+                </div>
+            </div>
+            <div class="g-row st" data-step="5">
+                <div class="lab"><b>결과 리뷰 · 확대 결정</b><span>KPI 보고서 · 다음 단계 논의</span></div>
+                <div class="g-track"><div class="g-bar leaf" style="left:1146px;width:216px">결과 보고 미팅</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi st" data-step="6">
+        <div class="kl"><b>시범 성공 기준</b><span>W6 리뷰에서 함께 확인</span></div>
+        <div class="kc"><span>1식 평균 결제액</span><b>9,700원 이하</b></div>
+        <div class="kc"><span>월 정산 시간</span><b>80% 이상 감소</b></div>
+        <div class="kc"><span>직원 만족도</span><b>4.0 / 5 이상</b></div>
+        <div class="kc dark"><span>기준에 못 미치면</span><b>위약금 없이 종료</b></div>
+    </div>
+
+    <aside class="notes" data-time="1분 30초">
+        <p><b>[10:30–12:00] 도입 절차 — → 키로 한 줄씩, 마지막에 성공 기준</b></p>
+        <p><b>W1:</b> 1월 11일 주에 1시간 킥오프를 하고, 정책과 시범 팀 명단을 연동합니다. 사흘이면 끝납니다. 같은 주 후반에 15분 설명회와 앱 초대를 합니다.</p>
+        <p><b>W2–W5:</b> 4주 동안 실제 점심 식대로 써 봅니다. 매주 월요일에 사용률·평균 결제액·만족도 리포트를 보내 드립니다. (설 연휴가 낀 W5는 원하시면 일주일 늘릴 수 있습니다.)</p>
+        <p><b>W6:</b> 결과 보고 미팅에서 확대 여부를 정하시면 됩니다.</p>
+        <p><b>성공 기준</b>은 지금 미리 합의해 두고 싶습니다. 평균 결제액 9,700원 이하, 정산 시간 80% 이상 감소, 만족도 4.0 이상. 하나라도 못 미치면 위약금 없이 종료하시면 됩니다. 귀사가 지는 위험은 없습니다.</p>
+    </aside>
+</section>
+
+<!-- =========================================================
+     SLIDE 7 — 요청 사항 (마지막 장: 결정할 것 3가지)
+     ========================================================= -->
+<section class="slide" data-title="요청 사항">
+    <header class="chrome">
+        <div class="brand"><svg><use href="#logo"/></svg>한끼배달 비즈니스<span class="sec">요청 사항</span></div>
+        <div class="ticket-no">No. <b class="pg-now">07</b> / <span class="pg-total">07</span><span class="step-dots"></span></div>
+    </header>
+    <div class="perf"></div>
+
+    <div class="head">
+        <p class="kicker rv">06 · NEXT STEP</p>
+        <h2 class="rv" style="--d:.1s">오늘 정해 주셨으면 하는 <em>세 가지</em></h2>
+    </div>
+
+    <div class="asks">
+        <div class="ask st" data-step="1">
+            <div class="stub"><b>01</b><span>REQUEST</span></div>
+            <div class="main"><h3>시범 팀 1곳 지정</h3><p>30~50명, 출근 비율이 높은 팀을 권합니다.</p></div>
+            <div class="due"><span>회신 희망</span><b>12/31 (목)</b></div>
+        </div>
+        <div class="ask st" data-step="2">
+            <div class="stub"><b>02</b><span>REQUEST</span></div>
+            <div class="main"><h3>식대 정책 · 실무 담당자 공유</h3><p>1인 1일 한도, 사용 시간대, 담당자 1명</p></div>
+            <div class="due"><span>회신 희망</span><b>1/6 (수)</b></div>
+        </div>
+        <div class="ask st" data-step="3">
+            <div class="stub"><b>03</b><span>REQUEST</span></div>
+            <div class="main"><h3>킥오프 일정 확정</h3><p>1시간 미팅 · 인사팀과 시범 팀장 참석</p></div>
+            <div class="due"><span>제안 일정</span><b>1/11 (월)</b></div>
+        </div>
+    </div>
+
+    <div class="give receipt zig st" data-step="4">
+        <div class="r-title">한끼배달이 준비하는 것</div>
+        <h3>시범 기간 지원 내역</h3>
+        <hr class="r-hr">
+        <div class="r-row"><span>시범 이용료</span><b>0원</b></div>
+        <div class="r-row"><span>전담 매니저</span><b>1명</b></div>
+        <div class="r-row"><span>온보딩 설명회 진행</span><b>1회</b></div>
+        <div class="r-row"><span>주간 리포트</span><b>4회</b></div>
+        <div class="r-row"><span>결과 보고서 (품의용)</span><b>1부</b></div>
+        <div class="r-row"><span>기준 미달 시 위약금</span><b>0원</b></div>
+        <hr class="r-hr">
+        <div class="r-row tot"><span>귀사 부담</span><b>한 팀 · 4주</b></div>
+    </div>
+
+    <p class="closing-line st" data-step="4">작게 시작하고, <em>숫자로</em> 판단해 주세요.</p>
+
+    <aside class="notes" data-time="1분 30초">
+        <p><b>[12:00–13:30] 요청 사항 — → 키로 하나씩, 마지막에 저희가 드리는 것</b></p>
+        <p>오늘 정해 주셨으면 하는 것은 세 가지입니다.</p>
+        <p><b>01</b> 시범 팀 한 곳. 30~50명, 출근 비율이 높은 팀이어야 데이터가 빨리 쌓입니다. 연말이라 12월 31일까지만 알려 주셔도 됩니다.</p>
+        <p><b>02</b> 지금의 식대 정책과 실무 담당자 한 분. 1월 6일까지 주시면 설정을 끝내 두겠습니다.</p>
+        <p><b>03</b> 1월 11일 월요일 1시간 킥오프. 인사팀과 시범 팀장님이 함께하시면 좋겠습니다.</p>
+        <p>저희는 이용료 없이 전담 매니저, 설명회, 주간 리포트 4회, 품의에 바로 쓰실 수 있는 결과 보고서를 드립니다. 귀사가 내시는 것은 한 팀의 4주뿐입니다.</p>
+        <p><b>마무리 질문(이 장을 띄워 둔 채로 질의응답):</b> "시범 팀으로 떠오르는 팀이 있으실까요?" — 바로 후보 팀 이야기로 넘어가 결정을 이끌어 냅니다.</p>
+    </aside>
+</section>
+
+</main>
+</div>
+
+<!-- 발표자 노트 패널 (N 키) · 안내 · 편집 토글 -->
+<div class="notes-panel" id="notesPanel" aria-live="polite"><h4 id="notesHead"></h4><div id="notesBody"></div></div>
+<div class="hint" id="hint">← → 넘기기 · N 발표자 노트 · P 발표자 창 · F 전체 화면</div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="편집 모드 (E)">✎</button>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   - 1920×1080 무대를 창 크기에 맞춰 통째로 확대·축소
+   - → / Space / PageDown : 장 안의 다음 단계, 단계를 다 보이면 다음 장
+   - ← / PageUp           : 이전 단계, 처음이면 이전 장(모든 단계 표시)
+   - Home / End, N(노트), P(발표자 창), F(전체 화면)
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.stage = document.getElementById('deckStage');
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.total = this.slides.length;
+        this.idx = 0;
+        this.step = 0;
+        this.maxSteps = this.slides.map(s =>
+            Math.max(0, ...[...s.querySelectorAll('[data-step]')].map(el => +el.dataset.step)));
+        this.notesOpen = false;
+        this.presenter = null;
+
+        this.buildChrome();
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+
+        const fromHash = parseInt(location.hash.replace('#', ''), 10);
+        this.show(Number.isFinite(fromHash) ? fromHash - 1 : 0, 'start');
+        setTimeout(() => document.getElementById('hint').classList.add('hide'), 5000);
+    }
+
+    /* 장 번호와 단계 점을 각 장의 상단 크롬에 채움 */
+    buildChrome() {
+        this.slides.forEach((s, i) => {
+            s.querySelectorAll('.pg-now').forEach(el => el.textContent = String(i + 1).padStart(2, '0'));
+            s.querySelectorAll('.pg-total').forEach(el => el.textContent = String(this.total).padStart(2, '0'));
+            const dots = s.querySelector('.step-dots');
+            if (dots) dots.innerHTML = '<i></i>'.repeat(this.maxSteps[i]);
+        });
+    }
+
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    isEditingTarget(e) {
+        return document.body.classList.contains('editing') && e.target && e.target.isContentEditable;
+    }
+
+    onKey(e) {
+        if (this.isEditingTarget(e)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+            case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
+                e.preventDefault(); this.next(); break;
+            case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace':
+                e.preventDefault(); this.prev(); break;
+            case 'Home': e.preventDefault(); this.show(0, 'start'); break;
+            case 'End': e.preventDefault(); this.show(this.total - 1, 'end'); break;
+            case 'n': case 'N': this.toggleNotes(); break;
+            case 'p': case 'P': this.openPresenter(); break;
+            case 'f': case 'F':
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+                else document.exitFullscreen?.();
+                break;
+        }
+    }
+
+    setupKeyboardNav() { document.addEventListener('keydown', e => this.onKey(e)); }
+
+    setupTouchNav() {
+        let sx = 0, sy = 0;
+        document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        document.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+
+    setupWheelNav() {
+        let lock = false;
+        document.addEventListener('wheel', e => {
+            if (lock || Math.abs(e.deltaY) < 20 || e.target.closest('.notes-panel')) return;
+            lock = true; setTimeout(() => lock = false, 650);
+            e.deltaY > 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+
+    next() {
+        if (this.step < this.maxSteps[this.idx]) { this.step++; this.applySteps(); }
+        else if (this.idx < this.total - 1) this.show(this.idx + 1, 'start');
+    }
+
+    prev() {
+        if (this.step > 0) { this.step--; this.applySteps(); }
+        else if (this.idx > 0) this.show(this.idx - 1, 'end');
+    }
+
+    /* mode: 'start' = 단계 0부터, 'end' = 모든 단계 표시(뒤로 왔을 때) */
+    show(i, mode) {
+        this.idx = Math.max(0, Math.min(i, this.total - 1));
+        this.step = mode === 'end' ? this.maxSteps[this.idx] : 0;
+        this.slides.forEach((s, k) => {
+            s.classList.toggle('active', k === this.idx);
+            s.classList.toggle('visible', k === this.idx);
+            s.setAttribute('aria-hidden', k === this.idx ? 'false' : 'true');
+        });
+        this.applySteps();
+        document.getElementById('progress').style.width = ((this.idx + 1) / this.total * 100) + '%';
+        history.replaceState(null, '', '#' + (this.idx + 1));
+        this.renderNotes();
+    }
+
+    applySteps() {
+        const s = this.slides[this.idx];
+        s.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('shown', +el.dataset.step <= this.step));
+        s.querySelectorAll('.step-dots i').forEach((d, k) => d.classList.toggle('on', k < this.step));
+        this.updatePresenter();
+    }
+
+    notesFor(i) {
+        const n = this.slides[i].querySelector('.notes');
+        return { html: n ? n.innerHTML : '', time: n ? n.dataset.time || '' : '' };
+    }
+
+    renderNotes() {
+        const { html, time } = this.notesFor(this.idx);
+        document.getElementById('notesHead').textContent =
+            `발표자 노트 · ${this.idx + 1} / ${this.total} · ${this.slides[this.idx].dataset.title} · 권장 ${time}`;
+        document.getElementById('notesBody').innerHTML = html;
+    }
+
+    toggleNotes() {
+        this.notesOpen = !this.notesOpen;
+        document.getElementById('notesPanel').classList.toggle('open', this.notesOpen);
+    }
+
+    /* 발표자 창: 노트, 다음 장 제목, 경과 시간. 창에서도 방향키로 조작 가능 */
+    openPresenter() {
+        if (this.presenter && !this.presenter.closed) { this.presenter.focus(); return; }
+        const w = window.open('', 'hankki-presenter', 'width=820,height=680');
+        if (!w) return;
+        this.presenter = w;
+        this.presenterStart = Date.now();
+        w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 창 · 한끼배달 비즈니스</title>
+            <style>body{margin:0;background:#1a1613;color:#F4EDE1;font:17px/1.7 'IBM Plex Sans KR',sans-serif;padding:28px 34px}
+            .top{display:flex;justify-content:space-between;font:600 15px 'IBM Plex Mono',monospace;color:#EFB23B;letter-spacing:.08em}
+            h1{font-size:30px;margin:10px 0 4px}.nx{color:#8A7E72;font-size:15px;margin-bottom:18px}
+            .n p{margin:8px 0}.n b{color:#fff}#clock{color:#F4EDE1}</style></head>
+            <body><div class="top"><span id="pos"></span><span id="clock">00:00</span></div>
+            <h1 id="ttl"></h1><div class="nx" id="nx"></div><div class="n" id="n"></div></body></html>`);
+        w.document.close();
+        w.document.addEventListener('keydown', e => this.onKey(e));
+        clearInterval(this.clockTimer);
+        this.clockTimer = setInterval(() => {
+            if (!this.presenter || this.presenter.closed) return clearInterval(this.clockTimer);
+            const s = Math.floor((Date.now() - this.presenterStart) / 1000);
+            this.presenter.document.getElementById('clock').textContent =
+                `경과 ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        }, 1000);
+        this.updatePresenter();
+    }
+
+    updatePresenter() {
+        const w = this.presenter;
+        if (!w || w.closed) return;
+        const d = w.document, { html, time } = this.notesFor(this.idx);
+        d.getElementById('pos').textContent = `${this.idx + 1} / ${this.total} 장 · 단계 ${this.step} / ${this.maxSteps[this.idx]} · 권장 ${time}`;
+        d.getElementById('ttl').textContent = this.slides[this.idx].dataset.title;
+        d.getElementById('nx').textContent = this.idx < this.total - 1 ? `다음 장: ${this.slides[this.idx + 1].dataset.title}` : '마지막 장 — 질의응답';
+        d.getElementById('n').innerHTML = html;
+    }
+}
+
+/* ===========================================
+   INLINE EDITOR
+   E 키 또는 좌상단 모서리 버튼으로 편집 모드.
+   수정 내용은 localStorage에 자동 저장, Ctrl+S로 HTML 파일 저장.
+   =========================================== */
+class InlineEditor {
+    constructor() {
+        this.key = 'hankki-biz-deck-edits-v1';
+        this.isActive = false;
+        this.els = [...document.querySelectorAll(
+            '.slide h1, .slide h2, .slide h3, .slide p:not(.notes p), .slide td, .slide th, .slide blockquote, .slide .r-row span, .slide .r-row b, .slide dd, .slide .cap, .slide .k')]
+            .filter(el => !el.closest('.notes'));
+        this.restore();
+        this.bind();
+    }
+    restore() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(this.key) || 'null');
+            if (saved && saved.length === this.els.length) saved.forEach((h, i) => { if (h !== null) this.els[i].innerHTML = h; });
+        } catch (e) { /* 저장값이 없거나 손상된 경우 무시 */ }
+    }
+    save() {
+        try { localStorage.setItem(this.key, JSON.stringify(this.els.map(el => el.innerHTML))); } catch (e) {}
+    }
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        this.els.forEach(el => el.contentEditable = this.isActive ? 'true' : 'false');
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        if (!this.isActive) this.save();
+    }
+    download() {
+        this.save();
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        clone.querySelector('body').classList.remove('editing');
+        clone.querySelectorAll('.active, .visible, .shown, .on, .open').forEach(el => el.classList.remove('active', 'visible', 'shown', 'on', 'open'));
+        clone.querySelector('.slide').classList.add('active', 'visible');
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'hankki-business-proposal.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
+    bind() {
+        const toggle = document.getElementById('editToggle');
+        const hotzone = document.getElementById('editHotzone');
+        let hideTimeout = null;
+        toggle.addEventListener('click', () => this.toggleEditMode());
+        hotzone.addEventListener('click', () => this.toggleEditMode());
+        const hideLater = () => { hideTimeout = setTimeout(() => { if (!this.isActive) toggle.classList.remove('show'); }, 400); };
+        hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); toggle.classList.add('show'); });
+        hotzone.addEventListener('mouseleave', hideLater);
+        toggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+        toggle.addEventListener('mouseleave', hideLater);
+        document.addEventListener('input', e => { if (this.isActive) this.save(); });
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); this.download(); return; }
+            if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable && !e.ctrlKey && !e.metaKey) this.toggleEditMode();
+            if (e.key === 'Escape' && this.isActive) this.toggleEditMode();
+        });
+    }
+}
+
+const editor = new InlineEditor();
+const deck = new SlidePresentation();
+</script>
+</body>
+</html>

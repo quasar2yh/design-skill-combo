@@ -38,10 +38,10 @@ function html({ title, runs, label }) {
   const cells = runs.map((r) => {
     const img = readFileSync(join(RESULTS_DIR, "..", r.base, r.shots[0].thumb)).toString("base64");
     const detected = r.skillReads ?? r.skillCalls ?? [];
-    const auto = r.variant === "auto" && detected.length ? ` → ${[...new Set(detected)].join(", ")}` : "";
+    const auto = r.variant.startsWith("auto") && detected.length ? ` → ${[...new Set(detected)].join(", ")}` : "";
     const ms = r.durationMs ?? r.wallMs;
     const stats = [ms != null && `${(ms / 60000).toFixed(1)}분`, r.costUsd != null && `$${r.costUsd.toFixed(2)}`, r.checks && `요구 항목 ${r.checks.passed}/${r.checks.total}`].filter(Boolean).join(" · ");
-    return `<figure><figcaption><b>${esc(label(r))}</b><span class="auto">${esc(auto)}</span><span class="stats">${esc(stats)}</span></figcaption><img src="data:image/jpeg;base64,${img}"></figure>`;
+    return `<figure><figcaption><b>${esc(label(r))}</b><span class="auto">${esc(auto)}</span><span class="stats">${esc(stats)}</span></figcaption><img${r.shots[0].deck ? ' class="deck"' : ""} src="data:image/jpeg;base64,${img}"></figure>`;
   }).join("");
   return `<!doctype html><meta charset="utf-8"><style>
     body{margin:0;background:#eceae4;font:15px/1.4 "Segoe UI","Malgun Gothic",system-ui,sans-serif;color:#1c1b19}
@@ -52,6 +52,7 @@ function html({ title, runs, label }) {
     figcaption{display:flex;gap:8px;white-space:nowrap;align-items:baseline;padding:9px 12px;border-bottom:1px solid #e4e1d9}
     figcaption b{font-size:15px}.auto{color:#6b675e;font-size:13px}.stats{margin-left:auto;color:#6b675e;font-size:13px;white-space:nowrap}
     img{display:block;width:600px;height:375px;object-fit:cover;object-position:top}
+    img.deck{height:338px}
   </style><main><h1>${esc(title)}</h1><div class="grid">${cells}</div></main>`;
 }
 

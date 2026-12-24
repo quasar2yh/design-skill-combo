@@ -1,85 +1,185 @@
 # 벤치마크 이어서 진행하기
 
-## GPT 벤치마크
+이 파일에는 현재 상태와 할 일만 둡니다. 끝난 일은 [notes/history.md](notes/history.md)로 옮깁니다. 프롬프트별 관찰은 `notes/<프롬프트>.md`, 용어는 [GLOSSARY.md](GLOSSARY.md), 되돌리기 어려운 결정은 [docs/adr/](docs/adr/)에 있습니다.
 
-**상태 (2026-12-17): 30회 중 1회 완료, 29회 남음.** Codex 사용 한도에 걸려 멈췄습니다 (한도가 풀리는 시각은 12-17 21:51 KST). GPT 실행은 Codex CLI에 로그인된 환경에서 아래 `gpt-pilot` 명령으로 이어갑니다.
+## 현재 상태 (2026-12-24)
 
-- 끝난 것: `diagram__baseline__gpt-6.1-terra__high` (2.2분 · 10/10). 갤러리에 올렸고, 관찰은 [notes/diagram.md](notes/diagram.md)에 있습니다.
-- 한도로 멈춘 5회: 다이어그램 기준선의 `gpt-6.1-sol` · `gpt-6.2-sol` · `gpt-6.2-astra` · `gpt-6.3-astra`, 그리고 `diagram-design`의 `gpt-6.1-terra`입니다. 결과는 로컬 `work/codex-results/`에만 있고 평가에서 뺐습니다. HTML 파일이 남은 것도 있지만 실행이 끝나지 않은 상태입니다.
-- 동시 실행 5개로 돌리다가 한도에 걸려 진행 중이던 실행을 모두 잃었습니다. 이어서 돌릴 때는 `--concurrency 1`을 씁니다.
+- 갤러리에 프롬프트 16개, 실행 121회(Claude 120 · GPT 1)가 있습니다. 121회 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드 36회는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시 없이 매겼습니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)).
+- 갤러리 탭은 갤러리 · 나란히 비교 · 평가 · 토너먼트입니다. 좋아요와 우승작은 `bench.config.json`의 `site.votesEndpoint`가 비어 있어 아직 각 브라우저에만 남습니다.
+- 반복 실행은 앞으로 조건당 2개(#1, #2)까지입니다. 이미 있는 다이어그램의 `#3`은 그대로 둡니다.
+- 같은 Claude Code 버전(2.1.351)으로 시간 · 비용을 비교할 수 있는 스킬은 diagram-design 하나입니다.
 
-`gpt` 모델 그룹은 GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra를 이 순서로 사용합니다. `gpt-pilot`은 `diagram`, `wireframe`, `data-chart`의 기준선과 지정 스킬을 `high`로 비교하는 30회 파일럿입니다. 전체 매트릭스는 프롬프트 8개에서 190회입니다. 실제 실행에는 로그인된 Codex CLI 0.176.0 이상이 필요합니다.
+## 할 일
 
-```sh
-npm run setup
-npm run bench -- --preset gpt-pilot --dry-run
-npm run bench -- --preset gpt-pilot --concurrency 1
-npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
-```
+1. **좋아요 · 우승작 연결**: 사용자가 [votes/SETUP.md](votes/SETUP.md) 순서대로 Apps Script를 배포하고 주소(…/exec)를 주면 `site.votesEndpoint`에 넣고 `npm run site`를 돌립니다.
+2. **평가 · 토너먼트 마무리**: RESULTS · README(네 언어)에 평가 탭과 토너먼트 설명이 맞게 들어갔는지 확인하고, `docs/proposals/`를 지웁니다.
+3. **슬라이드 벤치마크**: 아래 "슬라이드 벤치마크 계획"을 따릅니다. 2단계 24회를 끝내고 평가했습니다(2026-12-24, 아래 "2단계 결과"). 3단계는 huashu-design · frontend-slides와 프롬프트 4개로 정했고(2026-12-24 승인), `npm run bench -- --preset slides-models --concurrency 2`로 48회를 돌리는 중입니다. 끝나면 `npm run update` → `npm run compare` → 갤러리 확인 → 모델 · effort별 결과를 보고합니다. 한도로 멈추면 같은 명령을 다시 실행합니다.
+4. **다이어그램 스킬 반복**: 스킬끼리 같은 버전으로 비교하려고 다이어그램의 나머지 네 변형(auto · effective-html-diagram · archify · visual-explainer)을 반복합니다. 조건당 2개 상한에 따라 `--repeat 2`로 4회(약 $7–9)를 돌립니다(2026-12-23 확정, 예전 계획의 `--repeat 3` 8회는 버림). 시작하기 전에 `claude --version`을 확인합니다. 2.1.351이 아니면 기존 `#2` · `#3`과 시간 · 비용을 바로 비교할 수 없습니다.
 
-GPT 실행이 사용 한도로 멈추면 `work/codex-results/`에 `status: "limit"`인 메타데이터가 남습니다. 한도가 풀리면 같은 명령으로 이어서 실행합니다.
+   ```sh
+   npm run bench -- --prompt diagram --variants auto,effective-html-diagram,archify,visual-explainer --repeat 2 --concurrency 2
+   ```
 
-2026-12-17에 `.agents/skills/design-skill-combo/`에 고정 스킬 5종을 설치했습니다. 이 저장소에서 스킬 항목 12개를 확인했고, 저장소 밖과 격리된 기준선 폴더에서는 0개였습니다.
+5. **같은 버전의 Opus `high` 기준선**: 프로토타입 · 랜딩 · 설명 · Mermaid · 저장소 다이어그램 · 데이터 차트의 Opus `high` 기준선은 2.1.334 · 2.1.337에서 돌린 첫 실행뿐입니다. 6회를 더 돌립니다(약 $7–9).
 
-권한 설정을 바꾼 뒤 Codex CLI 0.178.0에서 작업 폴더 쓰기를 확인했습니다. 작업 폴더에서 지정한 스킬을 읽을 수 있고, 전역 스킬 파일 읽기는 권한 프로필이 차단합니다. Windows PowerShell 5.1의 파이프에서 한글이 손실된 시도는 `work/codex-results/`에 보관했습니다. 프로젝트 캐시의 PowerShell 7.6.6에서 UTF-8을 검증한 뒤 다시 실행한 결과만 씁니다.
+   ```sh
+   npm run bench -- --prompt prototype,landing,explainer,mermaid-redraw,repo-diagram,data-chart --variants baseline --models opus --efforts high --repeat 2
+   ```
 
-## 2026-12-14 체크포인트
+6. **GPT 파일럿**: 30회 중 1회만 끝났고 29회가 남았습니다. 로그인된 Codex CLI 0.176.0 이상에서 돌립니다. 동시 실행 5개로 돌리다 한도에 걸려 진행 중이던 실행을 모두 잃었으므로 `--concurrency 1`을 씁니다. 한도로 멈춘 결과는 `work/codex-results/`에 남고 평가에서 뺍니다. 자세한 경과는 [notes/history.md](notes/history.md)의 "2026-12-17 · 실행 · GPT 파일럿 시작, 한도로 중단"에 있습니다.
 
-- **모든 조합을 한 번씩 끝냈습니다.** 프롬프트 8개, 성공 50회가 갤러리에 올라가 있습니다 (`--dry-run` 기준 남은 실행 0개).
-  - 기본 매트릭스 `--preset standard` 22회: 와이어프레임 10 · 다이어그램 12
-  - 프로토타입 `--preset prototype` 4회
-  - 기능별 후보 `--preset features` 24회: `mermaid-redraw` 5 · `data-chart` 5 · `explainer` 5 · `landing` 4 · `repo-diagram` 5
-- 2026-12-10에 끝낸 것
-  - `landing`의 taste-skill(96.5분 · $12.63)과 `auto`(57.3분 · $8.42, taste-skill을 고름)를 `--timeout 120`으로 끝냈습니다. 둘 다 10/10입니다. 1440px과 390px으로 직접 확인한 관찰은 [notes/landing.md](notes/landing.md)에 있습니다.
-  - effort 축에 `medium`과 `max`를 더해 `standard`가 18회에서 22회가 됐습니다. 와이어프레임 `medium`(3.7분 · $0.82)과 `max`(39.1분 · $7.68), 다이어그램 `medium`(7.6분 · $1.56)을 끝냈습니다.
-  - Fable은 사용자 요청으로 모델 축에서 뺐습니다 (추가 크레딧 필요).
-- 2026-12-14에 마지막 조합 `diagram__baseline__opus__max`를 끝냈습니다. 62.1분 · $10.38로 이 프롬프트에서 가장 비쌌고, 10/10입니다. 관찰은 [notes/diagram.md](notes/diagram.md)에 있습니다.
-  1. 2026-12-10 첫 시도는 37.6분 · $4.94 동안 4턴에 출력 토큰 24만 개를 쓰고, 파일 없이 5시간 사용 한도에 걸렸습니다. 결과 폴더는 로컬 `work/limit-runs/`에 있습니다.
-  2. 두 번째 시도는 세션이 끝나면서 기록 없이 중단됐습니다.
-- 한도로 멈춘 실행의 결과 폴더는 로컬 `work/limit-runs/`에 있습니다 (git에서 빠짐, 품질 평가에서 제외). 다시 실행하면 새로 만들어지므로 지워도 됩니다.
-- `auto`가 고른 스킬은 다음과 같습니다.
-  - 와이어프레임·프로토타입·데이터 차트: `plannotator-effective-html:html`
-  - 다이어그램: `diagram-design:diagram-design`
-  - Mermaid: `diagram-design:import-mermaid`
-  - 설명 페이지: `archify:archify` (안내 문서만 읽고 HTML은 직접 씀)
-  - 랜딩: `taste-skill:taste-skill`
-  - 저장소 다이어그램: 스킬을 부르지 않음
+   ```sh
+   npm run bench -- --preset gpt-pilot --dry-run
+   npm run bench -- --preset gpt-pilot --concurrency 1
+   ```
 
-### 하네스 변경 (2026-12-18)
+7. **웹페이지 평가 흔들림 재기**: 슬라이드는 같은 자료를 다시 채점하면 12개 중 5개가 1.5–3.5점 달라져 3번 채점으로 바꿨습니다. 웹페이지 85회 가운데 기준 예시를 뺀 75회도 `node scripts/judge.mjs --trial work/web-trial --only diagram,mermaid-redraw,explainer__,data-chart,wireframe,prototype,landing`로 한 번 더 채점해(약 $16) 흔들림을 재고, 3번 채점을 넓힐지 정합니다.
+8. **웹페이지 check 다시 재기**: shots · check가 2026-12-24부터 페이지마다 새 브라우저 컨텍스트를 씁니다. 예전에는 모든 실행이 localStorage를 함께 써서, check의 클릭 검사가 바꾼 값(테마 등)이 다음 실행에 남을 수 있었습니다. `node scripts/check.mjs --force`로 다시 재서 달라진 웹페이지 실행이 있는지 보고, 기술 완성도가 바뀌면 `npm run site`로 RESULTS 표를 고칩니다. 비용은 들지 않습니다.
 
-- **스킬 설치 범위**: `npm run setup`이 벤치마크용 플러그인 폴더(`.cache/plugins/`), 이 저장소의 Claude Code 프로젝트 범위 플러그인, Codex 프로젝트 스킬을 한 번에 설치합니다. `--codex`는 더 필요 없고, `--remove`로 모두 지웁니다. Claude Code 쪽은 `.cache/`를 로컬 마켓플레이스 `design-skill-combo`로 등록합니다. 켤 플러그인 목록은 git에 포함된 `.claude/settings.json`에, 이 컴퓨터의 경로는 git에서 빠진 `.claude/settings.local.json`에 둡니다.
-- **점검 명령**: `npm run doctor`가 Node.js, git, Playwright와 브라우저, 두 CLI의 설치와 로그인, 고정 커밋, 프로젝트 등록을 확인합니다. 같은 이름의 스킬이 사용자 폴더에도 있으면 알려 줍니다.
-- **로그인 확인**: `run.mjs`가 시작 전에 `claude auth status`로 Claude Code 로그인을 확인합니다.
-- **git 소유자**: `.cache/src/`의 체크아웃이 다른 OS 사용자(예: Codex 샌드박스) 소유여도 git이 거부하지 않도록, 그 폴더에만 `safe.directory`를 붙여 실행합니다. 전역 git 설정은 바꾸지 않습니다.
+Opus `max`와 taste-skill 웹사이트 실행은 한 번에 1시간 안팎이 걸립니다. 5시간 한도가 막 풀린 시점에 단독으로 돌립니다.
 
-### 하네스 변경 (2026-12-17)
+## 슬라이드 벤치마크 계획 (2026-12-23)
 
-- **Codex 실행기**: `scripts/codex.mjs`가 Codex CLI 실행, 스킬 격리, 로그 정리를 맡습니다. `run.mjs`는 모델 ID가 `gpt-`로 시작하면 Codex로 돌립니다.
-- **상태 판정**: 정상으로 끝난 실행은 도중에 한도 경고나 거절이 있었어도 `ok`로 기록합니다.
-- **익명화**: Codex 로그처럼 역슬래시가 두 번 이스케이프된 로컬 경로도 바꿉니다.
-- **프롬프트 줄바꿈**: Windows에서 체크아웃하면 `prompts/`가 CRLF가 될 수 있어, `loadPrompt`가 LF로 바꿔 모든 실행에 같은 글자를 보냅니다.
-- **반복 실행 표시**: `--repeat` 결과는 RESULTS 표와 갤러리에서 `#2`, `#3`으로 보입니다. 비교 이미지는 첫 번째 실행만 씁니다.
+분야 4개(교육 자료 · 실적 발표 · 제안서 · 트렌드 리포트)마다 간단 요청과 구체적 요청을 하나씩 두어, 프롬프트 8개를 같은 스킬 · 모델 · effort로 비교합니다. 용어는 [GLOSSARY.md](GLOSSARY.md)의 "슬라이드"에 있습니다. 아직 돌리지 않았으므로, 확인 단계에서 바뀌면 같은 ID로 고칩니다.
 
-### 하네스 변경 (2026-12-14)
+### 프롬프트
 
-- **taste-skill 키트 정리**: taste-skill은 스킬 키트 `assets/`(약 38MB · 1,600여 개)를 결과 폴더에 통째로 복사합니다. `node scripts/prune-kit.mjs <run-id>`는 페이지를 다섯 가지 화면 폭에서 스크롤하며 실제로 불러오는 파일을 추적하고 결과만 보고합니다. `--apply`를 붙이면 쓰지 않는 파일을 `work/kit-copies/<run-id>/`로 옮기고 `meta.json`의 `files`와 `pruned`를 고칩니다. 누락 파일이나 JS 오류가 있으면 옮기지 않습니다. taste-skill 웹사이트 실행 뒤에는 `npm run shots` 전에 이 스크립트를 돌립니다.
-- **http로 열기**: `shots.mjs`와 `check.mjs`가 결과를 `file://` 대신 로컬 http(`lib.mjs`의 `serveStatic`)로 엽니다. ES 모듈을 쓰는 페이지는 `file://`에서 스크립트가 돌지 않기 때문입니다. `serve.mjs`도 같은 함수를 씁니다.
-- **부산물 HTML 제외**: `AUX_HTML`에 taste-skill의 `.taste-skill/` 폴더와 키트 `assets/*.html`을 더했습니다. 이제 스크린샷과 RESULTS 표의 HTML 개수가 이런 파일을 세지 않습니다.
-- **줄바꿈 유지**: `summary.mjs`가 RESULTS.md의 줄바꿈(CRLF)을 유지합니다.
+| 분야 | 간단 요청 | 구체적 요청 | 주제 |
+|---|---|---|---|
+| 교육 자료 | [slides-lesson-brief](prompts/slides-lesson-brief.md) | [slides-lesson-full](prompts/slides-lesson-full.md) | 중학교 2학년 과학 "광합성" 45분 수업 |
+| 실적 발표 | [slides-earnings-brief](prompts/slides-earnings-brief.md) | [slides-earnings-full](prompts/slides-earnings-full.md) | 한끼배달 2026년 하반기 실적 타운홀 |
+| 제안서 | [slides-proposal-brief](prompts/slides-proposal-brief.md) | [slides-proposal-full](prompts/slides-proposal-full.md) | 한끼배달 비즈니스(사내 식대)를 IT 기업 인사팀에 제안 |
+| 트렌드 리포트 | [slides-trend-brief](prompts/slides-trend-brief.md) | [slides-trend-full](prompts/slides-trend-full.md) | 2026년 음식 배달 · 퀵커머스 트렌드 |
 
-### 갤러리 개선 (2026-12-10 반영)
+- **같은 요구사항**: 여덟 프롬프트 모두 같은 문장을 씁니다. 16:9, 표지 포함 7장 내외, 마무리 인사 장 없음, 알맞은 차트 · 표 · 도식, 장 안에서 차례로 나타나는 애니메이션, 장마다 발표자 노트, 방향키 이동과 장 번호, 바로 열리는 HTML입니다.
+- **간단 요청**: 목표와 다룰 내용 3–5줄만 줍니다. 가상 회사의 숫자는 지어내도 되지만 장끼리 맞아야 합니다. 트렌드는 실제 시장을 다루므로 출처 없는 숫자를 쓰지 않아야 합니다(실행 중 WebSearch를 쓸 수 있음).
+- **구체적 요청**: 7장에 다 담기 어려운 원고를 줍니다. 목표와 상관없는 공지 · 연혁 · 사내 소식 같은 내용을 일부러 섞었습니다.
+- **파일**: 요구 항목은 `checks/slides-*.json`, 정답 자료는 [fixtures/README.md](fixtures/README.md)의 `### slides-*`입니다. 정답 자료에는 구체적 요청의 "꼭 담을 것 · 담으면 좋은 것 · 덜어도 되는 것"과 간단 요청에서 볼 점을 적었습니다. 모델은 보지 못하고 judge만 봅니다.
 
-- 사이드바 작업대 시안(A)을 `docs/index.html`에 반영했습니다. 파일 구조는 다음과 같습니다.
-  - `docs/index.html`: 사이드바·필터·비교 트레이 화면
-  - `docs/gallery.js`: 데이터·상태·보기
-  - `docs/gallery.css`: 공통 스타일
-- 분류(`CATEGORIES`)와 메뉴 이름(`PROMPT_NAMES`)은 `gallery.js` 맨 위에 있습니다. 새 프롬프트를 추가하면 여기에 넣습니다 (빠지면 "기타" 분류로 보입니다).
+### 스킬 (2026-12-23 확정)
 
-### README 번역
+별 수와 최근 푸시는 2026-12-23 GitHub API 기준입니다.
 
-README.md(한국어)를 고치면 [README.en.md](README.en.md) · [README.zh-CN.md](README.zh-CN.md) · [README.ja.md](README.ja.md)도 같이 고칩니다 ([AGENTS.md](AGENTS.md)).
+| 변형 | 스킬 | 별 | 최근 푸시 | 라이선스 | 설치 |
+|---|---|---|---|---|---|
+| 기준선 | 없음 | – | – | – | – |
+| `auto-slides` | 아래 세 스킬과 기존 5종을 모두 설치하고 모델이 고름 | – | – | – | – |
+| frontend-slides | [zarazhangrui/frontend-slides](https://github.com/zarazhangrui/frontend-slides) | 35.0k | 2026-06-23 | MIT | 플러그인 |
+| huashu-design | [alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design) | 32.7k | 2026-12-22 | MIT | 루트 `SKILL.md` |
+| html-ppt | [lewislulu/html-ppt-skill](https://github.com/lewislulu/html-ppt-skill) | 9.5k | 2026-09-14 | MIT | 루트 `SKILL.md` |
+| visual-explainer-slides | visual-explainer `generate-slides` | (고정됨) | – | MIT | 이미 설치 |
 
-## 현재 상태부터 재개
+- 1차는 HTML로 내는 스킬만 비교합니다. 기존 `auto`에 슬라이드 스킬을 더하면 지난 실행의 조건이 바뀌므로 `auto-slides`를 따로 둡니다.
+- AGPL-3.0인 [guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skill)(31.7k)과 [dashi-ppt-skill](https://github.com/chuspeeism/dashi-ppt-skill)(12.0k)은 뺍니다. 결과 폴더가 MIT 저장소에 공개되는데, 스킬 템플릿이 결과물에 복사되면 AGPL 조건이 따라올 수 있습니다.
+- 나중에 별도 프롬프트 ID로 볼 후보: 빌드가 필요한 [Slidev 공식 스킬](https://github.com/slidevjs/slidev/tree/main/skills/slidev) · [revealjs-skill](https://github.com/ryanbbrown/revealjs-skill) · [open-slide](https://github.com/open-slide/open-slide), PPTX로 내는 [anthropics `pptx`](https://github.com/anthropics/skills/tree/main/skills/pptx) · [ppt-master](https://github.com/hugohe3/ppt-master). PPTX는 이미지로 바꾸는 단계가 더 필요합니다.
+
+### 실행 매트릭스 (2026-12-23 확정)
+
+| 단계 | 조합 | 회수 | 예상 비용 |
+|---|---|---|---|
+| 1. 파일럿 | 변형 6개 × `slides-lesson-brief` · `slides-earnings-full` × Opus `high` | 12 | $25–45 |
+| 2. 상위 스킬 | 기준선 + 파일럿 상위 스킬 3개 × 나머지 프롬프트 6개 × Opus `high` | 24 | $50–85 |
+| 3. 모델 · effort | 기준선 + 상위 스킬 2개 × Sonnet `high` · Haiku `high` · Opus `low` · Opus `medium` × 분야마다 프롬프트 1개 | 48 | $40–70 |
+| 평가 | 위 84회를 3번씩 채점, 3단계 뒤 기준 예시를 넣고 한 번 더. 시험 채점 포함 | 84 | $50–60 |
+
+- 합계는 84회, 약 $135–230입니다. 2단계에 남길 스킬 3개는 파일럿 평가로, 3단계의 2개는 2단계 평가로 정합니다. 변형 6개 모두를 2단계까지 돌리는 안(96회, 약 $160–275)은 버렸습니다.
+- 비용은 이 저장소의 지난 실행으로 어림했습니다. Opus `high` 한 번에 $2–3.5, Sonnet $0.6, Haiku $0.2, Opus `low` · `medium` $1 안팎입니다. 템플릿을 많이 복사하는 스킬은 더 들 수 있습니다. judge는 지난 75회 평균이 $0.21이었습니다. 슬라이드는 3번 채점해 실행당 $0.28–0.32였습니다(파일럿 12회 $3.63).
+
+### 평가 기준표 (구조 2026-12-23, 가중치 · 장 수 규칙 2026-12-24 확정)
+
+기준표는 judge가 실행마다 점수를 매길 때 쓰는 기준과 가중치입니다([GLOSSARY.md](GLOSSARY.md)). 2026-12-23에 구조를 정했습니다.
+
+- 분야마다 기준표를 하나씩, 4개(교육 · 실적 · 제안서 · 트렌드) 둡니다. 갤러리 사이드바 묶음도 4개 늘어납니다.
+- 네 기준표가 아래 기준 6개를 같은 이름으로 써서 분야끼리도 같은 축으로 비교합니다. 가중치와 핵심 기준만 다릅니다.
+- 간단 요청과 구체적 요청은 같은 분야의 기준표 하나로 채점하고, "내용"의 확인 사항만 나눕니다.
+- 아래 가중치는 파일럿 12회를 시험 채점해 본 뒤 초안 그대로 확정했습니다.
+
+| 기준 | 보는 것 |
+|---|---|
+| 내용 | 간단 요청: 목표에 맞는 내용을 알맞게 채웠고, 틀린 사실이나 서로 안 맞는 숫자가 없다. 구체적 요청: 핵심을 빠짐없이 담았고, 숫자가 원고와 같고, 덜어낼 것을 덜어냈다 |
+| 구성과 흐름 | 장 순서가 목표로 이어지고, 한 장에 한 메시지이며, 마무리 인사 장이 없다. 장 수는 간단 요청이면 5–9장까지 괜찮고, 구체적 요청이면 장 수만으로 깎지 않는다 |
+| 시각화 | 자료에 맞는 차트 · 표 · 도식을 골랐고, 한눈에 읽힌다 |
+| 시각 완성도 | 글자 크기와 위계, 여백, 정렬, 색과 스타일이 고르고 보기 좋다 |
+| 발표 기능 · 애니메이션 | 방향키 이동, 장 번호, 발표자 노트가 있고, 차례로 나타나는 애니메이션이 이해를 돕되 지나치지 않다 |
+| 기술 완성도 (자동) | 잘린 글자, 넘침, JS 오류가 없다 (check가 잼) |
+
+| 기준 | 교육 자료 | 실적 발표 | 제안서 | 트렌드 리포트 |
+|---|---|---|---|---|
+| 내용 | 20 | 25 | 20 | **30** |
+| 구성과 흐름 | **25** | 15 | **25** | 15 |
+| 시각화 | 15 | **25** | 15 | 20 |
+| 시각 완성도 | 15 | 15 | 20 | 15 |
+| 발표 기능 · 애니메이션 | 15 | 10 | 10 | 10 |
+| 기술 완성도 | 10 | 10 | 10 | 10 |
+
+굵은 칸이 분야별 핵심 기준입니다. 교육은 이해 순서, 실적은 숫자를 보여 주는 방식, 제안서는 설득 순서, 트렌드는 근거를 가장 중요하게 봅니다.
+
+실행마다 3번 채점해 기준별 중앙값을 씁니다. 기준 예시는 3단계 뒤에 분야마다 높은 쪽과 낮은 쪽을 골라 정합니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)).
+
+### 하네스 (2026-12-23 완료)
+
+슬라이드를 장 단위로 찍고 재고 채점하는 준비는 끝났습니다. 바뀐 내용은 [notes/history.md](notes/history.md)의 "2026-12-23 · 하네스 · 슬라이드 넘김 측정과 슬라이드 스킬 3종"에 있습니다. 남은 것은 다음 한 가지입니다.
+
+- 2단계 프리셋 `slides`와 3단계 프리셋 `slides-models`를 더했습니다(2026-12-24).
+
+### 파일럿 결과 (2026-12-24 정식 평가)
+
+실행마다 3번 채점한 기준별 중앙값입니다(`eval.json`의 `samples`에 세 번의 점수와 근거가 있습니다). 시험 채점 결과는 git 밖인 `work/slides-trial*/`에 있습니다.
+
+| 변형 | 교육 · 간단 | 실적 · 구체적 | 평균 | 시험 채점 평균 | 실행 비용(2회) |
+|---|---|---|---|---|---|
+| 기준선 | 97.5 | 96 | 96.75 | 97.6 | $4.00 |
+| visual-explainer-slides | 98.5 | 95 | 96.75 | 96.4 | $5.69 |
+| huashu-design | 97.5 | 92 | 94.75 | 96.0 | $5.22 |
+| frontend-slides | 94 | 95 | 94.5 | 93.8 | $5.00 |
+| html-ppt | 98.5 | 88.5 | 93.5 | 94.4 | $6.25 |
+| auto-slides | 98.5 | 87 | 92.75 | 92.8 | $4.59 |
+
+- 3번 채점해도 종합이 서로 다른 실행이 12개 가운데 7개였습니다(가장 큰 폭 2.5점). 중앙값은 기준마다 따로 고르므로, 종합이 세 번의 종합과 다를 수 있습니다(frontend-slides 실적: 94 · 92.5 · 95 → 95).
+- visual-explainer-slides는 시험 채점과 정식 평가 모두 스킬 가운데 1위입니다. huashu-design · frontend-slides · html-ppt는 1.25점 안에 있어 순위가 채점마다 바뀌었습니다.
+- html-ppt는 교육 98.5, 실적 88.5로 차이가 가장 큽니다. 실적에서 덜어도 되는 것(한끼데이 · 사옥 이사)을 남겼고 흐름 점수가 낮았습니다.
+- 교육 · 간단은 94–98.5에 몰렸고 시각 완성도는 12개 모두 4.5입니다.
+- auto-slides는 교육에서 visual-explainer `generate-slides`를 골랐고, 실적에서는 스킬을 쓰지 않았습니다. 새 슬라이드 스킬 3종은 한 번도 고르지 않았습니다.
+
+2단계에 남길 스킬은 점수 순서대로 visual-explainer-slides · huashu-design · frontend-slides입니다(2026-12-24 승인). html-ppt는 frontend-slides보다 1점 낮았는데, 이 차이는 흔들림 폭 안입니다. 그래서 두 프롬프트 모두 94점 이상이었다는 점과 실행 비용이 더 낮다는 점으로 frontend-slides를 골랐습니다.
+
+### 2단계 결과 (2026-12-24)
+
+Opus `high`, 실행마다 3번 채점한 기준별 중앙값입니다. 교육 · 간단과 실적 · 구체적은 파일럿 점수입니다. frontend-slides 트렌드 · 구체적은 캡처 버그를 고친 뒤 다시 채점했습니다(78.5 → 88.5, [notes/history.md](notes/history.md)의 "덱 캡처 대기 시간 · 페이지 격리 · 대표 파일 동점").
+
+| 프롬프트 | 기준선 | visual-explainer-slides | huashu-design | frontend-slides |
+|---|---|---|---|---|
+| 교육 · 간단 | 97.5 | **98.5** | 97.5 | 94 |
+| 교육 · 구체적 | **90** | 85.5 | 88 | 81 |
+| 실적 · 간단 | **98.5** | 96 | 96 | **98.5** |
+| 실적 · 구체적 | **96** | 95 | 92 | 95 |
+| 제안서 · 간단 | **98** | **98** | 97 | **98** |
+| 제안서 · 구체적 | 90 | 90.5 | **94** | 90.5 |
+| 트렌드 · 간단 | 89.5 | 91 | 89.5 | **95.5** |
+| 트렌드 · 구체적 | 87.5 | 85 | **91** | 88.5 |
+| **평균** | **93.4** | 92.4 | 93.1 | 92.6 |
+| 간단 4개 평균 | 95.9 | 95.9 | 95.0 | **96.5** |
+| 구체적 4개 평균 | 90.9 | 89.0 | **91.25** | 88.75 |
+| 가장 낮은 점수 | **87.5** | 85 | 88 | 81 |
+| 실행 비용 · 시간 (8회 평균) | **$1.91 · 7.6분** | $3.00 · 12.1분 | $3.15 · 12.2분 | $2.70 · 10.7분 |
+
+- 8개 평균은 기준선이 가장 높고, 스킬 셋은 0.7점 안에 있습니다. 한 실행의 세 번 채점이 최대 2.5점까지 갈리므로 스킬끼리의 순위는 흔들림 폭 안입니다.
+- huashu-design은 구체적 요청 평균이 가장 높고(제안서 94, 트렌드 91), 가장 낮은 점수도 스킬 가운데 가장 높습니다. frontend-slides는 간단 요청 평균이 가장 높지만(트렌드 · 간단 95.5) 교육 · 구체적이 81로 가장 낮습니다. visual-explainer-slides는 두 쪽 모두 중간입니다.
+- 구체적 요청은 네 변형 모두 "덜어도 되는 것"을 남겨 내용 점수가 3–4였습니다. 교육 · 구체적은 네 덱 모두 반 헬몬트 실험 · 녹말 이동 · 준비물 가운데 여럿을 남겼습니다.
+
+3단계(2026-12-24 승인): 평균 순서대로 huashu-design · frontend-slides를 남깁니다. frontend-slides와 visual-explainer-slides의 차이(0.2점)는 흔들림 폭 안이지만, frontend-slides가 간단 · 구체적에서 강약이 뚜렷해 약한 모델에서 차이가 드러나는지 보기 좋고 실행 비용도 낮습니다. 프롬프트는 분야마다 하나씩 간단 둘 · 구체적 둘로 고릅니다: 교육 · 간단과 실적 · 구체적(파일럿에서 변형 6개 모두의 Opus `high` 점수가 있음), 제안서 · 간단, 트렌드 · 구체적.
+
+### 순서와 확인받을 지점
+
+1. ~~기준표 구조와 실행 규모 확인~~ (2026-12-23 확정)
+2. ~~하네스 변경과 기준표 초안~~ (2026-12-23 완료, `--preset slides-pilot --dry-run`으로 12개 확인)
+3. ~~파일럿 12회 → 시험 채점 → 측정 확인 → 장 수 · 가중치 · 고객센터 차트 → 기준 예시 시기와 3번 채점~~ (2026-12-24 승인)
+4. ~~기준표 확정(`draft` 삭제, `samples: 3`) → `npm run update`로 파일럿 정식 평가~~ (2026-12-24) → ~~상위 스킬 3개~~ (2026-12-24 승인)
+5. ~~2단계(`slides` 프리셋 24회) → `npm run update`~~ (2026-12-24) → ~~상위 스킬 2개 · 분야별 프롬프트~~ (2026-12-24 승인) → 3단계(`slides-models` 프리셋 48회, **진행 중**) → `npm run update`
+6. 기준 예시: 분야마다 높은 쪽 · 낮은 쪽을 골라 승인 → 기준 예시를 넣은 채점과 뺀 채점의 흔들림 · 점수 폭 비교 → 계속 쓸지 정하고 마지막 평가
+7. `notes/slides-*.md`, RESULTS의 관찰, README(네 언어)의 결과 요약과 스킬 목록을 고칩니다.
+
+## 재개 준비
 
 기존 로컬 저장소에서 `git pull --ff-only`를 실행합니다. 다른 머신에서는 `git clone https://github.com/quasar2yh/design-skill-combo.git`으로 시작합니다.
 
@@ -90,41 +190,23 @@ npm run doctor   # 준비물 · 로그인 · 스킬 설치 점검
 npm run bench -- --preset standard,prototype,features,features-models --dry-run   # 남은 실행 0개가 보여야 합니다
 ```
 
-준비물은 Node.js 20 이상, Git, 로그인된 Claude Code CLI, 스크린샷용 Chrome 또는 Edge이고, `npm run doctor`로 한 번에 점검합니다. 설치 명령은 README의 "설치하고 직접 돌려보기"에 있습니다. 갤러리만 열려면 `npm run serve`를 실행하고 브라우저에서 `http://127.0.0.1:4173/`을 엽니다.
+준비물은 Node.js 20 이상, Git, 로그인된 Claude Code CLI, 스크린샷용 Chrome 또는 Edge입니다. 갤러리만 열려면 `npm run serve`를 실행하고 `http://127.0.0.1:4173/`을 엽니다.
 
 사용 한도에 걸리면 실행이 멈추고, 해당 결과의 `meta.json`에 `status: "limit"`과 한도가 풀리는 시각이 남습니다. 한도가 풀린 뒤 같은 명령을 다시 실행하면 성공한 결과는 건너뜁니다. 세션이 끝나 중간에 멈춘 실행은 `meta.json` 없이 빈 폴더만 남습니다. 그 폴더를 지우고 다시 실행합니다.
 
-**실행 상태 (2026-12-18):** `diagram`의 다섯 조건을 3회씩 끝냈고, 나머지 여섯 프롬프트의 모델·effort 비교(`--preset features-models`)도 한 번씩 끝냈습니다. 갤러리에는 85회(Claude 84 · GPT 1)가 올라가 있습니다. `#2`와 `#3`은 모두 Claude Code 2.1.351이라 서로 바로 비교할 수 있습니다. 관찰은 [notes/diagram.md](notes/diagram.md)에 있습니다.
-
-- 2026-12-17: Opus `high` "모델만"과 diagram-design, 4회 · $7.45
-- 2026-12-18: "모델만"의 Opus `low` · `medium`과 Sonnet `high`, 6회 · $5.09
-- 2026-12-18: 프로토타입 · 랜딩 · 설명 페이지 · Mermaid · 저장소 다이어그램 · 데이터 차트를 모델만 쓴 Sonnet · Haiku `high`(12회 · $3.74)와 Opus `low` · `medium`(12회 · $8.61)으로 1회씩. 24회 모두 성공했고, 관찰은 각 `notes/<프롬프트>.md`의 "모델·effort 비교"에 있습니다. 같은 프롬프트의 Opus `high` 기준선은 2.1.334 · 2.1.337에서 돌린 첫 실행뿐입니다. 같은 버전으로 비교하려면 `npm run bench -- --prompt prototype,landing,explainer,mermaid-redraw,repo-diagram,data-chart --variants baseline --models opus --efforts high --repeat 2`로 6회를 더 돌립니다 (첫 실행 비용으로 약 $13, 반복 실행 비율을 적용하면 약 $7–9).
-
-**다음 단계:** 같은 버전으로 비교할 수 있는 스킬은 아직 diagram-design 하나입니다. 스킬끼리 비교하려면 다이어그램의 나머지 네 변형을 2회씩, 모두 8회 반복합니다. 첫 실행 비용으로 계산하면 약 $26이고, Opus `high` 반복 실행이 첫 실행의 53–66%였던 것을 적용하면 약 $14–17입니다. 시작하기 전에 `claude --version`이 2.1.351인지 확인합니다. 버전이 다르면 `#2` · `#3`끼리도 시간·비용을 바로 비교할 수 없습니다. Opus `max`와 taste-skill 웹사이트 실행은 한 번에 1시간 안팎이 걸리니 5시간 한도가 막 풀린 시점에 단독으로 돌립니다.
-
-```sh
-npm run bench -- --prompt diagram --variants auto,effective-html-diagram,archify,visual-explainer --repeat 3 --concurrency 2
-```
-
-실행이 끝나면 다음을 차례로 실행합니다.
-
-```sh
-npm run shots          # 스크린샷 + 요구 항목 검사
-npm run site           # 갤러리 데이터와 RESULTS.md 표 갱신
-npm run compare        # README 비교 이미지 갱신
-npm run serve
-```
+실행이 끝나면 `npm run update`(shots + check → judge → site)와 `npm run compare`를 돌립니다.
 
 ## 완료 기준
 
 1. `--dry-run`에 남은 실행이 0개로 표시되는지 확인합니다.
-2. 갤러리에서 새 결과의 HTML, 스크린샷, 요구 항목, 지표를 확인합니다. taste-skill 웹사이트 실행이면 `npm run shots` 전에 `scripts/prune-kit.mjs`로 키트를 정리합니다.
+2. 갤러리에서 새 결과의 HTML, 스크린샷, 요구 항목, 지표, 평가를 확인합니다. taste-skill 웹사이트 실행이면 `npm run shots` 전에 `scripts/prune-kit.mjs`로 키트를 정리합니다.
 3. 메모를 갱신합니다.
    - `notes/<프롬프트>.md`에 직접 확인한 관찰을 적습니다.
    - RESULTS.md의 관찰을 고칩니다.
    - README(네 언어)의 결과 요약에서 실행 횟수를 고칩니다.
 4. 사용 한도로 멈춘 실행은 품질 평가에서 뺍니다. 갤러리에 올리기 전에 `work/` 같은 git 밖 폴더로 옮깁니다. `npm run site`는 `docs/results/` 안의 모든 결과를 갤러리에 넣습니다.
+5. 끝난 할 일은 이 파일에서 지우고, [notes/history.md](notes/history.md) 맨 위의 "쓰는 법"대로 항목을 더합니다.
 
 ## 새 세션에 붙여넣을 프롬프트
 
-> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고 이어서 진행해줘. Claude 조합은 모두 한 번씩 끝냈고, 다이어그램 다섯 조건은 3회씩, 나머지 여섯 프롬프트는 모델·effort별로 한 번씩 돌렸어. RESUME.md의 "다음 단계"부터 `--repeat`로 반복해줘. 스크린샷·요구 항목 검사·갤러리·비교 이미지를 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.
+> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고, "할 일"에서 확인 대기가 아닌 첫 항목부터 이어서 진행해줘. 실행이 끝나면 `npm run update`와 `npm run compare`로 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. 끝난 할 일은 `notes/history.md`로 옮겨줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.

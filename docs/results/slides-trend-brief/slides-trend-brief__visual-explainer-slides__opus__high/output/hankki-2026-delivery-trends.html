@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ko" data-register="editorial">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 음식 배달·퀵커머스 5대 트렌드 — 한끼배달 경영전략회의</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111111'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23ff6e50' stroke-width='5'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@500;600&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfbf9; --surface: #f1f0ec; --border: #e2e0da; --border-bright: #8c8a85;
+    --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --accent-dim: rgba(204,52,24,.12);
+    --ok: #1d7443; --warn: #836000; --risk: #a01d48; --info: #1b6a94;
+    --bar: #8f8b84; --bar-soft: #d6d3cc;
+    --font-display: 'Noto Serif KR', 'Instrument Serif', Georgia, serif;
+    --font-num: 'Instrument Serif', 'Noto Serif KR', Georgia, serif;
+    --font-body: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Pretendard Variable', ui-monospace, monospace;
+    --ease: cubic-bezier(.16,1,.3,1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f0f; --surface: #1a1a19; --border: #2b2a28; --border-bright: #696763;
+      --text: #f2f0eb; --text-dim: #a4a19b; --accent: #ff6e50; --accent-dim: rgba(255,110,80,.14);
+      --ok: #6cc492; --warn: #e3b94d; --risk: #f57fa2; --info: #7cb8e8;
+      --bar: #8a867f; --bar-soft: #3a3835;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-body); color: var(--text); background: var(--bg); overflow: hidden; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  ::selection { background: var(--accent-dim); }
+
+  .deck { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  .slide {
+    height: 100dvh; scroll-snap-align: start; overflow: hidden; position: relative; isolation: isolate;
+    display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 2.5vh, 28px);
+    padding: clamp(40px, 7vh, 88px) clamp(32px, 8vw, 128px);
+    transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);
+  }
+  .js .slide { opacity: 0; transform: translateY(32px); }
+  .slide.visible { opacity: 1; transform: none; }
+  .js .slide .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; }
+  .slide.visible .reveal { opacity: 1; transform: none; }
+  .slide.visible .reveal:nth-child(2) { transition-delay: .08s; }
+  .slide.visible .reveal:nth-child(3) { transition-delay: .16s; }
+  .slide.visible .reveal:nth-child(4) { transition-delay: .24s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deck { scroll-behavior: auto; }
+    .slide, .slide .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .slide[data-slide-check] { outline: 4px solid var(--risk); outline-offset: -4px; }
+    .slide[data-slide-check="auto-fit"] { outline-color: var(--accent); }
+    .slide[data-slide-check]::after {
+      content: attr(data-slide-check-label); position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 20; padding: 6px 10px; border-radius: 4px; color: var(--bg); background: var(--risk); font: 600 12px/1.2 var(--font-mono); pointer-events: none;
+    }
+    .slide[data-slide-check="auto-fit"]::after { background: var(--accent); }
+  }
+
+  .deck-progress { position: fixed; top: 0; left: 0; height: 2px; background: var(--accent); z-index: 100; transition: width .3s; pointer-events: none; }
+  .deck-dots {
+    position: fixed; right: clamp(12px, 2vw, 24px); top: 50%; transform: translateY(-50%); z-index: 100;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding: 6px; width: 32px;
+    max-height: min(70dvh, 560px); overflow-y: auto; border-radius: 10px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(6px); transition: width .2s;
+  }
+  .deck-dots:hover, .deck-dots:focus-within { align-items: stretch; width: min(260px, calc(100vw - 32px)); border: 1px solid var(--border); }
+  .deck-dot {
+    display: grid; grid-template-columns: 8px minmax(0,1fr); align-items: center; gap: 0; width: 20px; min-height: 24px;
+    padding: 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-dim);
+    font: 500 12px/1.2 var(--font-mono); text-align: left; cursor: pointer;
+  }
+  .deck-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; justify-self: center; }
+  .deck-dot-label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; text-overflow: ellipsis; transition: max-width .2s, opacity .2s; }
+  .deck-dots:hover .deck-dot, .deck-dots:focus-within .deck-dot { gap: 10px; width: 100%; }
+  .deck-dots:hover .deck-dot-label, .deck-dots:focus-within .deck-dot-label { max-width: 200px; opacity: 1; }
+  .deck-dot:hover { color: var(--text); }
+  .deck-dot[aria-current="true"] { color: var(--accent); }
+  .deck-dot[aria-current="true"]::before { opacity: 1; transform: scale(1.4); }
+  .deck-dot:focus-visible, .deck-panel__button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .deck-counter, .deck-hints { position: fixed; bottom: clamp(12px, 2vh, 24px); z-index: 100; font: 500 12px var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-counter { right: clamp(16px, 2vw, 28px); }
+  .deck-hints { left: 50%; transform: translateX(-50%); transition: opacity .5s; white-space: nowrap; }
+  .deck-hints.faded { opacity: 0; pointer-events: none; }
+  .deck-overlay { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; padding: 24px; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); }
+  .deck-overlay.open { display: grid; }
+  .deck-panel { width: min(560px, 86vw); max-height: 80dvh; overflow: auto; padding: 16px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-family: var(--font-mono); box-shadow: 0 24px 64px rgba(0,0,0,.25); }
+  .deck-panel:focus { outline: none; }
+  .deck-panel__header { margin: 2px 10px 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+  .deck-panel__button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: 14px/1.3 var(--font-body); text-align: left; cursor: pointer; }
+  .deck-panel__button:hover, .deck-panel__button[aria-current="true"] { background: var(--accent-dim); color: var(--text); }
+  .deck-panel__number { min-width: 22px; font: 500 12px/1.6 var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-help-row { display: flex; justify-content: space-between; gap: 24px; padding: 7px 10px; font-size: 13px; }
+  .deck-help-row kbd { padding: 2px 8px; border: 1px solid var(--border-bright); border-radius: 4px; font: inherit; }
+
+  .slide { padding: 0; align-items: center; container-type: size; }
+  .frame {
+    position: relative; width: min(100cqw, 177.78cqh); height: min(56.25cqw, 100cqh);
+    font-size: clamp(15px, min(1.4cqw, 2.49cqh), 30px); line-height: 1.5;
+    padding: 2.9em 4.4em 2.5em 4em; display: flex; flex-direction: column; gap: 1.2em;
+  }
+  .f-head { display: flex; flex-direction: column; gap: .45em; }
+  .f-body { flex: 1 1 auto; min-height: 0; display: grid; gap: 2.4em; align-content: center; }
+  .kicker { display: flex; align-items: center; gap: .7em; font: 600 .7em/1.2 var(--font-mono); letter-spacing: .06em; color: var(--text-dim); }
+  .kicker b { color: var(--accent); font-weight: 600; }
+  .slide__heading { font: 700 2.05em/1.25 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
+  .slide__hero { font: 700 3.6em/1.14 var(--font-display); letter-spacing: -.035em; text-wrap: balance; max-width: 13em; }
+  .lede { font-size: 1.05em; line-height: 1.55; color: var(--text-dim); max-width: 40em; text-wrap: pretty; }
+  .src { margin-top: auto; font: 500 max(11px, .6em)/1.5 var(--font-mono); color: var(--text-dim); max-width: 86%; overflow-wrap: anywhere; }
+  .src b { font-weight: 600; color: var(--text); }
+  .num { font-variant-numeric: tabular-nums; }
+  .cap { font: 600 .68em/1.3 var(--font-mono); letter-spacing: .04em; color: var(--text-dim); margin-bottom: .7em; }
+  figure { min-width: 0; }
+  figcaption { font-size: .82em; color: var(--text-dim); margin-top: .8em; max-width: 36em; }
+
+  .chip { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; font: 600 .68em/1 var(--font-mono); padding: .38em .6em; border-radius: 4px; border: 1.5px solid currentColor; }
+  .chip--opp { color: var(--ok); }
+  .chip--thr { color: var(--risk); }
+  .chip--t { color: var(--text-dim); border-width: 1px; padding: .3em .45em; }
+
+  .so { display: grid; gap: .45em; padding-top: .9em; border-top: 2px solid var(--text); }
+  .so .cap { margin: 0; color: var(--accent); }
+  .so p { font-weight: 600; font-size: 1.02em; line-height: 1.5; }
+  .so p + p { font-weight: 400; color: var(--text-dim); font-size: .9em; }
+
+  .js [data-step] { opacity: 0; transform: translateY(.5em); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+  .js [data-step].on { opacity: 1; transform: none; }
+  .js tr[data-step] { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .js [data-step] { opacity: 1 !important; transform: none !important; transition: none !important; } }
+
+  .slide--title .frame { justify-content: flex-end; padding-bottom: 3.4em; gap: 1.4em; }
+  .title-route { position: absolute; right: 4.4em; top: 3em; width: 34%; color: var(--border-bright); }
+  .title-sub { font-size: 1.25em; line-height: 1.55; max-width: 31em; color: var(--text-dim); }
+  .title-sub b { color: var(--text); font-weight: 600; }
+  .title-meta { display: flex; flex-wrap: wrap; gap: .4em 2.2em; padding-top: 1em; border-top: 1px solid var(--border-bright); font: 500 .72em var(--font-mono); color: var(--text-dim); }
+
+  .tt { width: 100%; border-collapse: collapse; }
+  .tt th { font: 600 .66em/1.2 var(--font-mono); letter-spacing: .04em; color: var(--text-dim); text-align: left; padding: 0 .9em .7em 0; border-bottom: 1.5px solid var(--border-bright); }
+  .tt td { padding: .78em .9em .78em 0; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.42; }
+  .tt td:first-child { width: 3.2em; }
+  .tt .tn { font: 400 2em/1 var(--font-num); color: var(--text-dim); }
+  .tt .tname { font-weight: 700; font-size: 1.04em; }
+  .tt .ev { color: var(--text-dim); font-size: .92em; }
+  .tt .ev b { color: var(--text); font-weight: 600; }
+  .tt .imp { font-size: .95em; }
+
+  .s3 { grid-template-columns: 1.25fr 1fr; align-items: start; }
+  .dv { display: grid; gap: 1.6em; }
+  .dv-gl { font: 600 .66em/1.2 var(--font-mono); letter-spacing: .04em; color: var(--text-dim); margin-bottom: .5em; }
+  .dv-row { display: grid; grid-template-columns: 8.6em 1fr 4.4em; align-items: center; gap: .9em; height: 2.3em; }
+  .dv-l { font-size: .92em; line-height: 1.25; }
+  .dv-track { position: relative; height: 100%; }
+  .dv-track::before { content: ''; position: absolute; left: 28.57%; top: -.4em; bottom: -.4em; width: 1.5px; background: var(--border-bright); }
+  .dv-bar { position: absolute; top: .4em; bottom: .4em; left: var(--l); width: var(--w); background: var(--bar); border-radius: 0 3px 3px 0; }
+  .dv-bar.neg { border-radius: 3px 0 0 3px; background: repeating-linear-gradient(135deg, var(--accent) 0 5px, transparent 5px 8px); outline: 2px solid var(--accent); outline-offset: -2px; }
+  .dv-v { font: 400 1.6em/1 var(--font-num); text-align: right; font-variant-numeric: tabular-nums; }
+  .dv-v.hot { color: var(--accent); }
+  .dv-axis { display: grid; grid-template-columns: 8.6em 1fr 4.4em; gap: .9em; }
+  .dv-ticks { position: relative; height: 1.2em; font: 500 .62em var(--font-mono); color: var(--text-dim); }
+  .dv-ticks span { position: absolute; transform: translateX(-50%); }
+  .side { display: grid; gap: 1.3em; align-content: start; }
+  .fact { display: grid; gap: .3em; }
+  .fact .big { font: 400 2.5em/1 var(--font-num); font-variant-numeric: tabular-nums; }
+  .fact .big small { font: 600 .32em var(--font-mono); color: var(--text-dim); letter-spacing: 0; margin-left: .3em; }
+  .fact p { font-size: .9em; color: var(--text-dim); line-height: 1.45; }
+  .fact p b { color: var(--text); font-weight: 600; }
+  .date { font: 600 .68em/1.2 var(--font-mono); color: var(--text-dim); letter-spacing: .03em; }
+
+  .s4 { grid-template-columns: 1fr 1fr; gap: 3.2em; align-items: start; }
+  .hb { display: grid; gap: 1.1em; }
+  .hb-p { font: 600 .7em var(--font-mono); color: var(--text-dim); margin-bottom: .35em; display: flex; justify-content: space-between; }
+  .hb-p em { font-style: normal; color: var(--accent); }
+  .hb-row { display: grid; grid-template-columns: 4.6em 1fr 4.6em; gap: .8em; align-items: center; height: 1.95em; }
+  .hb-l { font-size: .9em; }
+  .hb-track { height: 100%; position: relative; }
+  .hb-bar { position: absolute; inset: .3em auto .3em 0; background: var(--bar); border-radius: 0 3px 3px 0; }
+  .hb-bar.alt { background: repeating-linear-gradient(90deg, var(--bar) 0 3px, transparent 3px 6px); outline: 1.5px solid var(--bar); outline-offset: -1.5px; }
+  .hb-v { font: 400 1.35em/1 var(--font-num); text-align: right; font-variant-numeric: tabular-nums; }
+  .share { margin-top: .4em; }
+  .share-bar { position: relative; height: 1.3em; border: 1.5px solid var(--border-bright); border-radius: 3px; }
+  .share-bar span { position: absolute; inset: 0 auto 0 0; width: 63.8%; background: var(--accent); }
+  .share-row { display: flex; align-items: baseline; gap: .6em; margin-bottom: .4em; }
+  .share-row .big { font: 400 2.1em/1 var(--font-num); color: var(--accent); }
+  .share-row p { font-size: .88em; color: var(--text-dim); }
+
+  .route { list-style: none; display: grid; gap: .95em; position: relative; }
+  .route li { display: grid; grid-template-columns: 1.4em 1fr; column-gap: .7em; position: relative; }
+  .route li::before { content: ''; grid-row: 1 / span 3; width: .78em; height: .78em; margin-top: .25em; border-radius: 50%; background: var(--text); justify-self: center; position: relative; z-index: 1; }
+  .route li:not(:last-child)::after { content: ''; position: absolute; left: .69em; top: 1em; bottom: -1.2em; border-left: 2px dotted var(--border-bright); }
+  .route li.future::before { background: var(--bg); border: 2px dashed var(--accent); }
+  .route li.key::before { background: var(--accent); box-shadow: 0 0 0 .3em var(--accent-dim); }
+  .route .rt { font-weight: 700; font-size: .98em; line-height: 1.35; }
+  .route .rd { font-size: .86em; color: var(--text-dim); line-height: 1.4; }
+
+  .tl { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2em; padding-top: 1.7em; }
+  .tl::before { content: ''; position: absolute; top: .55em; left: .4em; right: 0; border-top: 2px dotted var(--border-bright); }
+  .tl-stop { position: relative; display: grid; gap: .35em; align-content: start; }
+  .tl-stop::before { content: ''; position: absolute; top: -1.55em; left: 0; width: .9em; height: .9em; border-radius: 50%; background: var(--text); }
+  .tl-stop.key::before { background: var(--accent); box-shadow: 0 0 0 .3em var(--accent-dim); }
+  .tl-stop.future::before { background: var(--bg); border: 2px dashed var(--accent); }
+  .tl-stop .rt { font-weight: 700; font-size: .95em; line-height: 1.35; }
+  .tl-stop .rd { font-size: .84em; color: var(--text-dim); line-height: 1.42; }
+  .tl-stop .fig-num { font: 400 1.55em/1.05 var(--font-num); font-variant-numeric: tabular-nums; }
+  .tl-stop.key .fig-num { color: var(--accent); }
+  .s5-low { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3.2em; align-items: start; }
+  .avg { position: absolute; top: -.25em; bottom: -.25em; width: 0; border-left: 2px dashed var(--text); }
+  .avg-l { font: 600 .62em var(--font-mono); color: var(--text); position: absolute; top: -1.6em; transform: translateX(-50%); white-space: nowrap; }
+
+  .s6 { grid-template-columns: .92fr 1.08fr; gap: 3em; align-items: start; }
+  .s6 .side { gap: 1em; }
+  .s6 .models { gap: .8em; }
+  .s6 .model { padding: .65em .9em .75em; gap: .5em; }
+  .s6 .cap { margin-bottom: .5em; }
+  .s6 figcaption { margin-top: .5em; }
+  .fc .hb-row { grid-template-columns: 6.4em 1fr 5.6em; }
+  .fc .hb-bar.fore { background: transparent; outline: 2px dashed var(--bar); outline-offset: -2px; }
+  .dim-line { position: relative; margin: .2em 0 1.5em calc(7.2em + (100% - 13.6em) * .709); width: calc((100% - 13.6em) * .247); height: .9em; border-left: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
+  .dim-line::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--accent); }
+  .dim-line span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); padding-top: .25em; font: 600 .66em var(--font-mono); color: var(--accent); white-space: nowrap; }
+  .s5-low .hb { padding-top: 1em; }
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); border-block: 1px solid var(--border); margin-top: .3em; }
+  .kpi { background: var(--bg); padding: .7em .8em .75em 0; }
+  .kpi:nth-child(even) { padding-left: .9em; }
+  .kpi-v { font: 400 2.05em/1 var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kpi-v small { font: 600 .32em var(--font-mono); color: var(--text-dim); margin-left: .2em; }
+  .kpi:first-child .kpi-v { color: var(--accent); }
+  .kpi-l { font-size: .76em; color: var(--text-dim); margin-top: .3em; line-height: 1.35; }
+  .models { display: grid; gap: 1.2em; }
+  .model { padding: .9em 1em 1em; border: 1.5px solid var(--border-bright); border-radius: 8px; display: grid; gap: .7em; }
+  .model.is-key { border: 2px solid var(--accent); box-shadow: 0 0 0 .3em var(--accent-dim); }
+  .model-h { font-size: .9em; color: var(--text-dim); line-height: 1.35; }
+  .model-h b { color: var(--text); font-size: 1.08em; margin-right: .4em; }
+  .flow { display: flex; align-items: flex-end; gap: 0; }
+  .node { flex: 0 0 auto; padding: .45em .65em; border: 1.5px solid var(--text); border-radius: 5px; font-weight: 600; font-size: .88em; line-height: 1.2; text-align: center; background: var(--bg); }
+  .node small { display: block; font-weight: 400; font-size: .78em; color: var(--text-dim); margin-top: .2em; }
+  .node.stock { border-style: double; border-width: 4px; }
+  .edge { flex: 1 1 0; min-width: 3.2em; position: relative; text-align: center; font: 500 .6em/1.1 var(--font-mono); color: var(--text-dim); padding: 0 .4em 1.05em; align-self: center; margin-top: .9em; }
+  .edge::after { content: ''; position: absolute; left: .2em; right: .75em; bottom: .45em; border-top: 2px solid var(--border-bright); }
+  .edge::before { content: ''; position: absolute; right: .2em; bottom: .02em; border: .45em solid transparent; border-left: .75em solid var(--border-bright); border-right: 0; }
+  .tradeoff { display: flex; gap: 1.4em; font-size: .82em; }
+  .tradeoff span { color: var(--text-dim); }
+  .tradeoff b { font: 600 1em var(--font-mono); color: var(--text); margin-right: .25em; }
+
+  .s7 { grid-template-columns: repeat(3, 1fr); gap: 2.2em; position: relative; padding-top: 2.1em; }
+  .mat { position: absolute; top: 0; left: 0; right: 0; height: 1.4em; display: flex; align-items: center; gap: .8em; font: 600 .64em var(--font-mono); color: var(--text-dim); }
+  .mat i { flex: 1; position: relative; border-top: 2px solid var(--border-bright); }
+  .mat i::after { content: ''; position: absolute; right: -2px; top: -.5em; border: .45em solid transparent; border-left: .8em solid var(--border-bright); border-right: 0; transform: translateY(-1px); }
+  .case { display: grid; gap: .7em; align-content: start; padding-top: .9em; border-top: 1.5px solid var(--border-bright); }
+  .case.key { border-top: 3px solid var(--accent); }
+  .case-h { font-weight: 700; font-size: 1.08em; line-height: 1.3; }
+  .stage { display: inline-flex; align-items: center; gap: .45em; font: 600 .66em var(--font-mono); color: var(--text-dim); }
+  .stage svg { width: 1.2em; height: 1.2em; }
+  .case .big { font: 400 2.5em/1 var(--font-num); font-variant-numeric: tabular-nums; }
+  .case.key .big { color: var(--accent); }
+  .case .big small { font: 600 .3em var(--font-mono); color: var(--text-dim); margin-left: .3em; }
+  .case ul { list-style: none; display: grid; gap: .45em; }
+  .case li { font-size: .84em; line-height: 1.42; color: var(--text-dim); padding-left: .9em; position: relative; }
+  .case li::before { content: ''; position: absolute; left: 0; top: .6em; width: .35em; height: 1.5px; background: var(--border-bright); }
+  .case li b { color: var(--text); font-weight: 600; }
+  .idx { display: grid; gap: .35em; }
+  .idx-row { display: grid; grid-template-columns: 4.6em 1fr; gap: .6em; align-items: center; font-size: .78em; color: var(--text-dim); }
+  .idx-bar { height: 1em; background: var(--bar); border-radius: 0 3px 3px 0; }
+  .idx-bar.hot { background: var(--accent); }
+  .ratio { display: flex; align-items: center; gap: .6em; font-size: .8em; color: var(--text-dim); }
+  .ratio .person { width: 1.15em; height: 1.15em; border-radius: 50%; border: 2px solid var(--text); flex: none; }
+  .ratio .bots { display: grid; grid-template-columns: repeat(10, .62em); gap: .18em; }
+  .ratio .bots span { width: .62em; height: .62em; border-radius: 2px; background: var(--bar); }
+  .mini-flow { display: flex; align-items: center; gap: .35em; font-size: .76em; flex-wrap: nowrap; }
+  .mini-flow .n { padding: .25em .45em; border: 1.5px solid var(--text); border-radius: 4px; white-space: nowrap; }
+  .mini-flow .n.weak { border-style: dashed; color: var(--text-dim); border-color: var(--border-bright); }
+  .mini-flow .a { color: var(--text-dim); font-family: var(--font-mono); }
+
+  .s8 { grid-template-columns: 1.35fr 1fr 1fr; gap: 2.2em; align-items: start; }
+  .col { display: grid; gap: .85em; align-content: start; }
+  .col-h { display: flex; align-items: center; gap: .55em; font-weight: 700; font-size: 1.05em; padding-bottom: .55em; border-bottom: 2px solid var(--text); }
+  .col-h svg { width: 1.05em; height: 1.05em; flex: none; }
+  .col-h small { margin-left: auto; font: 500 .62em var(--font-mono); color: var(--text-dim); }
+  .col.go .col-h { border-color: var(--accent); }
+  .bet { display: grid; gap: .3em; padding-bottom: .8em; border-bottom: 1px solid var(--border); }
+  .bet:last-child { border-bottom: 0; padding-bottom: 0; }
+  .bet-t { font-weight: 700; font-size: .96em; line-height: 1.35; display: flex; gap: .5em; align-items: baseline; flex-wrap: wrap; }
+  .bet-t .chip { font-size: .62em; }
+  .bet-k { font-size: .8em; color: var(--text-dim); line-height: 1.4; }
+  .bet-k b { font: 600 .92em var(--font-mono); color: var(--text); margin-right: .3em; }
+  .bet.no .bet-t { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--text-dim); }
+  .ask { display: flex; gap: 1.2em; align-items: baseline; padding: .8em 1em; background: var(--surface); border-radius: 8px; font-size: .92em; }
+  .ask .chip { flex: none; color: var(--accent); }
+  .ask b { font-weight: 600; }
+
+  .deck-steps { position: fixed; right: clamp(16px, 2vw, 28px); bottom: calc(clamp(12px, 2vh, 24px) + 20px); z-index: 100; display: flex; gap: 5px; align-items: center; font: 500 11px var(--font-mono); color: var(--text-dim); }
+  .deck-steps[hidden] { display: none; }
+  .deck-steps i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--text-dim); }
+  .deck-steps i.on { background: var(--accent); border-color: var(--accent); }
+  .notes { display: none; }
+  .notes-drawer { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 150; width: min(920px, 92vw); max-height: 40dvh; overflow: auto; padding: 16px 20px 18px; border: 1px solid var(--border-bright); border-radius: 10px; background: var(--bg); box-shadow: 0 18px 48px rgba(0,0,0,.22); font: 15px/1.65 var(--font-body); display: none; }
+  .notes-drawer.open { display: block; }
+  .notes-drawer h3 { font: 600 11px var(--font-mono); letter-spacing: .06em; color: var(--accent); margin-bottom: 8px; }
+  .notes-drawer p { margin-bottom: 8px; }
+  .notes-drawer ul { margin: 4px 0 0 18px; font-size: 13px; color: var(--text-dim); }
+  .notes-drawer a { color: inherit; overflow-wrap: anywhere; }
+
+  @media (max-height: 500px) { .deck-dots { display: none; } }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <section class="slide slide--title">
+    <div class="frame">
+      <svg class="title-route" viewBox="0 0 400 220" fill="none" aria-hidden="true">
+        <path d="M20 190 C 90 190, 90 110, 170 110 S 260 40, 380 30" stroke="currentColor" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+        <circle cx="20" cy="190" r="7" fill="currentColor"/>
+        <path d="M380 12 a12 12 0 0 1 12 12 c0 10 -12 22 -12 22 s-12 -12 -12 -22 a12 12 0 0 1 12 -12z" stroke="var(--accent)" stroke-width="2.5"/>
+        <circle cx="380" cy="24" r="4" fill="var(--accent)"/>
+      </svg>
+      <p class="kicker reveal"><b>한끼배달 경영전략회의</b><span>2026.12 · 전략기획</span></p>
+      <h1 class="slide__hero reveal">2026 음식 배달·퀵커머스 5대 트렌드</h1>
+      <p class="title-sub reveal">2027년 투자처를 고르기 위한 근거. <b>결론: 배달비 혜택 경쟁 대신, 수수료 규제 대비·장보기·운영 자동화에 돈을 건다.</b></p>
+      <p class="title-meta reveal"><span>자료 기준일 2026.12.24</span><span>공개 통계·공시·언론 보도 기준</span><span>한끼배달 내부 수치 미포함</span></p>
+    </div>
+    <aside class="notes">
+      <p>오늘 자료의 목적은 2027년 투자 우선순위를 정할 근거를 드리는 것입니다. 2026년 12월 24일까지 공개된 통계, 공시, 언론 보도만 썼습니다. 한끼배달 내부 수치는 넣지 않았습니다.</p>
+      <p>결론부터 말씀드립니다. 무료배달 같은 혜택 경쟁에 돈을 쓰기보다, 수수료 규제 대비, 장보기(퀵커머스), 운영 자동화에 돈을 거는 것이 맞습니다.</p>
+      <p>다섯 가지 흐름을 차례로 보고, 마지막 장에서 투자 제안과 오늘 결정할 사항을 드리겠습니다. 장 안의 항목은 방향키를 누를 때마다 하나씩 나타납니다.</p>
+    </aside>
+  </section>
+
+  <section class="slide">
+    <div class="frame">
+      <header class="f-head">
+        <p class="kicker reveal"><b>한눈에 보기</b><span>트렌드 5개 · 근거 · 시사점</span></p>
+        <h2 class="slide__heading reveal">다섯 흐름 중 둘은 위협, 셋은 한끼배달의 기회다</h2>
+      </header>
+      <div class="f-body">
+        <table class="tt">
+          <thead><tr><th></th><th>트렌드</th><th>대표 근거</th><th>한끼배달에 주는 의미</th><th>판정</th></tr></thead>
+          <tbody>
+            <tr data-step="1"><td class="tn">1</td><td class="tname">무료배달 경쟁이 이익을 깎는다</td><td class="ev">배민 2025년 매출 <b class="num">+22%</b>, 영업이익 <b class="num">−7%</b></td><td class="imp">배달비 0원 맞불은 적자만 키운다</td><td><span class="chip chip--thr">▼ 위협</span></td></tr>
+            <tr data-step="2"><td class="tn">2</td><td class="tname">국내 2강 고착, 세계는 합병</td><td class="ev">MAU 배민 <b class="num">2,410만</b> · 쿠팡이츠 <b class="num">1,356만</b>; Uber가 배민 모회사 인수 합의</td><td class="imp">규모가 아니라 ‘먼저 여는 이유’로 싸운다</td><td><span class="chip chip--thr">▼ 위협</span></td></tr>
+            <tr data-step="3"><td class="tn">3</td><td class="tname">수수료가 규제 대상이 된다</td><td class="ev">입점업체 거래비용 매출의 <b class="num">26.2%</b>; 공정위 과징금 <b class="num">6,319억 원</b></td><td class="imp">낮고 투명한 요금이 점주를 끄는 무기가 된다</td><td><span class="chip chip--opp">▲ 기회</span></td></tr>
+            <tr data-step="4"><td class="tn">4</td><td class="tname">음식 다음 주문은 장보기</td><td class="ev">배민 장보기·쇼핑 2025년 매출 <b class="num">+84%</b></td><td class="imp">같은 라이더망에 주문을 더 싣는다</td><td><span class="chip chip--opp">▲ 기회</span></td></tr>
+            <tr data-step="5"><td class="tn">5</td><td class="tname">AI·로봇이 운영으로 들어온다</td><td class="ev">배민 로봇 ‘딜리’ 자율주행률 <b class="num">99.2%</b></td><td class="imp">건당 배달 원가를 낮추는 곳에 먼저 쓴다</td><td><span class="chip chip--opp">▲ 기회</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src"><b>출처</b> 각 트렌드 장에 표기. MAU는 모바일인덱스 2026.3 집계(디지털데일리 2026.4.14 보도).</p>
+    </div>
+    <aside class="notes">
+      <p>다섯 흐름을 한 장에 모았습니다. 1번과 2번은 위협입니다. 1위 사업자도 혜택 경쟁으로 이익이 줄고 있고, 시장은 2강으로 굳고 있습니다.</p>
+      <p>3번에서 5번은 기회입니다. 수수료 규제는 덩치가 큰 사업자에게 더 큰 부담입니다. 장보기는 이미 가진 라이더망을 더 쓰게 해 줍니다. AI와 로봇은 건당 배달 원가를 낮춥니다.</p>
+      <p>판정 칸의 위협·기회는 한끼배달 같은 3위권 사업자 입장에서 본 저희 팀의 판단입니다. 이후 장에서 트렌드마다 근거 숫자와 출처를 보여 드리겠습니다.</p>
+    </aside>
+  </section>
+
+  <section class="slide">
+    <div class="frame">
+      <header class="f-head">
+        <p class="kicker reveal"><b>트렌드 1 / 5</b><span>성장과 수익성</span></p>
+        <h2 class="slide__heading reveal">주문은 늘지만, 무료배달 경쟁이 이익을 깎는다</h2>
+      </header>
+      <div class="f-body s3">
+        <figure>
+          <div class="dv">
+            <div data-step="1">
+              <p class="dv-gl">시장 · 2025년 온라인 거래액 증감률 (전년 대비)</p>
+              <div class="dv-row"><span class="dv-l">온라인쇼핑 전체</span><span class="dv-track"><span class="dv-bar" style="--l:28.57%;--w:14%"></span></span><span class="dv-v">+4.9%</span></div>
+              <div class="dv-row"><span class="dv-l">음식서비스</span><span class="dv-track"><span class="dv-bar" style="--l:28.57%;--w:34.86%"></span></span><span class="dv-v">+12.2%</span></div>
+            </div>
+            <div data-step="2">
+              <p class="dv-gl">1위 배민(우아한형제들) · 2025년 연결 실적 증감률</p>
+              <div class="dv-row"><span class="dv-l">매출 5조 2,829억</span><span class="dv-track"><span class="dv-bar" style="--l:28.57%;--w:62.86%"></span></span><span class="dv-v">+22%</span></div>
+              <div class="dv-row"><span class="dv-l">영업이익 5,928억</span><span class="dv-track"><span class="dv-bar neg" style="--l:8.57%;--w:20%"></span></span><span class="dv-v hot">−7%</span></div>
+              <div class="dv-axis"><span></span><span class="dv-ticks"><span style="left:0">−10%</span><span style="left:28.57%">0</span><span style="left:57.14%">+10%</span><span style="left:85.71%">+20%</span></span><span></span></div>
+            </div>
+          </div>
+          <figcaption data-step="2">수요는 시장 평균보다 2배 넘게 빨리 커졌다. 그래도 1위의 이익은 줄었다. 외주용역비(배달 비용) 증가가 원인으로 보도됐다.</figcaption>
+        </figure>
+        <div class="side">
+          <div class="fact" data-step="3">
+            <span class="date">2026.05.21 – 08.31 · 쿠팡이츠</span>
+            <p><b>와우 회원에 이어 일반 회원까지 ‘배달비 0원’</b>. 7월 결제추정액과 MAU가 모두 역대 최대.</p>
+            <div class="big num">1조 1,800억<small>7월 결제추정액</small></div>
+            <p>MAU <b class="num">1,313만 명</b>. 소상공인 단체 5곳은 “즉각 중단” 성명(5.22).</p>
+          </div>
+          <div class="so" data-step="4">
+            <p class="cap">한끼배달 시사점</p>
+            <p>전국 배달비 0원 맞불은 하지 않는다. 혜택은 재주문하는 단골에게만 준다.</p>
+            <p>1위도 혜택 경쟁에서 이익이 줄었다. 3위권이 같은 돈을 쓰면 손실 폭이 더 크다.</p>
+          </div>
+        </div>
+      </div>
+      <p class="src"><b>출처</b> 국가데이터처 「2025년 12월 및 연간 온라인쇼핑 동향」(2026.2.2) · 우아한형제들 2025 연결 실적, 전자공시 보도(바이라인네트워크·Korea Herald 2026.4) · CEO스코어데일리(2026.8.28) · 지디넷코리아(2026.5.22)</p>
+    </div>
+    <aside class="notes">
+      <p>먼저 수요입니다. 국가데이터처 통계로 2025년 온라인쇼핑 전체 거래액은 4.9% 늘었습니다. 같은 기간 음식서비스는 12.2% 늘었습니다. 배달 수요는 꺾이지 않았습니다.</p>
+      <p>그런데 1위 배민의 2025년 연결 실적을 보면, 매출은 22% 늘어 5조 2,829억 원인데 영업이익은 7% 줄어 5,928억 원입니다. 외주용역비, 즉 배달 비용 증가가 원인으로 보도됐습니다.</p>
+      <p>2026년에는 혜택 경쟁이 더 커졌습니다. 쿠팡이츠는 5월 21일부터 8월 31일까지 일반 회원에게도 배달비 0원을 줬습니다. 7월 결제추정액 약 1조 1,800억 원, MAU 1,313만 명으로 둘 다 역대 최대였습니다. 다만 한시 프로모션이었고, 소상공인 단체는 비용 전가를 우려해 즉각 중단을 요구했습니다.</p>
+      <p>시사점: 우리 규모로 전국 배달비 0원을 따라가면 손실만 커집니다. 혜택은 재주문 고객에게 좁혀 쓰는 것을 제안합니다.</p>
+      <ul>
+        <li>국가데이터처 연간 온라인쇼핑 동향 보도: https://biz.newdaily.co.kr/site/data/html/2026/02/02/2026020200320.amp.html</li>
+        <li>배민 2025 실적: https://byline.network/2026/04/10_2192874/ · https://www.koreaherald.com/article/10714666</li>
+        <li>쿠팡이츠 7월 실적: https://ceoscoredaily.com/page/view/2026082816413180361</li>
+        <li>점주 단체 반발: https://zdnet.co.kr/view/?no=20260522170819</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="slide">
+    <div class="frame">
+      <header class="f-head">
+        <p class="kicker reveal"><b>트렌드 2 / 5</b><span>경쟁 구도</span></p>
+        <h2 class="slide__heading reveal">국내는 2강으로 굳고, 세계는 합병으로 몸집을 키운다</h2>
+      </header>
+      <div class="f-body s4">
+        <figure>
+          <p class="cap">배달앱 월간 활성 이용자(MAU) · 모바일인덱스</p>
+          <div class="hb">
+            <div data-step="1">
+              <p class="hb-p"><span>2025.09</span><em>배민이 1.84배</em></p>
+              <div class="hb-row"><span class="hb-l">배민</span><span class="hb-track"><span class="hb-bar" style="width:88.8%"></span></span><span class="hb-v">2,220만</span></div>
+              <div class="hb-row"><span class="hb-l">쿠팡이츠</span><span class="hb-track"><span class="hb-bar alt" style="width:48.3%"></span></span><span class="hb-v">1,207만</span></div>
+            </div>
+            <div data-step="2">
+              <p class="hb-p"><span>2026.03</span><em>배민이 1.78배</em></p>
+              <div class="hb-row"><span class="hb-l">배민</span><span class="hb-track"><span class="hb-bar" style="width:96.4%"></span></span><span class="hb-v">2,410만</span></div>
+              <div class="hb-row"><span class="hb-l">쿠팡이츠</span><span class="hb-track"><span class="hb-bar alt" style="width:54.2%"></span></span><span class="hb-v">1,356만</span></div>
+            </div>
+          </div>
+          <div class="share" data-step="3">
+            <div class="share-row"><span class="big num">63.8%</span><p>음식 배달앱 이용자 중 2개 이상 앱을 쓰는 비율</p></div>
+            <div class="share-bar" role="img" aria-label="63.8%"><span></span></div>
+          </div>
+          <figcaption data-step="3">두 앱 모두 이용자가 늘었다. 그러나 이용자 3명 중 2명은 한 앱에 묶여 있지 않다.</figcaption>
+        </figure>
+        <div class="side">
+          <p class="cap">세계 배달 플랫폼 인수·합병</p>
+          <ol class="route">
+            <li data-step="4"><span class="date">2025.10.02</span><span class="rt">DoorDash, Deliveroo 인수 완료</span><span class="rd">약 £29억 · 40여 개국 운영</span></li>
+            <li data-step="4"><span class="date">2025.10</span><span class="rt">Prosus, Just Eat Takeaway 인수 완료</span><span class="rd">지분 90.13% 확보</span></li>
+            <li class="key" data-step="5"><span class="date">2026.07.16</span><span class="rt">Uber, Delivery Hero 인수 합의</span><span class="rd">약 $148억 · 주당 €41.5 · <b>배민 포함</b> 약 50개 시장</span></li>
+            <li class="future" data-step="5"><span class="date">2027 하반기 (예상)</span><span class="rt">Uber–Delivery Hero 거래 종결</span><span class="rd">각국 기업결합 승인이 조건</span></li>
+          </ol>
+          <div class="so" data-step="6">
+            <p class="cap">한끼배달 시사점</p>
+            <p>2027년 배민의 주인이 바뀌면 국내 1위의 투자 방향도 바뀔 수 있다.</p>
+            <p>전국 규모로 맞서지 않는다. 특정 동네·상황에서 ‘먼저 여는 앱’이 되는 데 집중한다.</p>
+          </div>
+        </div>
+      </div>
+      <p class="src"><b>출처</b> 모바일인덱스 집계(디지털데일리 2025.11 · 2026.4.14 보도) · 과기정통부 2025 부가통신사업 실태조사(CEO스코어데일리 2026.12.9 인용) · DoorDash 발표(Business Wire 2025.10.2) · Prosus 발표(2025.10) · Bloomberg(2026.7.16)</p>
+    </div>
+    <aside class="notes">
+      <p>국내 구도입니다. 모바일인덱스 기준 배민 MAU는 2025년 9월 2,220만에서 2026년 3월 2,410만으로, 쿠팡이츠는 1,207만에서 1,356만으로 늘었습니다. 배율은 1.84배에서 1.78배로 좁혀졌습니다. 2023년 10월에는 약 5배였다는 보도가 있습니다. 요기요는 3위로 밀려 고전 중입니다. 사실상 2강입니다.</p>
+      <p>하지만 과기정통부 2025년 부가통신사업 실태조사로 보면 배달앱 이용자의 63.8%가 2개 이상 앱을 씁니다. 이용자는 한 앱에 묶여 있지 않습니다. 3위 사업자에게는 이것이 기회입니다.</p>
+      <p>세계는 합병 중입니다. DoorDash는 2025년 10월 Deliveroo 인수를 마쳤고, Prosus도 같은 달 Just Eat Takeaway 인수를 마쳤습니다. 가장 중요한 것은 2026년 7월 16일 Uber가 배민 모회사 Delivery Hero를 약 148억 달러에 인수하기로 합의한 것입니다. 거래 종결은 규제 승인을 거쳐 2027년 하반기로 예상됩니다.</p>
+      <p>시사점: 2027년에 국내 1위의 전략이 바뀔 수 있습니다. 우리는 전국 규모 대결보다, 특정 동네·특정 상황에서 먼저 여는 앱이 되는 데 집중해야 합니다.</p>
+      <ul>
+        <li>MAU: https://www.ddaily.co.kr/page/view/2026041413472535431 · https://www.ddaily.co.kr/page/view/2025112812200030452</li>
+        <li>중복 이용 63.8%: https://ceoscoredaily.com/page/view/2026120915594023928</li>
+        <li>DoorDash–Deliveroo: https://www.businesswire.com/news/home/20251002060133/en</li>
+        <li>Prosus–JET: https://www.tipranks.com/news/company-announcements/prosus-completes-acquisition-of-just-eat-takeaway-com</li>
+        <li>Uber–Delivery Hero: https://news.bloomberglaw.com/business-and-practice/uber-agrees-to-buy-delivery-hero-as-food-sector-consolidates</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="slide">
+    <div class="frame">
+      <header class="f-head">
+        <p class="kicker reveal"><b>트렌드 3 / 5</b><span>규제</span></p>
+        <h2 class="slide__heading reveal">수수료는 이제 시장이 아니라 국회와 공정위가 정한다</h2>
+      </header>
+      <div class="f-body">
+        <div class="tl">
+          <div class="tl-stop" data-step="1"><span class="date">2024.11</span><span class="rt">상생협의체 합의</span><span class="fig-num">9.8% → 2.0–7.8%</span><span class="rd">중개수수료를 매출 구간별로 차등</span></div>
+          <div class="tl-stop" data-step="2"><span class="date">2025.02 – 04</span><span class="rt">차등 수수료 시행</span><span class="rd">배민 2.26 · 쿠팡이츠 4월. 배달비는 따로 조정</span></div>
+          <div class="tl-stop key" data-step="3"><span class="date">2026.09.15</span><span class="rt">중기중앙회 실태조사</span><span class="fig-num">26.2%</span><span class="rd">배달앱 거래비용 / 매출. 1년 새 +5.2%p</span></div>
+          <div class="tl-stop" data-step="4"><span class="date">2026.11.09</span><span class="rt">공정위 과징금</span><span class="fig-num">6,319억 원</span><span class="rd">배민 3,311억 · 쿠팡 3,008억(잠정). 최혜대우 요구</span></div>
+          <div class="tl-stop future" data-step="5"><span class="date">2026.12 → 2027</span><span class="rt">수수료 상한 법안</span><span class="rd">여야 법안 계류, 연내 처리 불발. 중개·결제·광고비 15% 상한안 등 2027년 재논의</span></div>
+        </div>
+        <div class="s5-low">
+          <figure data-step="6">
+            <p class="cap">입점업체 거래비용 부담률 (매출 대비, 배달비 포함 총비용)</p>
+            <div class="hb">
+              <div>
+                <div class="hb-row"><span class="hb-l">쿠팡이츠</span><span class="hb-track"><span class="hb-bar" style="width:92%"></span><span class="avg" style="left:87.33%"><span class="avg-l">평균 26.2%</span></span></span><span class="hb-v">27.6%</span></div>
+                <div class="hb-row"><span class="hb-l">요기요</span><span class="hb-track"><span class="hb-bar" style="width:88%"></span><span class="avg" style="left:87.33%"></span></span><span class="hb-v">26.4%</span></div>
+                <div class="hb-row"><span class="hb-l">배민</span><span class="hb-track"><span class="hb-bar" style="width:76.67%"></span><span class="avg" style="left:87.33%"></span></span><span class="hb-v">23.0%</span></div>
+              </div>
+            </div>
+            <figcaption>매출 100만 원당 약 26만 원이 플랫폼 관련 비용이다. 응답 점주의 84.8%는 차등 수수료가 “효과 없음”이라고 답했다.</figcaption>
+          </figure>
+          <div class="so" data-step="7">
+            <p class="cap">한끼배달 시사점</p>
+            <p>상한제가 통과되면 ‘수수료율’로 버는 모델은 상한에 묶인다. 먼저 점주 총비용 상한을 공개하는 쪽이 점주를 얻는다.</p>
+            <p>수익원을 수수료·광고·구독·물류로 나눠, 어느 법안이 통과돼도 버티는 구조를 만든다.</p>
+          </div>
+        </div>
+      </div>
+      <p class="src"><b>출처</b> 상생협의체 합의(뉴시스 2024.11.14) · 배민·쿠팡이츠 상생요금제(뉴시스 2025.2.20) · 중소기업중앙회 「2026 온라인플랫폼 입점사 거래 실태조사」(2026.9.15, 1,250곳) · 공정위 의결(지디넷코리아 2026.11.9) · CEO스코어데일리(2026.10.14, 12.15)</p>
+    </div>
+    <aside class="notes">
+      <p>수수료는 이제 시장 경쟁이 아니라 정책이 정합니다. 2024년 11월 상생협의체에서 9.8%였던 중개수수료를 매출 구간에 따라 2.0~7.8%로 차등하기로 했고, 2025년 2월 배민, 4월 쿠팡이츠가 시행했습니다.</p>
+      <p>그래도 점주 부담은 줄지 않았습니다. 중소기업중앙회가 2026년 6~7월 입점 중소기업 1,250곳을 조사한 결과, 배달앱 거래비용은 매출의 26.2%로 1년 새 5.2%p 올랐습니다. 쿠팡이츠 27.6%, 요기요 26.4%, 배민 23.0%입니다. 이 수치는 배달비·결제수수료 등을 합친 총비용입니다. 응답자의 84.8%는 차등 수수료가 효과가 없다고 답했습니다. 한국온라인쇼핑협회는 성격이 다른 비용을 합산했다고 반박했다는 점도 함께 말씀드립니다.</p>
+      <p>11월 9일 공정위는 최혜대우 요구 등을 이유로 배민 3,311억, 쿠팡 3,008억, 합계 6,319억 원의 과징금을 부과했습니다. 잠정치입니다. 수수료 상한 법안은 여야 법안이 계류 중이고 연내 처리는 불발됐습니다. 2027년 재논의가 예상됩니다.</p>
+      <p>시사점: 상한제가 어떤 형태로 통과되든, 수수료율에만 의존하는 모델은 위험합니다. 점주 총비용 상한을 먼저 공개하고, 수익원을 나누는 것을 제안합니다.</p>
+      <ul>
+        <li>상생협의체: https://www.newsis.com/view/NISX20241114_0002959846</li>
+        <li>상생요금제 비교: https://www.newsis.com/view/NISX20250220_0003072747</li>
+        <li>중기중앙회 실태조사: https://supple.kr/news/cmu24ah9w00715eeru4sqc8cs · https://www.metroseoul.co.kr/article/20260915500345</li>
+        <li>공정위 과징금: https://zdnet.co.kr/view?no=20261109114934</li>
+        <li>상한 법안: https://ceoscoredaily.com/page/view/2026101416510899041 · https://ceoscoredaily.com/page/view/2026121514442252199</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="slide">
+    <div class="frame">
+      <header class="f-head">
+        <p class="kicker reveal"><b>트렌드 4 / 5</b><span>퀵커머스</span></p>
+        <h2 class="slide__heading reveal">음식 다음 주문은 장보기다 — 같은 라이더로 더 판다</h2>
+      </header>
+      <div class="f-body s6">
+        <div class="side">
+          <figure class="fc" data-step="1">
+            <p class="cap">국내 퀵커머스 시장 규모 · Statista</p>
+            <div class="hb-row"><span class="hb-l">2025</span><span class="hb-track"><span class="hb-bar" style="width:70.9%"></span></span><span class="hb-v">31.9억 $</span></div>
+            <div class="hb-row"><span class="hb-l">2030 전망</span><span class="hb-track"><span class="hb-bar fore" style="width:95.6%"></span></span><span class="hb-v">43억 $</span></div>
+            <div class="dim-line"><span>+11.1억 $ (+35%) · 연 7.49%</span></div>
+            <figcaption>폭발적이지 않지만 꾸준히 크는 시장이다.</figcaption>
+          </figure>
+          <figure data-step="2">
+            <p class="cap">배민 장보기·쇼핑 (회사 발표)</p>
+            <div class="kpis">
+              <div class="kpi"><div class="kpi-v">+84%</div><div class="kpi-l">2025년 매출 증가율</div></div>
+              <div class="kpi"><div class="kpi-v">2만<small>곳</small></div><div class="kpi-l">입점 매장 (대형마트·편의점·시장)</div></div>
+              <div class="kpi"><div class="kpi-v">95%</div><div class="kpi-l">즉시 배달 가능 지역</div></div>
+              <div class="kpi"><div class="kpi-v">563만</div><div class="kpi-l">2025.12 방문자 · 전년 대비 +30%</div></div>
+            </div>
+            <figcaption>1위는 이미 장보기를 두 번째 매출 엔진으로 키운다.</figcaption>
+          </figure>
+        </div>
+        <div class="side">
+          <p class="cap">장보기를 붙이는 두 가지 방식</p>
+          <div class="models">
+            <div class="model" data-step="3">
+              <p class="model-h"><b>직매입형</b>배민 B마트 · 쿠팡이츠 ‘로켓나우’(시범)</p>
+              <div class="flow"><span class="node">공급사</span><span class="edge">매입</span><span class="node stock">도심 창고<small>재고 직접 보유</small></span><span class="edge">픽업</span><span class="node">라이더</span><span class="edge">30분 내외</span><span class="node">고객</span></div>
+              <p class="tradeoff"><span><b>+</b>상품·마진 통제</span><span><b>−</b>재고·임대 고정비</span></p>
+            </div>
+            <div class="model is-key" data-step="4">
+              <p class="model-h"><b>제휴 입점형</b>배민 장보기 안의 이마트·홈플러스·CU·GS25</p>
+              <div class="flow"><span class="node stock">마트·편의점<small>재고는 점포가 보유</small></span><span class="edge">주문 전달</span><span class="node">라이더</span><span class="edge">즉시 배달</span><span class="node">고객</span></div>
+              <p class="tradeoff"><span><b>+</b>고정비 낮음 · 기존 라이더망 활용</span><span><b>−</b>가격 통제 약함</span></p>
+            </div>
+          </div>
+          <div class="so" data-step="5">
+            <p class="cap">한끼배달 시사점</p>
+            <p>2027년에는 제휴 입점형으로 들어간다. 직매입 창고는 주문 밀도가 확인된 권역에서만 검토한다.</p>
+          </div>
+        </div>
+      </div>
+      <p class="src"><b>출처</b> Statista 전망(CEO스코어데일리 2025.11.25 인용) · 우아한형제들 2025 실적 보도(바이라인네트워크 2026.4) · 배민 장보기·쇼핑 12월 실적 발표(CEO스코어데일리 2026.1.26) · 뉴스투데이(2026.2.23) · 바이라인네트워크(2026)</p>
+    </div>
+    <aside class="notes">
+      <p>네 번째는 장보기, 즉 퀵커머스입니다. Statista는 국내 퀵커머스 시장을 2025년 31억 9천만 달러, 2030년 43억 달러로 봅니다. 연 7.49% 성장입니다. 폭발적이지는 않지만 꾸준한 시장입니다. 집계 기준이 기관마다 달라 업계 추정은 편차가 크다는 점은 감안해 주십시오.</p>
+      <p>배민은 이미 이 시장을 두 번째 엔진으로 키우고 있습니다. 장보기·쇼핑 매출이 2025년 84% 늘었고, 입점 매장 약 2만 곳, 즉시 배달 가능 지역 95%, 2025년 12월 방문자 563만 명으로 전년보다 30% 늘었습니다. 모두 회사 발표 수치입니다.</p>
+      <p>방식은 두 가지입니다. 직매입형은 도심 창고에 재고를 쥐고 마진을 통제하지만 고정비가 큽니다. 쿠팡이츠는 2023년 직매입형을 줄였다가 2026년 여름 ‘로켓나우’로 다시 시범 운영 중입니다. 제휴 입점형은 마트·편의점 재고를 그대로 쓰고 우리 라이더만 붙이므로 고정비가 낮습니다.</p>
+      <p>참고로 인도는 Blinkit 다크스토어가 2026년 9월 말 2,751개까지 늘었지만, 2026년 1월 노동부가 ‘10분 배달’ 홍보 중단을 요청했습니다. 속도 경쟁에도 규제가 따라옵니다.</p>
+      <p>시사점: 2027년에는 제휴 입점형으로 시작하고, 직매입은 주문 밀도가 확인된 권역에서만 검토할 것을 제안합니다.</p>
+      <ul>
+        <li>Statista 전망 인용: https://www.ceoscoredaily.com/page/view/2025112516430058093</li>
+        <li>배민 장보기·쇼핑 실적: https://www.ceoscoredaily.com/page/view/2026012616520329676 · https://byline.network/2026/04/10_2192874/</li>
+        <li>퀵커머스 경쟁: https://www.news2day.co.kr/article/20260223500209</li>
+        <li>인도 퀵커머스: https://www.khaleejtimes.com/world/asia/india-stops-10-minute-delivery-apps · https://inc42.com/features/quick-commerce-in-2026-a-tale-of-two-balance-sheets/</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="slide">
+    <div class="frame">
+      <header class="f-head">
+        <p class="kicker reveal"><b>트렌드 5 / 5</b><span>AI·로봇</span></p>
+        <h2 class="slide__heading reveal">AI·로봇은 주문 화면보다 운영 비용에서 먼저 돈이 된다</h2>
+      </header>
+      <div class="f-body s7">
+        <div class="mat" aria-hidden="true"><span>초기 실험</span><i></i><span>권역 실증</span><i></i><span>운영 성과</span></div>
+        <div class="case" data-step="1">
+          <span class="stage"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>초기 실험</span>
+          <p class="case-h">외부 AI 에이전트 주문</p>
+          <div class="mini-flow"><span class="n">AI 대화창</span><span class="a">→</span><span class="n">배달앱 탐색</span><span class="a">→</span><span class="n weak">결제</span></div>
+          <ul>
+            <li><b>요기요</b>: ChatGPT 앱 입점(2026.2), 12월 AI 에이전트 연동. 출시 직후 로그인 오류</li>
+            <li><b>쿠팡이츠</b>: 카카오톡 주문 연동 일정 지연</li>
+            <li><b>해외</b>: DoorDash·Uber Eats의 외부 에이전트 주문은 ‘수백 건’ 수준(보도)</li>
+          </ul>
+        </div>
+        <div class="case" data-step="2">
+          <span class="stage"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5 A7.5 7.5 0 0 1 10 17.5 Z" fill="currentColor"/></svg>권역 실증</span>
+          <p class="case-h">배달 로봇 (배민 ‘딜리’)</p>
+          <div class="big num">99.2%<small>자율주행률</small></div>
+          <div class="ratio"><span class="person" aria-hidden="true"></span><span>관제사 1명</span><span class="a">:</span><span class="bots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span>로봇 20대+</span></div>
+          <ul>
+            <li>월 주행 <b>7,000 km</b> · 상용화 2년 만에 초기의 100배</li>
+            <li>국토부 ‘이동로봇 특별법’으로 규제 해소 착수(2026.8)</li>
+          </ul>
+        </div>
+        <div class="case key" data-step="3">
+          <span class="stage"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg>운영 성과</span>
+          <p class="case-h">배차·도착 예측 AI</p>
+          <div class="big num">+75.1%<small>최대</small></div>
+          <div class="idx">
+            <div class="idx-row"><span>기존</span><span class="idx-bar" style="width:57.1%"></span></div>
+            <div class="idx-row"><span>AI 적용</span><span class="idx-bar hot" style="width:100%"></span></div>
+          </div>
+          <ul>
+            <li>배민 AI 조리시간 예측 → <b>예상시간 적중률 최대 75.1% 향상</b> (기존 = 100 기준 지수)</li>
+            <li>고객 응대 AI 에이전트 도입 예정</li>
+          </ul>
+        </div>
+      </div>
+      <p class="src"><b>출처</b> CEO스코어데일리(2026.12.9) · 전자신문(2026.12.21) · 뉴스1(2026.8) · 뉴스투데이(2026.12.2) · 바이라인네트워크(2026.12.2) · CEO스코어데일리(2026.8.13)</p>
+    </div>
+    <aside class="notes">
+      <p>다섯 번째는 AI와 로봇입니다. 성숙도 순서로 세 가지를 놓았습니다.</p>
+      <p>왼쪽, 외부 AI 에이전트 주문은 아직 실험 단계입니다. 요기요가 2026년 2월 ChatGPT 앱에 입점했고 12월에는 AI 에이전트 연동까지 했지만, 출시 직후 로그인 오류가 났고 결제 연동은 과제입니다. 쿠팡이츠와 카카오톡 연동은 일정이 늦어졌습니다. 해외에서도 DoorDash와 Uber Eats의 외부 에이전트 주문은 수백 건 수준이라는 보도입니다.</p>
+      <p>가운데, 배달 로봇은 권역 실증 단계입니다. 배민 딜리는 자율주행률 99.2%, 관제사 1명이 로봇 20대 이상을 봅니다. 월 주행 7,000km로 상용화 초기보다 100배 늘었습니다. 국토부도 이동로봇 특별법으로 규제 해소에 착수했습니다.</p>
+      <p>오른쪽, 배차와 도착 예측 AI는 이미 성과가 나옵니다. 배민은 AI 조리시간 예측으로 예상시간 적중률을 최대 75.1% 높였다고 밝혔습니다. 막대는 기존을 100으로 둔 지수입니다.</p>
+      <p>시사점: 돈은 오른쪽부터 씁니다. 로봇은 제휴 실증, 에이전트 주문은 API를 열어 두는 수준의 작은 시험이 적당합니다.</p>
+      <ul>
+        <li>AI 에이전트 경쟁: https://ceoscoredaily.com/page/view/2026120915594023928</li>
+        <li>요기요 에이전트 주문 체험: https://www.etnews.com/20261221000251</li>
+        <li>카카오–쿠팡이츠: https://www.news1.kr/amp/it-science/internet-platform/6250980</li>
+        <li>딜리: https://www.news2day.co.kr/article/20261202500144 · https://byline.network/2026/12/02_29182773-7/</li>
+        <li>이동로봇 특별법: https://www.ceoscoredaily.com/page/view/2026081314553185061</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="slide">
+    <div class="frame">
+      <header class="f-head">
+        <p class="kicker reveal"><b>투자 제안</b><span>2027 한끼배달</span></p>
+        <h2 class="slide__heading reveal">2027 제안: 셋에 집중하고, 둘은 시험하고, 둘은 하지 않는다</h2>
+      </header>
+      <div class="f-body s8">
+        <div class="col go" data-step="1">
+          <p class="col-h"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="var(--accent)"/></svg>집중 투자<small>2027 예산 우선</small></p>
+          <div class="bet"><p class="bet-t">투명 요금제 · 점주 총비용 상한 공개 <span class="chip chip--t">근거 3</span></p><p class="bet-k"><b>지표</b>점주 총비용률, 입점 유지율</p></div>
+          <div class="bet"><p class="bet-t">운영 AI: 조리시간·배차·도착 예측 <span class="chip chip--t">근거 1·5</span></p><p class="bet-k"><b>지표</b>건당 배달 원가, 도착 예측 오차</p></div>
+          <div class="bet"><p class="bet-t">제휴형 장보기: 편의점·동네마트 입점 <span class="chip chip--t">근거 4</span></p><p class="bet-k"><b>지표</b>라이더 시간당 처리 건수, 장보기 재구매율</p></div>
+        </div>
+        <div class="col" data-step="2">
+          <p class="col-h"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 3 A7 7 0 0 1 10 17 Z" fill="currentColor"/></svg>시범<small>권역·기간 한정</small></p>
+          <div class="bet"><p class="bet-t">로봇 배달 1–2개 권역, 제조사 제휴 <span class="chip chip--t">근거 5</span></p><p class="bet-k"><b>지표</b>건당 비용(라이더 대비), 배달 실패율</p></div>
+          <div class="bet"><p class="bet-t">AI 에이전트 주문용 API 공개 <span class="chip chip--t">근거 5</span></p><p class="bet-k"><b>지표</b>에이전트 경유 주문 수</p></div>
+        </div>
+        <div class="col" data-step="3">
+          <p class="col-h"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>하지 않기</p>
+          <div class="bet no"><p class="bet-t">전국 배달비 0원 맞불 <span class="chip chip--t">근거 1·2</span></p><p class="bet-k"><b>대신</b>재주문 단골에게 혜택 집중</p></div>
+          <div class="bet no"><p class="bet-t">직매입 도심 창고 자체 구축 <span class="chip chip--t">근거 4</span></p><p class="bet-k"><b>대신</b>주문 밀도 확인 후 2028년 재검토</p></div>
+        </div>
+      </div>
+      <div class="ask" data-step="4"><span class="chip">오늘 결정</span><p><b>① 집중 3개 영역의 2027 예산 범위</b> · <b>② 시범 2건의 권역과 기간</b>. 금액은 한끼배달 내부 데이터로 다음 회의에서 산정한다.</p></div>
+      <p class="src"><b>근거 번호</b> 1 무료배달 경쟁 · 2 2강 고착·세계 합병 · 3 수수료 규제 · 4 장보기 · 5 AI·로봇. 투자 판단은 이 자료의 공개 근거와 저희 팀의 해석에 기반함.</p>
+    </div>
+    <aside class="notes">
+      <p>마지막으로 2027년 투자 제안입니다. 셋에 집중하고, 둘은 시험하고, 둘은 하지 않는 것을 제안합니다.</p>
+      <p>집중 투자 첫째, 투명 요금제입니다. 상한제 논의가 2027년에 다시 열립니다. 점주 총비용 상한을 우리가 먼저 공개하면 점주 확보 무기가 됩니다. 둘째, 운영 AI입니다. 혜택 경쟁 없이 건당 원가를 낮추는 가장 확실한 방법입니다. 셋째, 제휴형 장보기입니다. 고정비 없이 기존 라이더망에 주문을 더 싣습니다.</p>
+      <p>시범은 로봇 배달과 AI 에이전트 주문입니다. 아직 결과가 불확실하므로 권역과 기간을 정해 작게 검증합니다.</p>
+      <p>하지 않을 것도 분명히 하겠습니다. 전국 배달비 0원 맞불은 1위도 이익이 줄어든 싸움입니다. 대신 재주문 단골에게 혜택을 모읍니다. 직매입 창고는 주문 밀도가 확인된 뒤에 다시 봅니다.</p>
+      <p>오늘은 두 가지를 결정해 주십시오. 집중 3개 영역의 예산 범위, 그리고 시범 2건의 권역과 기간입니다. 구체 금액은 내부 데이터로 다음 회의에서 산정해 오겠습니다.</p>
+    </aside>
+  </section>
+
+</div>
+
+<script>
+  function autoFit() {
+    document.querySelectorAll('.slide__kpi-val').forEach(function(el) {
+      if (el.scrollWidth > el.clientWidth) {
+        el.style.transform = 'scale(' + el.clientWidth / el.scrollWidth + ')'; el.style.transformOrigin = 'left top';
+        el.closest('.slide').setAttribute('data-auto-fit', 'KPI value');
+      }
+    });
+    document.querySelectorAll('.slide--quote blockquote').forEach(function(el) {
+      var len = el.textContent.trim().length;
+      if (len > 150) {
+        el.style.fontSize = Math.max(16, Math.round(parseFloat(getComputedStyle(el).fontSize) * Math.max(.5, 150 / len))) + 'px';
+        el.closest('.slide').setAttribute('data-auto-fit', 'quote');
+      }
+    });
+  }
+  function checkSlideOverflow() {
+    var failures = [];
+    document.querySelectorAll('.slide').forEach(function(slide, i) {
+      var excess = Math.ceil(slide.scrollHeight - slide.clientHeight), fit = slide.getAttribute('data-auto-fit');
+      if (excess > 1 || fit) {
+        slide.setAttribute('data-slide-check', excess > 1 ? 'overflow' : 'auto-fit');
+        slide.setAttribute('data-slide-check-label', excess > 1 ? 'OVERFLOW — split or reduce (' + excess + 'px)' : 'AUTO-FIT USED — review budget (' + fit + ')');
+        failures.push('Slide ' + (i + 1) + ': ' + (excess > 1 ? 'vertical overflow ' + excess + 'px' : 'autoFit: ' + fit));
+      } else {
+        slide.removeAttribute('data-slide-check'); slide.removeAttribute('data-slide-check-label');
+      }
+    });
+    if (failures.length) console.error('Slide delivery check failed. ' + failures.join(' | ') + '. Split or reduce content; autoFit is only a safety net.');
+    else console.info('Slide delivery check passed: no vertical overflow or autoFit fallback.');
+    return failures;
+  }
+  function checkFrames() {
+    var failures = [];
+    document.querySelectorAll('.slide').forEach(function(slide, i) {
+      var f = slide.querySelector('.frame'); if (!f) return;
+      var r = f.getBoundingClientRect(), bottom = r.top, right = r.left;
+      f.querySelectorAll('*').forEach(function(el) { var b = el.getBoundingClientRect(); if (b.width || b.height) { bottom = Math.max(bottom, b.bottom); right = Math.max(right, b.right); } });
+      var pad = parseFloat(getComputedStyle(f).paddingBottom) * .5, dy = Math.ceil(bottom - (r.bottom - pad)), dx = Math.ceil(right - r.right);
+      if (dy > 1 || dx > 1) {
+        slide.setAttribute('data-slide-check', 'overflow');
+        slide.setAttribute('data-slide-check-label', 'OVERFLOW — frame (' + Math.max(dy, dx) + 'px)');
+        failures.push('Slide ' + (i + 1) + ': frame overflow ' + (dy > 1 ? dy + 'px down ' : '') + (dx > 1 ? dx + 'px right' : ''));
+      }
+    });
+    if (failures.length) console.error('Slide delivery check failed. ' + failures.join(' | '));
+    else console.info('Slide frame check passed: every slide fits its 16:9 frame.');    return failures;
+  }
+  function finishSlideRender() {
+    autoFit();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function() { requestAnimationFrame(function() { checkSlideOverflow(); checkFrames(); }); });
+  }
+
+  function SlideEngine() {
+    this.deck = document.querySelector('.deck');
+    this.slides = [].slice.call(document.querySelectorAll('.slide'));
+    this.current = 0; this.total = this.slides.length;
+    this.storeKey = ['visual-explainer:slide-deck', location.pathname, document.title, this.total].join(':');
+    this.buildChrome(); this.bindEvents(); this.observe(); this.restore(); this.update();
+  }
+  SlideEngine.prototype.titleOf = function(i) {
+    var el = this.slides[i].querySelector('.slide__hero,.slide__heading,blockquote');
+    var t = el ? el.textContent.trim().replace(/\s+/g, ' ') : 'Slide ' + (i + 1);
+    return t.length > 58 ? t.slice(0, 56) + '…' : t;
+  };
+  SlideEngine.prototype.make = function(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
+  SlideEngine.prototype.buildChrome = function() {
+    var self = this;
+    this.bar = document.body.appendChild(this.make('div', 'deck-progress'));
+    var dots = this.make('nav', 'deck-dots'); dots.setAttribute('aria-label', 'Slide navigation');
+    this.slides.forEach(function(_, i) {
+      var title = self.titleOf(i), d = self.make('button', 'deck-dot');
+      d.type = 'button'; d.setAttribute('aria-label', 'Go to slide ' + (i + 1) + ': ' + title);
+      d.appendChild(self.make('span', 'deck-dot-label', title)); d.onclick = function() { self.goTo(i); };
+      dots.appendChild(d);
+    });
+    document.body.appendChild(dots); this.dots = [].slice.call(dots.children);
+    this.counter = document.body.appendChild(this.make('div', 'deck-counter')); this.counter.setAttribute('aria-live', 'polite');
+    this.hints = document.body.appendChild(this.make('div', 'deck-hints', '← → 넘기기 · N 발표자 노트 · O 목차 · ? 도움말'));
+    this.hintTimer = setTimeout(function() { self.hints.classList.add('faded'); }, 4500);
+    this.overlay = this.make('div', 'deck-overlay'); this.overlay.setAttribute('aria-hidden', 'true');
+    this.panel = this.make('div', 'deck-panel'); this.panel.setAttribute('role', 'dialog'); this.panel.setAttribute('aria-modal', 'true'); this.panel.tabIndex = -1;
+    this.overlay.appendChild(this.panel); document.body.appendChild(this.overlay);
+    this.overlay.addEventListener('click', function(e) { if (e.target === self.overlay) self.closeOverlay(); });
+  };
+  SlideEngine.prototype.openOverlay = function(mode) {
+    var self = this, title = mode === 'help' ? '키보드' : '목차';
+    this.panel.replaceChildren(this.make('div', 'deck-panel__header', title)); this.panel.setAttribute('aria-label', title);
+    if (mode === 'help') {
+      [['다음 항목 / 다음 장', '→ / ↓ / Space'], ['이전 항목 / 이전 장', '← / ↑'], ['처음 / 끝', 'Home / End'], ['발표자 노트', 'N'], ['목차', 'O'], ['도움말', '?'], ['닫기', 'Esc']].forEach(function(r) {
+        var row = self.make('div', 'deck-help-row'); row.append(self.make('span', '', r[0]), self.make('kbd', '', r[1])); self.panel.appendChild(row);
+      });
+    } else {
+      this.slides.forEach(function(_, i) {
+        var b = self.make('button', 'deck-panel__button'); b.type = 'button';
+        if (i === self.current) b.setAttribute('aria-current', 'true');
+        b.append(self.make('span', 'deck-panel__number', String(i + 1)), self.make('span', '', self.titleOf(i)));
+        b.onclick = function() { self.goTo(i); self.closeOverlay(); }; self.panel.appendChild(b);
+      });
+    }
+    this.lastFocus = document.activeElement; this.overlay.classList.add('open'); this.overlay.setAttribute('aria-hidden', 'false'); this.panel.focus(); this.fadeHints();
+  };
+  SlideEngine.prototype.closeOverlay = function() {
+    this.overlay.classList.remove('open'); this.overlay.setAttribute('aria-hidden', 'true');
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  };
+  SlideEngine.prototype.bindEvents = function() {
+    var self = this;
+    document.addEventListener('keydown', function(e) {
+      if (e.target.closest('.diagram-shell,.fig-scroll,.table-scroll,.code-scroll,input,textarea,select,[contenteditable]')) return;
+      var open = self.overlay.classList.contains('open');
+      if (e.key === 'Escape' && open) { e.preventDefault(); self.closeOverlay(); return; }
+      if (e.key === 'o' || e.key === 'O' || e.key === '?') { e.preventDefault(); open ? self.closeOverlay() : self.openOverlay(e.key === '?' ? 'help' : 'outline'); return; }
+      if (open) return;
+      if (['ArrowDown', 'ArrowRight', ' ', 'PageDown'].indexOf(e.key) > -1) { e.preventDefault(); self.goTo(self.current + 1); }
+      else if (['ArrowUp', 'ArrowLeft', 'PageUp'].indexOf(e.key) > -1) { e.preventDefault(); self.goTo(self.current - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); self.goTo(0); }
+      else if (e.key === 'End') { e.preventDefault(); self.goTo(self.total - 1); }
+      self.fadeHints();
+    });
+    addEventListener('hashchange', function() { var i = self.fromHash(); if (i !== null && i !== self.current) self.goTo(i); });
+    var y0;
+    this.deck.addEventListener('touchstart', function(e) { y0 = e.touches[0].clientY; }, { passive: true });
+    this.deck.addEventListener('touchend', function(e) { var dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 50) self.goTo(self.current + (dy > 0 ? 1 : -1)); });
+  };
+  SlideEngine.prototype.fromHash = function() { var m = /^#(?:slide-)?(\d+)$/.exec(location.hash); var i = m ? +m[1] - 1 : -1; return i >= 0 && i < this.total ? i : null; };
+  SlideEngine.prototype.restore = function() {
+    var i = this.fromHash();
+    if (i === null) { try { var j = parseInt(localStorage.getItem(this.storeKey), 10); if (j > 0 && j < this.total) i = j; } catch (e) {} }
+    if (i) { var self = this; this.current = i; setTimeout(function() { self.slides[i].scrollIntoView({ block: 'start', behavior: 'instant' }); }, 60); }
+  };
+  SlideEngine.prototype.observe = function() {
+    var self = this, obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) { if (en.isIntersecting) { en.target.classList.add('visible'); self.current = self.slides.indexOf(en.target); self.update(); } });
+    }, { threshold: .5 });
+    this.slides.forEach(function(s) { obs.observe(s); });
+  };
+  SlideEngine.prototype.goTo = function(i) { this.slides[Math.max(0, Math.min(i, this.total - 1))].scrollIntoView({ behavior: 'smooth' }); };
+  SlideEngine.prototype.update = function() {
+    var c = this.current, pct = Math.round((c + 1) / this.total * 100);
+    this.bar.style.width = pct + '%';
+    this.dots.forEach(function(d, i) { i === c ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
+    this.counter.textContent = (c + 1) + ' / ' + this.total + ' · ' + pct + '%';
+    try { history.replaceState(null, '', '#slide-' + (c + 1)); } catch (e) {}
+    try { localStorage.setItem(this.storeKey, String(c)); } catch (e) {}
+  };
+  SlideEngine.prototype.fadeHints = function() { clearTimeout(this.hintTimer); this.hints.classList.add('faded'); };
+
+  var deck = new SlideEngine();
+  finishSlideRender();
+
+  (function() {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    var NEXT = ['ArrowDown', 'ArrowRight', ' ', 'PageDown'], PREV = ['ArrowUp', 'ArrowLeft', 'PageUp'];
+    var stepsEl = document.body.appendChild(deck.make('div', 'deck-steps'));
+    var drawer = document.body.appendChild(deck.make('div', 'notes-drawer'));
+    drawer.setAttribute('role', 'region'); drawer.setAttribute('aria-label', '발표자 노트');
+
+    function groups(slide) {
+      var seen = {};
+      slide.querySelectorAll('[data-step]').forEach(function(el) { seen[el.getAttribute('data-step')] = true; });
+      return Object.keys(seen).map(Number).sort(function(a, b) { return a - b; });
+    }
+    function setShown(slide, n) {
+      var g = groups(slide); n = Math.max(0, Math.min(n, g.length));
+      slide.dataset.shown = n;
+      var limit = n ? g[n - 1] : -Infinity;
+      slide.querySelectorAll('[data-step]').forEach(function(el) { el.classList.toggle('on', +el.getAttribute('data-step') <= limit); });
+    }
+    function shown(slide) { return +(slide.dataset.shown || 0); }
+    function paint() {
+      var s = deck.slides[deck.current], g = groups(s), n = shown(s);
+      stepsEl.hidden = !g.length || reduce.matches;
+      stepsEl.replaceChildren(deck.make('span', '', '항목 ' + n + '/' + g.length));
+      g.forEach(function(_, i) { var d = deck.make('i', i < n ? 'on' : ''); stepsEl.appendChild(d); });
+      if (drawer.classList.contains('open')) fillNotes();
+    }
+    function fillNotes() {
+      var s = deck.slides[deck.current], src = s.querySelector('.notes');
+      drawer.replaceChildren(deck.make('h3', '', '발표자 노트 · ' + (deck.current + 1) + ' / ' + deck.total));
+      if (src) [].slice.call(src.children).forEach(function(el) { drawer.appendChild(el.cloneNode(true)); });
+    }
+    deck.slides.forEach(function(s) { setShown(s, 0); });
+    var baseUpdate = deck.update.bind(deck);
+    deck.update = function() { baseUpdate(); paint(); };
+
+    addEventListener('keydown', function(e) {
+      if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+      if (e.code === 'KeyN' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); drawer.classList.toggle('open'); if (drawer.classList.contains('open')) fillNotes(); deck.fadeHints(); return; }
+      if (e.code === 'KeyO' && e.key !== 'o' && e.key !== 'O') { e.preventDefault(); deck.overlay.classList.contains('open') ? deck.closeOverlay() : deck.openOverlay('outline'); return; }
+      if (deck.overlay.classList.contains('open') || reduce.matches) return;
+      var s = deck.slides[deck.current], n = shown(s), total = groups(s).length;
+      if (NEXT.indexOf(e.key) > -1) {
+        if (n < total) { e.preventDefault(); e.stopImmediatePropagation(); setShown(s, n + 1); deck.fadeHints(); }
+        else if (deck.current < deck.total - 1) setShown(deck.slides[deck.current + 1], 0);
+      } else if (PREV.indexOf(e.key) > -1) {
+        if (n > 0) { e.preventDefault(); e.stopImmediatePropagation(); setShown(s, n - 1); deck.fadeHints(); }
+        else if (deck.current > 0) { var p = deck.slides[deck.current - 1]; setShown(p, groups(p).length); }
+      } else if (e.key === 'Escape' && drawer.classList.contains('open')) { drawer.classList.remove('open'); }
+      paint();
+    }, true);
+    paint();
+  })();
+</script>
+</body>
+</html>

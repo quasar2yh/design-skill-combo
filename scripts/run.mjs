@@ -5,6 +5,7 @@
 //   node scripts/run.mjs --preset gpt-pilot
 //   node scripts/run.mjs --prompt diagram --variants baseline,archify --models opus,haiku --efforts high
 //   node scripts/run.mjs --id my-prompt --text "…" --variants baseline,auto
+//   node scripts/run.mjs --preset standard --repeat 2    a second run of each condition (at most 2)
 //
 // Each run gets an empty folder under work/, loads only the plugins its variant names
 // (`--setting-sources project` keeps your own skills, plugins, hooks and CLAUDE.md out),
@@ -31,9 +32,12 @@ const opts = {
   force: Boolean(args.force),
   dryRun: Boolean(args["dry-run"]),
 };
+// Each condition runs at most twice from now on; the third diagram runs made earlier stay.
+const MAX_REPEAT = 2;
+if (!(opts.repeat >= 1 && opts.repeat <= MAX_REPEAT)) throw new Error(`--repeat must be 1 or ${MAX_REPEAT}.`);
 
 if (args.help) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 11).join("\n").replace(/^\/\/ ?/gm, ""));
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 12).join("\n").replace(/^\/\/ ?/gm, ""));
   process.exit(0);
 }
 
@@ -460,5 +464,5 @@ await Promise.all(Array.from({ length: Math.min(opts.concurrency, todo.length) }
 
 const ok = summary.filter((m) => m.status === "ok").length;
 const notStarted = todo.length - summary.length;
-console.log(`\nDone: ${ok}/${summary.length} ok${notStarted ? `, ${notStarted} not started (usage limit)` : ""}. Next: npm run shots && npm run site`);
+console.log(`\nDone: ${ok}/${summary.length} ok${notStarted ? `, ${notStarted} not started (usage limit)` : ""}. Next: npm run update`);
 process.exit(ok === summary.length ? 0 : 1);

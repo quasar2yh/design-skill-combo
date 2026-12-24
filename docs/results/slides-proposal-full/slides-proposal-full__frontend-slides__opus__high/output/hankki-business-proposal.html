@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한끼배달 비즈니스 — 노을소프트 인사팀 제안</title>
+
+<!-- Fonts: Hahmlet(제목·숫자), IBM Plex Sans KR(본문), IBM Plex Mono(라벨·영수증) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (THEME)
+   색·글꼴을 바꾸려면 여기만 고치면 됩니다.
+   콘셉트: 감열지 영수증 + 노을빛. 종이 정산을 앱으로 옮기는 이야기.
+   =========================================== */
+:root {
+    --paper: #F3ECE0;          /* 슬라이드 바탕 (크림 종이) */
+    --paper-deep: #E8DCC8;     /* 패널 경계, 트랙 */
+    --receipt: #FFFDF8;        /* 영수증·카드 */
+    --ink: #1E1A17;            /* 본문 잉크 */
+    --ink-soft: #6E6358;       /* 보조 텍스트 */
+    --ink-faint: #A99D8F;      /* 흐린 선 */
+    --tomato: #DD4425;         /* 핵심 강조 (한끼 레드) */
+    --tomato-deep: #B8341A;
+    --amber: #F0A137;          /* 노을 보조색 */
+    --stage-bg: #171412;       /* 레터박스 색 */
+    --slide-bg: var(--paper);
+
+    --font-display: 'Hahmlet', serif;
+    --font-body: 'IBM Plex Sans KR', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace;
+
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur: 0.7s;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   (viewport-base.css 전체 내용)
+   =========================================== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   SLIDE ATMOSPHERE
+   노을빛 그라데이션 + 아주 옅은 감열지 결
+   =========================================== */
+.slide {
+    font-family: var(--font-body);
+    color: var(--ink);
+    background:
+        radial-gradient(1100px 640px at 104% -8%, rgba(240, 161, 55, 0.20), transparent 62%),
+        radial-gradient(900px 560px at -6% 112%, rgba(221, 68, 37, 0.08), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(30, 26, 23, 0.018) 0 2px, transparent 2px 6px),
+        var(--paper);
+    /* 장 전환: 부드러운 크로스페이드 */
+    transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+}
+.slide.active { transition: opacity 0.45s ease, visibility 0s; }
+
+/* 공통 프레임: 상단 크롬(56px)과 하단 크롬(50px)을 피해서 배치 */
+.frame {
+    position: absolute;
+    top: 140px; left: 120px; right: 120px; bottom: 118px;
+    display: flex;
+    flex-direction: column;
+}
+.s-head {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--tomato);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.s-head .no {
+    display: inline-grid; place-items: center;
+    width: 46px; height: 46px;
+    border: 2px solid var(--tomato);
+    border-radius: 50%;
+    font-size: 20px;
+    letter-spacing: 0;
+}
+.s-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 72px;
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    margin-top: 18px;
+}
+.s-title em { font-style: normal; color: var(--tomato); }
+.s-body { flex: 1; margin-top: 48px; min-height: 0; position: relative; }
+
+/* ===========================================
+   ANIMATION SYSTEM
+   .reveal : 장에 들어오면 자동으로 순서대로 등장 (--d = 지연)
+   .frag   : → 키를 누를 때마다 하나씩 등장 (data-frag = 순서)
+   .grow-x / .grow-y : 막대 차트가 자라나는 효과
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    transition-delay: var(--d, 0s);
+}
+.slide.visible .reveal { opacity: 1; transform: none; }
+
+.frag {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.frag.on { opacity: 1; transform: none; }
+
+.grow-x { transform: scaleX(0); transform-origin: left center; transition: transform 1.1s var(--ease); transition-delay: var(--gd, 0.3s); }
+.grow-y { transform: scaleY(0); transform-origin: center bottom; transition: transform 1s var(--ease); transition-delay: var(--gd, 0.15s); }
+.slide.visible .reveal .grow-x,
+.frag.on .grow-x { transform: scaleX(1); }
+.slide.visible .reveal .grow-y,
+.frag.on .grow-y,
+.frag.on.grow-y { transform: scaleY(1); }
+
+/* 스크린샷/인쇄 모드: 전환 없이 최종 상태 */
+.no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
+
+/* ===========================================
+   DECK CHROME (무대 안, 모든 장 공통)
+   상단: 브랜드 / 제안 대상 · 하단: 섹션명, 단계 점, 쪽 번호, 진행 막대
+   =========================================== */
+.chrome { position: absolute; inset: 0; z-index: 5; pointer-events: none; font-family: var(--font-mono); color: var(--ink-soft); }
+.chrome-top {
+    position: absolute; top: 48px; left: 120px; right: 120px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 21px; letter-spacing: 0.04em;
+    transition: opacity 0.4s ease;
+}
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--font-body); font-weight: 700; color: var(--ink); font-size: 23px; letter-spacing: -0.01em; }
+.brand b { color: var(--tomato); font-weight: 700; }
+.on-cover .chrome-top { opacity: 0; }
+
+/* 밥그릇 로고 (CSS) */
+.bowl { position: relative; display: inline-block; width: 30px; height: 18px; margin-top: 10px; background: var(--tomato); border-radius: 0 0 999px 999px; }
+.bowl::before { content: ''; position: absolute; left: -4px; right: -4px; top: -3px; height: 4px; border-radius: 3px; background: var(--ink); }
+.bowl::after { content: ''; position: absolute; left: 12px; top: -16px; width: 5px; height: 10px; border-radius: 3px; background: var(--amber); box-shadow: -8px 3px 0 -1px var(--amber), 8px 3px 0 -1px var(--amber); }
+.bowl.lg { transform: scale(1.5); transform-origin: left bottom; margin-right: 34px; margin-left: 6px; }
+
+.chrome-bottom {
+    position: absolute; bottom: 40px; left: 120px; right: 120px;
+    display: flex; align-items: center; gap: 28px;
+    font-size: 20px; letter-spacing: 0.06em;
+}
+.chrome-bottom .sec { flex: 1; }
+.steps { display: flex; gap: 8px; }
+.steps i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-faint); }
+.steps i.on { background: var(--tomato); border-color: var(--tomato); }
+.pager { font-size: 22px; color: var(--ink-soft); }
+.pager b { color: var(--ink); font-weight: 600; font-size: 26px; }
+.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(30, 26, 23, 0.06); }
+.progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--tomato)); transition: width 0.6s var(--ease); }
+
+/* ===========================================
+   SHARED COMPONENTS
+   =========================================== */
+.panel {
+    background: var(--receipt);
+    border-radius: 6px;
+    box-shadow: 0 1px 0 rgba(30, 26, 23, 0.06), 0 24px 50px -30px rgba(60, 35, 15, 0.35);
+    padding: 48px 56px;
+    position: relative;
+}
+.panel-label {
+    font-family: var(--font-mono);
+    font-size: 22px; font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    padding-bottom: 20px;
+    border-bottom: 2px dashed var(--paper-deep);
+    display: flex; justify-content: space-between;
+}
+.mono { font-family: var(--font-mono); }
+
+/* ===========================================
+   SLIDE 1 — COVER
+   =========================================== */
+.cover-left { position: absolute; left: 120px; top: 168px; width: 1020px; }
+.brand-lg { display: flex; align-items: flex-end; font-family: var(--font-body); font-weight: 700; font-size: 34px; letter-spacing: -0.01em; }
+.brand-lg b { color: var(--tomato); margin-left: 8px; }
+.cover .kicker {
+    margin-top: 64px;
+    font-family: var(--font-mono); font-size: 26px; font-weight: 500; letter-spacing: 0.08em; color: var(--tomato);
+}
+.cover h1 {
+    margin-top: 26px;
+    font-family: var(--font-display); font-weight: 900;
+    font-size: 148px; line-height: 1.06; letter-spacing: -0.04em;
+}
+.cover h1 em { font-style: normal; color: var(--tomato); position: relative; }
+/* '영수증'에 취소선 — 종이 정산을 지운다는 은유 */
+.cover h1 em::after {
+    content: ''; position: absolute; left: -4px; right: -4px; top: 54%;
+    height: 12px; background: var(--ink); border-radius: 6px;
+    transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease) 1.1s;
+}
+.cover.visible h1 em::after { transform: scaleX(1); }
+.cover-sub { margin-top: 44px; font-size: 32px; line-height: 1.5; color: var(--ink-soft); }
+.cover-sub strong { color: var(--ink); font-weight: 700; box-shadow: inset 0 -14px 0 rgba(240, 161, 55, 0.35); }
+
+/* 영수증 프린터 */
+.printer { position: absolute; left: 1210px; top: 150px; width: 590px; }
+.slot {
+    height: 34px; border-radius: 17px;
+    background: linear-gradient(180deg, #2b2521, #120f0d);
+    box-shadow: 0 10px 24px -10px rgba(0,0,0,0.5);
+    position: relative; z-index: 2;
+}
+.receipt-clip { margin: -14px auto 0; width: 520px; height: 780px; overflow: hidden; filter: drop-shadow(0 22px 26px rgba(60, 35, 15, 0.22)); }
+.receipt {
+    background: var(--receipt);
+    padding: 64px 48px 70px;
+    font-family: var(--font-mono);
+    color: var(--ink);
+    -webkit-mask: radial-gradient(circle 11px at 50% 100%, transparent 97%, #000 100%) 0 0 / 30px 100% repeat-x;
+            mask: radial-gradient(circle 11px at 50% 100%, transparent 97%, #000 100%) 0 0 / 30px 100% repeat-x;
+}
+.receipt.print { transform: translateY(-102%); transition: transform 1.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.45s; }
+.slide.visible .receipt.print { transform: none; }
+.r-head { text-align: center; font-size: 30px; font-weight: 600; letter-spacing: 0.12em; }
+.r-sub { text-align: center; margin-top: 10px; font-family: var(--font-body); font-size: 22px; color: var(--ink-soft); }
+.r-dash { margin: 32px 0; border-top: 2px dashed var(--ink-faint); }
+.r-row { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-body); font-size: 25px; margin: 20px 0; }
+.r-row i { flex: 1; border-bottom: 2px dotted var(--ink-faint); transform: translateY(-6px); }
+.r-row b { font-family: var(--font-display); font-weight: 700; font-size: 30px; }
+.r-row.total span { font-weight: 700; }
+.r-row.total b { color: var(--tomato); font-size: 32px; }
+.r-barcode {
+    margin: 40px auto 0; height: 64px; width: 300px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px, var(--ink) 6px 7px, transparent 7px 11px, var(--ink) 11px 15px, transparent 15px 17px, var(--ink) 17px 18px, transparent 18px 22px);
+}
+.r-foot { margin-top: 16px; text-align: center; font-size: 18px; letter-spacing: 0.3em; color: var(--ink-soft); }
+
+/* ===========================================
+   SLIDE 2 — 현황 (인사팀 + 직원 설문)
+   =========================================== */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; height: 100%; }
+.chain { display: flex; align-items: center; gap: 14px; margin-top: 30px; flex-wrap: nowrap; }
+.chip {
+    font-size: 22px; font-weight: 500; white-space: nowrap;
+    padding: 10px 18px; border-radius: 999px;
+    border: 2px solid var(--paper-deep); background: var(--paper);
+}
+.chain .arr { color: var(--ink-faint); font-size: 24px; }
+.big { display: flex; align-items: baseline; gap: 12px; margin-top: 30px; }
+.big .num { font-family: var(--font-display); font-weight: 900; font-size: 210px; line-height: 0.9; color: var(--tomato); letter-spacing: -0.04em; }
+.big .unit { font-family: var(--font-display); font-weight: 700; font-size: 64px; }
+.big-cap { font-size: 30px; font-weight: 600; margin-top: 14px; }
+.alert {
+    position: absolute; left: 56px; right: 56px; bottom: 44px;
+    display: flex; align-items: center; gap: 18px;
+    padding: 20px 24px; border-radius: 6px;
+    background: rgba(221, 68, 37, 0.08);
+    font-size: 26px;
+}
+.alert .mark { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--tomato); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 22px; }
+.alert b { font-family: var(--font-display); color: var(--tomato); font-size: 32px; }
+
+.hbar { margin-top: 52px; }
+.hbar-top { display: flex; justify-content: space-between; align-items: baseline; }
+.hbar-top span { font-size: 30px; font-weight: 600; }
+.hbar-top b { font-family: var(--font-display); font-weight: 900; font-size: 84px; line-height: 1; letter-spacing: -0.03em; }
+.hbar.main .hbar-top b { color: var(--tomato); }
+.track { margin-top: 16px; height: 56px; background: var(--paper); border-radius: 4px; overflow: hidden; position: relative; }
+.track i { display: block; height: 100%; background: var(--ink); border-radius: 4px; }
+.hbar.main .track i { background: linear-gradient(90deg, var(--amber), var(--tomato)); }
+.track .scale { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(255,253,248,0.7) calc(10% - 2px) 10%); pointer-events: none; }
+.panel .foot { position: absolute; left: 56px; right: 56px; bottom: 44px; font-size: 22px; color: var(--ink-soft); }
+
+/* ===========================================
+   SLIDE 3 — 작동 방식 (3단계 도식)
+   =========================================== */
+.flow3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px; height: 100%; }
+.step { display: flex; flex-direction: column; gap: 20px; position: relative; }
+.step + .step::before {
+    content: '→'; position: absolute; left: -50px; top: 200px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--ink); color: var(--paper);
+    display: grid; place-items: center; font-size: 20px;
+}
+.step-card { flex: 1; padding: 40px 40px 36px; display: flex; flex-direction: column; }
+.step-top { display: flex; align-items: center; gap: 14px; }
+.step-no { width: 48px; height: 48px; border-radius: 50%; background: var(--tomato); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 26px; }
+.step-tag { font-family: var(--font-mono); font-size: 22px; letter-spacing: 0.1em; color: var(--ink-soft); }
+.step h3 { margin-top: 24px; font-family: var(--font-display); font-weight: 800; font-size: 46px; letter-spacing: -0.02em; }
+.step p { margin-top: 12px; font-size: 25px; line-height: 1.5; color: var(--ink-soft); }
+.mock { margin-top: auto; border: 2px solid var(--paper-deep); border-radius: 10px; padding: 22px 24px; background: var(--paper); }
+.mock .m-label { font-family: var(--font-mono); font-size: 18px; letter-spacing: 0.06em; color: var(--ink-soft); }
+.mock .m-big { margin-top: 6px; font-family: var(--font-display); font-weight: 800; font-size: 40px; }
+.mock .m-btn { margin-top: 14px; display: inline-block; padding: 8px 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 19px; font-weight: 600; }
+.rule { display: flex; justify-content: space-between; align-items: center; font-size: 22px; padding: 10px 0; }
+.rule + .rule { border-top: 1px dashed var(--ink-faint); }
+.rule b { font-weight: 700; }
+.rule small { display: block; font-size: 19px; color: var(--ink-soft); margin-top: 2px; }
+.toggle { flex: none; width: 58px; height: 32px; border-radius: 16px; background: var(--tomato); position: relative; }
+.toggle::after { content: ''; position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+.report-line { height: 10px; border-radius: 5px; background: var(--paper-deep); margin: 10px 0; }
+.report-line.s { width: 60%; }
+.tags { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 20px; color: var(--ink-soft); }
+.tag { padding: 6px 16px; border-radius: 6px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 20px; }
+.step-out {
+    display: flex; align-items: center; gap: 14px;
+    padding: 20px 26px; border-radius: 6px;
+    border: 2px solid var(--tomato); color: var(--tomato-deep);
+    font-size: 25px; font-weight: 600;
+}
+.step-out .ck { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--tomato); color: #fff; display: grid; place-items: center; font-size: 18px; }
+
+/* ===========================================
+   SLIDE 4 — 도입 사례 (전후 비교 막대)
+   =========================================== */
+.case-meta { display: flex; gap: 14px; margin-bottom: 26px; }
+.case-meta .chip { background: var(--receipt); }
+.case-meta .chip.hot { border-color: var(--tomato); color: var(--tomato-deep); }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; height: calc(100% - 78px); }
+.chart-panel { padding: 40px 56px 34px; display: flex; flex-direction: column; }
+.cp-head { display: flex; justify-content: space-between; align-items: baseline; }
+.cp-head h3 { font-family: var(--font-display); font-weight: 800; font-size: 40px; letter-spacing: -0.02em; }
+.cp-head span { font-family: var(--font-mono); font-size: 20px; color: var(--ink-soft); letter-spacing: 0.06em; }
+.vchart { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 10px; }
+.vcol { display: flex; flex-direction: column; align-items: center; }
+.plot { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 3px solid var(--ink); position: relative; }
+.plot .val { font-family: var(--font-display); font-weight: 900; font-size: 58px; letter-spacing: -0.02em; margin-bottom: 10px; line-height: 1; }
+.plot .val small { font-size: 30px; font-weight: 700; margin-left: 2px; }
+.vbar { width: 150px; background: var(--ink-faint); border-radius: 4px 4px 0 0; }
+.vcol.after .vbar { background: linear-gradient(180deg, var(--amber), var(--tomato)); }
+.vcol.after .val { color: var(--tomato); }
+.vcol .lab { margin-top: 14px; font-size: 24px; font-weight: 600; color: var(--ink-soft); }
+.vcol.after .lab { color: var(--ink); }
+.gridline { position: absolute; left: -10px; right: -10px; border-top: 2px dashed var(--paper-deep); }
+.gridline span { position: absolute; right: 0; top: -30px; font-family: var(--font-mono); font-size: 18px; color: var(--ink-faint); }
+
+/* ===========================================
+   SLIDE 5 — 비용과 절감 (표 + 폭포 차트)
+   =========================================== */
+.cost-grid { display: grid; grid-template-columns: 600px 1fr; gap: 56px; height: calc(100% - 114px); }
+.cost-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.cost-table td { padding: 16px 0; border-bottom: 2px dashed var(--paper-deep); font-size: 25px; vertical-align: baseline; }
+.cost-table td:last-child { text-align: right; }
+.cost-table .v { font-family: var(--font-display); font-weight: 800; font-size: 38px; line-height: 1.2; }
+.cost-table .v.zero { color: var(--tomato); font-size: 46px; }
+.cost-table small { display: block; font-size: 20px; color: var(--ink-soft); margin-top: 4px; }
+.cost-table tr.sum td { border-bottom: none; padding-top: 22px; }
+.cost-table tr.sum td:first-child { font-weight: 700; }
+.cost-table tr.sum .v { font-size: 46px; }
+
+.wf-panel { padding: 36px 48px 28px; display: flex; flex-direction: column; }
+.calc { font-size: 23px; color: var(--ink-soft); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.calc b { color: var(--ink); font-weight: 700; }
+.calc .pill { font-family: var(--font-mono); font-size: 18px; padding: 4px 10px; border-radius: 4px; background: var(--paper); border: 1px solid var(--paper-deep); color: var(--ink-soft); }
+.wf { flex: 1; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; }
+.wf-col { display: flex; flex-direction: column; align-items: center; }
+.wf-plot { position: relative; width: 100%; height: 260px; margin-top: auto; border-bottom: 3px solid var(--ink); }
+.wf-bar { position: absolute; left: 50%; width: 200px; margin-left: -100px; border-radius: 3px; }
+.wf-bar .wv { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 10px); white-space: nowrap; font-family: var(--font-display); font-weight: 900; font-size: 46px; letter-spacing: -0.02em; }
+.wf-bar.gain { bottom: 0; height: 260px; background: var(--ink); }
+.wf-bar.loss { bottom: 161.7px; height: 98.3px; display: grid; place-items: center; background: repeating-linear-gradient(45deg, rgba(221,68,37,0.18) 0 10px, rgba(221,68,37,0.32) 10px 20px); border: 2px solid var(--tomato); }
+.wf-bar.loss .wv { position: static; transform: none; color: var(--tomato-deep); font-size: 38px; background: rgba(255,253,248,0.92); padding: 2px 10px; border-radius: 4px; }
+.wf-bar.net { bottom: 0; height: 161.7px; background: linear-gradient(180deg, var(--amber), var(--tomato)); }
+.wf-bar.net .wv { color: var(--tomato); }
+.wf-lab { margin-top: 14px; text-align: center; font-size: 23px; font-weight: 600; line-height: 1.35; }
+.wf-lab small { display: block; font-weight: 400; font-size: 19px; color: var(--ink-soft); font-family: var(--font-mono); }
+.wf-link { position: absolute; left: -50%; width: 100%; border-top: 2px dashed var(--ink-faint); height: 0; }
+.annual {
+    margin-top: 20px; height: 94px;
+    display: flex; align-items: center; gap: 28px;
+    padding: 0 40px; border-radius: 6px;
+    background: var(--ink); color: var(--paper);
+}
+.annual .eq { font-family: var(--font-mono); font-size: 22px; color: var(--ink-faint); letter-spacing: 0.04em; }
+.annual .yr { font-family: var(--font-display); font-weight: 900; font-size: 50px; letter-spacing: -0.02em; }
+.annual .yr em { font-style: normal; color: var(--amber); }
+.annual .note { margin-left: auto; font-size: 20px; color: var(--ink-faint); text-align: right; line-height: 1.4; }
+
+/* ===========================================
+   SLIDE 6 — 도입 절차 (4주 타임라인)
+   =========================================== */
+.timeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; height: 100%; padding-top: 86px; }
+.timeline .rail { position: absolute; left: 0; right: 0; top: 108px; height: 4px; background: var(--paper-deep); }
+.timeline .rail i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--tomato)); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 0.7s var(--ease); }
+.wk { position: relative; display: flex; flex-direction: column; }
+.wk .node { width: 48px; height: 48px; border-radius: 50%; background: var(--paper); border: 4px solid var(--ink); position: relative; z-index: 1; }
+.wk .wk-no { margin-top: 28px; font-family: var(--font-mono); font-size: 24px; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-soft); }
+.wk-card { margin-top: 18px; flex: 1; padding: 40px 36px; }
+.wk h3 { font-family: var(--font-display); font-weight: 800; font-size: 42px; line-height: 1.22; letter-spacing: -0.02em; }
+.wk p { margin-top: 18px; font-size: 24px; line-height: 1.55; color: var(--ink-soft); }
+.wk .ico { width: 64px; height: 64px; border-radius: 14px; background: var(--paper); border: 2px solid var(--paper-deep); display: grid; place-items: center; font-family: var(--font-mono); font-size: 26px; font-weight: 600; color: var(--ink); margin-bottom: 26px; }
+.wk.focus .node { background: var(--tomato); border-color: var(--tomato); box-shadow: 0 0 0 10px rgba(221, 68, 37, 0.16); }
+.wk.focus .wk-no { color: var(--tomato); }
+.wk.focus .wk-card { background: var(--tomato); color: #fff; }
+.wk.focus p { color: rgba(255, 255, 255, 0.88); }
+.wk.focus .ico { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.35); color: #fff; }
+.ask-flag {
+    position: absolute; top: -80px; left: 0;
+    padding: 10px 20px; border-radius: 6px;
+    background: var(--ink); color: var(--paper);
+    font-size: 22px; font-weight: 700; white-space: nowrap;
+}
+.ask-flag::after { content: ''; position: absolute; left: 14px; bottom: -10px; border: 10px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
+
+/* ===========================================
+   SLIDE 7 — 요청 사항 + 자주 묻는 질문
+   =========================================== */
+.ask-wrap { position: absolute; top: 140px; left: 120px; right: 120px; bottom: 118px; display: grid; grid-template-columns: 1fr 600px; gap: 80px; }
+.ask-main { display: flex; flex-direction: column; }
+.ask-row { display: flex; gap: 56px; align-items: flex-start; margin-top: 60px; }
+.cal { flex: none; width: 260px; background: var(--receipt); border-radius: 10px; overflow: hidden; box-shadow: 0 24px 50px -28px rgba(60, 35, 15, 0.45); text-align: center; }
+.cal .m { background: var(--tomato); color: #fff; font-weight: 700; font-size: 34px; padding: 14px 0; position: relative; }
+.cal .m::before, .cal .m::after { content: ''; position: absolute; top: -8px; width: 14px; height: 26px; border-radius: 7px; background: var(--ink); }
+.cal .m::before { left: 56px; } .cal .m::after { right: 56px; }
+.cal .d { font-family: var(--font-display); font-weight: 900; font-size: 170px; line-height: 1.1; letter-spacing: -0.04em; padding: 6px 0 2px; }
+.cal .w { font-family: var(--font-mono); font-size: 20px; letter-spacing: 0.1em; color: var(--ink-soft); padding-bottom: 22px; }
+.ask-title { font-family: var(--font-display); font-weight: 900; font-size: 100px; line-height: 1.14; letter-spacing: -0.035em; }
+.ask-title em { font-style: normal; color: var(--tomato); }
+.then { margin-top: auto; display: flex; align-items: stretch; gap: 0; }
+.then .t1, .then .t2 { padding: 26px 32px; font-size: 26px; line-height: 1.45; }
+.then .t1 { background: var(--receipt); border-radius: 6px 0 0 6px; font-weight: 600; flex: none; width: 330px; }
+.then .t1 small, .then .t2 small { display: block; font-family: var(--font-mono); font-size: 19px; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-soft); margin-bottom: 6px; }
+.then .arrow { flex: none; width: 0; border-top: 64px solid transparent; border-bottom: 64px solid transparent; border-left: 34px solid var(--receipt); align-self: center; }
+.then .t2 { flex: 1; margin-left: 18px; border-radius: 6px; background: var(--ink); color: var(--paper); }
+.then .t2 small { color: var(--amber); }
+.then .t2 b { color: var(--amber); }
+
+.faq { padding: 44px 48px; align-self: stretch; display: flex; flex-direction: column; }
+.faq-item { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; border-bottom: 2px dashed var(--paper-deep); }
+.faq-item:last-child { border-bottom: none; }
+.faq-item .q { font-size: 24px; color: var(--ink-soft); display: flex; gap: 12px; }
+.faq-item .q::before { content: 'Q'; font-family: var(--font-mono); font-weight: 600; color: var(--tomato); }
+.faq-item .a { margin-top: 10px; font-family: var(--font-display); font-weight: 700; font-size: 34px; letter-spacing: -0.015em; line-height: 1.3; padding-left: 28px; }
+
+/* 한글이 섞인 모노 라벨은 자간을 좁게 */
+.s-head, .panel-label, .chrome-top, .chrome-bottom .sec, .m-label, .wk-no, .step-tag, .cp-head span,
+.calc .pill, .annual .eq, .then small, .cal .w, .cover .kicker, .wf-lab small { letter-spacing: 0.01em !important; }
+
+/* ===========================================
+   SPEAKER NOTES (무대 밖 오버레이 — N 키)
+   =========================================== */
+.slide .notes { display: none; }
+.notes-drawer {
+    position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 105%);
+    width: min(1100px, 96vw); max-height: 42vh; overflow: auto;
+    background: rgba(23, 20, 18, 0.95); color: #F3ECE0;
+    border-radius: 14px 14px 0 0; padding: 22px 30px 26px;
+    font-family: 'IBM Plex Sans KR', sans-serif; font-size: 17px; line-height: 1.75;
+    z-index: 2000; visibility: hidden; transition: transform 0.35s var(--ease), visibility 0s linear 0.35s;
+    box-shadow: 0 -20px 50px rgba(0,0,0,0.35);
+}
+.notes-drawer.open { transform: translate(-50%, 0); visibility: visible; transition: transform 0.35s var(--ease); }
+.notes-drawer h4 { font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #F0A137; margin-bottom: 8px; font-weight: 500; }
+.notes-drawer p { margin: 6px 0; }
+.notes-drawer b { color: #F0A137; }
+.hint {
+    position: fixed; top: 16px; right: 16px; z-index: 1500;
+    font-family: 'IBM Plex Sans KR', sans-serif; font-size: 13px; color: #F3ECE0;
+    background: rgba(23, 20, 18, 0.82); padding: 8px 14px; border-radius: 8px;
+    transition: opacity 0.6s ease; pointer-events: none;
+}
+.hint.hide { opacity: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ===========================================
+   INLINE EDITING (E 키 또는 왼쪽 위 모서리)
+   =========================================== */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 16px; left: 16px; z-index: 10001;
+    border: none; border-radius: 8px; padding: 8px 12px; cursor: pointer;
+    background: #F3ECE0; color: #1E1A17; font: 600 13px 'IBM Plex Sans KR', sans-serif;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: #DD4425; color: #fff; }
+.editing [contenteditable="true"] { outline: 2px dashed rgba(221, 68, 37, 0.5); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage" aria-roledescription="presentation">
+
+    <!-- ===========================================
+         SLIDE 1 — 표지
+         =========================================== -->
+    <section class="slide cover active" data-title="표지" aria-label="1장 표지">
+        <div class="cover-left">
+            <div class="brand-lg reveal" style="--d:.05s"><span class="bowl lg"></span>한끼배달<b>비즈니스</b></div>
+            <p class="kicker reveal" style="--d:.15s">노을소프트 인사팀께 드리는 제안</p>
+            <h1 class="reveal" style="--d:.25s">식대 정산,<br><em>영수증</em> 대신<br>앱으로.</h1>
+            <p class="cover-sub reveal" style="--d:.45s">사내 식대 서비스 ‘한끼배달 비즈니스’<br><strong>한 팀 시범 운영</strong>을 제안드립니다</p>
+        </div>
+        <div class="printer reveal" style="--d:.2s">
+            <div class="slot"></div>
+            <div class="receipt-clip">
+                <div class="receipt print">
+                    <div class="r-head">HANKKI · 한끼배달</div>
+                    <div class="r-sub">회사 소개</div>
+                    <div class="r-dash"></div>
+                    <div class="r-row"><span>창업</span><i></i><b>2019년</b></div>
+                    <div class="r-row"><span>시리즈 C 투자</span><i></i><b>2025년</b></div>
+                    <div class="r-row"><span>전국 가맹점</span><i></i><b>8.2만 곳</b></div>
+                    <div class="r-row"><span>앱 디자인상</span><i></i><b>2026년</b></div>
+                    <div class="r-dash"></div>
+                    <div class="r-row total"><span>오늘의 요청</span><i></i><b>한 팀 시범 운영</b></div>
+                    <div class="r-barcode"></div>
+                    <div class="r-foot">NOEUL SOFT · HR</div>
+                </div>
+            </div>
+        </div>
+        <aside class="notes">
+            <p><b>[약 1분]</b> 안녕하세요, 한끼배달 비즈니스팀입니다. 오늘 20분 가운데 앞의 12분 정도는 제안을 드리고, 나머지는 질문을 받겠습니다.</p>
+            <p>먼저 오늘 드릴 요청부터 말씀드리겠습니다. <b>전사 도입이 아니라, 한 팀만 먼저 시범 운영해 보시자</b>는 제안입니다.</p>
+            <p>저희를 짧게 소개하면, 한끼배달은 2019년에 창업해 2025년에 시리즈 C 투자를 받았고, 전국 가맹점이 8.2만 곳입니다. 2026년에는 앱 디자인상을 받았습니다. 직원분들이 매일 쓰실 앱이라 이 부분을 먼저 말씀드립니다.</p>
+            <p>(화면의 영수증은 오늘의 주제를 상징합니다. 종이 영수증으로 하던 정산을 앱으로 옮기자는 이야기입니다.)</p>
+        </aside>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 2 — 노을소프트 현황 + 직원 설문
+         =========================================== -->
+    <section class="slide" data-title="노을소프트의 지금" aria-label="2장 노을소프트의 지금">
+        <div class="frame">
+            <div class="s-head reveal"><span class="no">02</span>노을소프트의 지금</div>
+            <h2 class="s-title reveal" style="--d:.08s">인사팀도, 직원도 <em>정산</em>에 지쳐 있습니다</h2>
+            <div class="s-body grid-2">
+                <div class="panel reveal" style="--d:.2s">
+                    <div class="panel-label"><span>인사팀 · 매달</span><span>판교 · 직원 620명</span></div>
+                    <div class="chain">
+                        <span class="chip">식대 월 20만 원 × 620명</span><span class="arr">→</span>
+                        <span class="chip">종이 영수증 수거</span><span class="arr">→</span>
+                        <span class="chip">인사팀 정산</span>
+                    </div>
+                    <div class="big"><span class="num">46</span><span class="unit">시간</span></div>
+                    <p class="big-cap">인사팀이 매달 식대 정산에 쓰는 시간</p>
+                    <div class="alert"><span class="mark">!</span><span>지난 분기 야근 식대 오사용 의심 사례</span><b>3건</b></div>
+                </div>
+                <div class="panel reveal" style="--d:.45s">
+                    <div class="panel-label"><span>직원 설문</span><span>412명 응답</span></div>
+                    <div class="hbar main">
+                        <div class="hbar-top"><span>정산이 번거롭다</span><b>73%</b></div>
+                        <div class="track"><i class="grow-x" style="width:73%; --gd:.75s"></i><span class="scale"></span></div>
+                    </div>
+                    <div class="hbar">
+                        <div class="hbar-top"><span>점심 선택지가 적다</span><b>61%</b></div>
+                        <div class="track"><i class="grow-x" style="width:61%; --gd:.95s"></i><span class="scale"></span></div>
+                    </div>
+                    <p class="foot">노을소프트 직원 412명이 응답한 설문 결과</p>
+                </div>
+            </div>
+        </div>
+        <aside class="notes">
+            <p><b>[약 2분]</b> 지금 노을소프트는 직원 620명에게 식대를 월 20만 원씩 드리고, 종이 영수증을 모아 정산하고 계십니다.</p>
+            <p>그 결과 인사팀이 <b>매달 46시간</b>을 식대 정산에 쓰고 계십니다. 또 지난 분기에는 야근 식대를 잘못 쓴 것으로 보이는 사례가 3건 있었습니다. 누구의 잘못이라기보다, 영수증을 받은 뒤에야 확인할 수 있는 구조의 문제입니다.</p>
+            <p>직원분들도 불편해하십니다. 412명이 답한 설문에서 <b>73%</b>가 정산이 번거롭다고, <b>61%</b>가 점심 선택지가 적다고 답했습니다.</p>
+            <p>인사팀의 부담과 직원의 불편이 같은 곳, 즉 종이 정산에서 나온다는 점을 강조합니다. → "제가 이해한 현황이 맞는지 확인 부탁드립니다." 하고 잠깐 반응을 받습니다.</p>
+        </aside>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 3 — 한끼배달 비즈니스 작동 방식 (→ 키로 1·2·3단계)
+         =========================================== -->
+    <section class="slide" data-title="작동 방식" aria-label="3장 작동 방식">
+        <div class="frame">
+            <div class="s-head reveal"><span class="no">03</span>한끼배달 비즈니스</div>
+            <h2 class="s-title reveal" style="--d:.08s">주는 건 포인트로, <em>정산은 자동으로</em></h2>
+            <div class="s-body flow3">
+                <div class="step frag" data-frag="1">
+                    <div class="panel step-card">
+                        <div class="step-top"><span class="step-no">1</span><span class="step-tag">지급</span></div>
+                        <h3>포인트로 지급</h3>
+                        <p>회사가 직원에게 식대 포인트를 주면, 직원은 한끼배달 앱에서 바로 씁니다.</p>
+                        <div class="mock">
+                            <div class="m-label">이번 달 식대 포인트</div>
+                            <div class="m-big">20만 원</div>
+                            <span class="m-btn">앱에서 바로 결제</span>
+                        </div>
+                    </div>
+                    <div class="step-out"><span class="ck">✓</span>종이 영수증을 모으지 않습니다</div>
+                </div>
+                <div class="step frag" data-frag="2">
+                    <div class="panel step-card">
+                        <div class="step-top"><span class="step-no">2</span><span class="step-tag">규칙</span></div>
+                        <h3>규칙은 회사가</h3>
+                        <p>쓸 수 있는 시간대와 가게 종류를 회사가 정합니다.</p>
+                        <div class="mock">
+                            <div class="rule"><div><b>야근 식대</b><small>평일 19시 이후에만 사용</small></div><span class="toggle"></span></div>
+                            <div class="rule"><div><b>가게 종류</b><small>회사가 정한 종류만 사용</small></div><span class="toggle"></span></div>
+                        </div>
+                    </div>
+                    <div class="step-out"><span class="ck">✓</span>야근 식대 오사용을 미리 막습니다</div>
+                </div>
+                <div class="step frag" data-frag="3">
+                    <div class="panel step-card">
+                        <div class="step-top"><span class="step-no">3</span><span class="step-tag">정산</span></div>
+                        <h3>정산은 자동으로</h3>
+                        <p>매달 정산 리포트가 자동으로 만들어지고, 회계 시스템과 연동됩니다.</p>
+                        <div class="mock">
+                            <div class="m-label">월간 정산 리포트 · 자동 생성</div>
+                            <div class="report-line"></div><div class="report-line s"></div>
+                            <div class="tags">연동 <span class="tag">더존</span><span class="tag">SAP</span></div>
+                        </div>
+                    </div>
+                    <div class="step-out"><span class="ck">✓</span>수작업 정산이 리포트로 바뀝니다</div>
+                </div>
+            </div>
+        </div>
+        <aside class="notes">
+            <p><b>[약 2분 30초] → 키를 누를 때마다 단계가 하나씩 나타납니다.</b></p>
+            <p><b>① 지급</b> — 회사가 직원에게 식대 포인트를 드리면, 직원은 한끼배달 앱에서 바로 씁니다. 영수증을 모으고 제출하는 과정 자체가 없어집니다.</p>
+            <p><b>② 규칙</b> — 쓸 수 있는 시간대와 가게 종류를 회사가 정합니다. 예를 들어 야근 식대는 평일 19시 이후에만 쓸 수 있게 할 수 있습니다. 앞 장의 오사용 의심 3건 같은 일을, 나중에 찾아내는 대신 처음부터 막는 방식입니다.</p>
+            <p><b>③ 정산</b> — 매달 정산 리포트가 자동으로 만들어지고, 더존·SAP 같은 회계 시스템과 연동됩니다.</p>
+            <p>질문 유도: "지금 쓰시는 회계 시스템이 어떤 것인지 여쭤봐도 될까요?"</p>
+        </aside>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 4 — 도입 사례 파랑랩 (→ 키로 차트 2개)
+         =========================================== -->
+    <section class="slide" data-title="도입 사례" aria-label="4장 도입 사례">
+        <div class="frame">
+            <div class="s-head reveal"><span class="no">04</span>도입 사례</div>
+            <h2 class="s-title reveal" style="--d:.08s">파랑랩은 <em>3개월 만에</em> 달라졌습니다</h2>
+            <div class="s-body">
+                <div class="case-meta reveal" style="--d:.18s">
+                    <span class="chip">파랑랩 · 직원 480명 IT 기업</span>
+                    <span class="chip hot">도입 3개월 뒤 결과</span>
+                </div>
+                <div class="charts">
+                    <div class="panel chart-panel frag" data-frag="1">
+                        <div class="cp-head"><h3>인사팀 식대 정산 시간</h3><span>월 기준</span></div>
+                        <div class="vchart">
+                            <div class="vcol before">
+                                <div class="plot"><b class="val">52<small>시간</small></b><div class="vbar grow-y" style="height:280px"></div></div>
+                                <span class="lab">도입 전</span>
+                            </div>
+                            <div class="vcol after">
+                                <div class="plot"><b class="val">5<small>시간</small></b><div class="vbar grow-y" style="height:27px; --gd:.45s"></div></div>
+                                <span class="lab">도입 3개월 뒤</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel chart-panel frag" data-frag="2">
+                        <div class="cp-head"><h3>식대 만족도</h3><span>5점 만점</span></div>
+                        <div class="vchart">
+                            <div class="vcol before">
+                                <div class="plot"><b class="val">3.2<small>점</small></b><div class="vbar grow-y" style="height:179px"></div></div>
+                                <span class="lab">도입 전</span>
+                            </div>
+                            <div class="vcol after">
+                                <div class="plot"><b class="val">4.3<small>점</small></b><div class="vbar grow-y" style="height:241px; --gd:.45s"></div></div>
+                                <span class="lab">도입 3개월 뒤</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <aside class="notes">
+            <p><b>[약 2분] → 키로 왼쪽 차트, 오른쪽 차트 순서로 보여 줍니다.</b></p>
+            <p>먼저 도입한 곳의 결과입니다. 파랑랩은 직원 480명의 IT 기업으로, 노을소프트(620명)와 비슷한 업종입니다.</p>
+            <p><b>첫 번째</b> — 도입 3개월 뒤 인사팀의 식대 정산 시간이 월 52시간에서 5시간으로 줄었습니다. 노을소프트의 지금 46시간과 비교해 보시면 감이 오실 겁니다.</p>
+            <p><b>두 번째</b> — 같은 기간 식대 만족도도 5점 만점에 3.2점에서 4.3점으로 올랐습니다. 인사팀의 일만 줄어든 것이 아니라 직원 경험도 좋아졌다는 점이 중요합니다.</p>
+        </aside>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 5 — 비용과 절감 효과 (→ 키로 폭포 차트 단계별)
+         막대 높이: 164만 원 = 260px 기준 (62만 원 = 98.3px, 102만 원 = 161.7px)
+         =========================================== -->
+    <section class="slide" data-title="비용과 절감" aria-label="5장 비용과 절감">
+        <div class="frame">
+            <div class="s-head reveal"><span class="no">05</span>비용과 절감 효과</div>
+            <h2 class="s-title reveal" style="--d:.08s">관리비를 빼고도 <em>매달 102만 원</em>이 남습니다</h2>
+            <div class="s-body">
+                <div class="cost-grid">
+                    <div class="panel reveal" style="--d:.2s">
+                        <div class="panel-label"><span>노을소프트가 내는 비용</span><span>월</span></div>
+                        <table class="cost-table">
+                            <tr><td>결제 수수료<small>가게가 부담합니다</small></td><td><span class="v zero">0원</span></td></tr>
+                            <tr><td>관리비<small>직원 1명당 · 월</small></td><td><span class="v">1,000원</span></td></tr>
+                            <tr class="sum"><td>노을소프트 620명</td><td><span class="v">월 62만 원</span></td></tr>
+                        </table>
+                    </div>
+                    <div class="panel wf-panel reveal" style="--d:.35s">
+                        <div class="calc">정산 시간 <b>46시간 → 약 5시간</b>, 월 <b>41시간</b> 절감 <span class="pill">인사팀 시급 4만 원 가정</span></div>
+                        <div class="wf">
+                            <div class="wf-col frag" data-frag="1">
+                                <div class="wf-plot"><div class="wf-bar gain grow-y"><span class="wv">164만 원</span></div></div>
+                                <div class="wf-lab">인건비 절감<small>41시간 × 4만 원</small></div>
+                            </div>
+                            <div class="wf-col frag" data-frag="2">
+                                <div class="wf-plot"><span class="wf-link" style="bottom:260px"></span><div class="wf-bar loss"><span class="wv">−62만 원</span></div></div>
+                                <div class="wf-lab">관리비<small>620명 × 1,000원</small></div>
+                            </div>
+                            <div class="wf-col frag" data-frag="3">
+                                <div class="wf-plot"><span class="wf-link" style="bottom:161.7px"></span><div class="wf-bar net grow-y"><span class="wv">102만 원</span></div></div>
+                                <div class="wf-lab">월 순절감<small>164만 − 62만</small></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="annual frag" data-frag="4">
+                    <span class="eq">월 102만 원 × 12개월</span>
+                    <span class="yr">1년 <em>1,224만 원</em> 절감</span>
+                    <span class="note">오사용 식대를 막는 효과와 직원 만족도는<br>이 계산에 넣지 않았습니다</span>
+                </div>
+            </div>
+        </div>
+        <aside class="notes">
+            <p><b>[약 2분 30초] 왼쪽 비용 표가 먼저 나오고, → 키로 막대를 하나씩 보여 줍니다.</b></p>
+            <p><b>비용</b> — 고객사가 내시는 결제 수수료는 0원입니다. 가게가 부담합니다. 관리비는 직원 1명당 월 1,000원이라, 620명이면 월 62만 원입니다.</p>
+            <p><b>① 164만 원</b> — 정산 시간이 46시간에서 약 5시간으로, 월 41시간 줄어듭니다. 인사팀 시급을 4만 원으로 잡으면 월 164만 원입니다.</p>
+            <p><b>② −62만 원</b> — 여기서 관리비 62만 원을 빼면,</p>
+            <p><b>③ 102만 원</b> — 매달 102만 원이 남습니다.</p>
+            <p><b>④ 1년 1,224만 원</b> — 1년이면 1,224만 원입니다. 그리고 이 숫자는 보수적으로 잡은 것입니다. 잘못 쓰이는 식대를 막는 효과와 직원 만족도는 계산에 넣지 않았습니다.</p>
+            <p>시급 가정이 다르다는 의견이 나오면, 그 자리에서 노을소프트 기준으로 다시 계산해 보자고 제안합니다.</p>
+        </aside>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 6 — 도입 절차 (→ 키로 1~4주차)
+         =========================================== -->
+    <section class="slide" data-title="도입 절차" aria-label="6장 도입 절차">
+        <div class="frame">
+            <div class="s-head reveal"><span class="no">06</span>도입 절차</div>
+            <h2 class="s-title reveal" style="--d:.08s">4주면 <em>시범 운영</em>부터 전사 확대까지</h2>
+            <div class="s-body">
+                <div class="timeline" id="timeline6">
+                    <div class="rail"><i></i></div>
+                    <div class="wk frag" data-frag="1">
+                        <span class="node"></span><span class="wk-no">1주차</span>
+                        <div class="panel wk-card"><div class="ico">01</div><h3>계약,<br>관리자 계정</h3><p>계약을 맺고 인사팀 관리자 계정을 만듭니다.</p></div>
+                    </div>
+                    <div class="wk frag" data-frag="2">
+                        <span class="node"></span><span class="wk-no">2주차</span>
+                        <div class="panel wk-card"><div class="ico">02</div><h3>직원 초대,<br>사용 규칙</h3><p>직원을 초대하고 사용 시간대·가게 종류 규칙을 정합니다.</p></div>
+                    </div>
+                    <div class="wk focus frag" data-frag="3">
+                        <span class="ask-flag">오늘 요청드리는 단계</span>
+                        <span class="node"></span><span class="wk-no">3주차</span>
+                        <div class="panel wk-card"><div class="ico">03</div><h3>한 팀<br>시범 운영</h3><p>한 팀이 먼저 써 보며 정산과 규칙을 확인합니다.</p></div>
+                    </div>
+                    <div class="wk frag" data-frag="4">
+                        <span class="node"></span><span class="wk-no">4주차</span>
+                        <div class="panel wk-card"><div class="ico">04</div><h3>전사<br>확대</h3><p>노을소프트 전체로 넓힙니다.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <aside class="notes">
+            <p><b>[약 1분 30초] → 키로 1주차부터 4주차까지 하나씩 보여 줍니다.</b></p>
+            <p><b>1주차</b> 계약과 관리자 계정 만들기, <b>2주차</b> 직원 초대와 사용 규칙 정하기, <b>3주차</b> 한 팀 시범 운영, <b>4주차</b> 전사 확대입니다.</p>
+            <p>오늘 요청드리는 것은 이 가운데 <b>3주차, 한 팀 시범 운영</b>입니다. 전사 확대는 시범 운영 결과를 직접 보신 뒤에 판단하셔도 됩니다.</p>
+        </aside>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 7 — 요청 사항 + 자주 묻는 질문
+         =========================================== -->
+    <section class="slide" data-title="요청 사항" aria-label="7장 요청 사항">
+        <div class="ask-wrap">
+            <div class="ask-main">
+                <div class="s-head reveal"><span class="no">07</span>요청 사항</div>
+                <div class="ask-row">
+                    <div class="cal reveal" style="--d:.12s"><div class="m">1월</div><div class="d">15</div><div class="w">까지</div></div>
+                    <h2 class="ask-title reveal" style="--d:.22s">시범 운영할<br><em>한 팀</em>을<br>정해 알려 주세요</h2>
+                </div>
+                <div class="then reveal" style="--d:.45s">
+                    <div class="t1"><small>노을소프트</small>1월 15일까지<br>시범 운영 팀 결정</div>
+                    <span class="arrow"></span>
+                    <div class="t2"><small>한끼배달</small><b>2주차 준비를 바로 시작</b>합니다<br>직원 초대 · 사용 규칙 정하기</div>
+                </div>
+            </div>
+            <div class="panel faq reveal" style="--d:.6s">
+                <div class="panel-label"><span>자주 묻는 질문</span><span>FAQ</span></div>
+                <div class="faq-item"><p class="q">퇴사자의 남은 포인트는?</p><p class="a">자동으로 회수됩니다</p></div>
+                <div class="faq-item"><p class="q">포인트 유효 기간은?</p><p class="a">지급한 달의 말일까지</p></div>
+                <div class="faq-item"><p class="q">문제가 생기면?</p><p class="a">고객센터 평일 9–18시 운영</p></div>
+            </div>
+        </div>
+        <aside class="notes">
+            <p><b>[약 1분 + 질의응답]</b> 오늘 요청은 하나입니다. <b>1월 15일까지 시범 운영할 팀을 정해 알려 주시면</b>, 저희가 2주차 준비, 즉 직원 초대와 사용 규칙 정하기를 바로 시작하겠습니다.</p>
+            <p>팀을 고르실 때는 야근이 잦은 팀을 추천드립니다. 야근 식대 규칙의 효과를 가장 빨리 확인하실 수 있습니다.</p>
+            <p>오른쪽은 자주 받는 질문입니다. 퇴사자 포인트는 자동으로 회수되고, 포인트 유효 기간은 지급한 달의 말일까지이며, 고객센터는 평일 9–18시에 운영합니다.</p>
+            <p>마지막으로 다시 확인: "어느 팀으로 시작하면 좋을지, 오늘 후보만이라도 이야기 나눠 볼 수 있을까요?" → 이 화면을 띄워 둔 채로 질문을 받습니다.</p>
+        </aside>
+    </section>
+
+    <!-- ===========================================
+         DECK CHROME — JS가 섹션명·쪽 번호·단계 점을 채웁니다
+         =========================================== -->
+    <div class="chrome" aria-hidden="true">
+        <div class="chrome-top">
+            <div class="brand"><span class="bowl"></span>한끼배달 <b>비즈니스</b></div>
+            <div>노을소프트 인사팀 제안</div>
+        </div>
+        <div class="chrome-bottom">
+            <span class="sec" id="secName"></span>
+            <span class="steps" id="stepDots"></span>
+            <span class="pager"><b id="pageNow">01</b> / <span id="pageTotal">07</span></span>
+        </div>
+        <div class="progress"><i id="progressBar"></i></div>
+    </div>
+</main>
+</div>
+
+<!-- 무대 밖 UI: 화면 읽기 프로그램용 쪽 번호, 발표자 노트, 도움말, 편집 버튼 -->
+<div class="sr-only" aria-live="polite" id="srPage"></div>
+<div class="notes-drawer" id="notesDrawer" aria-label="발표자 노트"><h4 id="notesHead">발표자 노트</h4><div id="notesBody"></div></div>
+<div class="hint" id="hint">← → 넘기기 · N 발표자 노트 · F 전체 화면</div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="편집 모드 (E)">편집</button>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   - → / ↓ / Space / PageDown : 다음 단계 → 다음 장
+   - ← / ↑ / PageUp          : 이전 단계 → 이전 장
+   - Home / End, N(노트), F(전체 화면), E(편집)
+   - ?shot=3 : 3장을 모든 단계가 보이는 상태로 고정 (확인·인쇄용)
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.stage = document.getElementById('deckStage');
+        this.slides = Array.from(this.stage.querySelectorAll('.slide'));
+        this.total = this.slides.length;
+        this.index = 0;
+        this.step = 0;
+        // 장마다 단계 수 = data-frag 최댓값
+        this.maxSteps = this.slides.map(s =>
+            Array.from(s.querySelectorAll('.frag')).reduce((m, el) => Math.max(m, +el.dataset.frag || 0), 0));
+
+        this.el = {
+            sec: document.getElementById('secName'),
+            dots: document.getElementById('stepDots'),
+            now: document.getElementById('pageNow'),
+            total: document.getElementById('pageTotal'),
+            bar: document.getElementById('progressBar'),
+            sr: document.getElementById('srPage'),
+            notes: document.getElementById('notesDrawer'),
+            notesHead: document.getElementById('notesHead'),
+            notesBody: document.getElementById('notesBody'),
+        };
+        this.el.total.textContent = String(this.total).padStart(2, '0');
+
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+
+        // 시작 위치: ?shot=N 또는 #N
+        const params = new URLSearchParams(location.search);
+        const shot = parseInt(params.get('shot'), 10);
+        if (shot) {
+            document.documentElement.classList.add('no-anim');
+            document.getElementById('hint').classList.add('hide');
+            this.show(shot - 1, Infinity);
+        } else {
+            const fromHash = parseInt(location.hash.replace('#', ''), 10);
+            this.show(fromHash ? fromHash - 1 : 0, 0);
+            setTimeout(() => document.getElementById('hint').classList.add('hide'), 4500);
+        }
+    }
+
+    /* --- 1920×1080 무대를 창 크기에 맞게 통째로 확대·축소 --- */
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    isEditingTarget(t) { return t && (t.isContentEditable || /INPUT|TEXTAREA/.test(t.tagName)); }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (this.isEditingTarget(e.target)) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            switch (e.key) {
+                case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
+                    e.preventDefault(); this.next(); break;
+                case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace':
+                    e.preventDefault(); this.prev(); break;
+                case 'Home': e.preventDefault(); this.show(0, 0); break;
+                case 'End': e.preventDefault(); this.show(this.total - 1, Infinity); break;
+                case 'n': case 'N': this.el.notes.classList.toggle('open'); break;
+                case 'f': case 'F':
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+                    else document.exitFullscreen?.();
+                    break;
+            }
+        });
+    }
+
+    setupTouchNav() {
+        let sx = 0, sy = 0;
+        document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        document.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+
+    setupWheelNav() {
+        let lock = false;
+        window.addEventListener('wheel', e => {
+            if (lock || Math.abs(e.deltaY) < 30 || this.el.notes.matches(':hover')) return;
+            lock = true; setTimeout(() => lock = false, 800);
+            e.deltaY > 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+
+    next() {
+        if (this.step < this.maxSteps[this.index]) { this.step++; this.applySteps(); this.updateChrome(); }
+        else if (this.index < this.total - 1) this.show(this.index + 1, 0);
+    }
+    prev() {
+        if (this.step > 0) { this.step--; this.applySteps(); this.updateChrome(); }
+        else if (this.index > 0) this.show(this.index - 1, Infinity); // 이전 장은 모든 단계가 보이는 상태로
+    }
+
+    show(i, step) {
+        this.index = Math.max(0, Math.min(i, this.total - 1));
+        this.step = Math.min(step, this.maxSteps[this.index]);
+        this.slides.forEach((s, k) => {
+            const on = k === this.index;
+            s.classList.toggle('active', on);
+            s.classList.toggle('visible', on);
+            s.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+        this.stage.classList.toggle('on-cover', this.index === 0);
+        this.applySteps();
+        this.updateChrome();
+        this.updateNotes();
+        if (!new URLSearchParams(location.search).get('shot')) history.replaceState(null, '', '#' + (this.index + 1));
+    }
+
+    applySteps() {
+        const slide = this.slides[this.index];
+        slide.querySelectorAll('.frag').forEach(el => el.classList.toggle('on', (+el.dataset.frag || 0) <= this.step));
+        // 6장 타임라인 레일: 단계에 맞춰 채움
+        const rail = slide.querySelector('.timeline .rail i');
+        if (rail) rail.style.setProperty('--p', [0, 0.14, 0.4, 0.66, 1][this.step] ?? 1);
+    }
+
+    updateChrome() {
+        const s = this.slides[this.index];
+        this.el.sec.textContent = s.dataset.title || '';
+        this.el.now.textContent = String(this.index + 1).padStart(2, '0');
+        this.el.bar.style.width = ((this.index + 1) / this.total * 100) + '%';
+        const max = this.maxSteps[this.index];
+        this.el.dots.innerHTML = Array.from({ length: max }, (_, k) => `<i class="${k < this.step ? 'on' : ''}"></i>`).join('');
+        this.el.sr.textContent = `${this.total}장 중 ${this.index + 1}장: ${s.dataset.title || ''}`;
+    }
+
+    updateNotes() {
+        const s = this.slides[this.index];
+        const n = s.querySelector('.notes');
+        this.el.notesHead.textContent = `발표자 노트 · ${this.index + 1} / ${this.total} · ${s.dataset.title || ''}`;
+        this.el.notesBody.innerHTML = n ? n.innerHTML : '';
+    }
+}
+
+/* ===========================================
+   INLINE EDITOR
+   E 키 또는 왼쪽 위 모서리 → 편집 모드. Ctrl+S → 수정본 HTML 저장.
+   =========================================== */
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.btn = document.getElementById('editToggle');
+        this.targets = () => document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide .chip, .slide .r-row span, .slide .r-row b, .slide .step-out, .slide .wf-lab, .slide td, .slide .cal div, .slide .then div, .slide .hbar-top span, .slide .hbar-top b');
+        const hot = document.getElementById('editHotzone');
+        let hideT = null;
+        const showBtn = () => { clearTimeout(hideT); this.btn.classList.add('show'); };
+        const hideBtn = () => { hideT = setTimeout(() => { if (!this.isActive) this.btn.classList.remove('show'); }, 400); };
+        hot.addEventListener('mouseenter', showBtn); hot.addEventListener('mouseleave', hideBtn);
+        this.btn.addEventListener('mouseenter', showBtn); this.btn.addEventListener('mouseleave', hideBtn);
+        hot.addEventListener('click', () => this.toggle());
+        this.btn.addEventListener('click', () => this.toggle());
+        document.addEventListener('keydown', e => {
+            if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable && !e.ctrlKey && !e.metaKey) this.toggle();
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); this.save(); }
+            if (e.key === 'Escape' && this.isActive) this.toggle();
+        });
+    }
+    toggle() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        this.btn.classList.toggle('active', this.isActive);
+        this.btn.textContent = this.isActive ? '편집 끝내기' : '편집';
+        this.targets().forEach(el => {
+            if (this.isActive) el.setAttribute('contenteditable', 'true');
+            else el.removeAttribute('contenteditable');
+        });
+        if (!this.isActive && document.activeElement) document.activeElement.blur();
+    }
+    save() {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        clone.querySelector('body').classList.remove('editing');
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'hankki-business-proposal.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
+}
+
+window.deck = new SlidePresentation();
+window.editor = new InlineEditor();
+</script>
+</body>
+</html>

@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026년 음식 배달 · 퀵커머스 업계 주요 트렌드 | 한끼배달 경영전략회의</title>
+
+<!-- Fonts: Noto Serif KR (headline/numbers), IBM Plex Sans KR (body), IBM Plex Mono (labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (THEME)
+   Change these to restyle the whole deck.
+   =========================================== */
+:root {
+    --paper: #F2ECE1;          /* slide background: warm paper */
+    --paper-2: #FBF8F2;        /* cards */
+    --paper-3: #E6DDCD;        /* muted fills / tracks */
+    --ink: #1A1814;            /* primary text */
+    --ink-2: #4A453D;          /* secondary text */
+    --mute: #8C8478;           /* captions */
+    --rule: rgba(26, 24, 20, 0.16);
+    --accent: #C8431A;         /* persimmon: emphasis, 2026, proposals */
+    --accent-2: #E07A52;
+    --accent-soft: #F3D3C2;
+    --teal: #1F5048;           /* quick-commerce colour */
+    --teal-soft: #C4D6D0;
+    --bar-ink: #5E574D;        /* de-emphasised bars */
+
+    --stage-bg: #14120F;       /* letterbox colour */
+    --slide-bg: var(--paper);
+
+    --font-display: 'Noto Serif KR', serif;
+    --font-body: 'IBM Plex Sans KR', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace;
+
+    --pad-x: 96px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===========================================
+   BASE RESET
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   (full contents of viewport-base.css)
+   =========================================== */
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   SLIDE SURFACE: paper grain + typography base
+   =========================================== */
+.slide {
+    font-family: var(--font-body);
+    color: var(--ink);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+/* Paper grain overlay (inline SVG noise) */
+.slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.3 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 0;
+}
+.slide > * { position: absolute; z-index: 1; }
+
+/* ===========================================
+   SLIDE CHROME: running header, headline, footnote
+   =========================================== */
+.chrome-top {
+    top: 46px; left: var(--pad-x); right: var(--pad-x);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 20px; letter-spacing: 0.04em;
+    color: var(--mute);
+    padding-bottom: 16px;
+    border-bottom: 2px dashed var(--rule);
+}
+.chrome-top b { color: var(--ink); font-weight: 600; }
+
+.headline { top: 128px; left: var(--pad-x); right: var(--pad-x); }
+.kicker {
+    font-family: var(--font-mono); font-size: 22px; font-weight: 600;
+    letter-spacing: 0.06em; color: var(--accent);
+    display: flex; align-items: center; gap: 14px;
+}
+.kicker::before { content: ''; width: 34px; height: 3px; background: var(--accent); }
+.headline h2 {
+    margin-top: 14px;
+    font-family: var(--font-display); font-weight: 900;
+    font-size: 56px; line-height: 1.22; letter-spacing: -0.02em;
+}
+.headline h2 em { font-style: normal; color: var(--accent); }
+
+.footnote {
+    bottom: 40px; left: var(--pad-x); max-width: 1440px;
+    font-family: var(--font-mono); font-size: 18px; color: var(--mute); line-height: 1.5;
+}
+
+/* "시사점" ticket strip */
+.takeaway {
+    left: var(--pad-x); right: var(--pad-x); top: 906px;
+    display: flex; align-items: center; gap: 28px;
+    padding: 18px 28px;
+    background: var(--ink); color: var(--paper);
+    font-size: 27px; font-weight: 500; line-height: 1.4;
+}
+.takeaway .tag {
+    flex: none;
+    font-family: var(--font-mono); font-size: 20px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--ink); background: var(--accent-2);
+    padding: 6px 14px;
+}
+.takeaway b { color: #F6B79A; font-weight: 700; }
+
+/* Generic card */
+.card {
+    background: var(--paper-2);
+    border: 1.5px solid var(--rule);
+    padding: 34px 40px;
+}
+.card-title {
+    font-size: 26px; font-weight: 600; color: var(--ink-2);
+    display: flex; justify-content: space-between; align-items: baseline;
+}
+.card-title small { font-family: var(--font-mono); font-size: 18px; color: var(--mute); font-weight: 400; }
+.mono-label { font-family: var(--font-mono); font-size: 19px; letter-spacing: 0.06em; color: var(--mute); }
+
+/* Stage-level page counter + progress (inside the scaled stage) */
+.stage-counter {
+    position: absolute; right: var(--pad-x); bottom: 36px; z-index: 50;
+    font-family: var(--font-mono); font-size: 22px; color: var(--mute); letter-spacing: 0.08em;
+}
+.stage-counter b { color: var(--ink); font-weight: 600; font-size: 26px; }
+.stage-progress {
+    position: absolute; left: 0; top: 0; height: 6px; z-index: 50;
+    background: var(--accent); transition: width 0.5s var(--ease);
+}
+
+/* ===========================================
+   ANIMATIONS
+   Reveals fire when a slide gets .visible; --d sets the stagger (seconds).
+   =========================================== */
+.reveal {
+    opacity: 0; transform: translateY(26px);
+    transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    transition-delay: calc(var(--d, 0) * 1s);
+}
+.reveal-left { opacity: 0; transform: translateX(-36px);
+    transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    transition-delay: calc(var(--d, 0) * 1s); }
+.reveal-fade { opacity: 0; transition: opacity 0.8s ease; transition-delay: calc(var(--d, 0) * 1s); }
+.slide.visible .reveal,
+.slide.visible .reveal-left,
+.slide.visible .reveal-fade { opacity: 1; transform: none; }
+
+/* Leaving a slide resets everything instantly so it replays next time */
+.slide:not(.visible) *,
+.slide:not(.visible) *::before,
+.slide:not(.visible) *::after { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    * , *::before, *::after { transition-delay: 0s !important; }
+}
+
+/* ===========================================
+   SLIDE 1 — COVER with receipt-style agenda
+   =========================================== */
+.cover-left { top: 112px; left: var(--pad-x); width: 1060px; }
+.cover-meta {
+    font-family: var(--font-mono); font-size: 24px; color: var(--ink-2); letter-spacing: 0.04em;
+    display: flex; align-items: center; gap: 14px;
+}
+.cover-meta i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.cover-year {
+    margin-top: 56px;
+    font-family: var(--font-display); font-weight: 900; font-size: 250px; line-height: 0.88;
+    color: var(--accent); letter-spacing: -0.04em;
+}
+.cover-title {
+    margin-top: 30px;
+    font-family: var(--font-display); font-weight: 900; font-size: 96px; line-height: 1.16; letter-spacing: -0.03em;
+}
+.cover-sub { margin-top: 38px; font-size: 34px; font-weight: 500; color: var(--ink-2); line-height: 1.45; }
+.cover-sub b { color: var(--ink); border-bottom: 4px solid var(--accent-soft); }
+.cover-source { left: var(--pad-x); bottom: 48px; font-family: var(--font-mono); font-size: 20px; color: var(--mute); }
+
+.receipt {
+    top: 96px; left: 1262px; width: 566px;
+    filter: drop-shadow(0 22px 30px rgba(40, 30, 20, 0.16));
+}
+.receipt-body {
+    transform: rotate(1.4deg);
+    background: #FFFDF8;
+    padding: 44px 46px 30px;
+    font-family: var(--font-mono); font-size: 21px; color: var(--ink); line-height: 1.6;
+    /* zig-zag torn bottom edge */
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 16px) no-repeat,
+                  conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 32px 16px repeat-x;
+            mask: linear-gradient(#000 0 0) top / 100% calc(100% - 16px) no-repeat,
+                  conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 32px 16px repeat-x;
+    padding-bottom: 46px;
+}
+.rc-head { text-align: center; }
+.rc-head strong { display: block; font-family: var(--font-body); font-size: 30px; font-weight: 700; letter-spacing: 0.02em; }
+.rc-head span { color: var(--ink-2); font-size: 20px; }
+.rc-sep { border-top: 2px dashed rgba(26,24,20,0.35); margin: 18px 0; }
+.rc-label { font-size: 18px; color: var(--mute); letter-spacing: 0.1em; margin-bottom: 6px; }
+.rc-row { display: flex; gap: 10px; align-items: baseline; }
+.rc-row .n { color: var(--accent); font-weight: 600; width: 34px; flex: none; }
+.rc-row .t { font-family: var(--font-body); font-weight: 500; }
+.rc-row .dots { flex: 1; border-bottom: 2px dotted rgba(26,24,20,0.3); transform: translateY(-6px); }
+.rc-row .p { color: var(--ink-2); }
+.rc-spec { display: grid; grid-template-columns: 74px 1fr; gap: 2px 12px; font-size: 19px; line-height: 1.55; }
+.rc-spec dt { color: var(--mute); }
+.rc-spec dd { font-family: var(--font-body); }
+.rc-barcode {
+    margin-top: 6px; height: 54px;
+    background: repeating-linear-gradient(90deg,
+        var(--ink) 0 3px, transparent 3px 6px, var(--ink) 6px 7px, transparent 7px 11px,
+        var(--ink) 11px 15px, transparent 15px 17px, var(--ink) 17px 18px, transparent 18px 23px);
+    opacity: 0.85;
+}
+.rc-foot { text-align: center; font-size: 17px; color: var(--mute); margin-top: 8px; letter-spacing: 0.12em; }
+
+/* ===========================================
+   VERTICAL BAR CHART (slides 2, 6)
+   .vcol height = value / max × chart height; ::before grows in.
+   =========================================== */
+.vchart {
+    position: relative; display: flex; align-items: flex-end;
+    border-bottom: 2px solid var(--ink);
+}
+.vcol { position: relative; flex: 1; height: calc(var(--v) / var(--max) * var(--h)); }
+.vcol::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--c, var(--bar-ink));
+    transform: scaleY(0); transform-origin: bottom;
+    transition: transform 1s var(--ease); transition-delay: calc(var(--d, 0) * 1s);
+}
+.slide.visible .vcol::before { transform: scaleY(1); }
+.vcol.est::before {
+    background: repeating-linear-gradient(-45deg, var(--c) 0 9px, var(--c2) 9px 18px);
+}
+.vcol .val {
+    position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%);
+    font-family: var(--font-display); font-weight: 700; font-size: 34px; white-space: nowrap;
+    opacity: 0; transition: opacity 0.5s ease; transition-delay: calc(var(--d, 0) * 1s + 0.6s);
+}
+.slide.visible .vcol .val { opacity: 1; }
+.vcol .x {
+    position: absolute; left: 50%; top: calc(100% + 14px); transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 21px; color: var(--ink-2); white-space: nowrap; text-align: center; line-height: 1.3;
+}
+.vcol .x small { display: block; font-size: 17px; color: var(--mute); }
+
+/* ===========================================
+   SLIDE 2 — MARKET SIZE
+   =========================================== */
+.mk-food { top: 300px; left: var(--pad-x); width: 1060px; height: 576px; }
+.mk-qc   { top: 300px; left: 1196px; width: 628px; height: 576px; }
+.mk-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.mk-callout { text-align: right; }
+.mk-callout .big { font-family: var(--font-display); font-weight: 900; font-size: 76px; line-height: 1; }
+.mk-callout .lbl { font-family: var(--font-mono); font-size: 19px; color: var(--mute); margin-top: 6px; }
+.mk-food .vchart { --h: 290px; --max: 32; height: 290px; margin-top: 50px; gap: 34px; padding: 0 10px; }
+.mk-qc .vchart   { --h: 290px; --max: 6;  height: 290px; margin-top: 50px; gap: 40px; padding: 0 10px; }
+
+/* ===========================================
+   SLIDE 3 — DUMBBELL OVERVIEW (0–50% axis, 15.2px per %)
+   =========================================== */
+.db { top: 300px; left: var(--pad-x); right: var(--pad-x); height: 580px; }
+.db-axis { position: absolute; left: 600px; width: 760px; top: 0; height: 100%; }
+.db-tick {
+    position: absolute; top: 0; bottom: 0; width: 0;
+    border-left: 1.5px dashed var(--rule);
+    left: calc(var(--t) * 15.2px);
+}
+.db-tick span {
+    position: absolute; top: 0; left: 0; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 18px; color: var(--mute); background: var(--paper); padding: 0 4px;
+}
+.db-legend {
+    position: absolute; right: 0; top: -2px;
+    font-family: var(--font-mono); font-size: 18px; color: var(--ink-2); display: flex; gap: 24px; align-items: center;
+}
+.db-legend i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: -3px; margin-right: 6px; }
+.db-legend .o { border: 3px solid var(--ink-2); background: var(--paper); }
+.db-legend .f { background: var(--accent); }
+.db-rows { position: absolute; top: 46px; left: 0; right: 0; }
+.db-row {
+    position: relative; height: 104px;
+    border-top: 1.5px solid var(--rule);
+}
+.db-row:last-child { border-bottom: 1.5px solid var(--rule); }
+.db-label { position: absolute; left: 0; top: 18px; width: 560px; }
+.db-label strong { display: block; font-size: 30px; font-weight: 700; }
+.db-label span { display: block; font-size: 20px; color: var(--mute); margin-top: 4px; }
+.db-track { position: absolute; left: 600px; width: 760px; top: 0; height: 100%; }
+.db-line {
+    position: absolute; top: 50%; height: 8px; margin-top: -4px;
+    left: calc(var(--a) * 15.2px); width: calc((var(--b) - var(--a)) * 15.2px);
+    background: linear-gradient(90deg, var(--paper-3), var(--accent));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.9s var(--ease); transition-delay: calc(var(--d, 0) * 1s + 0.25s);
+}
+.slide.visible .db-line { transform: scaleX(1); }
+.db-dot {
+    position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+    left: calc(var(--p) * 15.2px);
+}
+.db-dot.o { border: 4px solid var(--ink-2); background: var(--paper); }
+.db-dot.f { background: var(--accent); box-shadow: 0 0 0 6px rgba(200, 67, 26, 0.15); }
+.db-dot.t { background: var(--teal); box-shadow: 0 0 0 6px rgba(31, 80, 72, 0.15); }
+.db-num {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    font-family: var(--font-display); font-weight: 700; font-size: 30px; white-space: nowrap;
+}
+.db-num.l { right: calc(760px - var(--p) * 15.2px + 26px); color: var(--ink-2); font-size: 26px; font-weight: 500; }
+.db-num.r { left: calc(var(--p) * 15.2px + 26px); color: var(--accent); font-size: 36px; font-weight: 900; }
+.db-num.r.t { color: var(--teal); }
+.db-link { position: absolute; left: 1410px; right: 0; top: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.pill {
+    align-self: flex-start;
+    font-size: 22px; font-weight: 600; padding: 6px 16px; border-radius: 999px;
+    border: 2px solid currentColor;
+}
+.pill.teal { color: var(--teal); }
+.pill.acc { color: var(--accent); }
+.pill.ink { color: var(--ink); }
+.db-link small { font-size: 19px; color: var(--ink-2); line-height: 1.35; }
+
+/* ===========================================
+   SLIDE 4 — QUICK COMMERCE (waffle, 24h band, centre grid)
+   =========================================== */
+.qc-card { top: 296px; height: 584px; }
+.qc-a { left: var(--pad-x); width: 560px; }
+.qc-b { left: 688px; width: 560px; }
+.qc-c { left: 1280px; width: 544px; }
+.qc-fig { display: flex; align-items: baseline; gap: 14px; margin-top: 14px; font-family: var(--font-display); }
+.qc-fig .from { font-size: 44px; font-weight: 500; color: var(--mute); }
+.qc-fig .arrow { font-size: 34px; color: var(--mute); }
+.qc-fig .to { font-size: 84px; font-weight: 900; color: var(--teal); line-height: 1; }
+.qc-fig small { font-family: var(--font-mono); font-size: 18px; color: var(--mute); }
+
+.waffle-wrap { display: flex; gap: 26px; align-items: flex-end; margin-top: 22px; }
+.waffle-wrap .legend { flex-direction: column; gap: 12px; margin: 0 0 4px; font-size: 19px; }
+.waffle { display: grid; grid-template-columns: repeat(10, 28px); gap: 5px; }
+.waffle i {
+    width: 28px; height: 28px; background: var(--paper-3); display: block;
+}
+.waffle i.base, .waffle i.add {
+    background: var(--paper-3);
+    transition: background-color 0.35s ease; transition-delay: calc(var(--d, 0) * 1s);
+}
+.slide.visible .waffle i.base { background: var(--teal); }
+.slide.visible .waffle i.add  { background: var(--accent); }
+.legend { display: flex; gap: 26px; margin-top: 20px; font-size: 20px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -2px; }
+
+.qc-peak { font-family: var(--font-display); font-weight: 900; font-size: 168px; line-height: 1; color: var(--accent); margin-top: 26px; letter-spacing: -0.03em; }
+.qc-peak-sub { font-size: 30px; font-weight: 600; margin-top: 8px; }
+.qc-peak-sub span { color: var(--ink-2); font-weight: 400; font-size: 24px; display: block; margin-top: 6px; }
+.dayband { position: relative; margin-top: 56px; height: 52px; background: var(--paper-3); }
+.dayband .seg {
+    position: absolute; top: 0; bottom: 0; left: 75%; width: 12.5%;
+    background: var(--accent);
+    transform: scaleY(0); transform-origin: bottom;
+    transition: transform 0.7s var(--ease); transition-delay: calc(var(--d, 0) * 1s);
+}
+.slide.visible .dayband .seg { transform: scaleY(1); }
+.dayband .tk { position: absolute; top: calc(100% + 10px); transform: translateX(-50%); font-family: var(--font-mono); font-size: 18px; color: var(--mute); white-space: nowrap; }
+.dayband .tk.hl { color: var(--accent); font-weight: 600; }
+.dayband::before { content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 24 - 2px), rgba(242,236,225,0.9) calc(100% / 24 - 2px) calc(100% / 24)); z-index: 2; }
+
+.centres { display: grid; grid-template-columns: repeat(10, 36px); gap: 8px; margin-top: 26px; }
+.centres i { width: 36px; height: 36px; display: block; border-radius: 4px; }
+.centres i.base { background: var(--ink); opacity: 0; transform: scale(0.4); transition: opacity 0.3s ease, transform 0.4s var(--ease); transition-delay: calc(var(--d, 0) * 1s); }
+.centres i.add  { border: 3px solid var(--accent); background: var(--accent-soft); opacity: 0; transform: scale(0.4); transition: opacity 0.3s ease, transform 0.4s var(--ease); transition-delay: calc(var(--d, 0) * 1s); }
+.slide.visible .centres i { opacity: 1; transform: none; }
+.qc-c .qc-fig .to { color: var(--ink); font-size: 72px; }
+.proposal {
+    margin-top: 30px; padding: 22px 24px;
+    border-left: 6px solid var(--accent); background: #FFF6EF;
+}
+.proposal .mono-label { color: var(--accent); font-weight: 600; }
+.proposal p { margin-top: 6px; font-size: 26px; font-weight: 600; line-height: 1.4; }
+
+/* ===========================================
+   SLIDE 5 — SUBSCRIPTION
+   =========================================== */
+.sb-main { top: 296px; left: var(--pad-x); width: 1040px; height: 584px; }
+.sb-side { top: 296px; left: 1176px; width: 648px; height: 584px; }
+.hrow { display: grid; grid-template-columns: 150px 600px 1fr; align-items: center; margin-top: 26px; }
+.hrow .who { font-size: 26px; font-weight: 600; }
+.hrow .who small { display: block; font-size: 18px; color: var(--mute); font-weight: 400; }
+.hbar { position: relative; height: 64px; width: calc(var(--v) / 8 * 600px); }
+.hbar::before {
+    content: ''; position: absolute; inset: 0; background: var(--c);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1s var(--ease); transition-delay: calc(var(--d, 0) * 1s);
+}
+/* one notch per order (600px / 8 = 75px) */
+.hbar::after {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 72px, var(--paper-2) 72px 75px);
+}
+.slide.visible .hbar::before { transform: scaleX(1); }
+.hrow .num {
+    padding-left: 28px; font-family: var(--font-display); font-weight: 900; font-size: 60px; line-height: 1;
+}
+.hrow .num small { font-size: 24px; font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+.scale8 { margin-left: 150px; width: 600px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 17px; color: var(--mute); margin-top: 10px; }
+.sb-divider { border-top: 2px dashed var(--rule); margin: 36px 0 26px; }
+.share-track { position: relative; margin-left: 150px; width: 760px; height: 26px; background: var(--paper-3); margin-top: 58px; }
+.share-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 37%; background: var(--accent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1s var(--ease); transition-delay: calc(var(--d, 0) * 1s);
+}
+.share-prev { position: absolute; left: 0; top: 0; bottom: 0; width: 22%; background: var(--bar-ink); z-index: 1;
+    transform: scaleX(0); transform-origin: left; transition: transform 0.8s var(--ease); transition-delay: calc(var(--d, 0) * 1s - 0.3s); }
+.slide.visible .share-fill, .slide.visible .share-prev { transform: scaleX(1); }
+.share-lbl { position: absolute; bottom: calc(100% + 8px); transform: translateX(-50%); font-family: var(--font-display); white-space: nowrap; }
+.share-lbl.p { left: 22%; font-size: 28px; font-weight: 500; color: var(--ink-2); }
+.share-lbl.n { left: 37%; font-size: 40px; font-weight: 900; color: var(--accent); }
+.share-ends { margin-left: 150px; width: 760px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 17px; color: var(--mute); margin-top: 8px; }
+.share-row-title { display: flex; justify-content: space-between; align-items: baseline; }
+
+.price { margin-top: 28px; }
+.price .old { font-family: var(--font-display); font-size: 52px; font-weight: 500; color: var(--mute); position: relative; display: inline-block; }
+.price .old::after {
+    content: ''; position: absolute; left: -6px; right: -6px; top: 52%; height: 5px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); transition-delay: calc(var(--d, 0) * 1s);
+}
+.slide.visible .price .old::after { transform: scaleX(1); }
+.price .new { display: block; font-family: var(--font-display); font-size: 118px; font-weight: 900; color: var(--accent); line-height: 1.05; letter-spacing: -0.03em; }
+.price .new small { font-size: 44px; }
+.decide { margin-top: 20px; font-size: 21px; color: var(--ink-2); line-height: 1.5; }
+.decide b { display: block; font-family: var(--font-mono); font-size: 18px; color: var(--mute); letter-spacing: 0.06em; margin-bottom: 4px; font-weight: 500; }
+
+/* ===========================================
+   SLIDE 6 — SINGLE-SERVING & PICKUP (paired columns + rings)
+   =========================================== */
+.half { top: 296px; height: 584px; width: 848px; }
+.half-a { left: var(--pad-x); }
+.half-b { left: 976px; }
+.half-head { display: flex; justify-content: space-between; align-items: center; }
+.half-head h3 { font-family: var(--font-display); font-size: 38px; font-weight: 900; }
+.comp { font-size: 19px; font-weight: 600; color: var(--ink); background: var(--paper-3); padding: 6px 14px; }
+.comp.none { visibility: hidden; }
+.half-body { display: grid; grid-template-columns: 340px 1fr; gap: 40px; margin-top: 24px; height: 316px; }
+.half-body .vchart { --h: 200px; --max: 50; height: 200px; gap: 40px; padding: 0 30px; margin-top: 46px; }
+.ring-wrap { display: flex; align-items: center; gap: 24px; }
+.ring { position: relative; width: 200px; height: 200px; flex: none; }
+.ring svg { width: 200px; height: 200px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 22; }
+.ring .trk { stroke: var(--paper-3); }
+.ring .val {
+    stroke: var(--accent); stroke-dasharray: 565.49; stroke-dashoffset: 565.49;
+    transition: stroke-dashoffset 1.2s var(--ease); transition-delay: calc(var(--d, 0) * 1s);
+}
+.slide.visible .ring .val { stroke-dashoffset: var(--off); }
+.ring b {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 900; font-size: 56px; color: var(--accent);
+}
+.ring-text { font-size: 25px; font-weight: 600; line-height: 1.4; }
+.ring-text span { display: block; font-size: 19px; color: var(--mute); font-weight: 400; margin-top: 6px; }
+.half .proposal { margin-top: 20px; }
+
+/* ===========================================
+   SLIDE 7 — INVESTMENT TABLE
+   =========================================== */
+.inv { top: 288px; left: var(--pad-x); right: var(--pad-x); border-collapse: collapse; width: 1728px; table-layout: fixed; }
+.inv th {
+    text-align: left; font-family: var(--font-mono); font-size: 19px; font-weight: 500; color: var(--mute);
+    letter-spacing: 0.06em; padding: 0 18px 12px; border-bottom: 2.5px solid var(--ink);
+}
+.inv td { padding: 14px 18px; border-bottom: 1.5px solid var(--rule); vertical-align: middle; height: 96px; }
+.inv td.grp { font-family: var(--font-mono); font-size: 19px; font-weight: 600; letter-spacing: 0.06em; border-left: 8px solid var(--g); color: var(--g); }
+.inv td.grp small { display: block; font-family: var(--font-body); font-size: 17px; color: var(--mute); font-weight: 400; letter-spacing: 0; margin-top: 2px; }
+.inv td.what { font-size: 26px; font-weight: 700; line-height: 1.3; }
+.inv td.what small { display: block; font-size: 19px; font-weight: 500; color: var(--ink-2); margin-top: 2px; }
+.inv td.why { font-size: 22px; line-height: 1.45; color: var(--ink); }
+.inv td.why b { font-family: var(--font-display); font-weight: 900; color: var(--accent); }
+.inv td.rival { font-size: 21px; color: var(--ink-2); line-height: 1.4; }
+.inv td.ask { font-size: 21px; font-weight: 600; line-height: 1.4; }
+.inv tr.reveal-left td { background: transparent; }
+.hold {
+    left: var(--pad-x); right: var(--pad-x); top: 878px;
+    display: flex; align-items: center; gap: 30px;
+    padding: 18px 28px; border: 2px dashed var(--mute);
+    font-size: 23px; color: var(--ink-2);
+}
+.hold .tag { font-family: var(--font-mono); font-size: 19px; font-weight: 600; letter-spacing: 0.08em; color: var(--paper); background: var(--mute); padding: 6px 14px; flex: none; }
+.hold b { color: var(--ink); }
+.hold .sep { width: 2px; height: 30px; background: var(--rule); }
+
+/* ===========================================
+   SPEAKER NOTES (stored per slide, shown in a drawer with N)
+   =========================================== */
+.slide .notes { display: none; }
+.notes-panel {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 2000;
+    max-height: 42vh; overflow-y: auto;
+    background: rgba(20, 18, 15, 0.96); color: #EFE7DA;
+    font-family: var(--font-body); font-size: 17px; line-height: 1.7;
+    padding: 18px 28px 24px; border-top: 3px solid var(--accent);
+    transform: translateY(100%); transition: transform 0.35s var(--ease);
+}
+.notes-panel.open { transform: none; }
+.notes-panel h4 { font-family: var(--font-mono); font-size: 13px; color: #E08B64; letter-spacing: 0.1em; margin-bottom: 8px; font-weight: 500; }
+.notes-panel p { margin-bottom: 6px; word-break: keep-all; }
+
+/* Key hint (outside the stage) */
+.key-hint {
+    position: fixed; top: 14px; right: 16px; z-index: 1500;
+    font-family: var(--font-mono); font-size: 12px; color: #D8CFC2;
+    background: rgba(20, 18, 15, 0.8); padding: 6px 10px; border-radius: 4px;
+    transition: opacity 0.6s ease;
+}
+.key-hint.hide { opacity: 0; pointer-events: none; }
+
+/* ===========================================
+   INLINE EDITING (E key or top-left hotzone)
+   =========================================== */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 16px; left: 16px; z-index: 10001;
+    font-family: var(--font-mono); font-size: 13px; padding: 8px 12px; border: none; border-radius: 4px;
+    background: var(--accent); color: #fff; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-mode [contenteditable="true"] { outline: 2px dashed rgba(200, 67, 26, 0.5); outline-offset: 4px; }
+.edit-mode [contenteditable="true"]:focus { outline-color: var(--accent); background: rgba(255,255,255,0.4); }
+</style>
+</head>
+<body>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage" aria-label="2026년 음식 배달 · 퀵커머스 업계 주요 트렌드">
+    <div class="stage-progress" id="stageProgress"></div>
+
+    <!-- =========================================================
+         SLIDE 1 — COVER
+         ========================================================= -->
+    <section class="slide active" data-title="표지">
+        <div class="cover-left">
+            <div class="cover-meta reveal" style="--d:.1"><i></i>한끼배달 경영전략회의 · 2026년 12월</div>
+            <div class="cover-year reveal" style="--d:.25">2026</div>
+            <h1 class="cover-title reveal" style="--d:.4">음식 배달 · 퀵커머스<br>업계 주요 트렌드</h1>
+            <p class="cover-sub reveal" style="--d:.6"><b>2027년 어디에 투자할 것인가</b><br>판단 근거가 되는 시장 데이터</p>
+        </div>
+        <p class="cover-source reveal-fade" style="--d:.8">자료: 한끼리서치 「2026 음식 배달 시장 리포트」 (2026년 12월)</p>
+
+        <div class="receipt reveal" style="--d:.5">
+            <div class="receipt-body">
+                <div class="rc-head">
+                    <strong>한끼리서치</strong>
+                    <span>2026 음식 배달 시장 리포트</span>
+                </div>
+                <div class="rc-sep"></div>
+                <div class="rc-label">오늘의 순서</div>
+                <div class="rc-row reveal-fade" style="--d:.9"><span class="n">01</span><span class="t">시장 규모</span><span class="dots"></span><span class="p">2</span></div>
+                <div class="rc-row reveal-fade" style="--d:1.0"><span class="n">02</span><span class="t">5대 트렌드 한눈에</span><span class="dots"></span><span class="p">3</span></div>
+                <div class="rc-row reveal-fade" style="--d:1.1"><span class="n">03</span><span class="t">퀵커머스</span><span class="dots"></span><span class="p">4</span></div>
+                <div class="rc-row reveal-fade" style="--d:1.2"><span class="n">04</span><span class="t">구독 멤버십</span><span class="dots"></span><span class="p">5</span></div>
+                <div class="rc-row reveal-fade" style="--d:1.3"><span class="n">05</span><span class="t">1인분 · 포장 주문</span><span class="dots"></span><span class="p">6</span></div>
+                <div class="rc-row reveal-fade" style="--d:1.4"><span class="n">06</span><span class="t">2027 투자 검토안</span><span class="dots"></span><span class="p">7</span></div>
+                <div class="rc-sep"></div>
+                <div class="rc-label">조사 개요</div>
+                <dl class="rc-spec reveal-fade" style="--d:1.6">
+                    <dt>대상</dt><dd>전국 만 15–69세 배달 앱 이용자</dd>
+                    <dt>표본</dt><dd>3,000명 · 온라인 설문</dd>
+                    <dt>기간</dt><dd>2026년 11월 3–14일</dd>
+                    <dt>오차</dt><dd>±1.8%p (95% 신뢰수준)</dd>
+                </dl>
+                <div class="rc-sep"></div>
+                <div class="rc-barcode"></div>
+                <div class="rc-foot">2026 · 12</div>
+            </div>
+        </div>
+
+        <aside class="notes">
+            <p>오늘 보고는 한끼리서치의 「2026 음식 배달 시장 리포트」에서 2027년 투자 우선순위를 정하는 데 필요한 근거만 골라 정리한 것입니다.</p>
+            <p>조사는 전국 만 15–69세 배달 앱 이용자 3,000명을 대상으로 2026년 11월 3–14일에 온라인 설문으로 진행했고, 표본오차는 95% 신뢰수준에서 ±1.8%p입니다.</p>
+            <p>순서는 오른쪽 영수증처럼 시장 규모 → 5대 트렌드 → 투자 영역별 근거(퀵커머스, 구독, 1인분 · 포장) → 2027 투자 검토안입니다. 마지막 장에 경영진이 결정해 주셔야 할 항목을 정리해 두었습니다.</p>
+        </aside>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 2 — MARKET SIZE (bar charts)
+         ========================================================= -->
+    <section class="slide" data-title="시장 규모">
+        <div class="chrome-top"><span><b>한끼리서치</b> · 2026 음식 배달 시장 리포트</span><span>01 — 시장 규모</span></div>
+        <div class="headline">
+            <div class="kicker reveal" style="--d:.05">01 시장 규모</div>
+            <h2 class="reveal" style="--d:.15">음식 배달은 완만하게, <em>퀵커머스는 가파르게</em> 커지고 있다</h2>
+        </div>
+
+        <div class="card mk-food reveal" style="--d:.3">
+            <div class="mk-head">
+                <div class="card-title">국내 음식 배달 거래액 <small>&nbsp;단위: 조 원</small></div>
+                <div class="mk-callout reveal-fade" style="--d:1.7">
+                    <div class="big">4.6%</div>
+                    <div class="lbl">2026년 성장률</div>
+                </div>
+            </div>
+            <div class="vchart">
+                <div class="vcol" style="--v:26.0; --d:.5"><span class="val">26.0</span><span class="x">2022</span></div>
+                <div class="vcol" style="--v:26.4; --d:.65"><span class="val">26.4</span><span class="x">2023</span></div>
+                <div class="vcol" style="--v:27.1; --d:.8"><span class="val">27.1</span><span class="x">2024</span></div>
+                <div class="vcol" style="--v:28.3; --d:.95"><span class="val">28.3</span><span class="x">2025</span></div>
+                <div class="vcol est" style="--v:29.6; --d:1.1; --c:var(--bar-ink); --c2:#8F877B"><span class="val">29.6</span><span class="x">2026<small>(추정)</small></span></div>
+            </div>
+        </div>
+
+        <div class="card mk-qc reveal" style="--d:.45">
+            <div class="mk-head">
+                <div class="card-title">퀵커머스 거래액 <small>&nbsp;단위: 조 원</small></div>
+                <div class="mk-callout reveal-fade" style="--d:2.2">
+                    <div class="big" style="color:var(--teal)">32%</div>
+                    <div class="lbl">연평균 증가율</div>
+                </div>
+            </div>
+            <div class="vchart">
+                <div class="vcol" style="--v:3.1; --d:1.5; --c:var(--teal)"><span class="val">3.1</span><span class="x">2024</span></div>
+                <div class="vcol" style="--v:4.2; --d:1.65; --c:var(--teal)"><span class="val">4.2</span><span class="x">2025</span></div>
+                <div class="vcol est" style="--v:5.4; --d:1.8; --c:var(--teal); --c2:#5F8A82"><span class="val">5.4</span><span class="x">2026<small>(추정)</small></span></div>
+            </div>
+        </div>
+
+        <div class="takeaway reveal" style="--d:2.5"><span class="tag">시사점</span><span>본업은 성숙 단계 — 2027년 <b>신규 성장 투자는 퀵커머스</b>에서 먼저 검토할 필요가 있다</span></div>
+        <p class="footnote">* 빗금 막대는 추정치. 두 차트는 세로축 척도가 다르므로 막대 높이를 서로 비교하지 않는다.</p>
+
+        <aside class="notes">
+            <p>국내 음식 배달 거래액은 2022년 26.0조 원에서 2023년 26.4조, 2024년 27.1조, 2025년 28.3조, 2026년 29.6조 원(추정)으로 늘었습니다. 2026년 성장률은 4.6%입니다. 막대 높이가 거의 비슷하다는 것 자체가 메시지입니다. 본업은 성숙 단계에 들어섰습니다.</p>
+            <p>오른쪽 퀵커머스 거래액은 2024년 3.1조, 2025년 4.2조, 2026년 5.4조 원(추정)으로 연평균 32% 늘었습니다.</p>
+            <p>규모는 아직 본업보다 작지만 성장 속도가 전혀 다릅니다. 그래서 2027년 신규 성장 투자는 퀵커머스부터 검토하자는 것이 이 장의 결론입니다.</p>
+            <p>주의: 두 차트는 세로축 척도가 다르니 막대 높이를 직접 비교하지 않도록 말씀드려 주세요.</p>
+        </aside>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 3 — FIVE TRENDS (dumbbell chart)
+         ========================================================= -->
+    <section class="slide" data-title="5대 트렌드">
+        <div class="chrome-top"><span><b>한끼리서치</b> · 2026 음식 배달 시장 리포트</span><span>02 — 5대 트렌드</span></div>
+        <div class="headline">
+            <div class="kicker reveal" style="--d:.05">02 5대 트렌드 한눈에</div>
+            <h2 class="reveal" style="--d:.15">이용자는 <em>장보기 · 구독 · 1인분 · 포장 · AI</em> 쪽으로 움직였다</h2>
+        </div>
+
+        <div class="db">
+            <div class="db-axis">
+                <div class="db-tick" style="--t:0"><span>0%</span></div>
+                <div class="db-tick" style="--t:10"><span>10</span></div>
+                <div class="db-tick" style="--t:20"><span>20</span></div>
+                <div class="db-tick" style="--t:30"><span>30</span></div>
+                <div class="db-tick" style="--t:40"><span>40</span></div>
+                <div class="db-tick" style="--t:50"><span>50%</span></div>
+            </div>
+            <div class="db-legend"><span><i class="o"></i>이전</span><span><i class="f"></i>2026년</span></div>
+
+            <div class="db-rows">
+                <!-- Row 1: grocery orders 8 → 14 -->
+                <div class="db-row reveal-left" style="--d:.4">
+                    <div class="db-label"><strong>장보기 주문 비중</strong><span>배달 앱 주문 중 마트 · 편의점 상품 (2024 → 2026)</span></div>
+                    <div class="db-track">
+                        <div class="db-line" style="--a:8; --b:14; --d:.4"></div>
+                        <span class="db-num l" style="--p:8">8%</span>
+                        <div class="db-dot o" style="--p:8"></div>
+                        <div class="db-dot f" style="--p:14"></div>
+                        <span class="db-num r" style="--p:14">14%</span>
+                    </div>
+                    <div class="db-link"><span class="pill teal">퀵커머스</span></div>
+                </div>
+                <!-- Row 2: subscription 22 → 37 -->
+                <div class="db-row reveal-left" style="--d:.8">
+                    <div class="db-label"><strong>구독 멤버십 이용자</strong><span>월 구독 멤버십을 쓰는 이용자 비중</span></div>
+                    <div class="db-track">
+                        <div class="db-line" style="--a:22; --b:37; --d:.8"></div>
+                        <span class="db-num l" style="--p:22">22%</span>
+                        <div class="db-dot o" style="--p:22"></div>
+                        <div class="db-dot f" style="--p:37"></div>
+                        <span class="db-num r" style="--p:37">37%</span>
+                    </div>
+                    <div class="db-link"><span class="pill acc">구독 멤버십</span></div>
+                </div>
+                <!-- Row 3: single-serving 31 → 39 -->
+                <div class="db-row reveal-left" style="--d:1.2">
+                    <div class="db-label"><strong>1인분 메뉴 주문 비중</strong><span>최소 주문 금액 없는 가게를 고른다 64%</span></div>
+                    <div class="db-track">
+                        <div class="db-line" style="--a:31; --b:39; --d:1.2"></div>
+                        <span class="db-num l" style="--p:31">31%</span>
+                        <div class="db-dot o" style="--p:31"></div>
+                        <div class="db-dot f" style="--p:39"></div>
+                        <span class="db-num r" style="--p:39">39%</span>
+                    </div>
+                    <div class="db-link"><span class="pill acc">1인분 전용관</span></div>
+                </div>
+                <!-- Row 4: pickup 9 → 13 -->
+                <div class="db-row reveal-left" style="--d:1.6">
+                    <div class="db-label"><strong>포장 주문 비중</strong><span>직접 가지러 가는 주문 · 이유 1위 배달팁 부담 58%</span></div>
+                    <div class="db-track">
+                        <div class="db-line" style="--a:9; --b:13; --d:1.6"></div>
+                        <span class="db-num l" style="--p:9">9%</span>
+                        <div class="db-dot o" style="--p:9"></div>
+                        <div class="db-dot f" style="--p:13"></div>
+                        <span class="db-num r" style="--p:13">13%</span>
+                    </div>
+                    <div class="db-link"><span class="pill acc">포장 수수료</span></div>
+                </div>
+                <!-- Row 5: AI recommendation 18 (single point) -->
+                <div class="db-row reveal-left" style="--d:2.0">
+                    <div class="db-label"><strong>AI 추천 경유 주문</strong><span>AI 추천을 눌러 주문한 비중 (단일 시점)</span></div>
+                    <div class="db-track">
+                        <div class="db-dot t" style="--p:18"></div>
+                        <span class="db-num r t" style="--p:18">18%</span>
+                    </div>
+                    <div class="db-link"><span class="pill ink">AI 추천 · 배차</span><small>AI 배차 도입 업체 배차 시간 12% 단축</small></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="takeaway reveal" style="--d:2.5"><span class="tag">시사점</span><span>다섯 가지 변화가 모두 <b>투자 영역 하나씩</b>으로 이어진다 — 다음 장부터 영역별 근거를 본다</span></div>
+        <p class="footnote">* 장보기 주문 비중은 2024 → 2026 비교. 그 밖의 항목은 리포트가 제시한 변화(이전 → 2026년)를 그대로 옮겼다.</p>
+
+        <aside class="notes">
+            <p>다섯 가지 변화를 한 장에 모았습니다. 빈 원이 이전 값, 색이 찬 원이 2026년 값입니다.</p>
+            <p>위에서부터 장보기 주문 비중은 2024년 8%에서 2026년 14%로, 구독 멤버십 이용자는 22%에서 37%로, 1인분 메뉴 주문은 31%에서 39%로, 포장 주문은 9%에서 13%로 늘었습니다. AI 추천을 눌러 주문한 비중은 18%이고, AI 배차를 도입한 업체는 평균 배차 시간이 12% 줄었습니다.</p>
+            <p>오른쪽 태그처럼 각 변화가 투자 영역 하나씩과 연결됩니다. 변화 폭이 가장 큰 것은 구독입니다.</p>
+            <p>참고: 다회용기를 고른 주문은 2%로 거의 늘지 않아 이번 트렌드에서는 뺐습니다. 마지막 장 '보류' 항목에서 다시 다룹니다.</p>
+        </aside>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 4 — QUICK COMMERCE
+         ========================================================= -->
+    <section class="slide" data-title="퀵커머스">
+        <div class="chrome-top"><span><b>한끼리서치</b> · 2026 음식 배달 시장 리포트</span><span>03 — 퀵커머스</span></div>
+        <div class="headline">
+            <div class="kicker reveal" style="--d:.05">03 투자 영역 ① 퀵커머스</div>
+            <h2 class="reveal" style="--d:.15">장보기 주문은 <em>14%</em>까지 올라왔고, 저녁 6–9시에 몰린다</h2>
+        </div>
+
+        <!-- A: grocery share waffle -->
+        <div class="card qc-card qc-a reveal" style="--d:.3">
+            <div class="card-title">배달 앱 주문 중 장보기 주문 비중</div>
+            <div class="qc-fig"><span class="from">8%</span><span class="arrow">→</span><span class="to">14%</span><small>2024 → 2026</small></div>
+            <div class="waffle-wrap">
+                <div class="waffle" data-total="100" data-base="8" data-add="6" data-start="0.7" data-step="0.05"></div>
+                <div class="legend"><span><i style="background:var(--teal)"></i>2024년<br>8%</span><span><i style="background:var(--accent)"></i>2026년까지<br>늘어난 몫</span><span style="color:var(--mute)">1칸 = 1%</span></div>
+            </div>
+        </div>
+
+        <!-- B: evening peak -->
+        <div class="card qc-card qc-b reveal" style="--d:1.4">
+            <div class="card-title">장보기 주문이 몰리는 시간</div>
+            <div class="qc-peak">41%</div>
+            <div class="qc-peak-sub">저녁 6–9시에 집중<span>장보기 주문 가운데 이 시간대 비중</span></div>
+            <div class="dayband" style="--d:1.8">
+                <div class="seg"></div>
+                <span class="tk" style="left:0%">0시</span>
+                <span class="tk" style="left:25%">6시</span>
+                <span class="tk" style="left:50%">12시</span>
+                <span class="tk hl" style="left:75%">18시</span>
+                <span class="tk hl" style="left:87.5%">21시</span>
+                <span class="tk" style="left:100%">24시</span>
+            </div>
+        </div>
+
+        <!-- C: competitor + proposal -->
+        <div class="card qc-card qc-c reveal" style="--d:2.2">
+            <div class="card-title">B사 퀵커머스 물류센터</div>
+            <div class="qc-fig"><span class="from">12곳</span><span class="arrow">→</span><span class="to">20곳</span></div>
+            <div class="centres" data-total="20" data-base="12" data-add="8" data-start="2.5" data-step="0.04"></div>
+            <div class="legend"><span><i style="background:var(--ink)"></i>기존</span><span><i style="background:var(--accent-soft); border:2px solid var(--accent)"></i>추가</span></div>
+            <div class="proposal reveal" style="--d:3.3">
+                <div class="mono-label">한끼리서치 제안</div>
+                <p>직접 물류센터를 짓기보다 편의점 · 마트와 제휴</p>
+            </div>
+        </div>
+
+        <div class="takeaway reveal" style="--d:3.6"><span class="tag">시사점</span><span>B사는 자체 물류로 앞서 나가는 중 — 우리는 <b>제휴로 저녁 피크를 감당할 거점</b>을 빠르게 확보하는 쪽이 현실적</span></div>
+        <p class="footnote">* 퀵커머스: 주문 뒤 1시간 안에 식료품 · 생필품을 배달하는 서비스. 장보기 주문: 음식점이 아닌 마트 · 편의점 상품 주문.</p>
+
+        <aside class="notes">
+            <p>첫 번째 투자 영역은 퀵커머스입니다. 배달 앱 주문 가운데 장보기 주문 비중이 2024년 8%에서 2026년 14%가 됐습니다. 왼쪽 100칸 중 초록이 2024년, 주황이 그 뒤로 늘어난 몫입니다.</p>
+            <p>가운데: 장보기 주문의 41%가 저녁 6–9시에 몰립니다. 퇴근 뒤 저녁 장보기 수요라는 뜻이고, 이 시간대 재고와 배차를 받쳐 줄 거점이 핵심입니다.</p>
+            <p>오른쪽: 경쟁사 B사는 퀵커머스 물류센터를 12곳에서 20곳으로 늘렸습니다. 같은 방식으로 따라가면 늦게 출발한 만큼 비용 부담이 큽니다. 한끼리서치도 직접 물류센터를 짓기보다 편의점 · 마트와 제휴하라고 제안합니다.</p>
+            <p>결정 포인트: 제휴처를 어디로 할지, 저녁 피크 시간대에 어느 지역부터 커버할지입니다.</p>
+        </aside>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 5 — SUBSCRIPTION
+         ========================================================= -->
+    <section class="slide" data-title="구독 멤버십">
+        <div class="chrome-top"><span><b>한끼리서치</b> · 2026 음식 배달 시장 리포트</span><span>04 — 구독 멤버십</span></div>
+        <div class="headline">
+            <div class="kicker reveal" style="--d:.05">04 투자 영역 ② 구독 멤버십</div>
+            <h2 class="reveal" style="--d:.15">구독자는 한 달에 <em>6.8번</em>, 비구독자는 3.1번 주문한다</h2>
+        </div>
+
+        <div class="card sb-main reveal" style="--d:.3">
+            <div class="card-title">월 평균 주문 횟수 <small>막대 한 칸 = 주문 1번</small></div>
+            <div class="hrow">
+                <div class="who">구독자</div>
+                <div class="hbar" style="--v:6.8; --c:var(--accent); --d:.6"></div>
+                <div class="num reveal-fade" style="--d:1.4">6.8<small>번</small></div>
+            </div>
+            <div class="hrow">
+                <div class="who">비구독자</div>
+                <div class="hbar" style="--v:3.1; --c:var(--bar-ink); --d:.9"></div>
+                <div class="num reveal-fade" style="--d:1.6" >3.1<small>번</small></div>
+            </div>
+            <div class="scale8"><span>0</span><span>2</span><span>4</span><span>6</span><span>8번</span></div>
+
+            <div class="sb-divider"></div>
+            <div class="share-row-title"><div class="card-title">월 구독 멤버십 이용자 비중</div><small class="mono-label">이전 → 2026년</small></div>
+            <div class="share-track">
+                <div class="share-fill" style="--d:2.2"></div>
+                <div class="share-prev" style="--d:2.2"></div>
+                <span class="share-lbl p reveal-fade" style="--d:2.0">22%</span>
+                <span class="share-lbl n reveal-fade" style="--d:2.8">37%</span>
+            </div>
+            <div class="share-ends"><span>0%</span><span>100%</span></div>
+        </div>
+
+        <div class="card sb-side reveal" style="--d:3.0">
+            <div class="card-title">경쟁사 A사 · 월 구독료 인하 <small>2026년 9월</small></div>
+            <div class="price">
+                <span class="old" style="--d:3.5">3,900원</span>
+                <span class="new reveal" style="--d:3.8">2,900<small>원</small></span>
+            </div>
+            <div class="proposal reveal" style="--d:4.1">
+                <div class="mono-label">한끼리서치 제안</div>
+                <p>2027년 상반기에 구독 멤버십 출시</p>
+            </div>
+            <p class="decide reveal" style="--d:4.3"><b>결정할 것</b>구독료 수준(A사 2,900원과의 비교) · 혜택 구성 · 출시 시점</p>
+        </div>
+
+        <div class="takeaway reveal" style="--d:4.5"><span class="tag">시사점</span><span>구독자는 주문을 더 자주 한다 — 다만 시장의 <b>가격 기준점은 이미 2,900원</b>으로 내려가 있다</span></div>
+        <p class="footnote">* 주문 횟수 차이는 구독 여부에 따른 비교이며, 구독 때문에 늘었다는 인과 관계를 뜻하지는 않는다.</p>
+
+        <aside class="notes">
+            <p>두 번째 투자 영역은 구독 멤버십입니다. 구독자는 한 달에 6.8번, 비구독자는 3.1번 주문합니다. 막대 한 칸이 주문 한 번입니다.</p>
+            <p>월 구독 멤버십 이용자는 22%에서 37%로 늘었습니다. 다섯 가지 트렌드 가운데 변화 폭이 가장 큽니다.</p>
+            <p>다만 원래 자주 시키는 사람이 구독을 했을 수도 있으니, 주문 횟수 차이를 모두 구독 효과로 보면 안 됩니다. 출시 뒤 실제 주문 빈도 변화를 따로 측정해야 합니다.</p>
+            <p>경쟁 상황: A사가 2026년 9월에 월 구독료를 3,900원에서 2,900원으로 내렸습니다. 한끼리서치는 2027년 상반기 출시를 제안합니다. 결정해 주실 것은 구독료 수준과 혜택 구성, 출시 시점입니다.</p>
+        </aside>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 6 — SINGLE-SERVING & PICKUP
+         ========================================================= -->
+    <section class="slide" data-title="1인분 · 포장">
+        <div class="chrome-top"><span><b>한끼리서치</b> · 2026 음식 배달 시장 리포트</span><span>05 — 1인분 · 포장 주문</span></div>
+        <div class="headline">
+            <div class="kicker reveal" style="--d:.05">05 투자 영역 ③ ④ 1인분 · 포장</div>
+            <h2 class="reveal" style="--d:.15">조금만 시키고 배달팁은 피한다: <em>1인분과 포장 주문</em>이 늘었다</h2>
+        </div>
+
+        <!-- Half A: single-serving -->
+        <div class="card half half-a reveal" style="--d:.3">
+            <div class="half-head"><h3>1인분 메뉴</h3><span class="comp none">—</span></div>
+            <div class="half-body">
+                <div>
+                    <div class="mono-label">1인분 메뉴 주문 비중</div>
+                    <div class="vchart">
+                        <div class="vcol" style="--v:31; --d:.6; --c:var(--bar-ink)"><span class="val">31%</span><span class="x">이전</span></div>
+                        <div class="vcol" style="--v:39; --d:.8; --c:var(--accent)"><span class="val" style="color:var(--accent)">39%</span><span class="x">2026년</span></div>
+                    </div>
+                </div>
+                <div class="ring-wrap">
+                    <div class="ring"><svg viewBox="0 0 220 220"><circle class="trk" cx="110" cy="110" r="90"/><circle class="val" cx="110" cy="110" r="90" style="--off:203.58; --d:1.3"/></svg><b>64%</b></div>
+                    <div class="ring-text reveal-fade" style="--d:1.6">최소 주문 금액이 없는 가게를 고른다<span>응답 비율</span></div>
+                </div>
+            </div>
+            <div class="proposal reveal" style="--d:1.9">
+                <div class="mono-label">한끼리서치 제안</div>
+                <p>1인분 메뉴 전용관을 만든다</p>
+            </div>
+        </div>
+
+        <!-- Half B: pickup -->
+        <div class="card half half-b reveal" style="--d:2.2">
+            <div class="half-head"><h3>포장 주문</h3><span class="comp">C사 · 포장 주문 수수료 0% 행사 중</span></div>
+            <div class="half-body">
+                <div>
+                    <div class="mono-label">포장 주문 비중</div>
+                    <div class="vchart">
+                        <div class="vcol" style="--v:9; --d:2.5; --c:var(--bar-ink)"><span class="val">9%</span><span class="x">이전</span></div>
+                        <div class="vcol" style="--v:13; --d:2.7; --c:var(--accent)"><span class="val" style="color:var(--accent)">13%</span><span class="x">2026년</span></div>
+                    </div>
+                </div>
+                <div class="ring-wrap">
+                    <div class="ring"><svg viewBox="0 0 220 220"><circle class="trk" cx="110" cy="110" r="90"/><circle class="val" cx="110" cy="110" r="90" style="--off:237.51; --d:3.2"/></svg><b>58%</b></div>
+                    <div class="ring-text reveal-fade" style="--d:3.5">포장을 고른 이유 1위: 배달팁 부담<span>응답 비율</span></div>
+                </div>
+            </div>
+            <div class="proposal reveal" style="--d:3.8">
+                <div class="mono-label">한끼리서치 제안</div>
+                <p>포장 주문 수수료를 낮춰 포장 비중을 키운다</p>
+            </div>
+        </div>
+
+        <div class="takeaway reveal" style="--d:4.1"><span class="tag">시사점</span><span>두 흐름 모두 <b>주문 부담을 줄이려는 수요</b> — 포장 확대는 배달 거래를 일부 대체할 수 있어 수수료 구조와 함께 설계해야 한다</span></div>
+        <p class="footnote">* 두 막대 차트는 같은 척도(0–50%). 원고는 비교 시점을 '이전'으로만 제시한다.</p>
+
+        <aside class="notes">
+            <p>세 번째와 네 번째 투자 영역은 함께 봅니다. 공통점은 '주문 부담을 줄이려는 수요'입니다.</p>
+            <p>왼쪽: 1인분 메뉴 주문 비중이 31%에서 39%가 됐고, 최소 주문 금액이 없는 가게를 고른다는 응답이 64%입니다. 한끼리서치 제안은 1인분 메뉴 전용관입니다. 입점 기준과 노출 방식을 정해야 합니다.</p>
+            <p>오른쪽: 포장 주문 비중은 9%에서 13%가 됐고, 이유로는 배달팁 부담이 58%로 가장 많았습니다. C사는 포장 주문 수수료 0% 행사를 하고 있습니다. 한끼리서치는 포장 주문 수수료를 낮춰 포장 비중을 키우라고 제안합니다.</p>
+            <p>주의할 점: 포장이 늘면 배달 거래 일부를 대체할 수 있습니다. 수수료 인하 폭은 이 영향까지 함께 따져서 정해야 합니다.</p>
+        </aside>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 7 — 2027 INVESTMENT REVIEW (table)
+         ========================================================= -->
+    <section class="slide" data-title="2027 투자 검토안">
+        <div class="chrome-top"><span><b>한끼리서치</b> · 2026 음식 배달 시장 리포트</span><span>06 — 2027 투자 검토안</span></div>
+        <div class="headline">
+            <div class="kicker reveal" style="--d:.05">06 2027 투자 검토안</div>
+            <h2 class="reveal" style="--d:.15"><em>성장 두 축</em>을 먼저, 수요 대응 두 축과 AI 기반을 함께 검토한다</h2>
+        </div>
+
+        <table class="inv">
+            <colgroup>
+                <col style="width:170px"><col style="width:440px"><col style="width:520px"><col style="width:318px"><col style="width:280px">
+            </colgroup>
+            <thead class="reveal-fade" style="--d:.3">
+                <tr><th>구분</th><th>투자 제안</th><th>근거 지표</th><th>경쟁사 움직임</th><th>경영진 결정 사항</th></tr>
+            </thead>
+            <tbody>
+                <tr class="reveal-left" style="--d:.5">
+                    <td class="grp" style="--g:var(--teal)">성장 ①</td>
+                    <td class="what">퀵커머스: 편의점 · 마트 제휴<small>직접 물류센터 건설 대신</small></td>
+                    <td class="why">장보기 주문 비중 <b>8% → 14%</b><br>퀵커머스 거래액 연평균 <b>32%</b> 증가</td>
+                    <td class="rival">B사 물류센터<br>12곳 → 20곳</td>
+                    <td class="ask">제휴처 · 커버 지역</td>
+                </tr>
+                <tr class="reveal-left" style="--d:.8">
+                    <td class="grp" style="--g:var(--teal)">성장 ②</td>
+                    <td class="what">구독 멤버십 출시<small>2027년 상반기</small></td>
+                    <td class="why">구독 이용자 <b>22% → 37%</b><br>월 주문 <b>6.8번</b> (비구독자 3.1번)</td>
+                    <td class="rival">A사 월 구독료<br>3,900원 → 2,900원</td>
+                    <td class="ask">구독료 · 혜택 구성</td>
+                </tr>
+                <tr class="reveal-left" style="--d:1.1">
+                    <td class="grp" style="--g:var(--accent)">수요 대응 ③</td>
+                    <td class="what">1인분 메뉴 전용관</td>
+                    <td class="why">1인분 주문 비중 <b>31% → 39%</b><br>최소 주문 금액 없는 가게 선호 <b>64%</b></td>
+                    <td class="rival">—</td>
+                    <td class="ask">입점 기준 · 노출 방식</td>
+                </tr>
+                <tr class="reveal-left" style="--d:1.4">
+                    <td class="grp" style="--g:var(--accent)">수요 대응 ④</td>
+                    <td class="what">포장 주문 수수료 인하</td>
+                    <td class="why">포장 주문 비중 <b>9% → 13%</b><br>포장 이유 1위 배달팁 부담 <b>58%</b></td>
+                    <td class="rival">C사 포장 주문<br>수수료 0% 행사</td>
+                    <td class="ask">인하 폭 · 배달 거래 대체 영향</td>
+                </tr>
+                <tr class="reveal-left" style="--d:1.7">
+                    <td class="grp" style="--g:var(--ink)">기반<small>추가 검토</small></td>
+                    <td class="what">AI 추천 · 배차 고도화<small>리서치 데이터 기반 추가 제안</small></td>
+                    <td class="why">AI 추천 경유 주문 <b>18%</b><br>AI 배차 도입 업체 배차 시간 <b>12%</b> 단축</td>
+                    <td class="rival">—</td>
+                    <td class="ask">적용 범위 · 우선 지역</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="hold reveal" style="--d:2.1">
+            <span class="tag">보류 · 관찰</span>
+            <span><b>다회용기</b> — 고른 주문 2%, 거의 늘지 않음</span>
+            <span class="sep"></span>
+            <span><b>드론 배송</b> — 해외 시범 사업 단계, 상용화 시점 불확실</span>
+        </div>
+
+        <p class="footnote">* ①–④는 한끼리서치 제안. '기반' 행은 리포트 데이터를 바탕으로 이번 보고에서 추가한 검토 항목.</p>
+
+        <aside class="notes">
+            <p>마지막으로 2027년 투자 검토안입니다. 한끼리서치 제안 네 가지를 성격에 따라 묶었습니다.</p>
+            <p>성장 축: 퀵커머스 제휴와 구독 멤버십입니다. 퀵커머스는 거래액이 연평균 32% 늘고 있고, 구독은 이용자 비중이 22%에서 37%로 가장 크게 늘었습니다. 두 영역 모두 B사, A사가 이미 움직이고 있어 시점이 중요합니다. 그래서 이 둘을 먼저 결정하시길 권합니다.</p>
+            <p>수요 대응 축: 1인분 전용관과 포장 수수료 인하입니다. 이용자의 주문 부담을 줄여 이탈을 막는 성격입니다. 포장 수수료는 C사 0% 행사에 대응하는 의미도 있지만, 배달 거래 대체 영향을 함께 따져야 합니다.</p>
+            <p>기반: AI 추천 · 배차는 리서치 제안에는 없지만, AI 추천 경유 주문 18%, AI 배차 도입 업체의 배차 시간 12% 단축이라는 데이터가 있어 추가 검토 항목으로 올렸습니다. 퀵커머스 저녁 피크 대응에도 쓰입니다.</p>
+            <p>보류: 다회용기는 고른 주문이 2%로 거의 늘지 않았고, 드론 배송은 해외 시범 사업 단계라 상용화 시점이 불확실합니다. 2027년 투자 대상에서는 빼고 관찰만 하자는 의견입니다.</p>
+            <p>오른쪽 '경영진 결정 사항' 열이 오늘 논의해 주셨으면 하는 항목입니다.</p>
+        </aside>
+    </section>
+
+    <!-- Stage-level page counter (scales with the stage) -->
+    <div class="stage-counter" aria-live="polite"><b id="pageCur">01</b> / <span id="pageTotal">07</span></div>
+</main>
+</div>
+
+<!-- Speaker notes drawer (toggle with N) -->
+<div class="notes-panel" id="notesPanel" aria-live="polite"><h4 id="notesTitle">발표자 노트</h4><div id="notesBody"></div></div>
+<div class="key-hint" id="keyHint">← → 이동 · N 발표자 노트 · F 전체 화면 · E 편집</div>
+
+<!-- Inline editing controls -->
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="편집 모드 (E)">편집 모드</button>
+
+<script>
+/* ===========================================
+   GENERATED GRIDS
+   Builds the waffle (100 cells) and B사 centre grid (20 cells).
+   data-base / data-add = coloured cells, data-start / data-step = stagger timing.
+   =========================================== */
+document.querySelectorAll('.waffle, .centres').forEach(grid => {
+    const total = +grid.dataset.total, base = +grid.dataset.base, add = +grid.dataset.add;
+    const start = +grid.dataset.start, step = +grid.dataset.step;
+    for (let i = 0; i < total; i++) {
+        const cell = document.createElement('i');
+        if (i < base) cell.className = 'base';
+        else if (i < base + add) cell.className = 'add';
+        if (i < base + add) cell.style.setProperty('--d', (start + i * step + (i >= base ? 0.25 : 0)).toFixed(2));
+        grid.appendChild(cell);
+    }
+});
+
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Stage scaling, keyboard / wheel / touch navigation, counter, notes.
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.stage = document.getElementById('deckStage');
+        this.current = 0;
+        this.notesPanel = document.getElementById('notesPanel');
+        document.getElementById('pageTotal').textContent = String(this.slides.length).padStart(2, '0');
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        const fromHash = parseInt(location.hash.replace('#', ''), 10);
+        this.showSlide(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+        setTimeout(() => document.getElementById('keyHint').classList.add('hide'), 5000);
+    }
+
+    /* Scale the 1920×1080 stage uniformly to the window (letterbox/pillarbox) */
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    isEditing(e) {
+        return e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName));
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (this.isEditing(e)) return;
+            switch (e.key) {
+                case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ':
+                    e.preventDefault(); this.showSlide(this.current + 1); break;
+                case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
+                    e.preventDefault(); this.showSlide(this.current - 1); break;
+                case 'Home': this.showSlide(0); break;
+                case 'End': this.showSlide(this.slides.length - 1); break;
+                case 'n': case 'N': this.notesPanel.classList.toggle('open'); break;
+                case 'f': case 'F':
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+                    else document.exitFullscreen?.();
+                    break;
+            }
+        });
+    }
+
+    setupWheelNav() {
+        let lock = false;
+        window.addEventListener('wheel', (e) => {
+            if (this.notesPanel.contains(e.target) || lock || Math.abs(e.deltaY) < 30) return;
+            lock = true;
+            this.showSlide(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => { lock = false; }, 700);
+        }, { passive: true });
+    }
+
+    setupTouchNav() {
+        let sx = 0, sy = 0;
+        window.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        window.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) this.showSlide(this.current + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+    }
+
+    showSlide(index) {
+        this.current = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((s, i) => {
+            const on = i === this.current;
+            s.classList.toggle('active', on);
+            s.setAttribute('aria-hidden', on ? 'false' : 'true');
+            if (!on) s.classList.remove('visible');
+        });
+        // Add .visible on the next frame so reveal transitions replay from their start state
+        const slide = this.slides[this.current];
+        requestAnimationFrame(() => requestAnimationFrame(() => slide.classList.add('visible')));
+
+        // Counter + progress
+        document.getElementById('pageCur').textContent = String(this.current + 1).padStart(2, '0');
+        document.getElementById('stageProgress').style.width = ((this.current + 1) / this.slides.length * 100) + '%';
+        history.replaceState(null, '', '#' + (this.current + 1));
+
+        // Speaker notes
+        const notes = slide.querySelector('.notes');
+        document.getElementById('notesTitle').textContent =
+            `발표자 노트 · ${this.current + 1} / ${this.slides.length} · ${slide.dataset.title || ''}`;
+        document.getElementById('notesBody').innerHTML = notes ? notes.innerHTML : '';
+    }
+}
+const deck = new SlidePresentation();
+
+/* ===========================================
+   INLINE EDITOR
+   E key / top-left hotzone toggles edit mode; Ctrl+S downloads the edited HTML.
+   =========================================== */
+const editor = {
+    isActive: false,
+    selector: '.slide h1, .slide h2, .slide h3, .slide p, .slide .card-title, .slide .kicker, .slide td, .slide .rc-row .t, .slide .takeaway > span:last-child, .slide .hold > span:not(.sep)',
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('edit-mode', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        document.querySelectorAll(this.selector).forEach(el => {
+            if (el.closest('.notes')) return;
+            if (this.isActive) el.setAttribute('contenteditable', 'true');
+            else el.removeAttribute('contenteditable');
+        });
+    },
+    save() {
+        const wasActive = this.isActive;
+        if (wasActive) this.toggleEditMode();
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('.slide').forEach(s => s.classList.remove('visible'));
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        a.download = 'hankki-2026-delivery-trends.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        if (wasActive) this.toggleEditMode();
+    }
+};
+const editToggle = document.getElementById('editToggle');
+const hotzone = document.getElementById('editHotzone');
+let hideTimeout = null;
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); editor.save(); return; }
+    if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable) editor.toggleEditMode();
+    if (e.key === 'Escape' && editor.isActive) { document.activeElement.blur(); editor.toggleEditMode(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달 · 2026년 하반기 실적과 2027년 계획</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#F2F3F5; --paper:#FFFFFF; --ink:#11141A; --muted:#565D68; --line:#D3D7DE;
+  --gray:#A7AEB9; --blue:#2443F0; --blue-soft:#E3E8FF; --yellow:#FFC21A; --red:#D9302A;
+  --ease:cubic-bezier(.2,.7,.15,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0B0D11;overflow:hidden}
+body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);
+  -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1;word-break:keep-all}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;transform:translate(-50%,-50%)}
+.slide{position:absolute;inset:0;background:var(--bg);padding:84px 96px 80px;display:none;overflow:hidden}
+.slide.active{display:block}
+.title{font-size:68px;line-height:1.18;font-weight:800;letter-spacing:-.025em}
+.lede{font-size:28px;color:var(--muted);margin-top:18px;line-height:1.45;font-weight:500}
+svg text{font-family:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* 순차 등장 */
+.frag{opacity:0;transform:translateY(18px);transition:opacity .55s var(--ease),transform .65s var(--ease)}
+.frag.on{opacity:1;transform:none}
+svg .frag{transform:translateY(14px)}
+svg .frag.on{transform:none}
+
+/* ───────── 1 · 표지 ───────── */
+.s-cover{background:var(--blue);color:#fff}
+.cover-top{display:flex;justify-content:space-between;align-items:baseline;font-size:28px;font-weight:600}
+.wordmark{display:flex;align-items:center;gap:14px;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.wordmark i{width:18px;height:18px;border-radius:50%;background:var(--yellow);display:block}
+.cover-top .when{color:rgba(255,255,255,.82)}
+.cover-title{font-size:120px;line-height:1.08;font-weight:800;letter-spacing:-.035em;margin-top:118px}
+.cover-quote{margin-top:56px;max-width:1240px;font-size:34px;line-height:1.55;font-weight:500;color:rgba(255,255,255,.9)}
+.cover-quote b{display:block;font-size:44px;font-weight:700;color:#fff;margin-bottom:6px}
+.cover-quote cite{display:block;font-style:normal;font-size:24px;margin-top:14px;color:rgba(255,255,255,.78)}
+.cover-bars{position:absolute;right:96px;top:250px;width:440px;height:520px}
+.route{position:absolute;left:96px;right:96px;bottom:92px;height:110px}
+.route .track{position:absolute;left:14px;right:14px;top:14px;height:6px;background:rgba(255,255,255,.28);border-radius:3px}
+.route .fill{position:absolute;left:14px;top:14px;height:6px;width:0;background:var(--yellow);border-radius:3px}
+.s-cover.active .route .fill{animation:routeFill 1.6s .5s var(--ease) forwards}
+@keyframes routeFill{to{width:calc(100% - 28px)}}
+.route .stop{position:absolute;top:0;transform:translateX(-14px);opacity:0}
+.route .stop:nth-child(3){left:14px}.route .stop:nth-child(4){left:50%}.route .stop:nth-child(5){left:calc(100% - 14px)}
+.route .stop i{display:block;width:34px;height:34px;border-radius:50%;background:var(--blue);border:7px solid var(--yellow)}
+.route .stop span{position:absolute;top:52px;left:0;white-space:nowrap;font-size:30px;font-weight:700}
+.route .stop:nth-child(4) span{transform:translateX(calc(-50% + 17px))}
+.route .stop:nth-child(5) span{left:auto;right:0}
+.s-cover.active .route .stop{animation:pop .5s var(--ease) forwards}
+.s-cover.active .route .stop:nth-child(3){animation-delay:.45s}
+.s-cover.active .route .stop:nth-child(4){animation-delay:1.15s}
+.s-cover.active .route .stop:nth-child(5){animation-delay:1.85s}
+@keyframes pop{from{opacity:0;transform:translateX(-14px) scale(.6)}to{opacity:1;transform:translateX(-14px) scale(1)}}
+
+/* ───────── 2 · 주문 · 거래액 ───────── */
+.s2-grid{display:grid;grid-template-columns:1060px 1fr;gap:100px;margin-top:44px}
+.chart-cap{font-size:26px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.bar-g rect{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
+.slide.active .bar-g rect{animation:grow .9s var(--ease) forwards;animation-delay:calc(.15s + var(--i) * .12s)}
+@keyframes grow{to{transform:scaleY(1)}}
+.bar-g text{opacity:0}
+.slide.active .bar-g text.v{animation:fade .4s forwards;animation-delay:calc(.75s + var(--i) * .12s)}
+@keyframes fade{to{opacity:1}}
+.cmp{padding:34px 0 38px;border-top:2px solid var(--ink)}
+.cmp + .cmp{margin-top:8px}
+.cmp-k{font-size:26px;font-weight:700;color:var(--muted)}
+.cmp-big{display:flex;align-items:baseline;gap:16px;margin-top:6px}
+.cmp-big strong{font-size:88px;font-weight:800;letter-spacing:-.03em;color:var(--blue);line-height:1}
+.cmp-big em{font-style:normal;font-size:34px;font-weight:700;color:var(--blue)}
+.pill{display:inline-block;font-size:30px;font-weight:800;background:var(--yellow);color:var(--ink);padding:4px 16px;border-radius:999px;margin-left:auto;align-self:center}
+.cmp-rows{margin-top:24px;display:grid;gap:12px}
+.crow{display:grid;grid-template-columns:96px 1fr;align-items:center;font-size:24px;font-weight:600}
+.crow .lab{color:var(--muted)}
+.crow .bar{height:40px;width:var(--w);display:flex;align-items:center;justify-content:flex-end;padding-right:14px;border-radius:4px;font-size:24px;font-weight:700}
+.crow .bar.h1{background:#DADDE3;color:var(--ink)}
+.crow .bar.h2{background:var(--blue);color:#fff}
+
+/* ───────── 3 · 핵심 지표 ───────── */
+.mt{margin-top:52px}
+.mhead,.mrow{display:grid;grid-template-columns:470px 190px 70px 230px 1fr;align-items:center}
+.mhead{font-size:24px;font-weight:700;color:var(--muted);padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.mhead span:nth-child(2),.mhead span:nth-child(4){text-align:right}
+.mrow{height:172px;border-bottom:1px solid var(--line)}
+.m-name{font-size:40px;font-weight:800;letter-spacing:-.02em}
+.m-name small{display:block;font-size:22px;font-weight:600;color:var(--muted);margin-top:6px;letter-spacing:0}
+.m-h1{font-size:46px;font-weight:700;color:var(--muted);text-align:right}
+.m-arr{display:flex;justify-content:center}
+.m-h2{font-size:72px;font-weight:800;color:var(--blue);text-align:right;letter-spacing:-.03em}
+.m-h1 small,.m-h2 small{font-size:.5em;font-weight:700;margin-left:4px;letter-spacing:0}
+.m-track{position:relative;height:60px;margin-left:80px}
+.m-track .rail{position:absolute;left:0;right:0;top:20px;height:4px;background:var(--line);border-radius:2px}
+.m-track .seg{position:absolute;top:18px;height:8px;background:var(--blue);border-radius:4px;left:min(var(--a),var(--b));width:0;transition:width .8s .25s var(--ease)}
+.m-track .dot{position:absolute;top:10px;width:24px;height:24px;border-radius:50%;margin-left:-12px}
+.m-track .d1{left:var(--a);background:#fff;border:5px solid var(--gray)}
+.m-track .d2{left:var(--a);background:var(--blue);transition:left .8s .25s var(--ease)}
+.mrow.on .m-track .d2{left:var(--b)}
+.mrow.on .m-track .seg{width:calc(max(var(--a),var(--b)) - min(var(--a),var(--b)))}
+.m-track .t{position:absolute;top:42px;font-size:18px;font-weight:600;color:var(--muted)}
+.m-track .t0{left:0}.m-track .tm{right:0}
+
+/* ───────── 4 · 잘된 일 ───────── */
+.wins{display:grid;grid-template-columns:repeat(3,1fr);gap:72px;margin-top:64px}
+.win svg{display:block;width:100%;height:420px;background:var(--paper);border-radius:8px}
+.win h3{font-size:40px;font-weight:800;letter-spacing:-.02em;margin-top:34px;line-height:1.25}
+.win p{font-size:26px;line-height:1.5;color:var(--muted);margin-top:12px;font-weight:500}
+.win .chg{display:flex;align-items:baseline;gap:14px;margin-top:14px;font-size:30px;font-weight:700}
+.win .chg s{text-decoration:none;color:var(--muted)}
+.win .chg b{color:var(--blue);font-weight:800}
+
+/* ───────── 5 · 결제 장애 ───────── */
+.chain{display:grid;grid-template-columns:1fr 64px 1fr 64px 1fr 64px 1.25fr;align-items:stretch;margin-top:48px}
+.node{background:var(--paper);border-radius:8px;padding:28px 30px;min-height:200px;display:flex;flex-direction:column;justify-content:flex-start;gap:22px}
+.node .k{font-size:22px;font-weight:700;color:var(--muted)}
+.node .t{font-size:34px;font-weight:800;line-height:1.3;letter-spacing:-.02em}
+.node.bad{background:var(--red);color:#fff}
+.node.bad .k{color:rgba(255,255,255,.85)}
+.node.bad .big{font-size:84px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.node.bad .sub{font-size:28px;font-weight:700;margin-top:8px}
+.arr{display:flex;align-items:center;justify-content:center}
+.s5-bottom{display:grid;grid-template-columns:1000px 1fr;gap:96px;margin-top:52px}
+.fix h4,.cs h4{font-size:28px;font-weight:800;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.cs h4 span{font-weight:600;color:var(--muted);font-size:24px;margin-left:10px}
+.fix ul{list-style:none}
+.fix li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;padding:30px 0;border-bottom:1px solid var(--line)}
+.fix li b{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.tag{font-size:24px;font-weight:800;padding:8px 18px;border-radius:999px;white-space:nowrap}
+.tag.done{background:var(--blue);color:#fff}
+.tag.next{background:var(--yellow);color:var(--ink)}
+.fix .why{font-size:26px;color:var(--muted);margin-top:26px;line-height:1.5;font-weight:500}
+
+/* ───────── 6 · 로드맵 ───────── */
+.road{position:relative;margin-top:200px;height:560px}
+.road .rail{position:absolute;left:0;right:0;top:134px;height:8px;background:#DADDE3;border-radius:4px}
+.road .run{position:absolute;left:0;top:134px;height:8px;background:var(--blue);border-radius:4px;width:var(--p,0%);transition:width .8s var(--ease)}
+.qs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.q{position:relative;padding-right:40px}
+.q .ql{font-size:40px;font-weight:800;color:var(--muted);height:96px}
+.q .qd{width:52px;height:52px;border-radius:50%;background:var(--bg);border:8px solid #C4C9D1;position:absolute;top:112px;left:0;transition:border-color .4s,background .4s}
+.q.on .qd{border-color:var(--blue);background:#fff}
+.q.first .qd{background:var(--yellow)}
+.q .qt{margin-top:112px;font-size:60px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.q .qs2{margin-top:18px;font-size:28px;color:var(--muted);line-height:1.5;font-weight:500}
+.q.first .ql{color:var(--blue)}
+
+/* ───────── 7 · 2027 목표 ───────── */
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:96px;margin-top:40px}
+.goal .gk{font-size:30px;font-weight:700;color:var(--muted)}
+.goal .gv{font-size:120px;font-weight:800;color:var(--blue);letter-spacing:-.04em;line-height:1.05}
+.goal .gv small{font-size:52px;letter-spacing:-.02em;margin-left:6px}
+.goal svg{display:block;width:100%;height:500px;margin-top:20px}
+.dashline{stroke-dasharray:10 10}
+
+/* ───────── 셸 ───────── */
+#hud{position:fixed;right:28px;bottom:22px;display:flex;align-items:center;gap:14px;font:600 15px/1 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;color:#C9CED6;z-index:20;
+  background:rgba(17,20,26,.72);padding:9px 14px;border-radius:999px;backdrop-filter:blur(6px)}
+#hud b{color:#fff;font-size:17px}
+#hud .steps{display:flex;gap:5px}
+#hud .steps i{width:6px;height:6px;border-radius:50%;background:#59606B}
+#hud .steps i.on{background:var(--yellow)}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--yellow);z-index:21;transition:width .4s var(--ease)}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:rgba(14,16,21,.96);color:#E9ECF1;z-index:30;
+  padding:22px 34px 30px;font:500 20px/1.65 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;transform:translateY(100%);transition:transform .35s var(--ease)}
+#notes.open{transform:none}
+#notes .nh{display:flex;justify-content:space-between;font-size:15px;color:#9AA1AC;margin-bottom:10px;font-weight:700}
+#notes p{margin-top:8px;max-width:1300px}
+#hint{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:rgba(17,20,26,.82);color:#E9ECF1;font:600 15px/1 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;
+  padding:11px 18px;border-radius:999px;z-index:20;transition:opacity .6s}
+#hint.hide{opacity:0;pointer-events:none}
+kbd{font:inherit;background:#2B3039;border-radius:4px;padding:2px 6px;margin:0 2px}
+.notes{display:none}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important;animation-delay:0s!important}}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;background:#fff}
+  #stage{position:static;transform:none!important}
+  .slide{display:block!important;position:relative;page-break-after:always;width:1920px;height:1080px}
+  .frag{opacity:1!important;transform:none!important}
+  .bar-g rect{transform:none!important;animation:none!important}.bar-g text{opacity:1!important}
+  .mrow .m-track .d2{left:var(--b)!important}.mrow .m-track .seg{width:calc(max(var(--a),var(--b)) - min(var(--a),var(--b)))!important}
+  .route .stop{opacity:1!important;animation:none!important}.route .fill{width:calc(100% - 28px)!important}
+  .road .run{width:100%!important}.q .qd{border-color:var(--blue)!important}
+  #hud,#bar,#notes,#hint{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ═════════ 1 · 표지 ═════════ -->
+<section class="slide s-cover" data-steps="0">
+  <div class="cover-top">
+    <div class="wordmark"><i></i>한끼배달</div>
+    <div class="when">2027년 1월 · 전사 타운홀</div>
+  </div>
+  <h1 class="cover-title">2026년 하반기 실적과<br>2027년 계획</h1>
+  <blockquote class="cover-quote">
+    <b>“올 한 해도 정말 고생 많으셨습니다.”</b>
+    하반기에 우리가 함께 만든 숫자와, 아쉬웠던 점, 그리고 2027년에 할 일을 나누려고 합니다.
+    <cite>대표 인사말</cite>
+  </blockquote>
+  <svg class="cover-bars" viewBox="0 0 440 520" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".13"><rect x="0" y="128" width="56" height="392"/><rect x="76" y="103" width="56" height="417"/><rect x="152" y="87" width="56" height="433"/><rect x="228" y="62" width="56" height="458"/><rect x="304" y="41" width="56" height="479"/><rect x="380" y="0" width="56" height="520"/></g>
+  </svg>
+  <div class="route" aria-label="오늘의 순서">
+    <div class="track"></div><div class="fill"></div>
+    <div class="stop"><i></i><span>하반기에 함께 만든 숫자</span></div>
+    <div class="stop"><i></i><span>아쉬웠던 점</span></div>
+    <div class="stop"><i></i><span>2027년에 할 일</span></div>
+  </div>
+  <aside class="notes">
+    <p>(약 1분) 올 한 해도 정말 고생 많으셨습니다. 하반기에 우리가 함께 만든 숫자와, 아쉬웠던 점, 그리고 2027년에 할 일을 나누려고 합니다.</p>
+    <p>오늘은 15분 동안 이 순서대로 갑니다. 개발·영업·운영 어느 팀에 있든, 오늘 나오는 숫자는 모두 같은 숫자입니다. 같은 숫자를 보고 2027년을 함께 시작하자는 게 오늘의 목적입니다.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 2 · 주문 · 거래액 ═════════ -->
+<section class="slide" data-steps="3">
+  <h2 class="title">주문 수, 여섯 달 내내 늘었습니다</h2>
+  <div class="s2-grid">
+    <div>
+      <div class="chart-cap">2026년 월별 주문 수 (만 건)</div>
+      <svg viewBox="0 0 1060 640" width="1060" height="640" class="num">
+        <line x1="0" y1="580" x2="1060" y2="580" stroke="#11141A" stroke-width="2"/>
+        <g class="bar-g" fill="#2443F0" font-weight="800" font-size="36" text-anchor="middle">
+          <g style="--i:0"><rect x="33" y="222.9" width="110" height="357.1" rx="3"/><text class="v" x="88" y="206" fill="#11141A">412</text></g>
+          <g style="--i:1"><rect x="210" y="200.4" width="110" height="379.6" rx="3"/><text class="v" x="265" y="184" fill="#11141A">438</text></g>
+          <g style="--i:2"><rect x="386" y="185.7" width="110" height="394.3" rx="3"/><text class="v" x="441" y="169" fill="#11141A">455</text></g>
+          <g style="--i:3"><rect x="563" y="163.1" width="110" height="416.9" rx="3"/><text class="v" x="618" y="147" fill="#11141A">481</text></g>
+          <g style="--i:4"><rect x="740" y="144.1" width="110" height="435.9" rx="3"/><text class="v" x="795" y="127" fill="#11141A">503</text></g>
+          <g style="--i:5"><rect x="916" y="105.9" width="110" height="474.1" rx="3"/><text class="v" x="971" y="89" fill="#11141A">547</text></g>
+        </g>
+        <g font-size="28" font-weight="600" fill="#565D68" text-anchor="middle">
+          <text x="88" y="622">7월</text><text x="265" y="622">8월</text><text x="441" y="622">9월</text>
+          <text x="618" y="622">10월</text><text x="795" y="622">11월</text><text x="971" y="622">12월</text>
+        </g>
+        <g class="frag" data-step="1">
+          <polyline points="214,26 441,26 441,108" fill="none" stroke="#11141A" stroke-width="2"/>
+          <circle cx="441" cy="114" r="7" fill="#FFC21A" stroke="#11141A" stroke-width="2"/>
+          <text x="0" y="38" font-size="32" font-weight="800" fill="#11141A">9월 ‘한끼데이’</text>
+          <text x="0" y="82" font-size="26" font-weight="600" fill="#565D68">고객 12만 명 참여</text>
+          <text x="0" y="118" font-size="26" font-weight="600" fill="#565D68">앱 마켓 순위 3위 → 2위</text>
+        </g>
+      </svg>
+    </div>
+    <div class="compare">
+      <div class="cmp frag" data-step="2">
+        <div class="cmp-k">하반기 주문 수 합계</div>
+        <div class="cmp-big num"><strong>2,836</strong><em>만 건</em><span class="pill">+18.7%</span></div>
+        <div class="cmp-rows num">
+          <div class="crow"><span class="lab">상반기</span><div class="bar h1" style="--w:84.3%">2,390만</div></div>
+          <div class="crow"><span class="lab">하반기</span><div class="bar h2" style="--w:100%">2,836만</div></div>
+        </div>
+      </div>
+      <div class="cmp frag" data-step="3">
+        <div class="cmp-k">하반기 거래액</div>
+        <div class="cmp-big num"><strong>3,140</strong><em>억 원</em><span class="pill">+15.9%</span></div>
+        <div class="cmp-rows num">
+          <div class="crow"><span class="lab">상반기</span><div class="bar h1" style="--w:86.3%">2,710억</div></div>
+          <div class="crow"><span class="lab">하반기</span><div class="bar h2" style="--w:100%">3,140억</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>(약 2분) 먼저 주문 수입니다. 7월 412만 건에서 시작해 12월 547만 건까지, 하반기 여섯 달 동안 한 번도 꺾이지 않고 올랐습니다.</p>
+    <p>[클릭] 9월에는 ‘한끼데이’ 캠페인에 고객 12만 명이 참여했고, 앱 마켓 음식 배달 분야 순위가 3위에서 2위로 올랐습니다. 마케팅팀 고생 많으셨습니다.</p>
+    <p>[클릭] 하반기 주문을 모두 합치면 2,836만 건입니다. 상반기 2,390만 건보다 18.7% 늘었습니다.</p>
+    <p>[클릭] 거래액은 3,140억 원으로, 상반기 2,710억 원보다 15.9% 늘었습니다. 막대 길이로 보시면 상반기와 하반기 차이가 한눈에 보입니다.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 3 · 핵심 지표 ═════════ -->
+<section class="slide" data-steps="4">
+  <h2 class="title">더 빨리, 더 확실하게 배달했습니다</h2>
+  <div class="mt">
+    <div class="mhead"><span>핵심 지표</span><span>상반기</span><span></span><span>하반기</span><span style="padding-left:80px"><span style="color:#8B929D">○</span> 상반기 → <span style="color:#2443F0">●</span> 하반기</span></div>
+    <div class="mrow frag" data-step="1" style="--a:85%;--b:72.5%">
+      <div class="m-name">평균 배달 시간<small>짧을수록 좋아요</small></div>
+      <div class="m-h1 num">34<small>분</small></div>
+      <div class="m-arr"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h26M20 4l9 8-9 8" fill="none" stroke="#565D68" stroke-width="3"/></svg></div>
+      <div class="m-h2 num">29<small>분</small></div>
+      <div class="m-track"><i class="rail"></i><i class="seg"></i><i class="dot d1"></i><i class="dot d2"></i><span class="t t0">0</span><span class="t tm">40분</span></div>
+    </div>
+    <div class="mrow frag" data-step="2" style="--a:84%;--b:52%">
+      <div class="m-name">배차 실패율<small>낮을수록 좋아요</small></div>
+      <div class="m-h1 num">4.2<small>%</small></div>
+      <div class="m-arr"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h26M20 4l9 8-9 8" fill="none" stroke="#565D68" stroke-width="3"/></svg></div>
+      <div class="m-h2 num">2.6<small>%</small></div>
+      <div class="m-track"><i class="rail"></i><i class="seg"></i><i class="dot d1"></i><i class="dot d2"></i><span class="t t0">0</span><span class="t tm">5%</span></div>
+    </div>
+    <div class="mrow frag" data-step="3" style="--a:82%;--b:88%">
+      <div class="m-name">고객 만족도<small>5점 만점</small></div>
+      <div class="m-h1 num">4.1</div>
+      <div class="m-arr"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h26M20 4l9 8-9 8" fill="none" stroke="#565D68" stroke-width="3"/></svg></div>
+      <div class="m-h2 num">4.4</div>
+      <div class="m-track"><i class="rail"></i><i class="seg"></i><i class="dot d1"></i><i class="dot d2"></i><span class="t t0">0</span><span class="t tm">5점</span></div>
+    </div>
+    <div class="mrow frag" data-step="4" style="--a:72%;--b:92%">
+      <div class="m-name">활성 라이더<small>많을수록 좋아요</small></div>
+      <div class="m-h1 num">1.8<small>만 명</small></div>
+      <div class="m-arr"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h26M20 4l9 8-9 8" fill="none" stroke="#565D68" stroke-width="3"/></svg></div>
+      <div class="m-h2 num">2.3<small>만 명</small></div>
+      <div class="m-track"><i class="rail"></i><i class="seg"></i><i class="dot d1"></i><i class="dot d2"></i><span class="t t0">0</span><span class="t tm">2.5만 명</span></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>(약 2분) 주문만 는 게 아닙니다. 서비스 품질을 보여주는 네 가지 지표가 모두 좋아졌습니다. 회색 동그라미가 상반기, 파란 점이 하반기입니다.</p>
+    <p>[클릭] 평균 배달 시간은 34분에서 29분으로 짧아졌습니다.</p>
+    <p>[클릭] 배차 실패율은 4.2%에서 2.6%로 낮아졌습니다. 이 숫자는 마지막 장 2027년 목표에서 다시 나옵니다.</p>
+    <p>[클릭] 고객 만족도는 5점 만점에 4.1에서 4.4가 됐습니다.</p>
+    <p>[클릭] 활성 라이더는 1.8만 명에서 2.3만 명으로 늘었습니다. 다음 장에서 이 숫자를 바꾼 일들을 보겠습니다.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 4 · 잘된 일 ═════════ -->
+<section class="slide" data-steps="3">
+  <h2 class="title">숫자를 바꾼 세 가지 변화</h2>
+  <div class="wins">
+    <div class="win frag" data-step="1">
+      <svg viewBox="0 0 528 380" aria-label="배차 반경 1.5km에서 3km로">
+        <circle cx="264" cy="190" r="160" fill="#E3E8FF" stroke="#2443F0" stroke-width="3"/>
+        <circle cx="264" cy="190" r="80" fill="#fff" stroke="#8B929D" stroke-width="3" stroke-dasharray="8 8"/>
+        <rect x="250" y="176" width="28" height="28" rx="4" fill="#11141A"/>
+        <g fill="#2443F0"><circle cx="146" cy="118" r="11"/><circle cx="378" cy="266" r="11"/><circle cx="364" cy="94" r="11"/></g>
+        <text x="264" y="146" text-anchor="middle" font-size="22" font-weight="700" fill="#565D68">1.5km</text>
+        <text x="264" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="#2443F0">3km</text>
+        <text x="264" y="236" text-anchor="middle" font-size="20" font-weight="700" fill="#11141A">가게</text>
+        <g font-size="20" font-weight="700" fill="#565D68"><circle cx="40" cy="340" r="9" fill="#2443F0"/><text x="58" y="347">후보 라이더</text></g>
+      </svg>
+      <h3>배차 반경 넓히기</h3>
+      <div class="chg num"><s>1.5km</s><span>→</span><b>3km</b></div>
+      <p>후보 라이더가 없을 때 반경을 넓혀 배차 실패가 줄었습니다.</p>
+    </div>
+    <div class="win frag" data-step="2">
+      <svg viewBox="0 0 528 380" aria-label="라이더 한 명이 두 건을 함께">
+        <path d="M84 250 C 170 120, 250 110, 300 128 S 420 230, 444 270" fill="none" stroke="#2443F0" stroke-width="8" stroke-linecap="round"/>
+        <rect x="64" y="230" width="40" height="40" rx="5" fill="#11141A"/>
+        <circle cx="300" cy="128" r="22" fill="#fff" stroke="#2443F0" stroke-width="6"/>
+        <circle cx="444" cy="270" r="22" fill="#fff" stroke="#2443F0" stroke-width="6"/>
+        <text x="300" y="137" text-anchor="middle" font-size="22" font-weight="800" fill="#2443F0">1</text>
+        <text x="444" y="279" text-anchor="middle" font-size="22" font-weight="800" fill="#2443F0">2</text>
+        <text x="84" y="306" text-anchor="middle" font-size="20" font-weight="700" fill="#11141A">가게</text>
+        <text x="300" y="86" text-anchor="middle" font-size="20" font-weight="700" fill="#565D68">주문 1</text>
+        <text x="444" y="326" text-anchor="middle" font-size="20" font-weight="700" fill="#565D68">주문 2</text>
+        <g transform="translate(186,150)"><circle r="17" fill="#FFC21A" stroke="#11141A" stroke-width="3"/></g>
+        <text x="186" y="110" text-anchor="middle" font-size="20" font-weight="700" fill="#11141A">라이더 1명</text>
+      </svg>
+      <h3>묶음 배달 도입</h3>
+      <div class="chg num"><b>라이더 1명이 2건을 함께</b></div>
+      <p>라이더 한 명이 두 건을 함께 나릅니다.</p>
+    </div>
+    <div class="win frag" data-step="3">
+      <svg viewBox="0 0 528 380" aria-label="정산 주기 주 1회에서 매일로">
+        <g font-size="22" font-weight="700" fill="#565D68"><text x="40" y="112">이전</text><text x="40" y="262">지금</text></g>
+        <g transform="translate(40,128)">
+          <rect x="0" y="0" width="54" height="54" rx="5" fill="#EEF0F3"/><rect x="64" y="0" width="54" height="54" rx="5" fill="#EEF0F3"/><rect x="128" y="0" width="54" height="54" rx="5" fill="#EEF0F3"/><rect x="192" y="0" width="54" height="54" rx="5" fill="#EEF0F3"/><rect x="256" y="0" width="54" height="54" rx="5" fill="#EEF0F3"/><rect x="320" y="0" width="54" height="54" rx="5" fill="#EEF0F3"/><rect x="384" y="0" width="54" height="54" rx="5" fill="#8B929D"/>
+        </g>
+        <g transform="translate(40,278)" fill="#2443F0">
+          <rect x="0" y="0" width="54" height="54" rx="5"/><rect x="64" y="0" width="54" height="54" rx="5"/><rect x="128" y="0" width="54" height="54" rx="5"/><rect x="192" y="0" width="54" height="54" rx="5"/><rect x="256" y="0" width="54" height="54" rx="5"/><rect x="320" y="0" width="54" height="54" rx="5"/><rect x="384" y="0" width="54" height="54" rx="5"/>
+        </g>
+        <text x="40" y="58" font-size="20" font-weight="700" fill="#565D68">정산이 들어오는 날 (일주일)</text>
+      </svg>
+      <h3>사장님 정산 주기</h3>
+      <div class="chg"><s>주 1회</s><span>→</span><b>매일</b></div>
+      <p>사장님이 매일 정산을 받습니다.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>(약 2분) 앞에서 본 숫자 뒤에는 이런 변화들이 있었습니다.</p>
+    <p>[클릭] 첫째, 배차 반경입니다. 가게 근처 1.5km 안에 후보 라이더가 없을 때 반경을 3km까지 넓혔고, 그 덕분에 배차 실패가 줄었습니다.</p>
+    <p>[클릭] 둘째, 묶음 배달입니다. 라이더 한 명이 두 건을 함께 나르는 방식을 도입했습니다.</p>
+    <p>[클릭] 셋째, 사장님 정산 주기를 주 1회에서 매일로 바꿨습니다. 개발, 운영, 영업이 함께 만든 변화입니다.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 5 · 결제 장애 ═════════ -->
+<section class="slide" data-steps="6">
+  <h2 class="title">11월 23일, 결제가 47분 멈췄습니다</h2>
+  <div class="chain">
+    <div class="node frag" data-step="1"><span class="k">원인 1</span><span class="t">결제 대행사 API가 느려짐</span></div>
+    <div class="arr frag" data-step="2"><svg width="40" height="36" viewBox="0 0 40 36"><path d="M2 18h30M22 6l12 12-12 12" fill="none" stroke="#11141A" stroke-width="4"/></svg></div>
+    <div class="node frag" data-step="2"><span class="k">원인 2</span><span class="t">재시도가 한꺼번에 몰림</span></div>
+    <div class="arr frag" data-step="3"><svg width="40" height="36" viewBox="0 0 40 36"><path d="M2 18h30M22 6l12 12-12 12" fill="none" stroke="#11141A" stroke-width="4"/></svg></div>
+    <div class="node frag" data-step="3"><span class="k">결과</span><span class="t">결제 서버가 멈춤</span></div>
+    <div class="arr frag" data-step="4"><svg width="40" height="36" viewBox="0 0 40 36"><path d="M2 18h30M22 6l12 12-12 12" fill="none" stroke="#D9302A" stroke-width="4"/></svg></div>
+    <div class="node bad frag" data-step="4"><span class="k">영향</span><div><div class="big num">47분 장애</div><div class="sub">주문 약 3.1만 건 실패</div></div></div>
+  </div>
+  <div class="s5-bottom">
+    <div class="cs frag" data-step="5">
+      <h4>고객센터 월별 상담 건수<span>만 건</span></h4>
+      <svg viewBox="0 0 1000 360" width="1000" height="360" class="num">
+        <line x1="0" y1="306" x2="1000" y2="306" stroke="#11141A" stroke-width="2"/>
+        <g font-weight="800" font-size="30" text-anchor="middle">
+          <rect x="40" y="117.8" width="110" height="188.2" rx="3" fill="#B8BEC8"/><text x="95" y="104" fill="#11141A">18.2</text>
+          <rect x="206" y="120.9" width="110" height="185.1" rx="3" fill="#B8BEC8"/><text x="261" y="107" fill="#11141A">17.9</text>
+          <rect x="372" y="129.2" width="110" height="176.8" rx="3" fill="#B8BEC8"/><text x="427" y="115" fill="#11141A">17.1</text>
+          <rect x="538" y="136.4" width="110" height="169.6" rx="3" fill="#B8BEC8"/><text x="593" y="122" fill="#11141A">16.4</text>
+          <rect x="704" y="101.3" width="110" height="204.7" rx="3" fill="#D9302A"/><text x="759" y="87" fill="#D9302A">19.8</text>
+          <rect x="870" y="144.7" width="110" height="161.3" rx="3" fill="#B8BEC8"/><text x="925" y="131" fill="#11141A">15.6</text>
+        </g>
+        <g font-size="26" font-weight="600" fill="#565D68" text-anchor="middle">
+          <text x="95" y="344">7월</text><text x="261" y="344">8월</text><text x="427" y="344">9월</text><text x="593" y="344">10월</text><text x="759" y="344" fill="#D9302A" font-weight="800">11월</text><text x="925" y="344">12월</text>
+        </g>
+        <text x="759" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#D9302A">결제 장애로 상담 증가</text>
+      </svg>
+    </div>
+    <div class="fix frag" data-step="6">
+      <h4>후속 조치</h4>
+      <ul>
+        <li><b>재시도 간격 늘리기</b><span class="tag done">완료</span></li>
+        <li><b>결제 대행사 2곳 이중화</b><span class="tag next">2027년 1분기</span></li>
+      </ul>
+      <p class="why">재시도가 한꺼번에 몰리지 않게 간격을 늘렸고, 대행사 한 곳이 느려져도 다른 곳으로 결제가 이어지도록 2곳으로 나눕니다.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>(약 3분) 아쉬웠던 점입니다. 숨기지 않고 같은 숫자로 말씀드리겠습니다. 11월 23일, 결제가 47분 동안 멈췄습니다.</p>
+    <p>[클릭] 시작은 결제 대행사 API가 느려진 것이었습니다.</p>
+    <p>[클릭] 응답이 늦어지자 재시도가 한꺼번에 몰렸고,</p>
+    <p>[클릭] 그 부하로 우리 결제 서버가 멈췄습니다.</p>
+    <p>[클릭] 그 결과 47분 장애, 주문 약 3.1만 건이 실패했습니다. 고객과 사장님, 라이더 모두에게 죄송한 일입니다.</p>
+    <p>[클릭] 영향은 고객센터에서도 보였습니다. 7월 18.2만 건부터 10월 16.4만 건까지 줄던 상담이 11월 19.8만 건으로 늘었고, 12월에는 15.6만 건으로 다시 내려갔습니다. 그날 밤 전화를 받아 주신 고객센터 동료들께 감사드립니다.</p>
+    <p>[클릭] 재시도 간격을 늘리는 조치는 이미 끝냈습니다. 결제 대행사 2곳 이중화는 2027년 1분기에 합니다. 이것이 내년 첫 번째 우선순위입니다.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 6 · 2027 로드맵 ═════════ -->
+<section class="slide" data-steps="4">
+  <h2 class="title">2027년, 분기마다 하나씩 끝냅니다</h2>
+  <div class="road" style="--p:0%">
+    <div class="rail"></div><div class="run"></div>
+    <div class="qs">
+      <div class="q first frag" data-step="1"><div class="ql">1분기</div><i class="qd"></i><div class="qt">결제 이중화</div><div class="qs2">결제 대행사 2곳으로,<br>11월 23일 장애의 후속</div></div>
+      <div class="q frag" data-step="2"><div class="ql">2분기</div><i class="qd"></i><div class="qt">라이더 보험 확대</div><div class="qs2">함께 달리는<br>활성 라이더 2.3만 명</div></div>
+      <div class="q frag" data-step="3"><div class="ql">3분기</div><i class="qd"></i><div class="qt">부산 진출</div><div class="qs2">새 도시에서<br>서비스 시작</div></div>
+      <div class="q frag" data-step="4"><div class="ql">4분기</div><i class="qd"></i><div class="qt">AI 배차<br>정식 도입</div><div class="qs2">배달 시간과<br>배차 실패율 목표를 향해</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>(약 2분 30초) 그래서 2027년에는 분기마다 하나씩, 네 가지를 끝냅니다.</p>
+    <p>[클릭] 1분기는 결제 이중화입니다. 방금 본 11월 장애를 다시 겪지 않도록 결제 대행사를 2곳으로 나눕니다. 가장 먼저 하는 일이라 노란색으로 표시했습니다.</p>
+    <p>[클릭] 2분기는 라이더 보험 확대입니다. 하반기에 함께한 활성 라이더 2.3만 명이 더 안심하고 달릴 수 있게 하겠습니다.</p>
+    <p>[클릭] 3분기는 부산 진출입니다.</p>
+    <p>[클릭] 4분기는 AI 배차 정식 도입입니다. 다음 장의 두 목표 숫자와 바로 연결됩니다.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 7 · 2027 목표 ═════════ -->
+<section class="slide" data-steps="3">
+  <h2 class="title">2027년, 이 두 숫자를 함께 만듭니다</h2>
+  <div class="goals">
+    <div class="goal">
+      <div class="gk">평균 배달 시간 목표</div>
+      <div class="gv num">25<small>분</small></div>
+      <svg viewBox="0 0 828 500" class="num">
+        <line x1="0" y1="440" x2="828" y2="440" stroke="#11141A" stroke-width="2"/>
+        <g font-size="26" font-weight="700" fill="#565D68" text-anchor="middle"><text x="130" y="482">상반기</text><text x="414" y="482">하반기</text><text x="698" y="482" fill="#2443F0">2027년 목표</text></g>
+        <g class="frag" data-step="1">
+          <line x1="130" y1="183.2" x2="414" y2="219.1" stroke="#11141A" stroke-width="5"/>
+          <circle cx="130" cy="183.2" r="13" fill="#fff" stroke="#8B929D" stroke-width="5"/>
+          <circle cx="414" cy="219.1" r="13" fill="#2443F0"/>
+          <text x="130" y="150" text-anchor="middle" font-size="38" font-weight="800" fill="#565D68">34분</text>
+          <text x="414" y="270" text-anchor="middle" font-size="38" font-weight="800" fill="#2443F0">29분</text>
+        </g>
+        <g class="frag" data-step="2">
+          <line x1="414" y1="219.1" x2="698" y2="251.1" stroke="#2443F0" stroke-width="5" class="dashline"/>
+          <circle cx="698" cy="251.1" r="15" fill="#FFC21A" stroke="#2443F0" stroke-width="5"/>
+          <text x="698" y="305" text-anchor="middle" font-size="42" font-weight="800" fill="#2443F0">25분</text>
+        </g>
+        <g class="frag" data-step="3">
+          <circle cx="414" cy="130.2" r="13" fill="#D9302A"/>
+          <line x1="414" y1="146" x2="414" y2="204" stroke="#D9302A" stroke-width="3" stroke-dasharray="5 6"/>
+          <text x="440" y="110" font-size="30" font-weight="800" fill="#D9302A">강남 저녁 피크 41분</text>
+          <text x="440" y="146" font-size="24" font-weight="600" fill="#565D68">하반기, 라이더 부족</text>
+        </g>
+      </svg>
+    </div>
+    <div class="goal">
+      <div class="gk">배차 실패율 목표</div>
+      <div class="gv num">2%<small>미만</small></div>
+      <svg viewBox="0 0 828 500" class="num">
+        <g class="frag" data-step="2">
+          <rect x="0" y="304" width="828" height="136" fill="#E3E8FF"/>
+          <line x1="0" y1="304" x2="828" y2="304" stroke="#2443F0" stroke-width="2"/>
+          <text x="16" y="342" font-size="24" font-weight="800" fill="#2443F0">2% 미만 구간</text>
+        </g>
+        <line x1="0" y1="440" x2="828" y2="440" stroke="#11141A" stroke-width="2"/>
+        <g font-size="26" font-weight="700" fill="#565D68" text-anchor="middle"><text x="130" y="482">상반기</text><text x="414" y="482">하반기</text><text x="698" y="482" fill="#2443F0">2027년 목표</text></g>
+        <g class="frag" data-step="1">
+          <line x1="130" y1="154.4" x2="414" y2="263.2" stroke="#11141A" stroke-width="5"/>
+          <circle cx="130" cy="154.4" r="13" fill="#fff" stroke="#8B929D" stroke-width="5"/>
+          <circle cx="414" cy="263.2" r="13" fill="#2443F0"/>
+          <text x="130" y="120" text-anchor="middle" font-size="38" font-weight="800" fill="#565D68">4.2%</text>
+          <text x="414" y="228" text-anchor="middle" font-size="38" font-weight="800" fill="#2443F0">2.6%</text>
+        </g>
+        <g class="frag" data-step="2">
+          <line x1="414" y1="263.2" x2="698" y2="350" stroke="#2443F0" stroke-width="5" class="dashline"/>
+          <circle cx="698" cy="350" r="15" fill="#FFC21A" stroke="#2443F0" stroke-width="5"/>
+          <text x="698" y="404" text-anchor="middle" font-size="42" font-weight="800" fill="#2443F0">2% 미만</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>(약 2분 30초) 마지막으로, 2027년에 우리가 함께 만들 두 숫자입니다. 평균 배달 25분, 배차 실패율 2% 미만.</p>
+    <p>[클릭] 출발점은 오늘 본 숫자입니다. 평균 배달 시간은 34분에서 29분으로, 배차 실패율은 4.2%에서 2.6%로 내려왔습니다.</p>
+    <p>[클릭] 2027년에는 여기서 한 걸음 더 가서 평균 배달 25분, 배차 실패율 2% 미만을 만듭니다.</p>
+    <p>[클릭] 그리고 잊지 말아야 할 곳이 있습니다. 강남은 라이더가 부족해서 하반기 저녁 피크 평균 배달 시간이 41분이었습니다. 전체 평균만 보면 가려지는 숫자입니다.</p>
+    <p>개발은 결제 이중화와 AI 배차로, 운영은 라이더와 현장으로, 영업은 사장님과의 관계로, 각자의 자리에서 이 두 숫자를 함께 만들어 주시길 부탁드립니다. 이어서 질문 받겠습니다.</p>
+  </aside>
+</section>
+
+</div>
+
+<div id="hint"><kbd>←</kbd><kbd>→</kbd> 넘기기 · <kbd>N</kbd> 발표자 노트 · <kbd>F</kbd> 전체 화면</div>
+<div id="hud"><span class="steps" id="steps"></span><span><b id="cur">1</b> / <span id="tot">7</span></span></div>
+<div id="bar"></div>
+<div id="notes"><div class="nh"><span>발표자 노트</span><span id="nmeta"></span></div><div id="nbody"></div></div>
+
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...stage.querySelectorAll('.slide')];
+  const N=slides.length, KEY='hankki-townhall-2026h2';
+  const $=id=>document.getElementById(id);
+  let cur=0, step=0;
+  const maxOf=i=>+slides[i].dataset.steps||0;
+
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s){cur=Math.min(Math.max(0,s.cur|0),N-1); step=Math.min(Math.max(0,s.step|0),maxOf(cur));}}catch(e){}
+  const h=parseInt(location.hash.slice(1),10); if(h>=1&&h<=N&&h-1!==cur){cur=h-1;step=0;}
+
+  function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+  function render(){
+    slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
+    const s=slides[cur], m=maxOf(cur);
+    s.querySelectorAll('.frag').forEach(f=>f.classList.toggle('on',+f.dataset.step<=step));
+    const road=s.querySelector('.road'); if(road){road.style.setProperty('--p',[0,4,37,63,100][step]+'%');}
+    $('cur').textContent=cur+1; $('tot').textContent=N;
+    $('steps').innerHTML=m?Array.from({length:m},(_,i)=>`<i class="${i<step?'on':''}"></i>`).join(''):'';
+    $('bar').style.width=((cur+(m?step/m:1))/N*100)+'%';
+    const notes=s.querySelector('.notes');
+    $('nbody').innerHTML=notes?notes.innerHTML:'';
+    $('nmeta').textContent=`${cur+1} / ${N}`+(m?` · 단계 ${step} / ${m}`:'');
+    try{localStorage.setItem(KEY,JSON.stringify({cur,step}));}catch(e){}
+    history.replaceState(null,'','#'+(cur+1));
+  }
+  function next(){ if(step<maxOf(cur)) step++; else if(cur<N-1){cur++;step=0;} render(); }
+  function prev(){ if(step>0) step--; else if(cur>0){cur--;step=maxOf(cur);} render(); }
+  function go(i){cur=Math.min(Math.max(0,i),N-1);step=0;render();}
+
+  addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    const k=e.key;
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();next();}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
+    else if(k==='Home'){go(0);} else if(k==='End'){go(N-1);}
+    else if(k==='n'||k==='N'){ $('notes').classList.toggle('open'); }
+    else if(k==='f'||k==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); }
+    else if(/^[1-9]$/.test(k)){go(+k-1);}
+    hideHint();
+  });
+  stage.addEventListener('click',e=>{ (e.clientX<innerWidth*0.25)?prev():next(); });
+  let tx=null; addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?next:prev)();tx=null;});
+  let hintT=setTimeout(hideHint,5000); function hideHint(){clearTimeout(hintT);$('hint').classList.add('hide');}
+  addEventListener('resize',fit); fit(); render();
+})();
+</script>
+</body>
+</html>

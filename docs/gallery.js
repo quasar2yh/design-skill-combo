@@ -1,4 +1,6 @@
-// Data, state and views of the gallery. index.html builds the shell (sidebar, filters, tray) and mounts the views from here.
+// Data, state and views of the gallery. index.html builds the shell (sidebar, filters, tray) and mounts the views from here;
+// the 평가 view lives in eval-view.js and the 토너먼트 view in tournament.js.
+import { rubricOf, runScores } from "./eval.js";
 export const $ = (s, el = document) => el.querySelector(s);
 export const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -15,22 +17,33 @@ export const h = (tag, attrs = {}, ...kids) => {
 };
 
 // ---------- names ----------
+// The sidebar groups follow the evaluation rubrics (evals/rubrics.json); this list is only the fallback.
 export const CATEGORIES = [
-  { id: "uxui", label: "UX/UI 설계", prompts: ["wireframe", "prototype", "landing"] },
   { id: "blueprint", label: "설계도", prompts: ["diagram", "repo-diagram", "mermaid-redraw"] },
-  { id: "explain", label: "설명·데이터", prompts: ["explainer", "data-chart"] },
+  { id: "explain", label: "설명", prompts: ["explainer"] },
+  { id: "data", label: "데이터", prompts: ["data-chart"] },
+  { id: "uxui", label: "UX/UI 설계", prompts: ["wireframe", "prototype", "landing"] },
+  { id: "slides-lesson", label: "슬라이드 · 교육", prompts: ["slides-lesson-brief", "slides-lesson-full"] },
+  { id: "slides-earnings", label: "슬라이드 · 실적", prompts: ["slides-earnings-brief", "slides-earnings-full"] },
+  { id: "slides-proposal", label: "슬라이드 · 제안서", prompts: ["slides-proposal-brief", "slides-proposal-full"] },
+  { id: "slides-trend", label: "슬라이드 · 트렌드", prompts: ["slides-trend-brief", "slides-trend-full"] },
 ];
 export const PROMPT_NAMES = {
   wireframe: "와이어프레임", prototype: "프로토타입", landing: "랜딩 페이지",
   diagram: "아키텍처", "repo-diagram": "코드 구조", "mermaid-redraw": "Mermaid",
   explainer: "규칙 설명", "data-chart": "데이터 차트",
+  "slides-lesson-brief": "교육 · 간단", "slides-lesson-full": "교육 · 구체",
+  "slides-earnings-brief": "실적 · 간단", "slides-earnings-full": "실적 · 구체",
+  "slides-proposal-brief": "제안서 · 간단", "slides-proposal-full": "제안서 · 구체",
+  "slides-trend-brief": "트렌드 · 간단", "slides-trend-full": "트렌드 · 구체",
 };
 export const VIEWS = [
   { id: "gallery", label: "갤러리" },
   { id: "compare", label: "나란히 비교" },
-  { id: "table", label: "지표 표" },
-  { id: "blind", label: "블라인드 평가" },
+  { id: "eval", label: "평가" },
+  { id: "tournament", label: "토너먼트" },
 ];
+const OLD_VIEWS = { table: "eval", blind: "tournament" };
 const DIMS = [
   { key: "variant", label: "스킬 구성" },
   { key: "model", label: "모델" },
@@ -49,7 +62,9 @@ export let DATA = null;
 export let RUNS = [];
 let ROOT = "";
 let renderFn = () => {};
-export const S = { prompt: null, view: "gallery", f: { variant: new Set(), model: new Set(), effort: new Set() }, sel: [], cmpMode: "live", focus: null };
+// scope and lens belong to the 평가 view: one prompt or its whole category, and which ranking. champ is a champion
+// someone shared in a link (#champ=<run id>), read once by the tournament view.
+export const S = { prompt: null, view: "gallery", f: { variant: new Set(), model: new Set(), effort: new Set() }, sel: [], cmpMode: "live", focus: null, scope: "prompt", lens: "overall", champ: null };
 
 export function onRender(fn) { renderFn = fn; }
 export function render() { writeHash(); renderFn(); }
@@ -58,9 +73,10 @@ export async function load(root = "") {
   ROOT = root;
   DATA = await fetch(root + "results/index.json").then((r) => r.json());
   RUNS = DATA.runs;
-  readHash();
+  const named = readHash();
   if (!DATA.prompts.some((p) => p.id === S.prompt)) S.prompt = categories()[0]?.prompts[0]?.id ?? DATA.prompts[0]?.id;
   if (!VIEWS.some((v) => v.id === S.view)) S.view = "gallery";
+  if (!named && needsGate(S.prompt)) S.view = "tournament";
   return DATA;
 }
 
@@ -68,10 +84,11 @@ export const promptName = (id) => PROMPT_NAMES[id] || id;
 export const promptOf = (id = S.prompt) => DATA.prompts.find((p) => p.id === id);
 export const categoryOf = (id = S.prompt) => categories().find((c) => c.prompts.some((p) => p.id === id));
 export function categories() {
-  const known = new Set(CATEGORIES.flatMap((c) => c.prompts));
+  const groups = DATA.evaluation?.rubrics?.length ? DATA.evaluation.rubrics.map((r) => ({ id: r.id, label: r.label, prompts: r.prompts })) : CATEGORIES;
+  const known = new Set(groups.flatMap((c) => c.prompts));
   const has = (id) => DATA.prompts.some((p) => p.id === id);
   const item = (id) => ({ id, name: promptName(id), count: RUNS.filter((r) => r.prompt === id).length });
-  const out = CATEGORIES.map((c) => ({ ...c, prompts: c.prompts.filter(has).map(item) })).filter((c) => c.prompts.length);
+  const out = groups.map((c) => ({ ...c, prompts: c.prompts.filter(has).map(item) })).filter((c) => c.prompts.length);
   const rest = DATA.prompts.map((p) => p.id).filter((id) => !known.has(id));
   if (rest.length) out.push({ id: "other", label: "기타", prompts: rest.map(item) });
   return out;
@@ -100,6 +117,32 @@ export const runTitle = (r) => {
 };
 export const runMeta = (r) => `${modelName(r)} · effort ${r.effort}`;
 
+// ---------- evaluation ----------
+export const rubrics = () => DATA.evaluation?.rubrics ?? [];
+export const rubricFor = (prompt = S.prompt) => rubricOf(rubrics(), prompt);
+/** Criterion scores and the overall score of a run, or null while it waits for an evaluation (none yet, or out of date). */
+export function scoresOf(r) {
+  if (!r?.eval || r.eval.stale) return null;
+  return runScores(rubricFor(r.prompt), r.eval, r.checks);
+}
+export const scoreOf = (r) => scoresOf(r)?.score ?? null;
+export const fmtScore = (s) => (s == null ? "평가 대기" : `${s.toFixed(1)}점`);
+export function scoreTag(r, cls = "tag") {
+  if (r.status !== "ok" || !rubricFor(r.prompt)) return null;
+  const s = scoreOf(r);
+  return h("span", { class: `${cls} ${s == null ? "is-wait" : "is-score"}`, title: s == null ? "아직 평가하지 않았거나 평가가 오래됐습니다" : `${rubricFor(r.prompt).label} 기준 종합 점수 (100점 만점)` }, s == null ? "평가 대기" : `평가 ${s.toFixed(1)}`);
+}
+
+// ---------- tournament record ----------
+// This browser's tournament for a prompt (tournament.js keeps the game in it). A prompt opened for the first time
+// starts at the tournament so the results are judged before the scores are seen; `seen` marks that it was offered.
+export const TOUR_KEY = (prompt) => `dsb-tournament:${prompt}`;
+export function tourRecord(prompt) {
+  try { return JSON.parse(localStorage.getItem(TOUR_KEY(prompt)) ?? "null") ?? {}; } catch { return {}; }
+}
+export function setTourRecord(prompt, patch) { localStorage.setItem(TOUR_KEY(prompt), JSON.stringify({ ...tourRecord(prompt), ...patch })); }
+const needsGate = (prompt) => { const r = tourRecord(prompt); return !r.game && !r.seen && !r.champion; };
+
 export function checkTag(r, cls = "tag") {
   const c = r.checks;
   if (!c) return null;
@@ -114,28 +157,35 @@ export function skillTags(r, cls = "tag") {
     for (const name of r.skillReads ?? []) {
       out.push(h("span", { class: `${cls} is-skill`, title: "실행 로그에서 확인한 SKILL.md 읽기" }, `읽기 · ${name}`));
     }
-    if (!out.length) out.push(h("span", { class: `${cls} is-none` }, r.variant === "auto" ? "읽기 기록 없음" : "스킬 없음"));
+    if (!out.length) out.push(h("span", { class: `${cls} is-none` }, r.variant.startsWith("auto") ? "읽기 기록 없음" : "스킬 없음"));
     return out;
   }
   if (r.invoke) out.push(h("span", { class: `${cls} is-skill`, title: "슬래시 명령으로 강제 호출" }, "/" + r.invoke.split(":").pop()));
   for (const s of new Set(r.skillCalls || [])) if (!r.invoke || !s.endsWith(r.invoke.split(":").pop())) out.push(h("span", { class: `${cls} is-skill`, title: "모델이 스스로 호출" }, "→ " + s.split(":").pop()));
-  if (!out.length) out.push(h("span", { class: `${cls} is-none` }, r.variant === "auto" ? "스킬 안 부름" : "스킬 없음"));
+  if (!out.length) out.push(h("span", { class: `${cls} is-none` }, r.variant.startsWith("auto") ? "스킬 안 부름" : "스킬 없음"));
   return out;
 }
 
 // ---------- state <-> URL ----------
+/** Reads the address; returns whether it named a view (a link to a view is followed, not sent to the tournament). */
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   if (p.get("p")) S.prompt = p.get("p");
-  if (p.get("view")) S.view = p.get("view");
+  if (p.get("view")) S.view = OLD_VIEWS[p.get("view")] ?? p.get("view");
   if (p.get("sel")) S.sel = p.get("sel").split(",").filter(Boolean);
   if (p.get("focus")) S.focus = p.get("focus");
+  if (p.get("scope") === "category") S.scope = "category";
+  if (p.get("lens")) S.lens = p.get("lens");
+  if (p.get("champ")) S.champ = p.get("champ");
   for (const d of DIMS) if (p.get(d.key)) S.f[d.key] = new Set(p.get(d.key).split(","));
+  return p.has("view");
 }
 function writeHash() {
   const p = new URLSearchParams({ p: S.prompt, view: S.view });
   if (S.sel.length) p.set("sel", S.sel.join(","));
   if (S.focus) p.set("focus", S.focus);
+  if (S.view === "eval" && S.scope === "category") p.set("scope", "category");
+  if (S.view === "eval" && S.lens !== "overall") p.set("lens", S.lens);
   for (const d of DIMS) if (S.f[d.key].size) p.set(d.key, [...S.f[d.key]].join(","));
   history.replaceState(null, "", "#" + p);
 }
@@ -144,20 +194,21 @@ function writeHash() {
 addEventListener("hashchange", () => {
   if (!DATA) return;
   const before = S.prompt;
-  S.view = "gallery"; S.sel = []; S.focus = null;
+  S.view = "gallery"; S.sel = []; S.focus = null; S.scope = "prompt"; S.lens = "overall";
   for (const d of DIMS) S.f[d.key] = new Set();
-  readHash();
+  const named = readHash();
   if (!DATA.prompts.some((p) => p.id === S.prompt)) S.prompt = before;
   if (!VIEWS.some((v) => v.id === S.view)) S.view = "gallery";
-  if (S.prompt !== before) pair = null;
+  if (!named && needsGate(S.prompt)) S.view = "tournament";
   render();
 });
 
 // ---------- navigation ----------
 export function setPrompt(id) {
   if (id === S.prompt) return;
-  S.prompt = id; S.sel = []; S.focus = null; pair = null;
+  S.prompt = id; S.sel = []; S.focus = null;
   for (const d of DIMS) S.f[d.key] = new Set();
+  if (needsGate(id)) S.view = "tournament";
   render();
 }
 export function setView(v) { S.view = v; render(); }
@@ -280,7 +331,7 @@ export function compareColumn(r, opts = {}) {
       h("h3", {}, opts.title ?? runTitle(r)),
       opts.close ? h("button", { class: "icon-btn", "aria-label": "비교에서 빼기", title: "비교에서 빼기", onclick: opts.close }, "×") : null),
     opts.hideMeta ? null : h("div", { class: "col-meta" },
-      h("span", {}, fmtTime(r.durationMs ?? r.wallMs)), h("span", {}, fmtCost(r.costUsd)), checkTag(r, "pill"), skillTags(r, "pill")),
+      h("span", {}, fmtTime(r.durationMs ?? r.wallMs)), h("span", {}, fmtCost(r.costUsd)), scoreTag(r, "pill"), checkTag(r, "pill"), skillTags(r, "pill")),
     files.length > 1 ? h("select", { "aria-label": "파일", onchange: (e) => { file = e.target.value; fill(); } }, files.map((f) => h("option", { value: f.path, selected: f.path === file }, f.original))) : null);
   return h("div", { class: "col" }, head, vp);
 }
@@ -325,111 +376,8 @@ export function renderCompare(v, { picker = true } = {}) {
   syncScroll(grid, () => syncOn);
 }
 
-// ---------- table ----------
-let tableSort = { key: "variant", dir: 1 };
-export function renderTable(v) {
-  const rs = visibleRuns();
-  const total = (r) => Object.values(r.toolCounts || {}).reduce((a, b) => a + b, 0);
-  const cols = [
-    { k: "variant", t: "스킬 구성", get: (r) => order("variant").indexOf(r.variant), show: runLabel },
-    { k: "model", t: "모델", get: (r) => order("model").indexOf(r.model), show: modelName },
-    { k: "effort", t: "effort", get: (r) => order("effort").indexOf(r.effort), show: (r) => r.effort },
-    { k: "skills", t: "사용한 스킬", get: (r) => (r.codexInvoke || r.invoke || "") + (r.skillReads || r.skillCalls || []).join(), show: (r) => h("div", { class: "pills" }, skillTags(r, "pill")) },
-    { k: "time", t: "시간", num: true, get: (r) => r.durationMs ?? r.wallMs, show: (r) => fmtTime(r.durationMs ?? r.wallMs) },
-    { k: "cost", t: "비용", num: true, get: (r) => r.costUsd, show: (r) => fmtCost(r.costUsd) },
-    { k: "turns", t: "턴", num: true, get: (r) => r.numTurns, show: (r) => r.numTurns ?? "–" },
-    { k: "out", t: "출력 토큰", num: true, get: (r) => r.usage?.output, show: (r) => fmtK(r.usage?.output) },
-    { k: "tools", t: "도구 호출", num: true, get: total, show: total },
-    { k: "checks", t: "요구 항목", get: (r) => r.checks ? r.checks.passed / r.checks.total : null, show: (r) => checkTag(r, "pill") || "–" },
-  ];
-  const col = cols.find((c) => c.k === tableSort.key) || cols[0];
-  const sorted = rs.slice().sort((a, b) => { const x = col.get(a), y = col.get(b); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * tableSort.dir; });
-  const max = Object.fromEntries(cols.filter((c) => c.num).map((c) => [c.k, Math.max(0, ...rs.map((r) => c.get(r) || 0)) || 1]));
-  v.append(h("div", { class: "table-wrap" }, h("table", { class: "data" },
-    h("thead", {}, h("tr", {}, cols.map((c) => h("th", { scope: "col", "aria-sort": tableSort.key === c.k ? (tableSort.dir > 0 ? "ascending" : "descending") : null },
-      h("button", { onclick: () => { tableSort = { key: c.k, dir: tableSort.key === c.k ? -tableSort.dir : c.num ? -1 : 1 }; render(); } }, c.t, tableSort.key === c.k ? (tableSort.dir > 0 ? " ▲" : " ▼") : ""))), h("th", { scope: "col" }, h("span", { class: "sr" }, "동작")))),
-    h("tbody", {}, sorted.map((r) => h("tr", { class: isSel(r.id) ? "is-sel" : null }, cols.map((c) => c.num
-      ? h("td", { class: "num" }, h("span", { class: "bar", style: `width:${(100 * (c.get(r) || 0)) / max[c.k]}%` }), h("span", { class: "v" }, c.show(r)))
-      : h("td", {}, c.show(r))),
-      h("td", { class: "row-actions" },
-        h("button", { class: "btn btn-sm", onclick: () => openDetail(r.id) }, "자세히"),
-        h("button", { class: "btn btn-sm" + (isSel(r.id) ? " is-on" : ""), "aria-pressed": isSel(r.id), onclick: () => toggleSel(r.id) }, isSel(r.id) ? "✓ 담김" : "비교 담기"))))))));
-  v.append(h("p", { class: "fine" }, "비용은 토큰 사용량을 API 단가로 환산한 참고값입니다. 시간은 Claude Code가 보고한 실행 시간이고, GPT 실행은 벽시계 시간입니다."));
-}
-
-// ---------- blind ----------
-const VOTE_KEY = "dsb-votes-v1";
-const votes = () => JSON.parse(localStorage.getItem(VOTE_KEY) || "[]");
-let pair = null, revealed = false;
-function pickPair() {
-  const pool = visibleRuns().filter((r) => r.status === "ok" && htmlFiles(r).length);
-  if (pool.length < 2) return null;
-  const seen = {};
-  for (const x of votes()) { seen[x.a] = (seen[x.a] || 0) + 1; seen[x.b] = (seen[x.b] || 0) + 1; }
-  const w = pool.map((r) => 1 / (1 + (seen[r.id] || 0)));
-  const draw = (excl) => { let t = Math.random() * w.reduce((a, b, i) => a + (pool[i].id === excl ? 0 : b), 0); for (let i = 0; i < pool.length; i++) { if (pool[i].id === excl) continue; t -= w[i]; if (t <= 0) return pool[i]; } return pool.find((r) => r.id !== excl); };
-  const a = draw(null);
-  return [a, draw(a.id)];
-}
-function vote(winner) {
-  if (!pair) return;
-  if (winner) { const all = votes(); all.push({ prompt: S.prompt, a: pair[0].id, b: pair[1].id, winner, t: Date.now() }); localStorage.setItem(VOTE_KEY, JSON.stringify(all)); }
-  revealed = true; render();
-  setTimeout(() => { pair = pickPair(); revealed = false; render(); }, winner ? 1600 : 0);
-}
-export function renderBlind(v) {
-  if (!pair || pair[0].prompt !== S.prompt) pair = pickPair();
-  const mine = votes().filter((x) => x.prompt === S.prompt);
-  v.append(h("div", { class: "cmp-head" }, compareToolbar(),
-    h("span", { class: "fine" }, "더 나은 쪽을 고르면 정체가 공개됩니다. 키보드 ← A · → B · ↓ 비슷함 · space 건너뛰기"),
-    h("span", { class: "fine push" }, `이 프롬프트에서 ${mine.length}번 투표함`)));
-  if (!pair) { v.append(h("div", { class: "empty" }, "필터 조건에 맞는 성공한 결과가 2개 이상 필요합니다.")); return; }
-  const label = (r, side) => revealed ? `${side} · ${runTitle(r)}` : side;
-  const grid = h("div", { class: "cmp blind" }, pair.map((r, i) => compareColumn(r, { title: label(r, i ? "B" : "A"), hideMeta: !revealed })));
-  v.append(grid, h("div", { class: "vote" },
-    h("button", { class: "btn btn-primary", onclick: () => vote("a") }, "← A가 낫다"),
-    h("button", { class: "btn", onclick: () => vote("tie") }, "비슷함"),
-    h("button", { class: "btn btn-primary", onclick: () => vote("b") }, "B가 낫다 →"),
-    h("button", { class: "btn btn-ghost", onclick: () => vote(null) }, "건너뛰기")));
-  syncScroll(grid, () => syncOn);
-  v.append(voteBoard(mine));
-}
-function leaderboard() {
-  const by = {};
-  for (const v of votes().filter((v) => v.prompt === S.prompt)) {
-    for (const [id, side] of [[v.a, "a"], [v.b, "b"]]) {
-      const s = (by[id] ||= { n: 0, w: 0, t: 0 });
-      s.n++; if (v.winner === "tie") s.t++; else if (v.winner === side) s.w++;
-    }
-  }
-  return Object.entries(by).map(([id, s]) => ({ r: RUNS.find((r) => r.id === id), ...s, score: (s.w + s.t / 2) / s.n })).filter((x) => x.r).sort((a, b) => b.score - a.score || b.n - a.n);
-}
-function voteBoard(mine) {
-  const lb = leaderboard();
-  const board = h("section", { class: "board", "aria-label": "내 투표 순위" }, h("h3", {}, "내 투표 순위 (이 브라우저에만 저장)"));
-  if (!lb.length) { board.append(h("p", { class: "fine" }, "아직 투표가 없습니다.")); return board; }
-  board.append(h("div", { class: "table-wrap" }, h("table", { class: "data" },
-    h("thead", {}, h("tr", {}, ["순위", "스킬 구성", "모델", "effort", "비교 수", "승", "무", "승률"].map((t) => h("th", { scope: "col" }, t)))),
-    h("tbody", {}, lb.map((x, i) => h("tr", {}, h("td", {}, i + 1), h("td", {}, runLabel(x.r)), h("td", {}, modelName(x.r)), h("td", {}, x.r.effort),
-      h("td", { class: "num" }, x.n), h("td", { class: "num" }, x.w), h("td", { class: "num" }, x.t), h("td", { class: "num" }, Math.round(x.score * 100) + "%")))))));
-  const payload = JSON.stringify({ prompt: S.prompt, votes: mine.map(({ a, b, winner }) => ({ a, b, winner })) });
-  const copied = h("span", { class: "fine", role: "status" });
-  const fence = "`".repeat(3);
-  const body = `블라인드 평가 결과입니다.\n\n${fence}json\n${payload.slice(0, 6000)}\n${fence}`;
-  board.append(h("div", { class: "row-actions board-actions" },
-    DATA.repoUrl ? h("a", { class: "btn btn-primary", target: "_blank", rel: "noopener", href: `${DATA.repoUrl}/issues/new?${new URLSearchParams({ title: `[votes] ${S.prompt} · ${mine.length}표`, labels: "votes", body })}` }, "GitHub 이슈로 투표 공유") : null,
-    h("button", { class: "btn", onclick: () => navigator.clipboard.writeText(payload).then(() => { copied.textContent = "복사했습니다"; }) }, "투표 JSON 복사"),
-    h("button", { class: "btn btn-ghost", onclick: () => { if (confirm("이 프롬프트의 투표를 모두 지울까요?")) { localStorage.setItem(VOTE_KEY, JSON.stringify(votes().filter((x) => x.prompt !== S.prompt))); render(); } } }, "투표 초기화"),
-    copied));
-  return board;
-}
-document.addEventListener("keydown", (e) => {
-  if (S.view !== "blind" || document.querySelector("dialog[open]") || e.target.closest?.("input,select,textarea")) return;
-  const map = { ArrowLeft: "a", ArrowRight: "b", ArrowDown: "tie", " ": null };
-  if (e.key in map) { e.preventDefault(); vote(map[e.key]); }
-});
-
 // ---------- detail dialog ----------
+const DECK_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
 export function openDetail(id) {
   const r = RUNS.find((x) => x.id === id);
   let dlg = $("#detail");
@@ -437,9 +385,27 @@ export function openDetail(id) {
   const files = htmlFiles(r);
   let file = r.primary || files[0]?.path;
   const frame = h("iframe", { src: pageUrl(r, file) || "about:blank", title: "결과물" });
+  // A slide deck listens for keys in its own page: give it the focus once it loads, pass on the keys pressed while the
+  // focus is still in the dialog, and let Escape inside it close the dialog.
+  const deck = (r.shots || []).find((s) => s.file === file && s.deck)?.deck;
+  const win = () => { try { return frame.contentWindow?.document ? frame.contentWindow : null; } catch { return null; } };
+  frame.addEventListener("load", () => {
+    const w = win();
+    if (!deck || !w) return;
+    w.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) dlg.close(); });
+    w.focus();
+  });
+  dlg.onkeydown = (e) => {
+    const w = win();
+    if (!deck || !w || !DECK_KEYS.has(e.key) || e.target.closest?.("input, textarea, select")) return;
+    e.preventDefault();
+    w.focus();
+    (w.document.activeElement ?? w.document.body).dispatchEvent(new w.KeyboardEvent("keydown", { key: e.key, code: e.code, bubbles: true, cancelable: true }));
+  };
   const tabs = h("div", { class: "detail-tabs" });
   const drawTabs = () => tabs.replaceChildren(
     ...files.map((f) => h("button", { "aria-pressed": f.path === file, onclick: () => { file = f.path; frame.src = pageUrl(r, file); drawTabs(); } }, f.original)),
+    deck ? h("span", { class: "fine" }, "← → 키로 넘기기") : null,
     h("span", { class: "push" }),
     file ? h("a", { class: "btn btn-sm", href: pageUrl(r, file), target: "_blank", rel: "noopener" }, "새 탭에서 열기") : null,
     h("button", { class: "btn btn-sm" + (isSel(r.id) ? " is-on" : ""), "aria-pressed": isSel(r.id), onclick: () => { toggleSel(r.id); drawTabs(); } }, isSel(r.id) ? "✓ 비교에 담김" : "비교 담기"),
@@ -452,7 +418,8 @@ export function openDetail(id) {
     h("p", { class: "eyebrow" }, `${categoryOf(r.prompt)?.label ?? ""} › ${promptName(r.prompt)}`),
     h("h2", {}, runLabel(r)),
     h("p", { class: "fine" }, runMeta(r)),
-    h("div", { class: "pills" }, skillTags(r, "pill"), checkTag(r, "pill")),
+    h("div", { class: "pills" }, skillTags(r, "pill"), scoreTag(r, "pill"), checkTag(r, "pill")),
+    evalBlock(r),
     h("dl", { class: "kv" },
       h("dt", {}, "시간"), h("dd", {}, fmtTime(r.durationMs ?? r.wallMs)),
       h("dt", {}, "비용"), h("dd", {}, r.costUsd == null ? "–" : fmtCost(r.costUsd) + " (API 환산)"),
@@ -462,6 +429,12 @@ export function openDetail(id) {
       h("dt", {}, r.runner === "codex" ? "Codex CLI" : "Claude Code"), h("dd", {}, r.codexVersion ?? r.claudeVersion)),
     r.checks ? h("h3", {}, `요구 항목 ${r.checks.passed}/${r.checks.total}`) : null,
     r.checks ? h("ul", { class: "checks" }, r.checks.items.map((i) => h("li", { class: i.ok ? "ok" : "no" }, h("span", { "aria-hidden": "true" }, i.ok ? "✓" : "✗"), " ", i.label))) : null,
+    r.checks?.deck ? h("p", { class: "fine" }, deckLine(r.checks.deck)) : null,
+    deck?.slides?.length ? h("h3", {}, `장별 이미지 (${deck.slides.length}장, 장마다 마지막 단계)`) : null,
+    deck?.slides?.length ? h("div", { class: "deck-strip" }, deck.slides.map((s, i) =>
+      h("a", { href: runUrl(r, s.img), target: "_blank", rel: "noopener", title: `${i + 1}장 · 단계 ${s.steps}개` },
+        h("img", { src: runUrl(r, s.img), alt: `${i + 1}장`, loading: "lazy" }), h("span", {}, `${i + 1}장`)))) : null,
+    deck?.stepsSheet ? h("p", { class: "fine" }, h("a", { href: runUrl(r, deck.stepsSheet), target: "_blank", rel: "noopener" }, `모든 단계 이미지 (${deck.steps}단계)`)) : null,
     h("h3", {}, "모델의 마지막 응답"), resp,
     h("h3", {}, "실행 명령"), cmd,
     h("p", { class: "fine" }, h("a", { href: runUrl(r, "transcript.jsonl"), target: "_blank", rel: "noopener" }, "트랜스크립트"), " · ", h("a", { href: runUrl(r, "meta.json"), target: "_blank", rel: "noopener" }, "meta.json"), " · ", h("a", { href: runUrl(r, "command.txt"), target: "_blank", rel: "noopener" }, "실행 명령")));
@@ -469,6 +442,48 @@ export function openDetail(id) {
   dlg.showModal();
   fetch(runUrl(r, "response.md")).then((x) => x.ok ? x.text() : "(응답 없음)").then((t) => { resp.textContent = t || "(빈 응답)"; }).catch(() => { resp.textContent = "(불러오지 못함)"; });
   fetch(runUrl(r, "command.txt")).then((x) => x.ok ? x.text() : "–").then((t) => { cmd.textContent = t; }).catch(() => { cmd.textContent = "–"; });
+}
+
+/** A run's evaluation: overall score, each criterion with its score and the reason the evaluation model gave. */
+export function evalBlock(r) {
+  const rub = rubricFor(r.prompt);
+  if (!rub || r.status !== "ok") return null;
+  const sc = scoresOf(r);
+  if (!sc) return h("div", { class: "ev-box wait" }, h("h3", {}, "평가"), h("p", { class: "fine" }, r.eval?.stale ? "페이지, 기준이나 평가 지시문이 바뀌어 다시 평가를 기다립니다." : "아직 평가하지 않았습니다. npm run judge로 채점합니다."));
+  const e = r.eval;
+  const j = e.judge;
+  return h("div", { class: "ev-box" },
+    h("h3", {}, `평가 · ${rub.label}`),
+    h("p", { class: "ev-total" }, h("b", {}, sc.score.toFixed(1)), " / 100", e.anchor ? h("span", { class: "pill is-anchor", title: "점수를 사람이 확인해 고정한 기준 예시입니다. 다른 결과를 채점할 때 눈금으로 씁니다." }, "기준 예시") : null),
+    e.summary ? h("p", { class: "ev-sum" }, e.summary) : null,
+    h("ul", { class: "ev-crit" }, rub.criteria.map((c) => h("li", { class: c.id === rub.key ? "key" : null },
+      h("div", { class: "ev-crit-head" }, h("span", {}, c.label), h("span", { class: "w" }, `${c.weight}%`), h("b", {}, String(sc.crit[c.id]))),
+      h("p", {}, c.auto ? autoNote(r.checks, c) : e.scores[c.id]?.note ?? "")))),
+    h("p", { class: "fine" }, e.anchor ? "기준 예시는 평가 모델이 채점하지 않습니다." : `평가 모델 ${j?.modelId ?? "?"} · effort ${j?.effort ?? "?"}${e.samples?.length > 1 ? ` · ${e.samples.length}번 채점한 기준별 중앙값 (종합 ${e.samples.map((x) => runScores(rub, x, r.checks)?.score ?? "?").join(" · ")})` : ""} · 사고 토큰 ${j?.thinkingTokens ?? "?"}${e.at ? ` · ${new Date(e.at).toLocaleDateString("ko-KR")}` : ""}`));
+}
+/** What stepping through a slide deck found (scripts/check.mjs). */
+function deckLine(d) {
+  if (d.error) return `슬라이드 자동 넘김 실패: ${d.error}`;
+  const keys = { ArrowRight: "→", ArrowDown: "↓", PageDown: "PageDown", Space: "스페이스" };
+  const staggered = d.perSlide?.filter((s) => s.entry?.starts >= 5).length ?? 0;
+  return [
+    `1280×720에서 ${d.key ? `${keys[d.key] ?? d.key} 키로` : "어떤 키로도 넘어가지 않아"} 장 ${d.slides}개 · 단계 ${d.steps}개`,
+    staggered ? `들어설 때 차례로 나타나는 장 ${staggered}개` : null,
+    `장 번호 ${d.counter.shown}/${d.slides}장`,
+    `발표자 노트 ${d.notes.dom + d.notes.script}개`,
+    d.closing ? "마지막 장이 인사 장" : null,
+  ].filter(Boolean).join(" · ");
+}
+function autoNote(c, crit) {
+  if (!c) return "자동 검사 결과가 없습니다.";
+  const parts = [];
+  if (c.overflowX > 4) parts.push(`페이지 가로 넘침 ${c.overflowX}px`);
+  if (c.clipped) parts.push(`잘린 글자 ${c.clipped}곳`);
+  if (c.scrollX) parts.push(`옆으로 스크롤해야 보이는 글자 ${c.scrollX}곳`);
+  const errs = (c.jsErrors?.length ?? 0) + (c.clicks?.errorCount ?? 0) + (c.deck?.errorCount ?? 0);
+  if (errs) parts.push(`JS 오류 ${errs}건`);
+  if (crit.phone && c.phone && (c.phone.overflowX > 4 || c.phone.offscreen)) parts.push(`390px에서 넘침 ${c.phone.overflowX}px · 화면 밖 글자 ${c.phone.offscreen}개`);
+  return parts.length ? `자동 검사: ${parts.join(" · ")}` : "자동 검사: 잘림, 넘침, JS 오류 없음";
 }
 
 export function miniMarkdown(src) {

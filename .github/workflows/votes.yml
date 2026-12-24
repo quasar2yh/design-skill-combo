@@ -1,0 +1,56 @@
+# Every five minutes, fetch the vote totals from the Apps Script web app and, when they changed, force-push votes.json
+# as the only commit of the votes branch. The gallery reads that file; main and GitHub Pages builds are untouched
+# (docs/adr/0002). Runs only once the VOTES_URL variable is set; needs the VOTES_READ_KEY secret too: see votes/SETUP.md.
+name: votes
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: votes
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: vars.VOTES_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/votes-sync.mjs
+            docs/results/index.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read the published votes.json
+        run: git fetch --depth=1 origin votes && git show FETCH_HEAD:votes.json > previous.json || true
+
+      - name: Build votes.json
+        id: sync
+        env:
+          VOTES_URL: ${{ vars.VOTES_URL }}
+          VOTES_READ_KEY: ${{ secrets.VOTES_READ_KEY }}
+        run: node scripts/votes-sync.mjs --previous previous.json --out out/votes.json
+
+      - name: Publish to the votes branch
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init -q -b votes
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add votes.json
+          git commit -q -m "Update votes"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:votes
