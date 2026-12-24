@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>한끼배달 · 2026년 하반기 실적과 2027년 계획</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1a1a1a;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#222;overflow:hidden}
+#stage{position:absolute;width:1280px;height:720px;left:50%;top:50%;transform-origin:center;}
+.slide{position:absolute;inset:0;background:#fffaf5;padding:64px 80px;display:none;flex-direction:column}
+.slide.active{display:flex}
+.slide h2{font-size:40px;font-weight:800;margin-bottom:8px;letter-spacing:-1px}
+.slide .sub{font-size:20px;color:#777;margin-bottom:36px}
+.kicker{color:#ff5a1f;font-weight:700;font-size:18px;margin-bottom:8px;letter-spacing:1px}
+.cover{background:linear-gradient(135deg,#ff5a1f,#ff8a3d);color:#fff;justify-content:center}
+.cover h1{font-size:68px;font-weight:900;line-height:1.2;letter-spacing:-2px}
+.cover p{font-size:26px;margin-top:28px;opacity:.92}
+.cover .meta{position:absolute;bottom:56px;font-size:18px;opacity:.85}
+.frag{opacity:0;transform:translateY(16px);transition:opacity .45s,transform .45s}
+.frag.on{opacity:1;transform:none}
+/* chart */
+.row{display:flex;gap:48px;flex:1}
+.chart{flex:1.5;display:flex;align-items:flex-end;gap:22px;height:400px;border-bottom:2px solid #ccc;padding:0 10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar .v{font-weight:700;font-size:20px;margin-bottom:6px}
+.bar .b{width:100%;background:#ffb48a;border-radius:6px 6px 0 0}
+.bar.hl .b{background:#ff5a1f}
+.bar .m{position:absolute;margin-top:0}
+.labels{display:flex;gap:22px;padding:8px 10px 0}
+.labels span{flex:1;text-align:center;color:#666;font-size:18px}
+.side{flex:1;display:flex;flex-direction:column;gap:24px;justify-content:center}
+.card{background:#fff;border-radius:16px;padding:24px 28px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card .t{color:#777;font-size:18px}
+.card .big{font-size:44px;font-weight:900;color:#222}
+.card .cmp{font-size:18px;color:#555;margin-top:4px}
+.up{color:#0a9f5a;font-weight:800}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:26px}
+th{text-align:left;color:#888;font-size:18px;font-weight:600;padding:10px 16px;border-bottom:2px solid #ddd}
+td{padding:22px 16px;border-bottom:1px solid #eee}
+td.n{font-weight:800}
+td.arrow{color:#bbb}
+.tag{display:inline-block;background:#e6f7ee;color:#0a9f5a;font-weight:800;font-size:20px;padding:4px 12px;border-radius:20px}
+/* cause-effect */
+.flow{display:flex;flex-direction:column;gap:22px}
+.fl{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:8px}
+.fl .a{background:#fff;border-left:6px solid #ff5a1f;border-radius:12px;padding:22px 26px;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.fl .a small{display:block;color:#999;font-size:15px;margin-bottom:4px}
+.fl .ar{text-align:center;font-size:32px;color:#ff5a1f}
+.fl .r{background:#e6f7ee;border-radius:12px;padding:22px 26px;font-size:22px;font-weight:700;color:#0a6b3e}
+/* incident */
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:36px;flex:1}
+.tl{display:flex;flex-direction:column;gap:14px}
+.step{display:flex;gap:16px;align-items:flex-start;background:#fff;border-radius:12px;padding:16px 20px;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.step .no{flex:none;width:34px;height:34px;border-radius:50%;background:#d63b3b;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.step.done .no{background:#0a9f5a}
+.step.todo .no{background:#ff8a3d}
+.step b{font-weight:800}
+.warn{background:#fff0f0;border-radius:16px;padding:28px}
+.warn .big{font-size:56px;font-weight:900;color:#d63b3b}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative;margin-top:30px}
+.road:before{content:"";position:absolute;left:0;right:0;top:28px;height:4px;background:#ffd3bd}
+.q{position:relative;text-align:center}
+.q .dot{width:60px;height:60px;border-radius:50%;background:#ff5a1f;color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;position:relative}
+.q .box{background:#fff;border-radius:14px;padding:26px 16px;box-shadow:0 2px 10px rgba(0,0,0,.06);min-height:170px}
+.q .box b{display:block;font-size:26px;margin-bottom:10px}
+.q .box span{font-size:17px;color:#666;line-height:1.5}
+/* goals */
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:40px;flex:1}
+.goal{background:#fff;border-radius:18px;padding:36px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.goal .t{font-size:22px;color:#666;margin-bottom:24px}
+.gb{margin-bottom:22px}
+.gb .lab{display:flex;justify-content:space-between;font-size:20px;margin-bottom:6px}
+.gb .track{height:34px;background:#f2ece6;border-radius:8px;overflow:hidden}
+.gb .fill{height:100%;border-radius:8px;background:#ccc}
+.gb.now .fill{background:#ffb48a}
+.gb.goal2 .fill{background:#ff5a1f}
+/* ui */
+#counter{position:fixed;right:20px;bottom:14px;color:#fff;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:20px;font-size:15px;z-index:10}
+#progress{position:fixed;left:0;bottom:0;height:4px;background:#ff5a1f;transition:width .3s;z-index:10}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(20,20,20,.94);color:#eee;font-size:17px;line-height:1.7;padding:20px 32px 40px;display:none;z-index:9}
+#notes.show{display:block}
+#notes h4{color:#ff8a3d;margin-bottom:6px;font-size:14px}
+#hint{position:fixed;left:20px;bottom:14px;color:#aaa;font-size:13px;z-index:10}
+aside.note{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide cover">
+  <div class="kicker" style="color:#fff;opacity:.85">2027 전사 타운홀</div>
+  <h1>2026년 하반기 실적과<br>2027년 계획</h1>
+  <p>함께 만든 숫자, 아쉬웠던 점, 그리고 올해 할 일</p>
+  <div class="meta">한끼배달 · 2027년 1월</div>
+  <aside class="note">"올 한 해도 정말 고생 많으셨습니다. 하반기에 우리가 함께 만든 숫자와, 아쉬웠던 점, 그리고 2027년에 할 일을 나누려고 합니다." — 순서는 성장 숫자 → 핵심 지표 → 잘된 일 → 아쉬운 일 → 2027 계획과 목표입니다. (약 1분)</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">성장</div>
+  <h2>주문은 매달 늘어 12월 547만 건</h2>
+  <div class="sub">2026년 하반기 월별 주문 수 (단위: 만 건)</div>
+  <div class="row">
+    <div style="flex:1.5;display:flex;flex-direction:column">
+      <div class="chart">
+        <div class="bar"><div class="v">412</div><div class="b" style="height:75.3%"></div></div>
+        <div class="bar"><div class="v">438</div><div class="b" style="height:80.1%"></div></div>
+        <div class="bar"><div class="v">455</div><div class="b" style="height:83.2%"></div></div>
+        <div class="bar"><div class="v">481</div><div class="b" style="height:87.9%"></div></div>
+        <div class="bar"><div class="v">503</div><div class="b" style="height:92%"></div></div>
+        <div class="bar hl"><div class="v">547</div><div class="b" style="height:100%"></div></div>
+      </div>
+      <div class="labels"><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div>
+    </div>
+    <div class="side">
+      <div class="card frag"><div class="t">하반기 주문 수</div><div class="big">2,836만 건</div><div class="cmp">상반기 2,390만 건 대비 <span class="up">+18.7%</span></div></div>
+      <div class="card frag"><div class="t">하반기 거래액</div><div class="big">3,140억 원</div><div class="cmp">상반기 2,710억 원 대비 <span class="up">+15.9%</span></div></div>
+    </div>
+  </div>
+  <aside class="note">7월 412만 건에서 12월 547만 건까지 한 달도 빠짐없이 늘었습니다. (→) 하반기 합계 2,836만 건, 상반기 2,390만 건보다 18.7% 늘었습니다. (→) 거래액은 3,140억 원으로 상반기 2,710억 원보다 15.9% 늘었습니다. 모든 팀이 함께 만든 숫자입니다. (약 2분)</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">핵심 지표</div>
+  <h2>더 빠르고, 덜 실패하고, 더 만족했다</h2>
+  <div class="sub">상반기 → 하반기, 네 가지 지표 모두 좋아졌습니다</div>
+  <table>
+    <tr><th>지표</th><th>상반기</th><th></th><th>하반기</th><th>변화</th></tr>
+    <tr class="frag"><td>평균 배달 시간</td><td>34분</td><td class="arrow">→</td><td class="n">29분</td><td><span class="tag">5분 단축</span></td></tr>
+    <tr class="frag"><td>배차 실패율</td><td>4.2%</td><td class="arrow">→</td><td class="n">2.6%</td><td><span class="tag">1.6%p 감소</span></td></tr>
+    <tr class="frag"><td>고객 만족도 (5점 만점)</td><td>4.1</td><td class="arrow">→</td><td class="n">4.4</td><td><span class="tag">0.3점 상승</span></td></tr>
+    <tr class="frag"><td>활성 라이더</td><td>1.8만 명</td><td class="arrow">→</td><td class="n">2.3만 명</td><td><span class="tag">0.5만 명 증가</span></td></tr>
+  </table>
+  <aside class="note">지표를 하나씩 보겠습니다. 평균 배달 시간 34분에서 29분. (→) 배차 실패율 4.2%에서 2.6%. (→) 고객 만족도 4.1에서 4.4점. (→) 활성 라이더 1.8만 명에서 2.3만 명. 성장만 한 게 아니라 서비스 품질도 같이 좋아졌다는 점이 중요합니다. (약 2분)</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">잘된 일</div>
+  <h2>지표를 바꾼 세 가지 결정</h2>
+  <div class="sub">우리가 한 일 → 나타난 변화</div>
+  <div class="flow">
+    <div class="fl frag"><div class="a"><small>배차</small>후보 라이더가 없을 때 배차 반경 1.5km → 3km 확대</div><div class="ar">→</div><div class="r">배차 실패율 4.2% → 2.6%</div></div>
+    <div class="fl frag"><div class="a"><small>배달</small>라이더 한 명이 두 건을 함께 나르는 묶음 배달 도입</div><div class="ar">→</div><div class="r">한 번 이동으로 두 건 배달</div></div>
+    <div class="fl frag"><div class="a"><small>사장님</small>정산 주기 주 1회 → 매일</div><div class="ar">→</div><div class="r">사장님은 정산을 매일 받음</div></div>
+  </div>
+  <aside class="note">지표가 저절로 좋아진 건 아닙니다. (→) 첫째, 후보 라이더가 없을 때 배차 반경을 1.5km에서 3km로 넓혀 배차 실패가 줄었습니다. (→) 둘째, 라이더 한 명이 두 건을 함께 나르는 묶음 배달을 도입했습니다. (→) 셋째, 사장님 정산 주기를 주 1회에서 매일로 바꿨습니다. 개발·영업·운영이 함께 만든 결과입니다. (약 2분)</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker" style="color:#d63b3b">아쉬운 일</div>
+  <h2>11월 23일 결제 장애, 그리고 강남</h2>
+  <div class="sub">숨기지 않고 같은 숫자로 보겠습니다</div>
+  <div class="two">
+    <div class="tl">
+      <div class="step frag"><div class="no">1</div><div>결제 대행사 API가 느려짐</div></div>
+      <div class="step frag"><div class="no">2</div><div>재시도가 한꺼번에 몰려 <b>결제 서버가 멈춤</b></div></div>
+      <div class="step frag"><div class="no">3</div><div><b>47분</b> 장애 · 주문 약 <b>3.1만 건</b> 실패 · 11월 상담 19.8만 건으로 증가</div></div>
+      <div class="step done frag"><div class="no">✓</div><div>재시도 간격 늘리기 — <b>완료</b></div></div>
+      <div class="step todo frag"><div class="no">→</div><div>결제 대행사 2곳 이중화 — <b>2027년 1분기</b></div></div>
+    </div>
+    <div class="warn frag">
+      <div style="font-size:20px;color:#666">강남 저녁 피크 평균 배달 시간</div>
+      <div class="big">41분</div>
+      <div style="font-size:19px;color:#555;margin-top:8px;line-height:1.6">전체 하반기 평균 29분보다 12분 길었습니다.<br>원인: 라이더 부족</div>
+    </div>
+  </div>
+  <aside class="note">아쉬운 점도 같은 숫자로 보겠습니다. 11월 23일 결제 장애입니다. (→) 결제 대행사 API가 느려졌고, (→) 재시도가 한꺼번에 몰리면서 결제 서버가 멈췄습니다. (→) 47분 동안 주문 약 3.1만 건이 실패했고, 그 여파로 11월 고객센터 상담이 19.8만 건으로 늘었습니다. (→) 재시도 간격 늘리기는 이미 끝냈고, (→) 결제 대행사 2곳 이중화는 1분기에 합니다. (→) 또 강남은 라이더가 부족해 저녁 피크 평균 배달 시간이 41분이었습니다. (약 3분)</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">2027년 계획</div>
+  <h2>분기마다 하나씩, 확실하게</h2>
+  <div class="sub">2027년 분기별 우선순위</div>
+  <div class="road">
+    <div class="q frag"><div class="dot">1Q</div><div class="box"><b>결제 이중화</b><span>결제 대행사 2곳<br>11월 장애 재발 방지</span></div></div>
+    <div class="q frag"><div class="dot">2Q</div><div class="box"><b>라이더 보험 확대</b><span>함께 달리는<br>라이더를 위해</span></div></div>
+    <div class="q frag"><div class="dot">3Q</div><div class="box"><b>부산 진출</b><span>새 지역으로<br>서비스 확장</span></div></div>
+    <div class="q frag"><div class="dot">4Q</div><div class="box"><b>AI 배차 정식 도입</b><span>배달 시간 ·<br>배차 실패율 목표 달성</span></div></div>
+  </div>
+  <aside class="note">2027년은 분기마다 한 가지에 집중합니다. (→) 1분기, 결제 이중화로 11월 같은 장애를 막습니다. (→) 2분기, 라이더 보험을 확대합니다. (→) 3분기, 부산에 진출합니다. (→) 4분기, AI 배차를 정식 도입합니다. 순서에는 이유가 있습니다. 먼저 기반을 안정시키고, 그다음 확장합니다. (약 2분)</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">2027년 목표</div>
+  <h2>평균 배달 25분, 배차 실패율 2% 미만</h2>
+  <div class="sub">2026년 하반기 실적 → 2027년 목표</div>
+  <div class="goals">
+    <div class="goal">
+      <div class="t">평균 배달 시간</div>
+      <div class="gb"><div class="lab"><span>상반기</span><b>34분</b></div><div class="track"><div class="fill" style="width:100%"></div></div></div>
+      <div class="gb now"><div class="lab"><span>하반기</span><b>29분</b></div><div class="track"><div class="fill" style="width:85.3%"></div></div></div>
+      <div class="gb goal2 frag"><div class="lab"><span>2027 목표</span><b style="color:#ff5a1f">25분</b></div><div class="track"><div class="fill" style="width:73.5%"></div></div></div>
+    </div>
+    <div class="goal">
+      <div class="t">배차 실패율</div>
+      <div class="gb"><div class="lab"><span>상반기</span><b>4.2%</b></div><div class="track"><div class="fill" style="width:100%"></div></div></div>
+      <div class="gb now"><div class="lab"><span>하반기</span><b>2.6%</b></div><div class="track"><div class="fill" style="width:61.9%"></div></div></div>
+      <div class="gb goal2 frag"><div class="lab"><span>2027 목표</span><b style="color:#ff5a1f">2% 미만</b></div><div class="track"><div class="fill" style="width:47.6%"></div></div></div>
+    </div>
+  </div>
+  <aside class="note">마지막으로 목표입니다. 상반기에서 하반기까지 배달 시간은 34분에서 29분, 배차 실패율은 4.2%에서 2.6%로 줄였습니다. (→) 2027년에는 평균 배달 25분, (→) 배차 실패율 2% 미만을 목표로 합니다. 하반기에 해냈듯이, 올해도 함께 해냅시다. 이어서 질의응답 받겠습니다. (약 2분)</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="hint">← → 이동 · N 발표자 노트 · F 전체화면</div>
+<div id="counter"></div>
+<div id="progress"></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0,step=0;
+const stage=document.getElementById('stage'),notes=document.getElementById('notes');
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+const frags=i=>[...slides[i].querySelectorAll('.frag')];
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
+  frags(cur).forEach((f,i)=>f.classList.toggle('on',i<step));
+  document.getElementById('counter').textContent=`${cur+1} / ${slides.length}`;
+  document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  const n=slides[cur].querySelector('aside.note');
+  notes.innerHTML='<h4>발표자 노트 · '+(cur+1)+'장</h4>'+(n?n.innerHTML:'');
+  location.hash=cur+1;
+}
+function next(){if(step<frags(cur).length)step++;else if(cur<slides.length-1){cur++;step=0;}render();}
+function prev(){if(step>0)step--;else if(cur>0){cur--;step=frags(cur).length;}render();}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){cur=0;step=0;render();}
+  else if(e.key==='End'){cur=slides.length-1;step=frags(cur).length;render();}
+  else if(e.key==='n'||e.key==='N'){notes.classList.toggle('show');}
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+document.addEventListener('click',e=>{if(!notes.contains(e.target))next();});
+const h=parseInt(location.hash.slice(1));if(h>=1&&h<=slides.length)cur=h-1;
+render();
+</script>
+</body>
+</html>

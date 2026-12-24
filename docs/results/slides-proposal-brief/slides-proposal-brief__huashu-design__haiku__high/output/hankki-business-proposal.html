@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한끼배달 비즈니스 · 사내 식대 시범 운영 제안</title>
+<style>
+:root{
+  --ink:#111827; --ink2:#374151; --sub:#4B5563; --muted:#6B7280;
+  --line:#D1D5DB; --hair:#E5E7EB; --panel:#F3F4F6;
+  --acc:#FF5A1F; --acc-d:#C2410C; --acc-soft:#FFF1EA;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0B0F17;word-break:keep-all;
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* ---------- stage & slides ---------- */
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#fff}
+.slide{position:absolute;inset:0;background:#fff;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s}
+.slide.active{opacity:1;visibility:visible}
+.slide.dark{background:var(--ink);color:#fff}
+.abs{position:absolute}
+.title{position:absolute;left:120px;top:96px;width:1680px;font-size:60px;line-height:1.22;font-weight:700;letter-spacing:-.025em}
+.sub{color:var(--sub)}
+.muted{color:var(--muted)}
+.big{font-size:72px;font-weight:700;color:var(--acc);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.foot{position:absolute;left:120px;bottom:36px;font-size:20px;color:var(--muted)}
+
+/* build steps: elements with data-step appear in order */
+.step{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+.step.on{opacity:1;transform:none}
+.grow{transform:scaleX(0);transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.step.on .grow{transform:scaleX(1)}
+
+/* ---------- components ---------- */
+.node{border:2px solid var(--ink2);border-radius:20px;padding:26px 26px;background:#fff}
+.node h3{font-size:34px;font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
+.node p{font-size:24px;line-height:1.5;color:var(--sub)}
+.tb{display:grid;align-items:center;font-size:26px}
+.tb.h{font-size:22px;color:var(--muted);border-bottom:2px solid var(--ink)}
+.tb.r{border-bottom:1px solid var(--hair)}
+.tb .c{padding:0 14px}
+.tb .c.n{text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;display:inline-block;vertical-align:middle;width:250px;height:16px;background:var(--hair)}
+.fill{position:absolute;left:0;top:0;height:100%;background:var(--acc)}
+.chip{position:absolute;width:390px;height:170px;border:2px solid var(--hair);border-radius:18px;padding:26px 28px}
+.chip .v{font-size:50px;font-weight:700;letter-spacing:-.02em}
+.chip .l{font-size:24px;color:var(--muted);margin-top:10px}
+.req{display:grid;grid-template-columns:330px 1fr;align-items:center;height:124px;border-top:2px solid var(--hair)}
+.req:last-of-type{border-bottom:2px solid var(--hair)}
+.req .k{font-size:40px;font-weight:700;letter-spacing:-.02em}
+.req .d{font-size:28px;line-height:1.5;color:var(--sub)}
+.crow{position:absolute;left:0;width:660px;height:64px}
+.crow .cl{position:absolute;left:0;top:0;font-size:22px;color:var(--ink2);white-space:nowrap}
+.crow .ct{position:absolute;left:0;top:34px;width:560px;height:30px}
+.crow .cb{position:absolute;top:0;height:30px}
+.crow .cv{position:absolute;left:570px;top:34px;line-height:30px;width:90px;text-align:right;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.crow .ct::before{content:"";position:absolute;left:160px;top:-4px;width:2px;height:38px;background:var(--ink)}
+
+/* ---------- chrome ---------- */
+#progress{position:absolute;left:0;top:0;height:6px;width:0;background:var(--acc);transition:width .4s ease;z-index:6}
+#counter{position:absolute;right:96px;bottom:34px;font-size:22px;color:#9CA3AF;font-variant-numeric:tabular-nums;z-index:6;letter-spacing:.02em}
+#counter b{color:var(--acc);font-weight:700}
+#notes{position:fixed;left:0;right:0;bottom:0;height:280px;background:#0F1420;color:#E5E7EB;
+  padding:24px 56px;overflow:auto;display:none;font-size:23px;line-height:1.65;border-top:2px solid var(--acc);z-index:10}
+body.notes-on #notes{display:block}
+#notes .nh{display:flex;justify-content:space-between;color:#9CA3AF;font-size:18px;margin-bottom:10px}
+#notes p{margin-bottom:6px}
+#hint{position:fixed;left:16px;top:12px;font-size:14px;color:#9CA3AF;transition:opacity 1.2s ease;z-index:11}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ 1. 표지 ============ -->
+  <section class="slide dark" data-name="표지">
+    <div class="abs" style="left:120px;top:128px;font-size:30px;color:#9CA3AF">사내 식대 서비스 제안 · 인사팀 대상</div>
+    <h1 class="abs" style="left:112px;top:270px;font-size:150px;font-weight:700;letter-spacing:-.04em;line-height:1">한끼배달 비즈니스</h1>
+    <p class="abs step" data-step="1" style="left:120px;top:520px;font-size:48px;line-height:1.4;color:#E5E7EB">쓴 만큼 정확하게, 식대를 한 화면에서 관리합니다</p>
+    <div class="abs step" data-step="2" style="left:120px;top:760px;font-size:28px;line-height:1.8;color:#D1D5DB">
+      <div>대상 · 직원 600명 규모 IT 기업 인사팀</div>
+      <div>목적 · 한 팀 시범 운영 동의 (발표 20분)</div>
+    </div>
+    <svg class="abs step" data-step="1" style="left:1420px;top:300px" width="460" height="460" viewBox="0 0 620 620">
+      <circle cx="310" cy="310" r="300" fill="none" stroke="#2B3445" stroke-width="3"/>
+      <circle cx="310" cy="310" r="230" fill="#1B2330"/>
+      <circle cx="310" cy="310" r="130" fill="#FF5A1F"/>
+    </svg>
+    <div class="foot step" data-step="2" style="color:#9CA3AF">본 자료의 회사 사례와 수치는 제안을 위한 가상의 가정입니다.</div>
+    <aside class="sn" hidden><p>안녕하십니까, 한끼배달 사업팀입니다. 오늘 20분 동안 드릴 이야기는 사내 식대를 한 화면에서 관리하는 방법이고, 오늘 얻고 싶은 것은 한 팀의 시범 운영 동의 하나입니다. 이 자료의 회사 이름과 수치는 제안을 위한 가상의 가정이며, 시범 운영에서 실측해 확정하자는 것이 제안의 출발점입니다. (약 1분)</p></aside>
+  </section>
+
+  <!-- ============ 2. 문제 ============ -->
+  <section class="slide" data-name="문제">
+    <h2 class="title">식대 정산에 매달 40시간이 들고,<br>증빙은 여전히 새어 나갑니다</h2>
+
+    <div class="abs step" data-step="1" style="left:120px;top:330px;width:800px">
+      <div style="font-size:30px;font-weight:700">월간 식대 정산 업무 시간</div>
+      <div class="muted" style="font-size:22px;margin-top:6px">인사팀·총무팀 2인 기준 · 단위: 시간</div>
+      <div style="position:relative;margin-top:36px;height:300px">
+        <div class="crow" style="top:0"><div class="cl" style="top:20px;width:200px">영수증 취합</div><div class="cb grow" style="left:230px;width:416px;height:44px;top:14px;background:var(--acc)"></div><div class="cv" style="left:660px;top:20px;width:100px;color:var(--ink)">16h</div></div>
+        <div class="crow" style="top:76px"><div class="cl" style="top:20px;width:200px">증빙 검토·반려</div><div class="cb grow" style="left:230px;width:312px;height:44px;top:14px;background:var(--ink2)"></div><div class="cv" style="left:660px;top:20px;width:100px">12h</div></div>
+        <div class="crow" style="top:152px"><div class="cl" style="top:20px;width:200px">명세서 작성</div><div class="cb grow" style="left:230px;width:208px;height:44px;top:14px;background:var(--ink2)"></div><div class="cv" style="left:660px;top:20px;width:100px">8h</div></div>
+        <div class="crow" style="top:228px"><div class="cl" style="top:20px;width:200px">부서별 집계</div><div class="cb grow" style="left:230px;width:104px;height:44px;top:14px;background:var(--ink2)"></div><div class="cv" style="left:660px;top:20px;width:100px">4h</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:18px;margin-top:6px">
+        <span style="font-size:28px;font-weight:700">합계</span>
+        <span style="font-size:36px;font-weight:700;color:var(--acc)">월 40시간</span>
+      </div>
+    </div>
+
+    <div class="abs" style="left:1040px;top:330px;width:760px">
+      <div class="step" data-step="2" style="padding-bottom:34px;border-bottom:2px solid var(--hair);margin-bottom:34px">
+        <div style="display:flex;align-items:baseline;gap:24px;flex-wrap:wrap"><span class="big">120건</span><span style="font-size:30px;font-weight:700">매월 증빙 반려</span></div>
+        <p class="sub" style="font-size:26px;line-height:1.5;margin-top:14px">영수증 누락과 식사 외 항목이 섞여, 건마다 손으로 확인합니다.</p>
+      </div>
+      <div class="step" data-step="3" style="padding-bottom:34px;border-bottom:2px solid var(--hair);margin-bottom:34px">
+        <div style="display:flex;align-items:baseline;gap:24px;flex-wrap:wrap"><span class="big">240만 원</span><span style="font-size:30px;font-weight:700">월 추정 손실 (식대의 2%)</span></div>
+        <p class="sub" style="font-size:26px;line-height:1.5;margin-top:14px">증빙 누락과 비업무 사용분. 시범 운영에서 실측으로 확인합니다.</p>
+      </div>
+      <div class="step" data-step="4">
+        <div style="display:flex;align-items:baseline;gap:24px;flex-wrap:wrap"><span class="big">3.0점</span><span style="font-size:30px;font-weight:700">직원 만족도 (5점 만점)</span></div>
+        <p class="sub" style="font-size:26px;line-height:1.5;margin-top:14px">야근과 재택 중에는 식대 지원이 끊긴다는 의견이 가장 많습니다. (사내 설문 가정값)</p>
+      </div>
+    </div>
+    <div class="foot">정산 시간·반려 건수·손실률은 인사팀 추정치(가정)이며, 정산 인건비는 시간당 4만 5천 원으로 계산했습니다.</div>
+    <aside class="sn" hidden><p>먼저 현재 식대 관리의 모습입니다. 인사팀과 총무팀이 함께 매달 약 40시간을 정산에 씁니다. 가장 큰 부분은 영수증 취합 16시간과 증빙 검토·반려 12시간입니다. 반려는 월 120건 정도로 가정했습니다. 증빙 누락과 비업무 사용으로 새는 금액은 식대의 2%, 월 240만 원으로 추정했고, 이 숫자는 시범 운영에서 확인하겠습니다. 직원 만족도는 사내 설문 3.0점으로 가정했는데, 야근과 재택 중에 식대가 끊기는 점이 가장 많이 나왔다는 설정입니다. (약 3분 30초)</p></aside>
+  </section>
+
+  <!-- ============ 3. 해결 ============ -->
+  <section class="slide" data-name="해결">
+    <h2 class="title">한끼배달 비즈니스는 주문부터 월말 정산까지<br>한 흐름으로 묶습니다</h2>
+
+    <div class="abs node step" data-step="1" style="left:120px;top:300px;width:300px;height:260px"><h3>직원 주문</h3><p>앱에서 식당을 고르고 결제합니다</p></div>
+    <svg class="abs step" data-step="2" style="left:428px;top:414px" width="30" height="30" viewBox="0 0 30 30"><path d="M2 15 H26 M18 7 L26 15 L18 23" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="abs node step" data-step="2" style="left:465px;top:300px;width:300px;height:260px"><h3>한도 자동 확인</h3><p>식사 항목과 월 한도를 주문 시점에 확인합니다</p></div>
+    <svg class="abs step" data-step="3" style="left:773px;top:414px" width="30" height="30" viewBox="0 0 30 30"><path d="M2 15 H26 M18 7 L26 15 L18 23" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="abs node step" data-step="3" style="left:810px;top:300px;width:300px;height:260px"><h3>협력 식당 배달</h3><p>협력 식당이 사무실로 배달합니다</p></div>
+    <svg class="abs step" data-step="4" style="left:1118px;top:414px" width="30" height="30" viewBox="0 0 30 30"><path d="M2 15 H26 M18 7 L26 15 L18 23" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="abs node step" data-step="4" style="left:1155px;top:300px;width:300px;height:260px"><h3>증빙 자동 분류</h3><p>식사 외 사용과 누락 건을 미리 걸러냅니다</p></div>
+    <svg class="abs step" data-step="5" style="left:1463px;top:414px" width="30" height="30" viewBox="0 0 30 30"><path d="M2 15 H26 M18 7 L26 15 L18 23" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="abs node step" data-step="5" style="left:1500px;top:300px;width:300px;height:260px;background:var(--ink);border-color:var(--ink);color:#fff"><h3>월말 명세서</h3><p style="color:#D1D5DB">부서별 명세서와 세금계산서를 한 번에 냅니다</p></div>
+
+    <div class="abs step" data-step="6" style="left:120px;top:610px;width:1680px">
+      <div style="font-size:28px;font-weight:700;margin-bottom:14px">도입 전후 비교 (도입 후는 목표치)</div>
+      <div class="tb h" style="grid-template-columns:340px 520px 820px;height:50px"><div class="c">항목</div><div class="c">도입 전</div><div class="c">도입 후 (목표)</div></div>
+      <div class="tb r" style="grid-template-columns:340px 520px 820px;height:58px"><div class="c" style="font-weight:700">월 정산 업무</div><div class="c">40시간</div><div class="c" style="color:var(--acc-d);font-weight:700">6시간</div></div>
+      <div class="tb r" style="grid-template-columns:340px 520px 820px;height:58px"><div class="c" style="font-weight:700">증빙 반려</div><div class="c">월 120건</div><div class="c" style="color:var(--acc-d);font-weight:700">월 12건 이하</div></div>
+      <div class="tb r" style="grid-template-columns:340px 520px 820px;height:58px"><div class="c" style="font-weight:700">식사 외 사용</div><div class="c">사후에 발견</div><div class="c" style="color:var(--acc-d);font-weight:700">주문 시점에 차단</div></div>
+      <div class="tb r" style="grid-template-columns:340px 520px 820px;height:58px"><div class="c" style="font-weight:700">야근·재택 식사</div><div class="c">개별 법인카드 신청</div><div class="c" style="color:var(--acc-d);font-weight:700">앱에서 바로 주문</div></div>
+    </div>
+    <aside class="sn" hidden><p>한끼배달 비즈니스는 주문, 한도 확인, 배달, 증빙 분류, 월말 명세서를 한 흐름으로 묶습니다. 직원은 앱에서 고르고 결제하면 되고, 식사 항목과 한도는 주문 시점에 자동으로 걸러집니다. 그래서 정산 시간은 월 40시간에서 6시간으로, 증빙 반려는 월 12건 이하를 목표로 합니다. 직원 입장에서는 야근이나 재택 중에도 같은 방식으로 식사를 주문할 수 있습니다. (약 4분)</p></aside>
+  </section>
+
+  <!-- ============ 4. 사례 ============ -->
+  <section class="slide" data-name="사례">
+    <h2 class="title">비슷한 규모의 IT 기업 3곳이 먼저 바꿨습니다</h2>
+
+    <div class="abs" style="left:120px;top:250px;width:1680px">
+      <div class="tb h" style="grid-template-columns:240px 280px 190px 280px 380px 310px;height:70px">
+        <div class="c">회사 (가상)</div><div class="c">업종 · 규모</div><div class="c">1인당 월 이용료</div><div class="c">정산 시간 (전 → 후)</div><div class="c">정산 시간 감소율</div><div class="c">직원 만족도 (전 → 후)</div>
+      </div>
+      <div class="tb r step" data-step="1" style="grid-template-columns:240px 280px 190px 280px 380px 310px;height:104px">
+        <div class="c" style="font-weight:700">A사</div><div class="c">SaaS · 610명</div><div class="c num">3,000원</div><div class="c num">36h → 5h</div>
+        <div class="c"><span class="track"><span class="fill grow" style="width:86%"></span></span> <span class="num" style="font-weight:700;margin-left:10px">86%</span></div>
+        <div class="c num">3.2 → 4.3</div>
+      </div>
+      <div class="tb r step" data-step="2" style="grid-template-columns:240px 280px 190px 280px 380px 310px;height:104px">
+        <div class="c" style="font-weight:700">B사</div><div class="c">게임 · 480명</div><div class="c num">2,800원</div><div class="c num">28h → 4h</div>
+        <div class="c"><span class="track"><span class="fill grow" style="width:86%"></span></span> <span class="num" style="font-weight:700;margin-left:10px">86%</span></div>
+        <div class="c num">3.0 → 4.1</div>
+      </div>
+      <div class="tb r step" data-step="3" style="grid-template-columns:240px 280px 190px 280px 380px 310px;height:104px">
+        <div class="c" style="font-weight:700">C사</div><div class="c">핀테크 · 1,150명</div><div class="c num">2,500원</div><div class="c num">62h → 9h</div>
+        <div class="c"><span class="track"><span class="fill grow" style="width:85%"></span></span> <span class="num" style="font-weight:700;margin-left:10px">85%</span></div>
+        <div class="c num">2.9 → 4.2</div>
+      </div>
+      <div class="tb r step" data-step="4" style="grid-template-columns:240px 280px 190px 280px 380px 310px;height:104px;background:var(--acc-soft)">
+        <div class="c" style="font-weight:700;color:var(--acc-d)">우리 (목표)</div><div class="c">IT · 600명</div><div class="c num">3,000원</div><div class="c num">40h → 6h</div>
+        <div class="c"><span class="track"><span class="fill grow" style="width:85%"></span></span> <span class="num" style="font-weight:700;margin-left:10px">85%</span></div>
+        <div class="c num">3.0 → 4.0</div>
+      </div>
+    </div>
+
+    <div class="abs step" data-step="5" style="left:120px;top:840px;width:1680px;height:96px;background:var(--panel);border-radius:16px;padding:0 36px;display:flex;align-items:center;gap:48px;font-size:28px">
+      <span style="font-weight:700">공통점</span>
+      <span>정산 시간 85% 이상 감소</span>
+      <span>직원 만족도 1.1점 이상 상승</span>
+      <span>1인당 월 2,500~3,000원</span>
+    </div>
+    <div class="foot">세 회사는 가상의 사례이며, 수치는 제안을 위해 만든 예시입니다.</div>
+    <aside class="sn" hidden><p>비슷한 규모의 회사 세 곳의 가상 사례입니다. A사는 610명 SaaS 회사, B사는 480명 게임 회사, C사는 1,150명 핀테크 회사입니다. 세 곳 모두 정산 시간이 85% 이상 줄었고, 직원 만족도는 1.1점 이상 올랐습니다. 1인당 이용료는 월 2,500원에서 3,000원 사이였습니다. 우리 목표는 600명 기준으로 같은 수준, 정산 40시간을 6시간으로 줄이고 만족도 4.0점을 만드는 것입니다. (약 3분)</p></aside>
+  </section>
+
+  <!-- ============ 5. 비용과 절감 ============ -->
+  <section class="slide" data-name="비용과 절감">
+    <h2 class="title">직원 식대는 그대로, 회사 총비용은<br>월 453만 원 줄어듭니다</h2>
+
+    <div class="abs step" data-step="1" style="left:120px;top:330px;width:980px">
+      <div class="tb h" style="grid-template-columns:440px 170px 170px 200px;height:64px"><div class="c">항목 (월 기준, 600명)</div><div class="c n">도입 전</div><div class="c n">도입 후</div><div class="c n">차이</div></div>
+      <div class="tb r" style="grid-template-columns:440px 170px 170px 200px;height:68px"><div class="c">식대 지급 (1인 20만 원)</div><div class="c n num">120,000,000</div><div class="c n num">120,000,000</div><div class="c n num">0</div></div>
+      <div class="tb r" style="grid-template-columns:440px 170px 170px 200px;height:68px"><div class="c">식대 정산 인건비 (40h → 6h)</div><div class="c n num">1,800,000</div><div class="c n num">270,000</div><div class="c n num">−1,530,000</div></div>
+      <div class="tb r" style="grid-template-columns:440px 170px 170px 200px;height:68px"><div class="c">증빙 누락·비업무 손실 (식대 2%)</div><div class="c n num">2,400,000</div><div class="c n num">0</div><div class="c n num">−2,400,000</div></div>
+      <div class="tb r" style="grid-template-columns:440px 170px 170px 200px;height:68px"><div class="c">플랫폼 이용료 (1인 3,000원)</div><div class="c n num">0</div><div class="c n num">1,800,000</div><div class="c n num">+1,800,000</div></div>
+      <div class="tb r" style="grid-template-columns:440px 170px 170px 200px;height:68px"><div class="c">협력 식당 리베이트 (식대 2%)</div><div class="c n num">0</div><div class="c n num">−2,400,000</div><div class="c n num">−2,400,000</div></div>
+      <div class="tb" style="grid-template-columns:440px 170px 170px 200px;height:72px;border-top:2px solid var(--ink)"><div class="c" style="font-weight:700">합계</div><div class="c n num" style="font-weight:700">124,200,000</div><div class="c n num" style="font-weight:700">119,670,000</div><div class="c n num" style="font-weight:700;color:var(--acc-d)">−4,530,000</div></div>
+    </div>
+
+    <div class="abs" style="left:1140px;top:330px;width:660px">
+      <div class="step" data-step="2" style="display:flex;gap:30px;align-items:flex-end">
+        <div style="width:330px"><div class="big" style="font-size:60px">월 453만 원</div><div class="muted" style="font-size:24px;margin-top:10px">총비용 3.6% 절감</div></div>
+        <div style="width:300px"><div class="num" style="font-size:44px;font-weight:700;letter-spacing:-.02em">연 5,436만 원</div><div class="muted" style="font-size:24px;margin-top:10px">월 453만 원 × 12개월</div></div>
+      </div>
+      <div class="step" data-step="2" style="position:absolute;left:0;top:186px;font-size:26px;font-weight:700">월 절감 항목별 효과 (만 원)</div>
+      <div class="step" data-step="2" style="position:absolute;left:0;top:236px;width:660px;height:380px">
+        <div class="crow" style="top:0"><div class="cl">정산 인건비 절감 (40h → 6h)</div><div class="ct"><div class="cb grow" style="left:160px;width:122px;background:var(--acc)"></div></div><div class="cv" style="color:var(--acc-d)">+153</div></div>
+        <div class="crow" style="top:76px"><div class="cl">증빙 누락 손실 제거</div><div class="ct"><div class="cb grow" style="left:160px;width:192px;background:var(--acc)"></div></div><div class="cv" style="color:var(--acc-d)">+240</div></div>
+        <div class="crow" style="top:152px"><div class="cl">협력 식당 리베이트</div><div class="ct"><div class="cb grow" style="left:160px;width:192px;background:var(--acc)"></div></div><div class="cv" style="color:var(--acc-d)">+240</div></div>
+        <div class="crow" style="top:228px"><div class="cl">플랫폼 이용료</div><div class="ct"><div class="cb grow" style="left:16px;width:144px;background:#9CA3AF"></div></div><div class="cv" style="color:var(--muted)">−180</div></div>
+        <div class="crow" style="top:304px"><div class="cl" style="font-weight:700;color:var(--ink)">순 절감</div><div class="ct"><div class="cb grow" style="left:160px;width:362px;background:var(--ink)"></div></div><div class="cv">+453</div></div>
+      </div>
+    </div>
+    <div class="foot">식대 지급액(1인 20만 원)은 그대로입니다. 손실률 2%와 리베이트 2%는 추정치이며, 시범 운영 결과로 확정합니다.</div>
+    <aside class="sn" hidden><p>표를 따라가 보겠습니다. 식대 지급액은 1인 20만 원, 600명이면 1억 2천만 원으로 전후가 같습니다. 바뀌는 것은 나머지입니다. 정산 인건비는 시간당 4만 5천 원 기준으로 180만 원에서 27만 원이 되어 153만 원이 줄고, 증빙 손실 240만 원이 없어집니다. 대신 플랫폼 이용료가 1인당 3,000원, 월 180만 원 들고, 협력 식당 정산 리베이트 2%, 240만 원이 돌아옵니다. 합계는 1억 2,420만 원에서 1억 1,967만 원으로, 월 453만 원, 연 5,436만 원 절감입니다. 직원 식대 한도는 바뀌지 않습니다. 손실률과 리베이트율은 추정이므로 시범 운영 결과로 확정하겠습니다. (약 4분)</p></aside>
+  </section>
+
+  <!-- ============ 6. 절차 ============ -->
+  <section class="slide" data-name="도입 절차">
+    <h2 class="title">시범 운영은 8주, 전사 도입은 3월 말에 결정합니다</h2>
+
+    <div class="abs" style="left:120px;top:431px;width:1680px;height:2px;background:var(--line)"></div>
+
+    <div class="abs step" data-step="1" style="left:120px;top:330px;width:300px;height:260px">
+      <div style="font-size:26px;font-weight:700;color:var(--ink2)">12월 31일까지</div>
+      <div class="abs" style="left:0;top:89px;width:26px;height:26px;border-radius:50%;background:var(--ink)"></div>
+      <div style="position:absolute;left:0;top:150px;font-size:34px;font-weight:700">동의 회신</div>
+      <div class="sub" style="position:absolute;left:0;top:200px;font-size:24px;line-height:1.5;width:300px">시범 팀 1곳 확정. 오늘 결정을 요청합니다</div>
+    </div>
+    <div class="abs step" data-step="2" style="left:456px;top:330px;width:300px;height:260px">
+      <div style="font-size:26px;font-weight:700;color:var(--ink2)">1월 4일 – 15일</div>
+      <div class="abs" style="left:0;top:89px;width:26px;height:26px;border-radius:50%;background:var(--ink)"></div>
+      <div style="position:absolute;left:0;top:150px;font-size:34px;font-weight:700">준비</div>
+      <div class="sub" style="position:absolute;left:0;top:200px;font-size:24px;line-height:1.5;width:300px">계정 생성, 협력 식당 연결, 직원 안내</div>
+    </div>
+    <div class="abs step" data-step="3" style="left:792px;top:330px;width:300px;height:260px">
+      <div style="font-size:26px;font-weight:700;color:var(--acc-d)">1월 18일 – 3월 14일</div>
+      <div class="abs" style="left:0;top:86px;width:32px;height:32px;border-radius:50%;background:var(--acc)"></div>
+      <div style="position:absolute;left:0;top:150px;font-size:34px;font-weight:700;color:var(--acc-d)">시범 운영 8주</div>
+      <div class="sub" style="position:absolute;left:0;top:200px;font-size:24px;line-height:1.5;width:300px">30명 팀. 주 1회 30분 점검</div>
+    </div>
+    <div class="abs step" data-step="4" style="left:1128px;top:330px;width:300px;height:260px">
+      <div style="font-size:26px;font-weight:700;color:var(--ink2)">3월 15일 – 26일</div>
+      <div class="abs" style="left:0;top:89px;width:26px;height:26px;border-radius:50%;background:var(--ink)"></div>
+      <div style="position:absolute;left:0;top:150px;font-size:34px;font-weight:700">결과 검토</div>
+      <div class="sub" style="position:absolute;left:0;top:200px;font-size:24px;line-height:1.5;width:300px">정산 시간·반려율·만족도 측정</div>
+    </div>
+    <div class="abs step" data-step="5" style="left:1464px;top:330px;width:300px;height:260px">
+      <div style="font-size:26px;font-weight:700;color:var(--ink2)">3월 29일</div>
+      <div class="abs" style="left:0;top:89px;width:26px;height:26px;border-radius:50%;background:var(--ink)"></div>
+      <div style="position:absolute;left:0;top:150px;font-size:34px;font-weight:700">전사 도입 결정</div>
+      <div class="sub" style="position:absolute;left:0;top:200px;font-size:24px;line-height:1.5;width:300px">결과를 보고 인사팀이 판단합니다</div>
+    </div>
+
+    <div class="abs step" data-step="6" style="left:120px;top:640px;width:1680px;font-size:28px;font-weight:700">시범 운영 성공 기준</div>
+    <div class="chip step" data-step="6" style="left:120px;top:700px"><div class="v">97% 이상</div><div class="l">주문 성공률</div></div>
+    <div class="chip step" data-step="6" style="left:540px;top:700px"><div class="v">2% 이하</div><div class="l">증빙 반려율</div></div>
+    <div class="chip step" data-step="6" style="left:960px;top:700px"><div class="v">80% 이상 감소</div><div class="l">담당자 정산 시간 (전월 대비)</div></div>
+    <div class="chip step" data-step="6" style="left:1380px;top:700px"><div class="v">4.0점 이상</div><div class="l">직원 만족도 (5점 만점)</div></div>
+    <div class="abs step" data-step="6" style="left:120px;top:910px;width:1680px;height:80px;background:var(--panel);border-radius:16px;padding:0 36px;display:flex;align-items:center;font-size:26px">시범 기간 플랫폼 이용료는 면제합니다. 시범 팀 식대 600만 원(30명 × 20만 원)은 기존 예산 안에서 집행합니다.</div>
+    <aside class="sn" hidden><p>절차는 다섯 단계입니다. 오늘 시범 팀을 정해 주시면 12월 31일까지 회신을 받고, 1월 4일부터 준비를 시작합니다. 1월 18일부터 3월 14일까지 8주 동안 30명 팀이 운영합니다. 시범 기간에는 플랫폼 이용료를 받지 않고, 시범 팀 식대 600만 원은 기존 예산에서 씁니다. 성공 기준은 주문 성공률 97%, 증빙 반려율 2% 이하, 정산 업무 80% 감소, 만족도 4.0점입니다. 3월 29일에 결과를 가지고 전사 도입 여부를 같이 판단하겠습니다. (약 2분 30초)</p></aside>
+  </section>
+
+  <!-- ============ 7. 요청 사항 ============ -->
+  <section class="slide" data-name="요청 사항">
+    <h2 class="title">오늘 요청드리는 것은 시범 팀 한 곳의 동의입니다</h2>
+
+    <div class="abs" style="left:120px;top:330px;width:1680px">
+      <div class="req step" data-step="1"><div class="k">시범 팀 지정</div><div class="d">30명 내외의 팀 1곳. 2027년 1월 18일부터 8주간 운영합니다.</div></div>
+      <div class="req step" data-step="2"><div class="k">담당자 지정</div><div class="d">인사팀 1명(운영 총괄), 총무팀 1명(증빙·정산). 주 1회 30분 점검.</div></div>
+      <div class="req step" data-step="3"><div class="k">정책 확인</div><div class="d">식대 비과세 한도(월 20만 원)와 정산 방식을 세무 검토합니다. 완료 기한 1월 8일.</div></div>
+      <div class="req step" data-step="4"><div class="k">회신 기한</div><div class="d">12월 31일까지 동의해 주시면, 1월 4일부터 계정 준비를 시작합니다.</div></div>
+    </div>
+    <div class="abs step" data-step="5" style="left:120px;top:880px;width:1680px;height:90px;background:var(--panel);border-radius:16px;padding:0 36px;display:flex;align-items:center;gap:40px;font-size:28px">
+      <span style="font-weight:700">시범 기간 비용</span>
+      <span>플랫폼 이용료 0원</span>
+      <span>식대 600만 원 (기존 예산 내)</span>
+    </div>
+    <aside class="sn" hidden><p>오늘 요청드리는 것은 네 가지입니다. 시범 팀 한 곳, 담당자 두 명, 식대 정책의 세무 검토, 그리고 12월 31일까지의 회신입니다. 시범 기간의 비용은 플랫폼 이용료 0원이고, 식대 600만 원은 기존 예산 안에서 집행됩니다. 정리하면, 오늘 결정하실 것은 한 팀의 시범 운영 동의입니다. (약 2분)</p></aside>
+  </section>
+
+  <div id="progress"></div>
+  <div id="counter"><b id="cur">1</b> / <span id="tot">7</span></div>
+</div>
+
+<div id="notes">
+  <div class="nh"><span>발표자 노트 (N 키로 닫기)</span><span id="notes-no"></span></div>
+  <div id="notes-body"></div>
+</div>
+<div id="hint">← → 방향키로 넘기기 · N 발표자 노트 · F 전체화면</div>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const N = slides.length;
+  const KEY = 'hankki-business-deck';
+  let idx = 0, step = 0;
+
+  // Fit 1920x1080 stage into the window (leave room for the notes panel when open).
+  function fit(){
+    const notesOn = document.body.classList.contains('notes-on');
+    const W = window.innerWidth, H = window.innerHeight - (notesOn ? 280 : 0);
+    const s = Math.min(W / 1920, H / 1080);
+    const x = (W - 1920 * s) / 2, y = (H - 1080 * s) / 2;
+    stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+  }
+
+  function maxStep(slide){
+    let m = 0;
+    slide.querySelectorAll('[data-step]').forEach(function(e){ m = Math.max(m, +e.dataset.step); });
+    return m;
+  }
+
+  function render(){
+    slides.forEach(function(s, i){
+      s.classList.toggle('active', i === idx);
+      s.querySelectorAll('[data-step]').forEach(function(e){
+        const n = +e.dataset.step;
+        const on = i < idx ? true : (i === idx ? n <= step : false);
+        e.classList.toggle('on', on);
+      });
+    });
+    document.getElementById('cur').textContent = idx + 1;
+    document.getElementById('tot').textContent = N;
+    document.getElementById('progress').style.width = ((idx + 1) / N * 100) + '%';
+    const sn = slides[idx].querySelector('.sn');
+    document.getElementById('notes-body').innerHTML = sn ? sn.innerHTML : '';
+    document.getElementById('notes-no').textContent = (idx + 1) + ' / ' + N + ' · ' + slides[idx].dataset.name;
+    try { localStorage.setItem(KEY, JSON.stringify({ idx: idx, step: step })); } catch(e) {}
+  }
+
+  function next(){
+    if (step < maxStep(slides[idx])) { step++; }
+    else if (idx < N - 1) { idx++; step = 0; }
+    render();
+  }
+  function prev(){
+    if (step > 0) { step--; }
+    else if (idx > 0) { idx--; step = maxStep(slides[idx]); }
+    render();
+  }
+  function go(i){ idx = Math.max(0, Math.min(N - 1, i)); step = 0; render(); }
+
+  document.addEventListener('keydown', function(e){
+    if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(N - 1); }
+    else if (e.key === 'n' || e.key === 'N') { document.body.classList.toggle('notes-on'); fit(); render(); }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(function(){});
+    }
+  });
+
+  // Click (or tap) on the slide area advances, except inside the notes panel.
+  document.getElementById('stage').addEventListener('click', next);
+
+  window.addEventListener('resize', fit);
+
+  // Restore last position (lets the presenter reload without losing their place).
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && typeof saved.idx === 'number') {
+      idx = Math.max(0, Math.min(N - 1, saved.idx));
+      step = Math.min(saved.step || 0, maxStep(slides[idx]));
+    }
+  } catch(e) {}
+
+  fit();
+  render();
+  setTimeout(function(){ document.getElementById('hint').style.opacity = '0'; }, 6000);
+})();
+</script>
+</body>
+</html>

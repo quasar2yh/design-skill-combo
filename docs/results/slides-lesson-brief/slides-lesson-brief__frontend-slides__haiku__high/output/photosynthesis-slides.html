@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>광합성 · 중학교 2학년 과학 (45분 수업)</title>
+
+    <!-- Fonts: Gowun Batang (serif display) + Noto Sans KR (body). Google Fonts, never system fonts. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (THEME)
+           Change these to change the whole look.
+           =========================================== */
+        :root {
+            /* Colors: deep chlorophyll green, cream ink, sun-yellow accent */
+            --bg-deep: #0c2119;
+            --bg-panel: #143328;
+            --bg-panel-2: #1b4333;
+            --ink: #f4efe0;
+            --ink-muted: #b9cdbf;
+            --leaf: #9ad98f;
+            --leaf-deep: #3f8f5a;
+            --sun: #f7c85a;
+            --sky: #7fc8ea;       /* carbon dioxide */
+            --oxy: #bfe9ff;       /* oxygen */
+            --line: rgba(244, 239, 224, 0.16);
+
+            /* Typography (authored at 1920x1080 stage size) */
+            --font-display: 'Gowun Batang', 'Noto Serif KR', serif;
+            --font-body: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+
+            /* Used by viewport-base.css */
+            --stage-bg: #030c09;
+            --slide-bg: var(--bg-deep);
+
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* ===========================================
+           BASE STYLES (viewport-base.css, included in full)
+           =========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           Include this ENTIRE file in every presentation.
+           Slides are authored at 1920×1080 and scaled as a whole.
+           =========================================== */
+
+        /* 1. Lock the browser viewport */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 2. Full-window deck viewport */
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 3. Fixed 16:9 design canvas.
+           JavaScript sets transform: translate(...) scale(...). */
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        /* 4. Slides stack inside the fixed stage.
+           Content must be laid out at 1920×1080, not reflowed per device. */
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        /* 5. Keep media inside authored slide bounds */
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* 6. Presentation chrome stays outside the slide design system */
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        /* 7. Print one fixed-size slide per page */
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .deck-controls {
+                display: none !important;
+            }
+        }
+
+        /* 8. Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           SLIDE CANVAS & ATMOSPHERE
+           Layered gradients + faint grid for depth.
+           =========================================== */
+        .slide {
+            background:
+                radial-gradient(1100px 760px at 88% 8%, rgba(154, 217, 143, 0.16), transparent 62%),
+                radial-gradient(900px 700px at 4% 100%, rgba(247, 200, 90, 0.09), transparent 60%),
+                var(--bg-deep);
+            color: var(--ink);
+            font-family: var(--font-body);
+        }
+
+        /* Faint structural grid on every slide */
+        .slide::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(244, 239, 224, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(244, 239, 224, 0.035) 1px, transparent 1px);
+            background-size: 80px 80px;
+            pointer-events: none;
+        }
+
+        .slide-inner {
+            position: absolute;
+            inset: 0;
+            padding: 120px 150px 150px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===========================================
+           ENTRANCE ANIMATIONS
+           .enter elements animate once each time their slide becomes .active.
+           Stagger with inline style="animation-delay: ..."
+           =========================================== */
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(34px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .slide.active .enter {
+            animation: rise 0.9s var(--ease-out-expo) both;
+        }
+
+        .slide.active .sun-deco {
+            animation: spin 90s linear infinite;
+        }
+
+        /* ===========================================
+           STEP ANIMATIONS (in-slide sequential reveal)
+           Each .step appears one at a time on ArrowRight / Space,
+           and disappears in reverse on ArrowLeft.
+           =========================================== */
+        .step {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
+        }
+
+        .step.shown {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY & SHARED COMPONENTS
+           =========================================== */
+        .eyebrow {
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-size: 26px;
+            letter-spacing: 0.12em;
+            color: var(--sun);
+        }
+
+        .title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 84px;
+            line-height: 1.2;
+            margin-top: 20px;
+            color: var(--ink);
+        }
+
+        .lede {
+            font-size: 36px;
+            line-height: 1.7;
+            color: var(--ink-muted);
+        }
+
+        .lede b,
+        .lede mark {
+            color: var(--ink);
+            font-weight: 700;
+            background: none;
+        }
+
+        .lede .hl-sun { color: var(--sun); }
+        .lede .hl-sky { color: var(--sky); }
+        .lede .hl-leaf { color: var(--leaf); }
+        .lede .hl-oxy { color: var(--oxy); }
+
+        .sub {
+            font-size: 0.62em;
+            vertical-align: -0.28em;
+            line-height: 0;
+        }
+
+        /* Speaker notes source blocks: hidden in the stage, shown in the notes panel */
+        .speaker-notes-src { display: none; }
+
+        /* ===========================================
+           SLIDE 1 · COVER
+           =========================================== */
+        .cover .slide-inner {
+            justify-content: center;
+            padding: 110px 150px 120px;
+        }
+
+        .cover-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 240px;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            margin-top: 20px;
+            color: var(--ink);
+        }
+
+        .cover-sub {
+            font-size: 52px;
+            color: var(--sun);
+            margin-top: 22px;
+            font-weight: 500;
+        }
+
+        .goals {
+            margin-top: 56px;
+            width: 1000px;
+            padding: 36px 48px;
+            background: rgba(20, 51, 40, 0.75);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+        }
+
+        .goals-label {
+            font-size: 24px;
+            letter-spacing: 0.14em;
+            color: var(--leaf);
+            margin-bottom: 22px;
+        }
+
+        .goals ol {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .goals li {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            font-size: 34px;
+            color: var(--ink);
+        }
+
+        .goals li .n {
+            flex: 0 0 auto;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--sun);
+            color: var(--bg-deep);
+            font-weight: 700;
+            font-size: 28px;
+            display: grid;
+            place-items: center;
+        }
+
+        .cover .sun-deco {
+            position: absolute;
+            right: 130px;
+            top: 110px;
+            width: 520px;
+            height: 520px;
+            opacity: 0.9;
+        }
+
+        .cover .leaf-deco {
+            position: absolute;
+            right: 170px;
+            bottom: 150px;
+            width: 380px;
+            opacity: 0.85;
+        }
+
+        /* ===========================================
+           SLIDE 2 · WHAT & WHERE
+           =========================================== */
+        .def-block {
+            margin-top: 48px;
+            max-width: 1500px;
+        }
+
+        .zoom-row {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .zoom-card {
+            width: 452px;
+            background: var(--bg-panel);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            padding: 30px 30px 34px;
+            text-align: center;
+        }
+
+        .zoom-card svg {
+            width: 100%;
+            height: 240px;
+            display: block;
+        }
+
+        .zoom-card .zc-name {
+            display: block;
+            margin-top: 18px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 48px;
+            color: var(--leaf);
+        }
+
+        .zoom-card .zc-desc {
+            display: block;
+            margin-top: 8px;
+            font-size: 26px;
+            color: var(--ink-muted);
+        }
+
+        .zoom-arrow {
+            font-family: var(--font-display);
+            font-size: 72px;
+            color: var(--sun);
+            line-height: 1;
+        }
+
+        /* ===========================================
+           SLIDE 3 · INGREDIENTS, PRODUCTS, LIGHT
+           =========================================== */
+        .equation {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: 1fr 360px 1fr;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .chem-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .chem-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--line);
+            border-radius: 26px;
+            padding: 22px 36px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 8px 24px;
+        }
+
+        .chem-card .cc-name {
+            font-size: 40px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .chem-card .cc-formula {
+            font-family: var(--font-display);
+            font-size: 48px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .chem-card .cc-note {
+            grid-column: 1 / -1;
+            font-size: 24px;
+            color: var(--ink-muted);
+            line-height: 1.5;
+        }
+
+        .chem-card.in .cc-formula { color: var(--sky); }
+        .chem-card.out .cc-formula { color: var(--leaf); }
+        .chem-card.out.oxy .cc-formula { color: var(--oxy); }
+
+        .chem-tag {
+            font-size: 24px;
+            letter-spacing: 0.12em;
+            color: var(--ink-muted);
+            margin-bottom: -6px;
+        }
+
+        .reaction {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .reaction svg {
+            width: 340px;
+            height: 220px;
+        }
+
+        .reaction .r-label {
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--sun);
+        }
+
+        .reaction .r-sub {
+            font-size: 24px;
+            color: var(--ink-muted);
+        }
+
+        .callout {
+            margin-top: auto;
+            display: flex;
+            gap: 36px;
+            align-items: center;
+            background: rgba(247, 200, 90, 0.08);
+            border-left: 10px solid var(--sun);
+            border-radius: 20px;
+            padding: 30px 48px;
+            font-size: 34px;
+            line-height: 1.6;
+        }
+
+        .callout b { color: var(--sun); }
+
+        .callout-tag {
+            flex: 0 0 auto;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 52px;
+            color: var(--sun);
+        }
+
+        /* ===========================================
+           SLIDE 4 · EXPERIMENT
+           =========================================== */
+        .exp-wrap {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: 900px 1fr;
+            gap: 70px;
+            align-items: start;
+        }
+
+        .steps-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .steps-list li {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            background: var(--bg-panel);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 20px 32px;
+            font-size: 32px;
+            line-height: 1.5;
+        }
+
+        .steps-list .n {
+            flex: 0 0 auto;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--leaf);
+            color: var(--bg-deep);
+            font-weight: 700;
+            font-size: 28px;
+            display: grid;
+            place-items: center;
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 32px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .result-table th,
+        .result-table td {
+            padding: 24px 12px;
+            text-align: center;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        .result-table thead th {
+            background: var(--bg-panel-2);
+            font-size: 28px;
+            color: var(--ink);
+        }
+
+        .result-table tbody th {
+            color: var(--ink-muted);
+            font-weight: 500;
+            width: 170px;
+        }
+
+        .result-table td { font-size: 30px; }
+
+        .result-table tbody tr:last-child th,
+        .result-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .result-table .yes { color: var(--leaf); font-weight: 700; }
+        .result-table .no { color: var(--ink-muted); }
+        .result-table .iodine { color: #5f8dff; font-weight: 700; }
+
+        .exp-callout {
+            margin-top: auto;
+        }
+
+        .exp-wrap + .callout { margin-top: 40px; }
+
+        /* ===========================================
+           SLIDE 5 · FACTORS (CHARTS)
+           =========================================== */
+        .charts {
+            margin-top: 48px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 36px;
+        }
+
+        .chart-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--line);
+            border-radius: 26px;
+            padding: 34px 36px 30px;
+        }
+
+        .chart-card h3 {
+            font-family: var(--font-display);
+            font-size: 44px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .chart-card .chart-what {
+            margin-top: 6px;
+            font-size: 24px;
+            color: var(--leaf);
+        }
+
+        .chart-card svg {
+            width: 100%;
+            height: auto;
+            margin-top: 18px;
+            display: block;
+        }
+
+        .chart-axis { stroke: var(--ink-muted); stroke-width: 3; fill: none; }
+        .chart-grid { stroke: var(--line); stroke-width: 2; }
+        .chart-label { fill: var(--ink-muted); font-family: var(--font-body); font-size: 22px; }
+        .chart-tick { fill: var(--ink-muted); font-family: var(--font-body); font-size: 20px; }
+
+        /* The curve draws itself in when its card becomes .shown */
+        .chart-curve {
+            fill: none;
+            stroke: var(--sun);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+        }
+
+        .step.shown .chart-curve {
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+        }
+
+        .chart-card p.chart-desc {
+            margin-top: 14px;
+            font-size: 26px;
+            line-height: 1.6;
+            color: var(--ink-muted);
+        }
+
+        /* ===========================================
+           SLIDE 6 · QUIZ
+           =========================================== */
+        .quiz-slide .slide-inner {
+            padding: 100px 150px 110px;
+        }
+
+        .quiz-grid {
+            margin-top: 36px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+
+        .quiz-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--line);
+            border-radius: 26px;
+            padding: 28px 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .quiz-card .q-no {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 34px;
+            color: var(--sun);
+        }
+
+        .quiz-card .q-text {
+            font-size: 32px;
+            line-height: 1.45;
+            color: var(--ink);
+        }
+
+        .quiz-card .answer {
+            background: rgba(154, 217, 143, 0.1);
+            border-left: 8px solid var(--leaf);
+            border-radius: 16px;
+            padding: 16px 24px;
+            font-size: 26px;
+            line-height: 1.5;
+            color: var(--ink);
+        }
+
+        .quiz-card .answer b { color: var(--leaf); }
+
+        /* ===========================================
+           SLIDE 7 · SUMMARY
+           =========================================== */
+        .summary-slide .slide-inner {
+            padding: 100px 150px 120px;
+        }
+
+        .summary-table {
+            margin-top: 40px;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 32px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .summary-table th,
+        .summary-table td {
+            padding: 20px 36px;
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .summary-table tbody tr:last-child th,
+        .summary-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .summary-table th {
+            width: 300px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--leaf);
+            background: var(--bg-panel);
+        }
+
+        .summary-table td {
+            color: var(--ink);
+            line-height: 1.5;
+        }
+
+        /* Table rows fade in only (transform on <tr> is unreliable across browsers) */
+        .summary-table tr.step { transform: none; }
+
+        .summary-line {
+            margin-top: auto;
+            font-family: var(--font-display);
+            font-size: 40px;
+            line-height: 1.5;
+            color: var(--ink);
+            text-align: center;
+            padding: 24px 40px;
+            border-top: 2px solid var(--sun);
+        }
+
+        .summary-line b { color: var(--sun); }
+
+        /* ===========================================
+           PRESENTATION CHROME (outside the stage)
+           Progress bar, counter, controls, notes panel, edit toggle.
+           =========================================== */
+        .deck-progress {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 6px;
+            width: 0;
+            background: var(--sun);
+            z-index: 1001;
+            transition: width 0.5s var(--ease-out-expo);
+        }
+
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(3, 12, 9, 0.7);
+            border: 1px solid var(--line);
+            backdrop-filter: blur(6px);
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-size: 22px;
+            opacity: 0.55;
+            transition: opacity 0.3s ease;
+        }
+
+        .deck-controls:hover,
+        .deck-controls:focus-within {
+            opacity: 1;
+        }
+
+        .deck-controls button {
+            font-family: var(--font-body);
+            font-size: 22px;
+            color: var(--ink);
+            background: transparent;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 8px 20px;
+            cursor: pointer;
+        }
+
+        .deck-controls button:hover {
+            background: rgba(247, 200, 90, 0.18);
+        }
+
+        #counter {
+            min-width: 120px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+        }
+
+        #counter .current { color: var(--sun); font-weight: 700; }
+
+        .speaker-notes-panel {
+            position: fixed;
+            right: 24px;
+            top: 24px;
+            width: 560px;
+            max-height: calc(100vh - 150px);
+            overflow-y: auto;
+            background: rgba(8, 26, 20, 0.95);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 26px 30px;
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-size: 22px;
+            line-height: 1.7;
+            z-index: 1002;
+            display: none;
+        }
+
+        .speaker-notes-panel.open { display: block; }
+
+        .speaker-notes-panel h4 {
+            font-size: 20px;
+            letter-spacing: 0.12em;
+            color: var(--leaf);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .speaker-notes-panel p + p { margin-top: 12px; }
+
+        /* Inline editing hotzone + toggle (top-left) */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+
+        .edit-toggle {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 10001;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 1px solid var(--line);
+            background: rgba(3, 12, 9, 0.8);
+            color: var(--ink);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .edit-toggle.active {
+            background: var(--sun);
+            color: var(--bg-deep);
+        }
+
+        body.editing [contenteditable="true"] {
+            outline: 2px dashed rgba(247, 200, 90, 0.6);
+            outline-offset: 6px;
+            border-radius: 4px;
+        }
+
+        .edit-banner {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: var(--sun);
+            color: var(--bg-deep);
+            font-family: var(--font-body);
+            font-size: 20px;
+            font-weight: 700;
+            z-index: 10002;
+            display: none;
+        }
+
+        body.editing .edit-banner { display: block; }
+    </style>
+</head>
+<body>
+    <!-- Presentation viewport: fills the browser window. The 1920×1080 stage scales inside it. -->
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- ===================================================
+                 SLIDE 1 · COVER
+                 =================================================== -->
+            <section class="slide cover active" data-title="표지">
+                <!-- Decorative sun (slow spin) -->
+                <svg class="sun-deco" viewBox="0 0 200 200" aria-hidden="true">
+                    <g stroke="#f7c85a" stroke-width="7" stroke-linecap="round" opacity="0.85">
+                        <line x1="162" y1="100" x2="190" y2="100"/>
+                        <line x1="143.8" y1="143.8" x2="163.6" y2="163.6"/>
+                        <line x1="100" y1="162" x2="100" y2="190"/>
+                        <line x1="56.2" y1="143.8" x2="36.4" y2="163.6"/>
+                        <line x1="38" y1="100" x2="10" y2="100"/>
+                        <line x1="56.2" y1="56.2" x2="36.4" y2="36.4"/>
+                        <line x1="100" y1="38" x2="100" y2="10"/>
+                        <line x1="143.8" y1="56.2" x2="163.6" y2="36.4"/>
+                    </g>
+                    <circle cx="100" cy="100" r="50" fill="#f7c85a"/>
+                </svg>
+
+                <!-- Decorative leaf -->
+                <svg class="leaf-deco" viewBox="0 0 400 260" aria-hidden="true">
+                    <path d="M40 210 C 60 70, 230 36, 360 56 C 350 190, 210 236, 40 210 Z" fill="#3f8f5a" stroke="#9ad98f" stroke-width="4"/>
+                    <path d="M40 210 C 150 160, 240 110, 350 66" fill="none" stroke="#c9f0bd" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+
+                <div class="slide-inner">
+                    <div class="eyebrow enter" style="animation-delay: 0.05s">중학교 2학년 · 과학 · 45분 수업</div>
+                    <h1 class="cover-title enter" style="animation-delay: 0.15s" contenteditable="false">광합성</h1>
+                    <p class="cover-sub enter" style="animation-delay: 0.3s">식물이 빛으로 양분을 만드는 과정</p>
+
+                    <div class="goals enter" style="animation-delay: 0.5s">
+                        <p class="goals-label">오늘의 목표</p>
+                        <ol>
+                            <li><span class="n">1</span><span>광합성의 <b>재료와 결과물</b>을 말할 수 있다</span></li>
+                            <li><span class="n">2</span><span>광합성에 <b>빛이 왜 필요한지</b> 설명할 수 있다</span></li>
+                            <li><span class="n">3</span><span>광합성량에 영향을 주는 <b>조건</b>을 알 수 있다</span></li>
+                        </ol>
+                    </div>
+                </div>
+
+                <aside class="speaker-notes-src">
+                    <p>[도입 · 약 3분] 오늘 수업의 목표 세 가지를 함께 읽습니다.</p>
+                    <p>질문: "식물은 양분(밥)을 어떻게 만들까요? 재료는 무엇이고, 필요한 에너지는 어디에서 올까요?" 학생들의 답을 칠판 한쪽에 적어 두면 마지막 정리 때 다시 비교할 수 있습니다.</p>
+                </aside>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 2 · DEFINITION & LOCATION
+                 Steps: card 1 → arrow → card 2 → arrow → card 3
+                 =================================================== -->
+            <section class="slide" data-title="광합성이란?">
+                <div class="slide-inner">
+                    <div class="eyebrow enter" style="animation-delay: 0.05s">01 · 광합성이란?</div>
+                    <h2 class="title enter" style="animation-delay: 0.12s">광합성은 어디에서 일어날까?</h2>
+
+                    <div class="def-block enter" style="animation-delay: 0.25s">
+                        <p class="lede">
+                            식물이 <span class="hl-sun">빛 에너지</span>를 이용해 <span class="hl-sky">이산화탄소와 물</span>로
+                            <span class="hl-leaf">포도당(양분)</span>을 만들고 <span class="hl-oxy">산소</span>를 내보내는 과정
+                        </p>
+                    </div>
+
+                    <div class="zoom-row">
+                        <!-- Step 1: leaf -->
+                        <figure class="zoom-card step">
+                            <svg viewBox="0 0 400 260" aria-hidden="true">
+                                <path d="M60 200 C 80 70, 230 40, 340 60 C 330 180, 200 220, 60 200 Z" fill="#3f8f5a" stroke="#9ad98f" stroke-width="4"/>
+                                <path d="M60 200 C 150 150, 230 110, 330 70" fill="none" stroke="#c9f0bd" stroke-width="5" stroke-linecap="round"/>
+                                <path d="M150 160 L 150 140 M 200 130 L 200 108 M 250 110 L 250 92" stroke="#c9f0bd" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+                            </svg>
+                            <span class="zc-name">잎</span>
+                            <span class="zc-desc">광합성이 가장 활발한 곳</span>
+                        </figure>
+
+                        <!-- Step 2: arrow + cell -->
+                        <div class="zoom-arrow step">→</div>
+                        <figure class="zoom-card step">
+                            <svg viewBox="0 0 400 260" aria-hidden="true">
+                                <rect x="60" y="30" width="280" height="200" rx="90" fill="#1f5a40" stroke="#9ad98f" stroke-width="5"/>
+                                <circle cx="200" cy="130" r="34" fill="#f4efe0" opacity="0.5"/>
+                                <ellipse cx="120" cy="86" rx="26" ry="14" transform="rotate(-20 120 86)" fill="#7bd16a"/>
+                                <ellipse cx="282" cy="92" rx="26" ry="14" transform="rotate(25 282 92)" fill="#7bd16a"/>
+                                <ellipse cx="104" cy="170" rx="26" ry="14" transform="rotate(30 104 170)" fill="#7bd16a"/>
+                                <ellipse cx="296" cy="168" rx="26" ry="14" transform="rotate(-30 296 168)" fill="#7bd16a"/>
+                                <ellipse cx="200" cy="200" rx="26" ry="14" fill="#7bd16a"/>
+                            </svg>
+                            <span class="zc-name">잎 속 세포</span>
+                            <span class="zc-desc">세포 안의 초록색 알갱이가 핵심</span>
+                        </figure>
+
+                        <!-- Step 3: arrow + chloroplast -->
+                        <div class="zoom-arrow step">→</div>
+                        <figure class="zoom-card step">
+                            <svg viewBox="0 0 400 260" aria-hidden="true">
+                                <ellipse cx="200" cy="130" rx="170" ry="106" fill="#1f6b48" stroke="#9ad98f" stroke-width="6"/>
+                                <g fill="#9ad98f">
+                                    <rect x="90" y="96" width="60" height="14" rx="7"/>
+                                    <rect x="90" y="116" width="60" height="14" rx="7"/>
+                                    <rect x="90" y="136" width="60" height="14" rx="7"/>
+                                    <rect x="170" y="96" width="60" height="14" rx="7"/>
+                                    <rect x="170" y="116" width="60" height="14" rx="7"/>
+                                    <rect x="170" y="136" width="60" height="14" rx="7"/>
+                                    <rect x="250" y="96" width="60" height="14" rx="7"/>
+                                    <rect x="250" y="116" width="60" height="14" rx="7"/>
+                                    <rect x="250" y="136" width="60" height="14" rx="7"/>
+                                </g>
+                            </svg>
+                            <span class="zc-name">엽록체</span>
+                            <span class="zc-desc">엽록소가 빛을 흡수하는 곳</span>
+                        </figure>
+                    </div>
+                </div>
+
+                <aside class="speaker-notes-src">
+                    <p>[개념 · 약 7분] 정의 문장의 키워드 네 개(빛 에너지, 이산화탄소와 물, 포도당, 산소)에 색을 나눠 짚어 줍니다.</p>
+                    <p>화면을 한 번씩 넘기며 잎 → 잎 속 세포 → 엽록체로 점점 확대합니다. 엽록체 속 엽록소가 빛을 흡수한다는 점을 강조합니다.</p>
+                    <p>질문: "잎이 넓적한 이유는 무엇일까요?" → 빛을 많이 받기 위해서라는 연결을 끌어냅니다.</p>
+                </aside>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 3 · MATERIALS, PRODUCTS, ROLE OF LIGHT
+                 Steps: inputs → light arrow → outputs → light role callout
+                 =================================================== -->
+            <section class="slide" data-title="재료 · 결과물 · 빛">
+                <div class="slide-inner">
+                    <div class="eyebrow enter" style="animation-delay: 0.05s">02 · 재료 · 결과물 · 빛의 역할</div>
+                    <h2 class="title enter" style="animation-delay: 0.12s">무엇을 넣고, 무엇이 나올까?</h2>
+
+                    <div class="equation">
+                        <!-- Step 1: materials -->
+                        <div class="chem-stack step">
+                            <div class="chem-tag">재료 (들어가는 것)</div>
+                            <div class="chem-card in">
+                                <span class="cc-name">이산화탄소</span>
+                                <span class="cc-formula">CO<span class="sub">2</span></span>
+                                <span class="cc-note">공기 중에서 잎의 기공을 통해 들어옴</span>
+                            </div>
+                            <div class="chem-card in">
+                                <span class="cc-name">물</span>
+                                <span class="cc-formula">H<span class="sub">2</span>O</span>
+                                <span class="cc-note">뿌리에서 흡수되어 물관을 따라 잎으로 이동</span>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: light arrow -->
+                        <div class="reaction step">
+                            <svg viewBox="0 0 340 220" aria-hidden="true">
+                                <g transform="translate(40 18) scale(0.55)">
+                                    <g stroke="#f7c85a" stroke-width="10" stroke-linecap="round">
+                                        <line x1="162" y1="100" x2="190" y2="100"/>
+                                        <line x1="143.8" y1="143.8" x2="163.6" y2="163.6"/>
+                                        <line x1="100" y1="162" x2="100" y2="190"/>
+                                        <line x1="56.2" y1="143.8" x2="36.4" y2="163.6"/>
+                                        <line x1="38" y1="100" x2="10" y2="100"/>
+                                        <line x1="56.2" y1="56.2" x2="36.4" y2="36.4"/>
+                                        <line x1="100" y1="38" x2="100" y2="10"/>
+                                        <line x1="143.8" y1="56.2" x2="163.6" y2="36.4"/>
+                                    </g>
+                                    <circle cx="100" cy="100" r="50" fill="#f7c85a"/>
+                                </g>
+                                <path d="M20 150 H 300" stroke="#f7c85a" stroke-width="10" stroke-linecap="round"/>
+                                <path d="M280 128 L 318 150 L 280 172" fill="none" stroke="#f7c85a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span class="r-label">빛 에너지</span>
+                            <span class="r-sub">엽록체에서 반응</span>
+                        </div>
+
+                        <!-- Step 3: products -->
+                        <div class="chem-stack step">
+                            <div class="chem-tag">결과물 (만들어지는 것)</div>
+                            <div class="chem-card out">
+                                <span class="cc-name">포도당</span>
+                                <span class="cc-formula">양분</span>
+                                <span class="cc-note">식물의 생명 활동에 쓰이거나, 녹말로 바뀌어 저장됨</span>
+                            </div>
+                            <div class="chem-card out oxy">
+                                <span class="cc-name">산소</span>
+                                <span class="cc-formula">O<span class="sub">2</span></span>
+                                <span class="cc-note">잎의 기공을 통해 밖으로 내보내짐</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: why light is needed -->
+                    <div class="callout step">
+                        <span class="callout-tag">빛의 역할</span>
+                        <span><b>빛은 재료가 아니라 에너지 공급원</b>입니다. 빛에너지가 포도당 속 <b>화학 에너지</b>로 바뀌어 저장되기 때문에 광합성에 빛이 꼭 필요합니다.</span>
+                    </div>
+                </div>
+
+                <aside class="speaker-notes-src">
+                    <p>[핵심 · 약 10분] 먼저 재료 두 개가 들어가고 결과물 두 개가 나온다는 것을 확인합니다. 화살표 위 빛은 재료가 아니라 에너지임을 강조합니다.</p>
+                    <p>질문: "빛이 없으면 무엇이 부족해질까요?" → 포도당을 만들 에너지가 부족해진다는 점으로 연결합니다.</p>
+                    <p>기공 위치(들어오는 것: 이산화탄소, 나가는 것: 산소)를 짚고, 마지막 '빛의 역할' 카드를 학생 말로 바꿔 말해 보게 합니다.</p>
+                </aside>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 4 · EXPERIMENT (WHY LIGHT?)
+                 Steps: 4 procedure cards → result table → conclusion
+                 =================================================== -->
+            <section class="slide" data-title="실험 · 빛이 필요한 이유">
+                <div class="slide-inner">
+                    <div class="eyebrow enter" style="animation-delay: 0.05s">03 · 실험으로 확인하기</div>
+                    <h2 class="title enter" style="animation-delay: 0.12s">빛이 없으면 광합성은 일어날까?</h2>
+
+                    <div class="exp-wrap">
+                        <ol class="steps-list">
+                            <li class="step"><span class="n">1</span><span>잎 한 장의 <b>일부</b>를 검은 종이로 가린다.</span></li>
+                            <li class="step"><span class="n">2</span><span>식물을 햇빛이 드는 곳에 <b>하루 동안</b> 둔다.</span></li>
+                            <li class="step"><span class="n">3</span><span>잎을 알코올에 담가 <b>엽록소를 뺀다</b>. (중탕)</span></li>
+                            <li class="step"><span class="n">4</span><span>잎에 <b>요오드-요오드화칼륨 용액</b>을 떨어뜨린다.</span></li>
+                        </ol>
+
+                        <table class="result-table step">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>빛을 받은 부분</th>
+                                    <th>가린 부분</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">용액 색 변화</th>
+                                    <td class="iodine">청람색</td>
+                                    <td class="no">변화 없음</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">녹말</th>
+                                    <td class="yes">있음</td>
+                                    <td class="no">없음</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">광합성</th>
+                                    <td class="yes">일어남</td>
+                                    <td class="no">일어나지 않음</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Step 6: conclusion -->
+                    <div class="callout step">
+                        <span class="callout-tag">결론</span>
+                        <span>광합성은 <b>빛이 있어야</b> 일어나며, 그 결과 <b>녹말(포도당)</b>이 만들어진다.</span>
+                    </div>
+                </div>
+
+                <aside class="speaker-notes-src">
+                    <p>[실험 · 약 10분] 실험 단계를 1번부터 순서대로 공개합니다. 같은 잎에서 빛 받은 부분과 가린 부분만 다르므로, 차이는 빛 때문이라는 점을 짚습니다.</p>
+                    <p>알코올 처리 이유: 엽록소의 초록색이 남아 있으면 색 변화를 보기 어렵기 때문입니다. 알코올은 불에 직접 가열하지 말고 중탕하며, 실험 시 보안경과 장갑 등 교사 안내를 따르도록 합니다.</p>
+                    <p>표를 공개한 뒤 결론 문장을 학생들과 함께 읽습니다. (실제 실험은 교과서·교사 안내에 따라 진행하세요.)</p>
+                </aside>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 5 · FACTORS (CHARTS)
+                 Steps: one chart per step (curve draws in)
+                 =================================================== -->
+            <section class="slide" data-title="광합성량에 영향을 주는 조건">
+                <div class="slide-inner">
+                    <div class="eyebrow enter" style="animation-delay: 0.05s">04 · 광합성량에 영향을 주는 조건</div>
+                    <h2 class="title enter" style="animation-delay: 0.12s">광합성량은 무엇에 따라 달라질까?</h2>
+
+                    <div class="charts">
+                        <!-- Step 1: light intensity -->
+                        <div class="chart-card step">
+                            <h3>빛의 세기</h3>
+                            <div class="chart-what">세기가 강할수록 증가</div>
+                            <svg viewBox="0 0 440 240" aria-label="빛의 세기와 광합성량 그래프">
+                                <line class="chart-grid" x1="60" y1="60" x2="420" y2="60"/>
+                                <line class="chart-grid" x1="60" y1="110" x2="420" y2="110"/>
+                                <line class="chart-grid" x1="60" y1="160" x2="420" y2="160"/>
+                                <path class="chart-axis" d="M60 20 V210 H425"/>
+                                <path class="chart-curve" pathLength="1" d="M60 210 C 110 110, 170 74, 250 66 S 380 62, 420 62"/>
+                                <text class="chart-label" x="72" y="34">광합성량</text>
+                                <text class="chart-label" x="425" y="234" text-anchor="end">빛의 세기 →</text>
+                            </svg>
+                            <p class="chart-desc">빛이 강해질수록 늘지만, 어느 정도 이후에는 거의 변하지 않습니다.</p>
+                        </div>
+
+                        <!-- Step 2: carbon dioxide -->
+                        <div class="chart-card step">
+                            <h3>이산화탄소 농도</h3>
+                            <div class="chart-what">농도가 높을수록 증가</div>
+                            <svg viewBox="0 0 440 240" aria-label="이산화탄소 농도와 광합성량 그래프">
+                                <line class="chart-grid" x1="60" y1="60" x2="420" y2="60"/>
+                                <line class="chart-grid" x1="60" y1="110" x2="420" y2="110"/>
+                                <line class="chart-grid" x1="60" y1="160" x2="420" y2="160"/>
+                                <path class="chart-axis" d="M60 20 V210 H425"/>
+                                <path class="chart-curve" pathLength="1" d="M60 210 C 120 130, 190 96, 280 88 S 380 84, 420 84"/>
+                                <text class="chart-label" x="72" y="34">광합성량</text>
+                                <text class="chart-label" x="425" y="234" text-anchor="end">이산화탄소 농도 →</text>
+                            </svg>
+                            <p class="chart-desc">이산화탄소가 많을수록 늘지만, 일정 농도 이후에는 증가가 작아집니다.</p>
+                        </div>
+
+                        <!-- Step 3: temperature -->
+                        <div class="chart-card step">
+                            <h3>온도</h3>
+                            <div class="chart-what">적정 온도에서 가장 활발</div>
+                            <svg viewBox="0 0 440 240" aria-label="온도와 광합성량 그래프">
+                                <line class="chart-grid" x1="60" y1="60" x2="420" y2="60"/>
+                                <line class="chart-grid" x1="60" y1="110" x2="420" y2="110"/>
+                                <line class="chart-grid" x1="60" y1="160" x2="420" y2="160"/>
+                                <path class="chart-axis" d="M60 20 V210 H425"/>
+                                <line x1="250" y1="62" x2="250" y2="210" stroke="#9ad98f" stroke-width="3" stroke-dasharray="8 8"/>
+                                <path class="chart-curve" pathLength="1" d="M60 206 C 120 150, 180 70, 250 62 C 310 56, 360 150, 420 206"/>
+                                <text class="chart-label" x="72" y="34">광합성량</text>
+                                <text class="chart-label" x="256" y="198" fill="#9ad98f">적정 온도</text>
+                                <text class="chart-label" x="425" y="234" text-anchor="end">온도 →</text>
+                            </svg>
+                            <p class="chart-desc">적정 온도(약 25~30℃)에서 가장 활발하고, 너무 높으면 반응을 돕는 물질이 제 기능을 못 해 줄어듭니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="speaker-notes-src">
+                    <p>[조건 · 약 8분] 세 그래프의 공통 패턴은 '증가 → 일정 수준' 또는 '증가 → 감소(온도)'입니다. 곡선이 그려지는 순서대로 한 장씩 설명합니다.</p>
+                    <p>질문: "빛을 아무리 강하게 해도 광합성량이 계속 늘지 않는 이유는?" → 이산화탄소 농도나 온도가 부족하면 그 조건이 제한 요인이 된다는 개념으로 연결합니다.</p>
+                    <p>온도 설명은 중학교 수준으로만 합니다: 광합성 반응을 돕는 물질은 적정 온도에서 가장 잘 작용하고, 너무 높으면 제 기능을 잃습니다.</p>
+                </aside>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 6 · CHECK-UP QUIZ
+                 Steps: each answer box reveals in turn
+                 =================================================== -->
+            <section class="slide quiz-slide" data-title="확인 문제">
+                <div class="slide-inner">
+                    <div class="eyebrow enter" style="animation-delay: 0.05s">05 · 확인 문제</div>
+                    <h2 class="title enter" style="animation-delay: 0.12s">배운 내용을 확인해 볼까요?</h2>
+
+                    <div class="quiz-grid">
+                        <div class="quiz-card enter" style="animation-delay: 0.2s">
+                            <span class="q-no">Q1</span>
+                            <p class="q-text">광합성은 식물 세포의 어떤 기관에서 일어날까요?</p>
+                            <div class="answer step"><b>정답</b> 엽록체 (엽록소가 빛을 흡수하는 곳)</div>
+                        </div>
+
+                        <div class="quiz-card enter" style="animation-delay: 0.28s">
+                            <span class="q-no">Q2</span>
+                            <p class="q-text">광합성의 재료 두 가지와 결과물 두 가지를 쓰세요.</p>
+                            <div class="answer step"><b>정답</b> 재료: 이산화탄소, 물 / 결과물: 포도당(녹말), 산소</div>
+                        </div>
+
+                        <div class="quiz-card enter" style="animation-delay: 0.36s">
+                            <span class="q-no">Q3</span>
+                            <p class="q-text">밤에는 광합성이 일어나지 않습니다. 광합성에 빛이 꼭 필요한 이유는?</p>
+                            <div class="answer step"><b>정답</b> 빛에너지를 이용해 포도당 속에 화학 에너지를 저장하기 때문</div>
+                        </div>
+
+                        <div class="quiz-card enter" style="animation-delay: 0.44s">
+                            <span class="q-no">Q4</span>
+                            <p class="q-text">빛의 세기를 계속 강하게 해도 광합성량이 끝없이 늘지 않는 이유는?</p>
+                            <div class="answer step"><b>정답</b> 이산화탄소 농도나 온도 같은 다른 조건이 제한 요인이 되기 때문</div>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="speaker-notes-src">
+                    <p>[확인 · 약 5분] 문제를 먼저 읽고 학생들에게 30초 정도 생각할 시간을 줍니다. 클릭하면 정답이 나타납니다.</p>
+                    <p>Q4는 짝과 1분 토론한 뒤 발표하게 합니다. 오답이 많은 문항은 해당 슬라이드(2~5장)로 돌아가 다시 설명합니다.</p>
+                </aside>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 7 · SUMMARY
+                 Steps: table rows in order → closing sentence
+                 =================================================== -->
+            <section class="slide summary-slide" data-title="핵심 정리">
+                <div class="slide-inner">
+                    <div class="eyebrow enter" style="animation-delay: 0.05s">06 · 핵심 정리</div>
+                    <h2 class="title enter" style="animation-delay: 0.12s">광합성을 설명해 볼까요?</h2>
+
+                    <table class="summary-table">
+                        <tbody>
+                            <tr class="step"><th scope="row">장소</th><td>잎 세포 속 엽록체 (엽록소가 빛을 흡수)</td></tr>
+                            <tr class="step"><th scope="row">재료</th><td>이산화탄소 (기공으로 흡수), 물 (뿌리에서 흡수)</td></tr>
+                            <tr class="step"><th scope="row">결과물</th><td>포도당 (양분·녹말로 저장), 산소 (기공으로 방출)</td></tr>
+                            <tr class="step"><th scope="row">빛의 역할</th><td>광합성의 에너지원: 빛에너지를 포도당 속 화학 에너지로 바꿈</td></tr>
+                            <tr class="step"><th scope="row">영향 요인</th><td>빛의 세기, 이산화탄소 농도, 온도</td></tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Final step: one-sentence summary -->
+                    <p class="summary-line step">식물은 <b>빛에너지</b>를 이용해 <b>이산화탄소와 물</b>로 <b>포도당</b>을 만들고 <b>산소</b>를 내보낸다.</p>
+                </div>
+
+                <aside class="speaker-notes-src">
+                    <p>[정리 · 약 2분] 표의 다섯 항목을 한 줄씩 짚으며 정리합니다. 마지막 한 문장을 학생들과 함께 소리 내어 읽습니다.</p>
+                    <p>과제 예시: "빛이 없는 환경에서 식물이 살아가기 어려운 이유를 광합성 관점에서 설명하기."</p>
+                </aside>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===================================================
+         PRESENTATION CHROME (outside the stage)
+         =================================================== -->
+    <div class="deck-progress" id="progressBar"></div>
+
+    <div class="deck-controls" role="toolbar" aria-label="슬라이드 조작">
+        <button type="button" id="prevBtn" aria-label="이전 장">‹ 이전</button>
+        <span id="counter" aria-live="polite"><span class="current">01</span> / 07</span>
+        <button type="button" id="nextBtn" aria-label="다음 장">다음 ›</button>
+        <button type="button" id="notesBtn" aria-label="발표자 노트 열기/닫기">노트 (N)</button>
+    </div>
+
+    <aside class="speaker-notes-panel" id="notesPanel" aria-label="발표자 노트">
+        <h4>발표자 노트</h4>
+        <div id="notesBody"></div>
+    </aside>
+
+    <div class="edit-hotzone" id="editHotzone"></div>
+    <button type="button" class="edit-toggle" id="editToggle" title="편집 모드 (E)">✏️</button>
+    <div class="edit-banner">편집 모드 · 글을 클릭해 수정 · Ctrl+S 저장 · E 종료</div>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           - Stage scaling (fixed 1920×1080, letterboxed)
+           - Slide navigation + in-slide step reveals
+           - Keyboard, wheel, touch, and button controls
+           - Speaker notes panel (N)
+           - Lightweight inline editing (E) with localStorage save
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.stage = document.getElementById('deckStage');
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.total = this.slides.length;
+                this.index = 0;
+
+                this.counter = document.getElementById('counter');
+                this.progress = document.getElementById('progressBar');
+                this.notesPanel = document.getElementById('notesPanel');
+                this.notesBody = document.getElementById('notesBody');
+                this.notesBtn = document.getElementById('notesBtn');
+
+                this.wheelLock = false;
+                this.touchStartX = null;
+
+                this.setupStageScale();
+                this.setupKeyboardNav();
+                this.setupWheelNav();
+                this.setupTouchNav();
+                this.setupButtons();
+                this.setupEditing();
+
+                this.restoreEdits();
+                this.show(0, 'init');
+            }
+
+            /* --- Stage scale: whole 1920×1080 stage fits the window, never reflows --- */
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            /* --- Helpers for in-slide steps --- */
+            stepsOf(slide) {
+                return Array.from(slide.querySelectorAll('.step'));
+            }
+
+            /* --- Show slide i. dir: 'forward' (steps reset to hidden), 'back' (steps all shown), 'init' --- */
+            show(i, dir = 'forward') {
+                this.index = Math.max(0, Math.min(i, this.total - 1));
+
+                this.slides.forEach((slide, n) => {
+                    const on = n === this.index;
+                    slide.classList.toggle('active', on);
+                    slide.classList.toggle('visible', on);
+                    slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+                });
+
+                const current = this.slides[this.index];
+                const showAll = dir === 'back';
+                this.stepsOf(current).forEach(el => el.classList.toggle('shown', showAll));
+
+                this.updateChrome();
+            }
+
+            /* Reveal the next hidden step; if none remain, go to the next slide */
+            next() {
+                const current = this.slides[this.index];
+                const hidden = this.stepsOf(current).find(el => !el.classList.contains('shown'));
+                if (hidden) {
+                    hidden.classList.add('shown');
+                    return;
+                }
+                if (this.index < this.total - 1) {
+                    this.show(this.index + 1, 'forward');
+                }
+            }
+
+            /* Hide the last revealed step; if none are revealed, go to the previous slide (fully shown) */
+            prev() {
+                const current = this.slides[this.index];
+                const shown = this.stepsOf(current).filter(el => el.classList.contains('shown'));
+                if (shown.length) {
+                    shown[shown.length - 1].classList.remove('shown');
+                    return;
+                }
+                if (this.index > 0) {
+                    this.show(this.index - 1, 'back');
+                }
+            }
+
+            updateChrome() {
+                const num = String(this.index + 1).padStart(2, '0');
+                const tot = String(this.total).padStart(2, '0');
+                this.counter.innerHTML = `<span class="current">${num}</span> / ${tot}`;
+                this.progress.style.width = `${((this.index + 1) / this.total) * 100}%`;
+
+                // Speaker notes for the current slide
+                const src = this.slides[this.index].querySelector('.speaker-notes-src');
+                this.notesBody.innerHTML = src ? src.innerHTML : '';
+            }
+
+            /* --- Keyboard --- */
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    const t = e.target;
+                    const typing = t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
+                    if (typing) return; // don't hijack keys while editing text
+
+                    switch (e.key) {
+                        case 'ArrowRight':
+                        case 'ArrowDown':
+                        case 'PageDown':
+                        case ' ':
+                            e.preventDefault();
+                            this.next();
+                            break;
+                        case 'ArrowLeft':
+                        case 'ArrowUp':
+                        case 'PageUp':
+                            e.preventDefault();
+                            this.prev();
+                            break;
+                        case 'Home':
+                            e.preventDefault();
+                            this.show(0, 'init');
+                            break;
+                        case 'End':
+                            e.preventDefault();
+                            this.show(this.total - 1, 'back');
+                            break;
+                        case 'n':
+                        case 'N':
+                            this.toggleNotes();
+                            break;
+                        case 'e':
+                        case 'E':
+                            this.toggleEditMode();
+                            break;
+                        default:
+                            break;
+                    }
+                });
+            }
+
+            /* --- Mouse wheel (throttled) --- */
+            setupWheelNav() {
+                window.addEventListener('wheel', (e) => {
+                    if (this.wheelLock || Math.abs(e.deltaY) < 20) return;
+                    this.wheelLock = true;
+                    if (e.deltaY > 0) this.next(); else this.prev();
+                    setTimeout(() => { this.wheelLock = false; }, 600);
+                }, { passive: true });
+            }
+
+            /* --- Touch swipe --- */
+            setupTouchNav() {
+                window.addEventListener('touchstart', (e) => {
+                    this.touchStartX = e.changedTouches[0].clientX;
+                }, { passive: true });
+
+                window.addEventListener('touchend', (e) => {
+                    if (this.touchStartX === null) return;
+                    const dx = e.changedTouches[0].clientX - this.touchStartX;
+                    this.touchStartX = null;
+                    if (Math.abs(dx) < 50) return;
+                    if (dx < 0) this.next(); else this.prev();
+                }, { passive: true });
+            }
+
+            /* --- On-screen buttons --- */
+            setupButtons() {
+                const blurAfter = (fn) => (e) => { fn(); e.currentTarget.blur(); };
+                document.getElementById('nextBtn').addEventListener('click', blurAfter(() => this.next()));
+                document.getElementById('prevBtn').addEventListener('click', blurAfter(() => this.prev()));
+                this.notesBtn.addEventListener('click', blurAfter(() => this.toggleNotes()));
+            }
+
+            toggleNotes() {
+                const open = this.notesPanel.classList.toggle('open');
+                this.notesBtn.textContent = open ? '노트 닫기 (N)' : '노트 (N)';
+            }
+
+            /* ===========================================
+               INLINE EDITING (press E or hover top-left corner)
+               - Edits are saved to localStorage automatically
+               - Ctrl+S downloads an HTML copy with your edits
+               =========================================== */
+            setupEditing() {
+                this.editable = Array.from(document.querySelectorAll(
+                    '.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide td, .slide th, .slide .eyebrow, .slide .callout-tag, .slide .chem-tag, .slide .cc-name, .slide .cc-note, .slide .zc-name, .slide .zc-desc, .slide .q-no, .slide .q-text, .slide .answer, .slide .chart-what, .slide .chart-desc'
+                )).filter(el => !el.closest('.speaker-notes-src'));
+
+                this.editHotzone = document.getElementById('editHotzone');
+                this.editToggle = document.getElementById('editToggle');
+                this.editing = false;
+                this.hideTimeout = null;
+
+                this.editToggle.addEventListener('click', () => this.toggleEditMode());
+                this.editHotzone.addEventListener('click', () => this.toggleEditMode());
+                this.editHotzone.addEventListener('mouseenter', () => {
+                    clearTimeout(this.hideTimeout);
+                    this.editToggle.classList.add('show');
+                });
+                this.editHotzone.addEventListener('mouseleave', () => this.scheduleHideToggle());
+                this.editToggle.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+                this.editToggle.addEventListener('mouseleave', () => this.scheduleHideToggle());
+
+                document.addEventListener('input', (e) => {
+                    if (this.editing && e.target.isContentEditable) this.saveEdits();
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                        e.preventDefault();
+                        this.saveEdits();
+                        this.downloadHtml();
+                    }
+                });
+            }
+
+            scheduleHideToggle() {
+                this.hideTimeout = setTimeout(() => {
+                    if (!this.editing) this.editToggle.classList.remove('show');
+                }, 400);
+            }
+
+            toggleEditMode() {
+                this.editing = !this.editing;
+                document.body.classList.toggle('editing', this.editing);
+                this.editToggle.classList.toggle('active', this.editing);
+                this.editToggle.classList.toggle('show', this.editing);
+                this.editable.forEach(el => el.setAttribute('contenteditable', this.editing ? 'true' : 'false'));
+                if (!this.editing) this.saveEdits();
+            }
+
+            saveEdits() {
+                try {
+                    const data = this.editable.map(el => el.innerHTML);
+                    localStorage.setItem('photosynthesis-deck-edits', JSON.stringify(data));
+                } catch (err) {
+                    /* localStorage may be unavailable (e.g., some file:// contexts) */
+                }
+            }
+
+            restoreEdits() {
+                try {
+                    const raw = localStorage.getItem('photosynthesis-deck-edits');
+                    if (!raw) return;
+                    const data = JSON.parse(raw);
+                    if (!Array.isArray(data) || data.length !== this.editable.length) return;
+                    this.editable.forEach((el, i) => { el.innerHTML = data[i]; });
+                } catch (err) { /* ignore */ }
+            }
+
+            downloadHtml() {
+                const clone = document.documentElement.cloneNode(true);
+                clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+                clone.querySelector('body').classList.remove('editing');
+                const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'photosynthesis-slides-edited.html';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }
+        }
+
+        new SlidePresentation();
+    </script>
+</body>
+</html>

@@ -234,7 +234,7 @@ function deckText(c) {
   const how = d.key
     ? `${KEY_NAMES[d.key] ?? d.key} 키로 넘어감${d.arrowKeys ? "" : " (방향키로는 넘어가지 않음)"}`
     : "→ · ↓ · PageDown · 스페이스 어느 키로도 화면이 바뀌지 않음";
-  const end = d.ended === "max" ? " (60단계에서 멈춤)" : d.ended === "wrap" ? " (마지막에서 첫 장으로 돌아감)" : "";
+  const end = { max: " (60단계에서 멈춤)", wrap: " (마지막에서 첫 장으로 돌아감)", loop: " (마지막 장에서 한 번 더 누르면 그 장이 비고 단계가 처음부터 다시 시작됨. 여기서 멈춤)" }[d.ended] ?? "";
   return [
     `- 1280×720(16:9) 화면에서 키를 눌러 넘김: ${how}. 장 ${d.slides}개, 단계 ${d.steps}개${end}. 장마다 단계 수 ${d.perSlide.map((s) => s.steps).join(" · ")} (2 이상이면 키를 누를 때마다 장 안에서 차례로 나타나는 것이 있음).`,
     ...(d.perSlide.some((s) => s.entry) ? [`- 장에 들어설 때 저절로 시작한 애니메이션의 시작 시각 수 (2장부터): ${d.perSlide.slice(1).map((s) => s.entry?.starts ?? "–").join(" · ")}. 1–3은 장 전환이나 진행 막대 같은 움직임이고, 5 이상이면 키를 누르지 않아도 장의 요소가 시차를 두고 차례로 나타난다. 스크린샷은 애니메이션이 끝난 뒤 찍었다.`] : []),

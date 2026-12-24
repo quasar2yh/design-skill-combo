@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026년 음식 배달 · 퀵커머스 업계 주요 트렌드 — 한끼배달 경영진 전략 회의</title>
+
+<!-- Fonts: Noto Serif KR (제목), IBM Plex Sans KR (본문), IBM Plex Mono (숫자·라벨) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (THEME)
+   색·서체를 바꾸려면 여기만 고치면 됩니다.
+   =========================================== */
+:root {
+    --paper: #F2ECE1;          /* 슬라이드 바탕 (따뜻한 종이색) */
+    --paper-2: #E8E0D1;        /* 카드·트랙 바탕 */
+    --ink: #1C1A16;            /* 본문 잉크 */
+    --ink-2: #5E574C;          /* 보조 텍스트 */
+    --rule: #CFC5B3;           /* 구분선 */
+    --chili: #D9441C;          /* 핵심 강조 (고추 주황) */
+    --chili-soft: #F3C9B6;
+    --basil: #2E5B4C;          /* 퀵커머스·성장 강조 (바질 그린) */
+    --basil-soft: #BFD3C8;
+    --stage-bg: #12110E;       /* 레터박스 색 */
+    --slide-bg: var(--paper);
+
+    --font-display: 'Noto Serif KR', serif;
+    --font-body: 'IBM Plex Sans KR', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace;
+
+    --pad-x: 104px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   (viewport-base.css 전체 포함)
+   =========================================== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   SLIDE BASE — 종이 질감 배경 + 공통 레이아웃
+   =========================================== */
+.slide {
+    font-family: var(--font-body);
+    color: var(--ink);
+    background:
+        radial-gradient(circle at 12% 8%, rgba(255,255,255,.55), transparent 42%),
+        radial-gradient(circle at 92% 96%, rgba(217,68,28,.07), transparent 38%),
+        repeating-linear-gradient(0deg, rgba(28,26,22,.018) 0 2px, transparent 2px 6px),
+        var(--paper);
+}
+.slide-inner {
+    position: absolute;
+    inset: 0;
+    padding: 84px var(--pad-x) 0;
+}
+
+/* 상단 머리말: 섹션 번호 + 제목 + 한 줄 결론 */
+.kicker {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    color: var(--chili);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.kicker::after {
+    content: "";
+    width: 120px;
+    height: 2px;
+    background: var(--chili);
+}
+h2.title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 64px;
+    line-height: 1.18;
+    letter-spacing: -.02em;
+    margin-top: 20px;
+}
+.lede {
+    font-size: 29px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    margin-top: 16px;
+    max-width: 1500px;
+}
+.lede b { color: var(--ink); font-weight: 700; }
+
+/* 하단 출처 줄 */
+.source {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    bottom: 44px;
+    border-top: 1.5px solid var(--rule);
+    padding-top: 14px;
+    font-size: 18px;
+    color: var(--ink-2);
+    display: flex;
+    justify-content: space-between;
+}
+.source span:last-child { font-family: var(--font-mono); letter-spacing: .06em; }
+
+.mono { font-family: var(--font-mono); }
+.chili { color: var(--chili); }
+.basil { color: var(--basil); }
+
+/* ===========================================
+   ANIMATIONS
+   .reveal  : 장이 열릴 때 자동으로 순차 등장
+   .step    : 방향키(→)를 누를 때마다 하나씩 등장 (장 안 단계)
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+}
+.slide.visible .reveal { opacity: 1; transform: none; }
+.slide.visible .reveal.d1 { transition-delay: .08s; }
+.slide.visible .reveal.d2 { transition-delay: .18s; }
+.slide.visible .reveal.d3 { transition-delay: .30s; }
+.slide.visible .reveal.d4 { transition-delay: .42s; }
+.slide.visible .reveal.d5 { transition-delay: .56s; }
+
+.step {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+.step.shown { opacity: 1; transform: none; }
+
+/* 막대 그래프: 단계가 보이면 아래에서 자라남 */
+.bar-fill {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 1s var(--ease);
+}
+.shown .bar-fill { transform: scaleY(1); }
+.shown .bar-col:nth-child(2) .bar-fill { transition-delay: .08s; }
+.shown .bar-col:nth-child(3) .bar-fill { transition-delay: .16s; }
+.shown .bar-col:nth-child(4) .bar-fill { transition-delay: .24s; }
+.shown .bar-col:nth-child(5) .bar-fill { transition-delay: .32s; }
+
+/* 가로 막대: 왼쪽에서 자라남 */
+.hbar-fill {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1s var(--ease) .1s;
+}
+.shown .hbar-fill { transform: scaleX(1); }
+
+@media print {
+    .reveal, .step { opacity: 1 !important; transform: none !important; }
+    .bar-fill, .hbar-fill { transform: none !important; }
+}
+
+/* ===========================================
+   SLIDE 1 — 표지
+   =========================================== */
+.cover .route {
+    position: absolute;
+    right: -40px;
+    top: 0;
+    width: 900px;
+    height: 1080px;
+    pointer-events: none;
+}
+.cover .route path {
+    stroke-dasharray: 2400;
+    stroke-dashoffset: 2400;
+    transition: stroke-dashoffset 2.4s var(--ease) .3s;
+}
+.cover.visible .route path { stroke-dashoffset: 0; }
+.cover .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    letter-spacing: .16em;
+    color: var(--ink-2);
+    margin-top: 70px;
+}
+.cover h1 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 112px;
+    line-height: 1.12;
+    letter-spacing: -.035em;
+    margin-top: 36px;
+}
+.cover h1 em { font-style: normal; color: var(--chili); }
+.cover .sub {
+    font-size: 36px;
+    color: var(--ink-2);
+    margin-top: 40px;
+    line-height: 1.45;
+}
+.cover .sub b { color: var(--ink); }
+.cover .meta {
+    position: absolute;
+    left: var(--pad-x);
+    bottom: 92px;
+    display: flex;
+    gap: 0;
+    border-top: 2px solid var(--ink);
+    width: 1180px;
+}
+.cover .meta div {
+    flex: 1;
+    padding: 22px 28px 0 0;
+}
+.cover .meta dt {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: .12em;
+    color: var(--ink-2);
+}
+.cover .meta dd {
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 8px;
+    line-height: 1.35;
+}
+.cover .meta dd small { display: block; font-size: 19px; font-weight: 400; color: var(--ink-2); }
+.cover .stamp {
+    position: absolute;
+    right: 150px;
+    bottom: 120px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    border: 2.5px solid var(--chili);
+    color: var(--chili);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transform: rotate(-9deg);
+}
+.cover .stamp .y { font-family: var(--font-display); font-size: 92px; font-weight: 900; line-height: 1; }
+.cover .stamp .t { font-family: var(--font-mono); font-size: 19px; letter-spacing: .16em; margin-top: 12px; }
+.cover .note-fict {
+    position: absolute;
+    right: var(--pad-x);
+    top: 84px;
+    font-family: var(--font-mono);
+    font-size: 17px;
+    color: var(--ink-2);
+    letter-spacing: .06em;
+}
+
+/* ===========================================
+   SLIDE 2 — 시장 규모 막대 그래프
+   =========================================== */
+.market {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    top: 360px;
+    display: grid;
+    grid-template-columns: 1040px 1fr;
+    gap: 70px;
+}
+.chart-panel h3 {
+    font-size: 26px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+}
+.chart-panel h3 .badge {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    padding: 6px 14px;
+    color: #fff;
+}
+.bars {
+    height: 440px;
+    display: flex;
+    align-items: flex-end;
+    gap: 34px;
+    padding: 0 10px;
+    border-bottom: 2px solid var(--ink);
+    position: relative;
+}
+.bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+}
+.bar-val {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.bar-fill { width: 100%; }
+.bar-fill.est {
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.35) 0 8px, transparent 8px 16px) !important;
+}
+.bar-years {
+    display: flex;
+    gap: 34px;
+    padding: 12px 10px 0;
+}
+.bar-years span {
+    flex: 1;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 21px;
+    color: var(--ink-2);
+    line-height: 1.3;
+}
+.bar-years small { display: block; font-size: 16px; }
+.axis-note {
+    font-size: 17px;
+    color: var(--ink-2);
+    margin-top: 12px;
+}
+
+/* ===========================================
+   SLIDE 3 — 다섯 가지 트렌드 덤벨 차트
+   =========================================== */
+.dumbbell {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    top: 330px;
+}
+.db-head, .db-row {
+    display: grid;
+    grid-template-columns: 330px 880px 1fr;
+    align-items: center;
+    column-gap: 48px;
+}
+.db-head {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: var(--ink-2);
+    letter-spacing: .08em;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+}
+.db-axis { position: relative; height: 22px; }
+.db-axis span { position: absolute; transform: translateX(-50%); }
+.db-row {
+    height: 104px;
+    border-bottom: 1.5px solid var(--rule);
+}
+.db-label { font-size: 28px; font-weight: 700; line-height: 1.25; }
+.db-label small { display: block; font-size: 18px; font-weight: 400; color: var(--ink-2); margin-top: 2px; }
+.db-track {
+    position: relative;
+    height: 100%;
+    background:
+        linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 220px 100%;
+}
+.db-line {
+    position: absolute;
+    top: 50%;
+    height: 8px;
+    margin-top: -4px;
+    background: var(--chili-soft);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .9s var(--ease) .15s;
+}
+.shown .db-line { transform: scaleX(1); }
+.db-dot {
+    position: absolute;
+    top: 50%;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+}
+.db-dot.from { background: var(--paper); border: 4px solid var(--ink-2); }
+.db-dot.to { background: var(--chili); box-shadow: 0 0 0 6px rgba(217,68,28,.18); }
+.db-dot.single { background: var(--basil); box-shadow: 0 0 0 6px rgba(46,91,76,.18); }
+.db-num {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -54px);
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.db-num.from { color: var(--ink-2); font-weight: 500; }
+.db-num.to { color: var(--chili); }
+.db-num.single { color: var(--basil); }
+.db-mean { font-size: 22px; line-height: 1.45; color: var(--ink-2); }
+.db-mean b { color: var(--ink); }
+.db-foot {
+    margin-top: 18px;
+    font-size: 18px;
+    color: var(--ink-2);
+    display: flex;
+    gap: 36px;
+    align-items: center;
+}
+.db-foot i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: -3px; margin-right: 8px; }
+
+/* ===========================================
+   SLIDE 4 — 퀵커머스: 지표 + 선택지 도식
+   =========================================== */
+.qc-grid {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    top: 340px;
+    display: grid;
+    grid-template-columns: 700px 1fr;
+    gap: 72px;
+}
+.stat-block {
+    border-top: 2px solid var(--ink);
+    padding-top: 22px;
+}
+.stat-block + .stat-block { margin-top: 40px; }
+.stat-label { font-size: 23px; color: var(--ink-2); font-weight: 500; }
+.stat-row { display: flex; align-items: center; gap: 36px; margin-top: 12px; }
+.big {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 120px;
+    line-height: 1;
+    letter-spacing: -.03em;
+}
+.big small { font-size: 56px; }
+.from-to { font-family: var(--font-mono); font-size: 26px; color: var(--ink-2); line-height: 1.5; }
+.from-to b { color: var(--ink); }
+.donut { width: 200px; height: 200px; flex: none; }
+.donut circle { fill: none; stroke-width: 26; }
+.donut .arc {
+    stroke: var(--basil);
+    stroke-dasharray: 0 999;
+    transition: stroke-dasharray 1.2s var(--ease) .2s;
+}
+.shown .donut .arc { stroke-dasharray: 206.1 502.65; } /* 41% × 2π×80 */
+.donut-text { font-size: 25px; line-height: 1.5; }
+.donut-text b { font-size: 30px; }
+
+.options h3 {
+    font-size: 26px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+}
+.options h3 span { font-family: var(--font-mono); font-size: 19px; color: var(--ink-2); font-weight: 500; }
+.opt-wrap { display: grid; grid-template-columns: 1fr 90px 1fr; align-items: stretch; margin-top: 30px; }
+.opt {
+    background: var(--paper-2);
+    padding: 34px 34px 30px;
+    position: relative;
+}
+.opt.rec { background: var(--basil); color: #F4F1EA; }
+.opt .tag { font-family: var(--font-mono); font-size: 18px; letter-spacing: .12em; opacity: .75; }
+.opt h4 { font-family: var(--font-display); font-size: 40px; font-weight: 900; margin-top: 10px; line-height: 1.2; }
+.opt .who { font-size: 22px; margin-top: 18px; font-weight: 600; }
+.opt ul { list-style: none; margin-top: 18px; }
+.opt li { font-size: 22px; line-height: 1.5; padding-left: 24px; position: relative; margin-top: 6px; }
+.opt li::before { content: ""; position: absolute; left: 0; top: 14px; width: 10px; height: 2px; background: currentColor; }
+.opt .num-chip {
+    display: inline-block;
+    margin-top: 22px;
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 600;
+}
+.vs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--ink-2);
+}
+.ask {
+    margin-top: 30px;
+    border-left: 6px solid var(--chili);
+    padding: 14px 0 14px 26px;
+    font-size: 25px;
+    line-height: 1.5;
+}
+.ask .q { font-family: var(--font-mono); font-size: 18px; color: var(--chili); letter-spacing: .12em; display: block; margin-bottom: 4px; }
+
+/* ===========================================
+   SLIDE 5 — 구독 멤버십
+   =========================================== */
+.sub-grid {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    top: 340px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 64px;
+}
+.panel { border-top: 2px solid var(--ink); padding-top: 22px; }
+.panel .p-label { font-family: var(--font-mono); font-size: 19px; letter-spacing: .1em; color: var(--ink-2); }
+.panel h3 { font-size: 30px; font-weight: 700; margin-top: 8px; line-height: 1.35; }
+.hbar-row { margin-top: 34px; }
+.hbar-row .lab { display: flex; justify-content: space-between; font-size: 23px; font-weight: 600; }
+.hbar-row .lab .mono { font-size: 30px; }
+.hbar-track { height: 46px; background: var(--paper-2); margin-top: 10px; }
+.hbar-fill { height: 100%; }
+.pair { display: flex; align-items: flex-end; gap: 40px; margin-top: 34px; height: 300px; border-bottom: 2px solid var(--ink); padding: 0 30px; }
+.pair .bar-col { height: 100%; }
+.pair .bar-years { padding: 12px 30px 0; gap: 40px; }
+.price {
+    margin-top: 34px;
+    display: grid;
+    grid-template-columns: 1fr 70px 1fr;
+    align-items: center;
+}
+.price .p { text-align: center; }
+.price .p .amt { font-family: var(--font-display); font-size: 62px; font-weight: 900; line-height: 1.1; }
+.price .p .amt small { font-size: 30px; }
+.price .p .cap { font-size: 20px; color: var(--ink-2); margin-top: 6px; }
+.price .old .amt { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 4px; text-decoration-color: var(--chili); }
+.price .arrow { text-align: center; font-size: 44px; color: var(--chili); }
+.when {
+    margin-top: 30px;
+    font-family: var(--font-mono);
+    font-size: 21px;
+    color: var(--ink-2);
+    text-align: center;
+}
+.callout {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    bottom: 118px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    background: var(--ink);
+    color: #F4F1EA;
+}
+.callout > div { padding: 26px 40px; font-size: 25px; line-height: 1.5; }
+.callout > div + div { border-left: 1px solid rgba(255,255,255,.2); }
+.callout .q { font-family: var(--font-mono); font-size: 17px; letter-spacing: .14em; color: var(--chili-soft); display: block; margin-bottom: 6px; }
+
+/* ===========================================
+   SLIDE 6 — 1인분 · 포장 + AI 기반
+   =========================================== */
+.duo {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    top: 330px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+}
+.duo-card { border-top: 4px solid var(--chili); padding-top: 22px; }
+.duo-card h3 { font-family: var(--font-display); font-size: 42px; font-weight: 900; display: flex; justify-content: space-between; align-items: baseline; }
+.duo-card h3 .mono { font-family: var(--font-mono); font-size: 34px; font-weight: 600; color: var(--chili); }
+.duo-card h3 .mono s { color: var(--ink-2); text-decoration: none; font-weight: 500; }
+.share-bar { margin-top: 24px; height: 44px; background: var(--paper-2); position: relative; }
+.share-bar .prev { position: absolute; left: 0; top: 0; bottom: 0; background: #B9AE9A; }
+.share-bar .now { position: absolute; left: 0; top: 0; bottom: 0; background: var(--chili); transform-origin: left; transform: scaleX(0); transition: transform 1s var(--ease) .1s; z-index: 0; }
+.shown .share-bar .now { transform: scaleX(1); }
+.share-bar .prev { z-index: 1; }
+.share-legend { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 17px; color: var(--ink-2); margin-top: 8px; }
+.facts { display: grid; grid-template-columns: 220px 1fr; margin-top: 30px; }
+.facts > div { padding: 22px 0; border-bottom: 1.5px solid var(--rule); font-size: 26px; line-height: 1.45; }
+.facts .k { font-family: var(--font-mono); font-size: 18px; letter-spacing: .08em; color: var(--ink-2); padding-top: 20px; }
+.facts .v b.n { font-family: var(--font-mono); font-size: 28px; color: var(--chili); }
+.ai-strip {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    bottom: 112px;
+    display: grid;
+    grid-template-columns: 300px 1fr 1fr 1.2fr;
+    align-items: center;
+    background: var(--basil);
+    color: #F4F1EA;
+}
+.ai-strip > div { padding: 24px 34px; }
+.ai-strip > div + div { border-left: 1px solid rgba(255,255,255,.22); }
+.ai-strip .t { font-family: var(--font-display); font-size: 30px; font-weight: 900; line-height: 1.25; }
+.ai-strip .n { font-family: var(--font-mono); font-size: 44px; font-weight: 600; line-height: 1; }
+.ai-strip .c { font-size: 20px; margin-top: 8px; opacity: .85; }
+.ai-strip .m { font-size: 22px; line-height: 1.5; }
+
+/* ===========================================
+   SLIDE 7 — 2027 투자 판단표
+   =========================================== */
+.matrix {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    top: 300px;
+    width: 1712px;
+    border-collapse: collapse;
+}
+.matrix th {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    color: var(--ink-2);
+    text-align: left;
+    padding: 0 20px 12px 0;
+    border-bottom: 2px solid var(--ink);
+}
+.matrix td {
+    font-size: 22px;
+    line-height: 1.42;
+    padding: 18px 20px 18px 0;
+    border-bottom: 1.5px solid var(--rule);
+    vertical-align: top;
+}
+.matrix td.area { font-family: var(--font-display); font-size: 29px; font-weight: 900; white-space: nowrap; }
+.matrix td.area .idx { font-family: var(--font-mono); font-size: 18px; color: var(--chili); font-weight: 600; display: block; letter-spacing: .1em; }
+.matrix td .n { font-family: var(--font-mono); font-weight: 600; }
+.matrix td.prop { font-weight: 600; }
+.matrix td.dec { color: var(--chili); font-weight: 600; }
+.matrix td.none { color: var(--ink-2); }
+.matrix tr.ai td.area { color: var(--basil); }
+.matrix tr.ai td.area .idx { color: var(--basil); }
+.hold {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    bottom: 108px;
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    font-size: 22px;
+    color: var(--ink-2);
+}
+.hold .lab { font-family: var(--font-mono); font-size: 18px; letter-spacing: .12em; border: 1.5px solid var(--ink-2); padding: 6px 14px; }
+.hold b { color: var(--ink); }
+
+/* ===========================================
+   PRESENTER CHROME (스테이지 바깥)
+   쪽 번호 · 단계 점 · 발표자 노트 패널 · 편집 버튼
+   =========================================== */
+.notes { display: none; }  /* 슬라이드 안의 노트 원본은 숨김 */
+
+.deck-controls {
+    left: auto;
+    right: 22px;
+    transform: none;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 9px 18px;
+    background: rgba(18,17,14,.78);
+    color: #EDE6D8;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    letter-spacing: .08em;
+    white-space: nowrap;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+}
+.deck-controls button {
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 2px 6px;
+    opacity: .8;
+}
+.deck-controls button:hover { opacity: 1; }
+.page-count b { color: #F08A63; font-weight: 600; }
+.step-dots { display: flex; gap: 6px; }
+.step-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(237,230,216,.25); }
+.step-dots i.on { background: #F08A63; }
+.progress {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 3px;
+    background: #D9441C;
+    z-index: 1000;
+    transition: width .4s var(--ease);
+}
+.notes-panel {
+    position: fixed;
+    left: 50%;
+    bottom: 70px;
+    transform: translateX(-50%) translateY(20px);
+    width: min(1100px, 92vw);
+    max-height: 38vh;
+    overflow: auto;
+    background: rgba(18,17,14,.94);
+    color: #EDE6D8;
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: clamp(14px, 1.3vw, 18px);
+    line-height: 1.7;
+    padding: 20px 26px;
+    border-left: 4px solid #D9441C;
+    z-index: 1001;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s, transform .3s;
+}
+.notes-panel.open { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+.notes-panel h5 { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #F08A63; margin-bottom: 8px; font-weight: 500; }
+.notes-panel p + p { margin-top: 8px; }
+
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 16px; left: 16px;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: #D9441C; color: #fff; font-size: 18px; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease; z-index: 10001;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing [contenteditable="true"] { outline: 2px dashed rgba(217,68,28,.5); outline-offset: 4px; }
+@media print { .notes-panel, .progress, .edit-hotzone, .edit-toggle { display: none !important; } }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- =====================================================
+     SLIDE 1 · 표지
+     ===================================================== -->
+<section class="slide cover active" aria-label="표지">
+    <!-- 배달 경로를 닮은 장식 선 -->
+    <svg class="route" viewBox="0 0 900 1080" aria-hidden="true">
+        <path d="M860 40 C 700 120, 820 300, 640 360 S 380 440, 470 560 S 560 610, 560 652" fill="none" stroke="#D9441C" stroke-width="3" stroke-dasharray="2400" stroke-linecap="round" opacity=".55"/>
+        <circle cx="640" cy="360" r="12" fill="#2E5B4C"/>
+        <circle cx="470" cy="600" r="12" fill="#2E5B4C"/>
+    </svg>
+    <div class="note-fict reveal d1">가상 데이터 · 내부 검토용</div>
+    <div class="slide-inner">
+        <div class="kicker reveal d1">한끼배달 경영진 전략 회의 · 2026.12</div>
+        <p class="eyebrow reveal d2">MARKET TREND REPORT</p>
+        <h1 class="reveal d3">2026년 음식 배달 ·<br><em>퀵커머스</em> 업계<br>주요 트렌드</h1>
+        <p class="sub reveal d4"><b>2027년 투자처</b>를 정하기 위한 시장 근거</p>
+    </div>
+    <dl class="meta reveal d5">
+        <div><dt>출처</dt><dd>한끼리서치<small>「2026 음식 배달 시장 리포트」</small></dd></div>
+        <div><dt>표본</dt><dd>배달 앱 이용자 3,000명<small>전국 만 15–69세 · 온라인 설문</small></dd></div>
+        <div><dt>조사 기간 · 오차</dt><dd>2026년 11월 3–14일<small>95% 신뢰수준 ±1.8%p</small></dd></div>
+    </dl>
+    <div class="stamp reveal d5" aria-hidden="true">
+        <div class="y">2027</div>
+        <div class="t">INVESTMENT<br>BRIEF</div>
+    </div>
+    <aside class="notes">
+        <p>오늘은 한끼리서치의 「2026 음식 배달 시장 리포트」를 바탕으로, 2027년에 어디에 돈을 쓸지 정하는 데 필요한 근거만 추려 말씀드리겠습니다.</p>
+        <p>조사는 전국 만 15–69세 배달 앱 이용자 3,000명을 대상으로 2026년 11월 3일부터 14일까지 온라인으로 진행됐고, 표본오차는 95% 신뢰수준에서 ±1.8%p입니다. 비율 차이가 2–3%p 안쪽이면 오차 범위를 감안해 보셔야 합니다.</p>
+        <p>순서는 시장 규모 → 다섯 가지 트렌드 한눈에 보기 → 퀵커머스, 구독, 1인분·포장 상세 → 마지막 장의 투자 판단표입니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 2 · 시장 규모
+     ===================================================== -->
+<section class="slide" aria-label="시장 규모">
+    <div class="slide-inner">
+        <div class="kicker reveal d1">01 · 시장 규모</div>
+        <h2 class="title reveal d2">규모는 음식 배달, 성장은 퀵커머스</h2>
+        <p class="lede reveal d3">음식 배달 거래액은 29.6조 원으로 커졌지만 2026년 성장률은 <b>4.6%</b>에 그칩니다. 퀵커머스는 아직 5.4조 원이지만 <b class="basil">연평균 32%</b> 늘었습니다.</p>
+    </div>
+
+    <div class="market">
+        <!-- 음식 배달 거래액: 0–30조 원 축, 1조 원 = 14px -->
+        <div class="chart-panel step">
+            <h3>국내 음식 배달 거래액 <span class="badge" style="background:var(--chili)">2026 성장률 4.6%</span></h3>
+            <div class="bars">
+                <div class="bar-col"><span class="bar-val">26.0</span><div class="bar-fill" style="height:364px;background:#B9AE9A"></div></div>
+                <div class="bar-col"><span class="bar-val">26.4</span><div class="bar-fill" style="height:369.6px;background:#B9AE9A"></div></div>
+                <div class="bar-col"><span class="bar-val">27.1</span><div class="bar-fill" style="height:379.4px;background:#B9AE9A"></div></div>
+                <div class="bar-col"><span class="bar-val">28.3</span><div class="bar-fill" style="height:396.2px;background:#B9AE9A"></div></div>
+                <div class="bar-col"><span class="bar-val chili">29.6</span><div class="bar-fill est" style="height:414.4px;background-color:var(--chili)"></div></div>
+            </div>
+            <div class="bar-years"><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026<small>(추정)</small></span></div>
+        </div>
+
+        <!-- 퀵커머스 거래액: 같은 축(1조 원 = 14px)으로 규모를 정직하게 비교 -->
+        <div class="chart-panel step">
+            <h3>퀵커머스 거래액 <span class="badge" style="background:var(--basil)">연평균 +32%</span></h3>
+            <div class="bars">
+                <div class="bar-col"><span class="bar-val">3.1</span><div class="bar-fill" style="height:43.4px;background:var(--basil-soft)"></div></div>
+                <div class="bar-col"><span class="bar-val">4.2</span><div class="bar-fill" style="height:58.8px;background:#8FB2A2"></div></div>
+                <div class="bar-col"><span class="bar-val basil">5.4</span><div class="bar-fill est" style="height:75.6px;background-color:var(--basil)"></div></div>
+            </div>
+            <div class="bar-years"><span>2024</span><span>2025</span><span>2026<small>(추정)</small></span></div>
+            <p class="axis-note">단위: 조 원 · 두 그래프는 같은 눈금입니다. 빗금 = 추정치</p>
+        </div>
+    </div>
+
+    <div class="source"><span>출처: 한끼리서치 「2026 음식 배달 시장 리포트」(2026.12) · 가상 데이터</span></div>
+    <aside class="notes">
+        <p>(→ 첫 번째) 왼쪽이 국내 음식 배달 거래액입니다. 2022년 26.0조 원에서 2026년 29.6조 원(추정)까지 꾸준히 늘었지만, 2026년 성장률은 4.6%입니다. 큰 시장이지만 성숙기에 들어섰다고 보셔야 합니다.</p>
+        <p>(→ 두 번째) 오른쪽은 퀵커머스로, 일부러 같은 눈금으로 그렸습니다. 2024년 3.1조 원, 2025년 4.2조 원, 2026년 5.4조 원(추정)으로 규모는 아직 작지만 연평균 32%씩 늘고 있습니다.</p>
+        <p>핵심 메시지: 기존 음식 배달은 점유율과 주문 빈도를 지키는 싸움, 퀵커머스는 새 성장을 가져오는 싸움입니다. 2027년 투자도 이 두 갈래로 나눠 보시면 좋겠습니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 3 · 다섯 가지 트렌드 한눈에
+     축: 0–40%, 1%p = 22px (트랙 폭 880px)
+     ===================================================== -->
+<section class="slide" aria-label="다섯 가지 트렌드">
+    <div class="slide-inner">
+        <div class="kicker reveal d1">02 · 다섯 가지 트렌드</div>
+        <h2 class="title reveal d2">다섯 지표가 모두 이전보다 커졌다</h2>
+        <p class="lede reveal d3">가장 크게 움직인 것은 <b>구독 멤버십 이용(22% → 37%)</b>. AI는 새로 등장한 주문 경로입니다.</p>
+    </div>
+
+    <div class="dumbbell">
+        <div class="db-head">
+            <span>트렌드</span>
+            <div class="db-axis"><span style="left:0">0%</span><span style="left:220px">10%</span><span style="left:440px">20%</span><span style="left:660px">30%</span><span style="left:880px">40%</span></div>
+            <span>경영 시사점</span>
+        </div>
+
+        <div class="db-row step">
+            <div class="db-label">퀵커머스<small>주문 중 장보기 주문 비중</small></div>
+            <div class="db-track">
+                <div class="db-line" style="left:176px;width:132px"></div>
+                <div class="db-dot from" style="left:176px"></div><span class="db-num from" style="left:176px">8%</span>
+                <div class="db-dot to" style="left:308px"></div><span class="db-num to" style="left:308px">14%</span>
+            </div>
+            <div class="db-mean">2024 → 2026. <b>음식 밖 수요</b>가 앱 안으로</div>
+        </div>
+
+        <div class="db-row step">
+            <div class="db-label">구독 멤버십<small>월 구독 이용자 비중</small></div>
+            <div class="db-track">
+                <div class="db-line" style="left:484px;width:330px"></div>
+                <div class="db-dot from" style="left:484px"></div><span class="db-num from" style="left:484px">22%</span>
+                <div class="db-dot to" style="left:814px"></div><span class="db-num to" style="left:814px">37%</span>
+            </div>
+            <div class="db-mean"><b>충성 고객 확보</b> 경쟁의 핵심 수단</div>
+        </div>
+
+        <div class="db-row step">
+            <div class="db-label">1인분<small>1인분 메뉴 주문 비중</small></div>
+            <div class="db-track">
+                <div class="db-line" style="left:682px;width:176px"></div>
+                <div class="db-dot from" style="left:682px"></div><span class="db-num from" style="left:682px">31%</span>
+                <div class="db-dot to" style="left:858px"></div><span class="db-num to" style="left:858px">39%</span>
+            </div>
+            <div class="db-mean">주문 단위가 <b>작아지는</b> 중</div>
+        </div>
+
+        <div class="db-row step">
+            <div class="db-label">포장 주문<small>직접 가지러 가는 주문 비중</small></div>
+            <div class="db-track">
+                <div class="db-line" style="left:198px;width:88px"></div>
+                <div class="db-dot from" style="left:198px"></div><span class="db-num from" style="left:198px">9%</span>
+                <div class="db-dot to" style="left:286px"></div><span class="db-num to" style="left:286px">13%</span>
+            </div>
+            <div class="db-mean"><b>배달팁 부담</b>이 만든 대체 수요</div>
+        </div>
+
+        <div class="db-row step">
+            <div class="db-label">AI 추천<small>AI 추천을 눌러 주문한 비중</small></div>
+            <div class="db-track">
+                <div class="db-dot single" style="left:396px"></div><span class="db-num single" style="left:396px">18%</span>
+            </div>
+            <div class="db-mean">AI 배차 도입 업체는 배차 시간 <b>12% 단축</b></div>
+        </div>
+
+        <div class="db-foot reveal d5">
+            <span><i style="background:var(--paper);border:3px solid var(--ink-2)"></i>이전</span>
+            <span><i style="background:var(--chili)"></i>2026년 조사</span>
+            <span><i style="background:var(--basil)"></i>2026년 단일 수치(비교 시점 없음)</span>
+            <span>* 비교 시점이 명시된 지표는 장보기 주문(2024→2026)뿐입니다.</span>
+        </div>
+    </div>
+
+    <div class="source"><span>출처: 한끼리서치 「2026 음식 배달 시장 리포트」(2026.12) · 표본 3,000명, ±1.8%p · 가상 데이터</span></div>
+    <aside class="notes">
+        <p>리포트의 다섯 가지 트렌드를 한 장에 모았습니다. 회색 점이 이전, 주황 점이 2026년 조사 결과입니다. 방향키를 누를 때마다 한 줄씩 보여 드리겠습니다.</p>
+        <p>① 장보기 주문 비중 8% → 14%(2024→2026). ② 구독 이용자 22% → 37%, 다섯 가지 중 가장 크게 움직였습니다. ③ 1인분 메뉴 31% → 39%. ④ 포장 주문 9% → 13%. ⑤ AI 추천으로 주문한 비중은 18%이고, 비교 시점이 없는 단일 수치입니다.</p>
+        <p>주의: 장보기 주문 외에는 원고에 기준 연도가 적혀 있지 않습니다. 포장 주문처럼 변화 폭이 4%p인 지표는 표본오차 ±1.8%p를 감안해 해석해 주세요. 다음 장부터 투자 판단에 직접 걸리는 세 영역을 자세히 보겠습니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 4 · 퀵커머스
+     ===================================================== -->
+<section class="slide" aria-label="퀵커머스">
+    <div class="slide-inner">
+        <div class="kicker reveal d1">03 · 퀵커머스</div>
+        <h2 class="title reveal d2">장보기는 저녁에 몰린다 — 직접 지을까, 제휴할까</h2>
+        <p class="lede reveal d3">퀵커머스 = 주문 뒤 1시간 안에 식료품·생필품을 배달하는 서비스. 장보기 주문 = 음식점이 아닌 마트·편의점 상품 주문.</p>
+    </div>
+
+    <div class="qc-grid">
+        <div>
+            <div class="stat-block step">
+                <div class="stat-label">배달 앱 주문 중 장보기 주문 비중</div>
+                <div class="stat-row">
+                    <div class="big basil">14<small>%</small></div>
+                    <div class="from-to">2024년 <b>8%</b><br>→ 2026년 <b>14%</b></div>
+                </div>
+            </div>
+            <div class="stat-block step">
+                <div class="stat-label">장보기 주문이 몰리는 시간</div>
+                <div class="stat-row">
+                    <svg class="donut" viewBox="0 0 200 200" aria-label="장보기 주문의 41%가 저녁 6–9시">
+                        <circle cx="100" cy="100" r="80" stroke="#E8E0D1"/>
+                        <circle class="arc" cx="100" cy="100" r="80" transform="rotate(-90 100 100)"/>
+                        <text x="100" y="114" text-anchor="middle" font-family="IBM Plex Mono" font-size="44" font-weight="600" fill="#2E5B4C">41%</text>
+                    </svg>
+                    <div class="donut-text"><b>저녁 6–9시</b>에<br>장보기 주문의 41%가 집중</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="options step">
+            <h3>물류 확보 방식 <span>2027 결정 사항</span></h3>
+            <div class="opt-wrap">
+                <div class="opt">
+                    <div class="tag">OPTION A</div>
+                    <h4>직접<br>물류센터</h4>
+                    <div class="who">경쟁사 B사의 선택</div>
+                    <span class="num-chip">12곳 → 20곳</span>
+                    <ul><li>B사가 퀵커머스 물류센터를 확대</li></ul>
+                </div>
+                <div class="vs">vs</div>
+                <div class="opt rec">
+                    <div class="tag">OPTION B · 한끼리서치 제안</div>
+                    <h4>편의점·마트<br>제휴</h4>
+                    <div class="who">직접 짓기보다 제휴</div>
+                    <ul>
+                        <li>장보기 주문 = 마트·편의점 상품 주문</li>
+                        <li>직접 센터 건설 없이 시작</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="ask"><span class="q">결정할 질문</span>저녁 6–9시 피크를 감당할 처리 능력을, 제휴 매장으로 확보할 수 있는가?</div>
+        </div>
+    </div>
+
+    <div class="source"><span>출처: 한끼리서치 「2026 음식 배달 시장 리포트」(2026.12) · 가상 데이터</span></div>
+    <aside class="notes">
+        <p>먼저 용어입니다. 퀵커머스는 주문 뒤 1시간 안에 식료품과 생필품을 배달하는 서비스, 장보기 주문은 음식점이 아닌 마트·편의점 상품 주문을 말합니다.</p>
+        <p>(→) 배달 앱 주문 가운데 장보기 주문이 2024년 8%에서 2026년 14%가 됐습니다. (→) 그리고 장보기 주문의 41%가 저녁 6–9시에 몰립니다. 퇴근길 장보기 수요로 볼 수 있고, 물류 처리 능력도 이 시간대에 맞춰야 한다는 뜻입니다.</p>
+        <p>(→) 결정할 것은 물류를 어떻게 확보하느냐입니다. B사는 물류센터를 12곳에서 20곳으로 늘리는 직접 구축 쪽을 택했습니다. 한끼리서치는 우리에게 직접 짓기보다 편의점·마트와 제휴하라고 제안합니다. 투자비 규모나 수익성 수치는 리포트에 없으므로, 두 안의 비용 비교는 별도 검토가 필요합니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 5 · 구독 멤버십
+     ===================================================== -->
+<section class="slide" aria-label="구독 멤버십">
+    <div class="slide-inner">
+        <div class="kicker reveal d1">04 · 구독 멤버십</div>
+        <h2 class="title reveal d2">구독자는 비구독자보다 두 배 넘게 주문한다</h2>
+        <p class="lede reveal d3">구독 이용자는 이미 37%. 경쟁사는 가격을 내리며 먼저 움직였습니다.</p>
+    </div>
+
+    <div class="sub-grid">
+        <!-- 월 주문 횟수: 0–8회 축 -->
+        <div class="panel step">
+            <div class="p-label">① 주문 빈도</div>
+            <h3>한 달 평균 주문 횟수</h3>
+            <div class="hbar-row">
+                <div class="lab"><span>구독자</span><span class="mono chili">6.8회</span></div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:85%;background:var(--chili)"></div></div>
+            </div>
+            <div class="hbar-row">
+                <div class="lab"><span>비구독자</span><span class="mono" style="color:var(--ink-2)">3.1회</span></div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:38.75%;background:#B9AE9A"></div></div>
+            </div>
+            <p class="axis-note" style="margin-top:18px">막대 끝 = 8회 기준</p>
+        </div>
+
+        <!-- 구독 이용자 비중: 0–40% 축, 300px 높이 → 1%p = 7.5px -->
+        <div class="panel step">
+            <div class="p-label">② 확산</div>
+            <h3>월 구독 멤버십 이용자 비중</h3>
+            <div class="pair">
+                <div class="bar-col"><span class="bar-val" style="color:var(--ink-2)">22%</span><div class="bar-fill" style="height:165px;background:#B9AE9A"></div></div>
+                <div class="bar-col"><span class="bar-val chili">37%</span><div class="bar-fill" style="height:277.5px;background:var(--chili)"></div></div>
+            </div>
+            <div class="bar-years"><span>이전</span><span>2026년 조사</span></div>
+        </div>
+
+        <div class="panel step">
+            <div class="p-label">③ 경쟁사 움직임</div>
+            <h3>A사, 월 구독료 인하</h3>
+            <div class="price">
+                <div class="p old"><div class="amt">3,900<small>원</small></div><div class="cap">인하 전</div></div>
+                <div class="arrow">→</div>
+                <div class="p"><div class="amt chili">2,900<small>원</small></div><div class="cap">2026년 9월부터</div></div>
+            </div>
+            <p class="when">구독 시장의 가격 기준점이 내려갔다</p>
+        </div>
+    </div>
+
+    <div class="callout step">
+        <div><span class="q">한끼리서치 제안</span>2027년 상반기에 구독 멤버십 출시</div>
+        <div><span class="q">결정할 질문</span>A사 2,900원 대비 가격·혜택을 어디에 둘 것인가?</div>
+    </div>
+
+    <div class="source"><span>출처: 한끼리서치 「2026 음식 배달 시장 리포트」(2026.12) · 가상 데이터</span></div>
+    <aside class="notes">
+        <p>(→) 구독자는 한 달에 6.8번, 비구독자는 3.1번 주문합니다. 주문 빈도가 두 배를 넘습니다. 성장률 4.6%의 성숙한 음식 배달 시장에서 주문 빈도를 끌어올리는 가장 직접적인 수단입니다.</p>
+        <p>(→) 월 구독 멤버십 이용자는 22%에서 37%로 늘었습니다. 이용자 열 명 중 네 명 가까이가 이미 어딘가의 구독자라는 뜻이고, 늦을수록 다른 앱에 묶인 고객이 많아집니다.</p>
+        <p>(→) A사는 2026년 9월에 월 구독료를 3,900원에서 2,900원으로 내렸습니다. (→) 한끼리서치는 2027년 상반기 출시를 제안합니다. 우리가 정할 것은 출시 여부보다 가격과 혜택 수준입니다. 구독 손익 구조 데이터는 리포트에 없어 별도 시뮬레이션이 필요합니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 6 · 1인분 · 포장 + AI
+     막대 축: 0–50% (전체 폭 = 50%)
+     ===================================================== -->
+<section class="slide" aria-label="1인분과 포장 주문">
+    <div class="slide-inner">
+        <div class="kicker reveal d1">05 · 1인분 · 포장 · AI</div>
+        <h2 class="title reveal d2">작게, 싸게 — 소비자는 비용에 민감해졌다</h2>
+        <p class="lede reveal d3">최소 주문 금액과 배달팁이 주문 방식을 바꾸고 있습니다.</p>
+    </div>
+
+    <div class="duo">
+        <div class="duo-card step">
+            <h3>1인분 메뉴 <span class="mono"><s>31%</s> → 39%</span></h3>
+            <div class="share-bar"><div class="now" style="width:78%"></div><div class="prev" style="width:62%"></div></div>
+            <div class="share-legend"><span>회색 = 이전 31% · 주황 = 2026년 39%</span><span>축 0–50%</span></div>
+            <div class="facts">
+                <div class="k">소비자 행동</div><div class="v">최소 주문 금액 없는 가게를 고른다 <b class="n">64%</b></div>
+                <div class="k">한끼리서치 제안</div><div class="v"><b>1인분 메뉴 전용관</b> 신설</div>
+            </div>
+        </div>
+
+        <div class="duo-card step">
+            <h3>포장 주문 <span class="mono"><s>9%</s> → 13%</span></h3>
+            <div class="share-bar"><div class="now" style="width:26%"></div><div class="prev" style="width:18%"></div></div>
+            <div class="share-legend"><span>회색 = 이전 9% · 주황 = 2026년 13%</span><span>축 0–50%</span></div>
+            <div class="facts">
+                <div class="k">가장 많은 이유</div><div class="v">배달팁 부담 <b class="n">58%</b></div>
+                <div class="k">경쟁사 · 제안</div><div class="v">C사 포장 수수료 <b>0% 행사</b> 중 · 제안은 <b>포장 수수료 인하</b></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ai-strip step">
+        <div class="t">AI 추천<br>· 배차</div>
+        <div><div class="n">18%</div><div class="c">AI 추천을 눌러 주문한 비중</div></div>
+        <div><div class="n">−12%</div><div class="c">AI 배차 도입 업체의 평균 배차 시간</div></div>
+        <div class="m">한끼리서치 제안 목록에는 없지만, 1인분 추천·저녁 피크 배차를 받쳐 줄 기반 기술</div>
+    </div>
+
+    <div class="source"><span>출처: 한끼리서치 「2026 음식 배달 시장 리포트」(2026.12) · 가상 데이터</span></div>
+    <aside class="notes">
+        <p>이 장은 소비자가 비용에 민감해졌다는 두 가지 신호입니다.</p>
+        <p>(→) 1인분 메뉴 주문 비중이 31%에서 39%가 됐고, 최소 주문 금액이 없는 가게를 고른다는 응답이 64%입니다. 한끼리서치는 1인분 메뉴 전용관을 제안합니다. 전용관을 만든다면 입점 가게의 최소 주문 금액 정책도 함께 손봐야 효과가 납니다.</p>
+        <p>(→) 포장 주문은 9%에서 13%로 늘었고, 이유는 배달팁 부담이 58%로 가장 많았습니다. C사는 포장 주문 수수료 0% 행사를 하고 있고, 한끼리서치는 우리도 포장 수수료를 낮추라고 제안합니다. 다만 수수료 인하는 매출에 직접 영향을 주므로 인하 폭은 재무 검토가 필요합니다.</p>
+        <p>(→) 마지막으로 AI입니다. AI 추천으로 주문한 비중이 18%, AI 배차를 도입한 업체는 평균 배차 시간이 12% 줄었습니다. 리포트 제안에는 없지만, 앞의 퀵커머스 저녁 피크와 1인분 추천을 받쳐 주는 공통 기반이라는 점에서 함께 보시길 권합니다.</p>
+    </aside>
+</section>
+
+<!-- =====================================================
+     SLIDE 7 · 2027 투자 판단표
+     ===================================================== -->
+<section class="slide" aria-label="2027 투자 판단표">
+    <div class="slide-inner">
+        <div class="kicker reveal d1">06 · 2027 투자 판단</div>
+        <h2 class="title reveal d2">네 가지 제안과 오늘 정할 것</h2>
+    </div>
+
+    <table class="matrix">
+        <colgroup><col style="width:270px"><col style="width:470px"><col style="width:360px"><col style="width:300px"><col></colgroup>
+        <thead class="reveal d3">
+            <tr><th>영역</th><th>시장 근거</th><th>경쟁사</th><th>한끼리서치 제안</th><th>경영진 결정 사항</th></tr>
+        </thead>
+        <tbody>
+            <tr class="step">
+                <td class="area"><span class="idx">01</span>구독 멤버십</td>
+                <td>이용자 <span class="n">22%→37%</span> · 월 주문 <span class="n">6.8회</span> vs <span class="n">3.1회</span></td>
+                <td>A사 구독료 <span class="n">3,900원→2,900원</span></td>
+                <td class="prop">2027년 상반기 출시</td>
+                <td class="dec">가격·혜택 수준</td>
+            </tr>
+            <tr class="step">
+                <td class="area"><span class="idx">02</span>퀵커머스</td>
+                <td>장보기 <span class="n">8%→14%</span> · 거래액 연평균 <span class="n">32%</span></td>
+                <td>B사 물류센터 <span class="n">12곳→20곳</span></td>
+                <td class="prop">편의점·마트 제휴</td>
+                <td class="dec">제휴 vs 직접 구축</td>
+            </tr>
+            <tr class="step">
+                <td class="area"><span class="idx">03</span>1인분</td>
+                <td>주문 비중 <span class="n">31%→39%</span> · 최소 주문 금액 없는 가게 선호 <span class="n">64%</span></td>
+                <td class="none">—</td>
+                <td class="prop">1인분 메뉴 전용관</td>
+                <td class="dec">최소 주문 금액 정책</td>
+            </tr>
+            <tr class="step">
+                <td class="area"><span class="idx">04</span>포장 주문</td>
+                <td>주문 비중 <span class="n">9%→13%</span> · 배달팁 부담 <span class="n">58%</span></td>
+                <td>C사 포장 수수료 <span class="n">0%</span> 행사</td>
+                <td class="prop">포장 수수료 인하</td>
+                <td class="dec">인하 폭과 수익 영향</td>
+            </tr>
+            <tr class="step ai">
+                <td class="area"><span class="idx">기반</span>AI 추천·배차</td>
+                <td>추천 주문 <span class="n">18%</span> · 배차 시간 <span class="n">12%</span> 단축</td>
+                <td class="none">—</td>
+                <td class="none">(제안 없음)</td>
+                <td class="dec">공통 기반 투자로 둘지</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="hold step">
+        <span class="lab">우선순위 낮음</span>
+        <span>다회용기 선택 주문 <b>2%</b> — 거의 늘지 않음</span>
+        <span>드론 배송 — 해외 시범 사업 단계, <b>상용화 시점 불확실</b></span>
+    </div>
+
+    <div class="source"><span>출처: 한끼리서치 「2026 음식 배달 시장 리포트」(2026.12) · 가상 데이터</span></div>
+    <aside class="notes">
+        <p>마지막으로 오늘 논의할 판단표입니다. 한 줄씩 보여 드리겠습니다.</p>
+        <p>(→) 구독: 이용자 22%→37%, 구독자 월 6.8회 대 비구독자 3.1회. A사가 2,900원으로 내린 상황에서 2027년 상반기 출시를 할지, 한다면 가격과 혜택을 정해야 합니다.</p>
+        <p>(→) 퀵커머스: 장보기 8%→14%, 거래액 연평균 32%. B사는 물류센터를 20곳까지 늘렸습니다. 제휴냐 직접 구축이냐가 가장 큰 자본 배분 결정입니다.</p>
+        <p>(→) 1인분: 31%→39%, 최소 주문 금액 없는 가게 선호 64%. (→) 포장: 9%→13%, 배달팁 부담 58%, C사 수수료 0% 행사. (→) AI는 제안 목록에는 없지만 배차 시간 12% 단축 효과가 있어 공통 기반으로 둘지 정하면 좋겠습니다.</p>
+        <p>(→) 다회용기(2%)와 드론 배송(상용화 불확실)은 2027년 투자 우선순위에서 낮게 두기를 권합니다. 오늘은 각 행의 오른쪽 열, 결정 사항의 방향을 정하고 세부 손익 검토는 담당 조직에 맡기는 것을 제안드립니다.</p>
+    </aside>
+</section>
+
+</main>
+</div>
+
+<!-- =====================================================
+     PRESENTER CHROME — 쪽 번호, 단계 표시, 노트, 편집
+     ===================================================== -->
+<nav class="deck-controls" aria-label="슬라이드 이동">
+    <button id="prevBtn" aria-label="이전">←</button>
+    <span class="page-count" id="pageCount" aria-live="polite"><b>01</b> / 07</span>
+    <span class="step-dots" id="stepDots"></span>
+    <button id="nextBtn" aria-label="다음">→</button>
+    <button id="notesBtn" aria-label="발표자 노트 보기 (N)">노트 N</button>
+</nav>
+<div class="notes-panel" id="notesPanel" role="region" aria-label="발표자 노트"></div>
+
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="편집 모드 (E)">✎</button>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   - 1920×1080 스테이지를 창 크기에 맞춰 통째로 확대/축소
+   - → / Space / PageDown : 장 안의 다음 단계(.step) → 다 보이면 다음 장
+   - ← / PageUp           : 이전 단계 → 없으면 이전 장
+   - Home / End           : 처음 / 마지막 장
+   - N                    : 발표자 노트 패널 열기/닫기
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.stage = document.getElementById('deckStage');
+        this.pageCount = document.getElementById('pageCount');
+        this.stepDots = document.getElementById('stepDots');
+        this.progress = document.getElementById('progress');
+        this.notesPanel = document.getElementById('notesPanel');
+        this.current = 0;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        document.getElementById('prevBtn').onclick = () => this.prev();
+        document.getElementById('nextBtn').onclick = () => this.next();
+        document.getElementById('notesBtn').onclick = () => this.toggleNotes();
+        const start = parseInt(location.hash.replace('#', ''), 10);
+        this.show(Number.isFinite(start) ? start - 1 : 0, false);
+    }
+
+    /* 스테이지 확대/축소 — 레터박스 허용, 재배치 없음 */
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    steps(i = this.current) { return [...this.slides[i].querySelectorAll('.step')]; }
+
+    next() {
+        const hidden = this.steps().filter(s => !s.classList.contains('shown'));
+        if (hidden.length) { hidden[0].classList.add('shown'); this.updateChrome(); }
+        else if (this.current < this.slides.length - 1) this.show(this.current + 1, false);
+    }
+
+    prev() {
+        const shown = this.steps().filter(s => s.classList.contains('shown'));
+        if (shown.length) { shown[shown.length - 1].classList.remove('shown'); this.updateChrome(); }
+        else if (this.current > 0) this.show(this.current - 1, true);
+    }
+
+    /* revealAll=true 이면 뒤로 돌아왔을 때 그 장의 단계를 모두 보여 줌 */
+    show(index, revealAll) {
+        this.current = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((s, i) => {
+            const on = i === this.current;
+            s.classList.toggle('active', on);
+            s.classList.toggle('visible', on);
+        });
+        this.steps().forEach(s => s.classList.toggle('shown', !!revealAll));
+        history.replaceState(null, '', '#' + (this.current + 1));
+        this.updateChrome();
+    }
+
+    updateChrome() {
+        const total = this.slides.length;
+        const pad = n => String(n).padStart(2, '0');
+        this.pageCount.innerHTML = `<b>${pad(this.current + 1)}</b> / ${pad(total)}`;
+        const st = this.steps();
+        this.stepDots.innerHTML = st.map(s => `<i class="${s.classList.contains('shown') ? 'on' : ''}"></i>`).join('');
+        this.progress.style.width = ((this.current + 1) / total * 100) + '%';
+        const notes = this.slides[this.current].querySelector('.notes');
+        this.notesPanel.innerHTML = `<h5>발표자 노트 · ${pad(this.current + 1)}</h5>` + (notes ? notes.innerHTML : '');
+    }
+
+    toggleNotes() { this.notesPanel.classList.toggle('open'); }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', e => {
+            if (e.target.isContentEditable) return;
+            switch (e.key) {
+                case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown':
+                    e.preventDefault(); this.next(); break;
+                case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
+                    e.preventDefault(); this.prev(); break;
+                case 'Home': this.show(0, false); break;
+                case 'End': this.show(this.slides.length - 1, true); break;
+                case 'n': case 'N': this.toggleNotes(); break;
+            }
+        });
+    }
+
+    setupTouchNav() {
+        let sx = 0, sy = 0;
+        document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        document.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+
+    setupWheelNav() {
+        let lock = false;
+        window.addEventListener('wheel', e => {
+            if (lock || this.notesPanel.contains(e.target) || Math.abs(e.deltaY) < 30) return;
+            lock = true; setTimeout(() => lock = false, 700);
+            e.deltaY > 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+}
+
+/* ===========================================
+   INLINE EDITOR — E 키 또는 왼쪽 위 모서리로 편집 모드,
+   Ctrl+S 로 수정한 HTML 파일을 내려받음
+   =========================================== */
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.toggleBtn = document.getElementById('editToggle');
+        this.targets = () => document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide h4, .slide p, .slide li, .slide td, .slide .db-mean, .slide .facts .v, .slide .ask, .slide .callout > div, .slide .ai-strip .m');
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); this.save(); }
+        });
+    }
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        this.toggleBtn.classList.toggle('active', this.isActive);
+        this.targets().forEach(el => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+    }
+    save() {
+        if (this.isActive) this.toggleEditMode();
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        a.download = 'hankki-2026-trends.html';
+        a.click();
+    }
+}
+
+const deck = new SlidePresentation();
+const editor = new InlineEditor();
+
+/* 편집 버튼: 모서리 hover 후 400ms 유예 (CSS ~ 선택자 대신 JS 사용) */
+const hotzone = document.querySelector('.edit-hotzone');
+const editToggle = document.getElementById('editToggle');
+let hideTimeout = null;
+const scheduleHide = () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); };
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', scheduleHide);
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', scheduleHide);
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+document.addEventListener('keydown', e => {
+    if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable && !e.ctrlKey && !e.metaKey) editor.toggleEditMode();
+});
+</script>
+</body>
+</html>

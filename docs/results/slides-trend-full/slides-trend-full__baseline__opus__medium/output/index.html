@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026년 음식 배달 · 퀵커머스 업계 주요 트렌드 | 한끼배달 전략 회의</title>
+<style>
+  :root{
+    --navy:#14213d; --ink:#1f2937; --sub:#5b6474; --line:#e3e6ec; --bg:#f6f7f9;
+    --accent:#ff6b2c; --accent-soft:#fff0e8; --teal:#1f8a8a; --teal-soft:#e4f3f3; --gray:#b8bfcc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#0d1424;overflow:hidden;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);
+    word-break:keep-all}
+  #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none}
+  .slide{position:absolute;inset:0;background:#fff;padding:96px 120px 110px;display:none;flex-direction:column}
+  .slide.active{display:flex}
+  .kicker{font-size:26px;font-weight:700;color:var(--accent);letter-spacing:.02em;margin-bottom:18px}
+  h2{font-size:60px;line-height:1.25;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+  .lead{font-size:30px;color:var(--sub);margin-top:18px;line-height:1.5}
+  .body{flex:1;display:flex;gap:56px;margin-top:56px;min-height:0}
+  .src{position:absolute;left:120px;bottom:44px;font-size:20px;color:#8a92a1}
+  .foot-brand{position:absolute;right:120px;bottom:44px;font-size:20px;color:#8a92a1;font-weight:600}
+  b.hl{color:var(--accent)}
+  .card{background:var(--bg);border-radius:24px;padding:40px 44px;display:flex;flex-direction:column}
+  .card h3{font-size:30px;color:var(--navy);font-weight:800;margin-bottom:8px}
+  .card .cap{font-size:22px;color:var(--sub)}
+  .unit{font-size:20px;color:#8a92a1}
+
+  /* fragments */
+  .frag{opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .5s ease}
+  .frag.on{opacity:1;transform:none}
+
+  /* cover */
+  .cover{background:linear-gradient(135deg,#14213d 0%,#1d2f57 60%,#24396b 100%);color:#fff;justify-content:center}
+  .cover .kicker{color:#ffb38f;font-size:30px}
+  .cover h1{font-size:92px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
+  .cover .subtitle{font-size:38px;margin-top:36px;color:#dbe3f3;font-weight:500}
+  .cover .meta{margin-top:90px;display:flex;gap:64px;font-size:24px;color:#aab6cf}
+  .cover .meta div strong{display:block;color:#fff;font-size:28px;margin-top:6px;font-weight:700}
+  .cover .bar{width:120px;height:8px;background:var(--accent);border-radius:4px;margin-bottom:44px}
+
+  /* column chart */
+  .colchart{flex:1;display:flex;align-items:flex-end;gap:28px;padding:0 10px;border-bottom:3px solid var(--navy);position:relative;margin-top:24px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+  .col .v{font-size:28px;font-weight:800;color:var(--navy);margin-bottom:10px}
+  .col .b{width:100%;max-width:110px;border-radius:10px 10px 0 0;background:var(--gray);height:0;transition:height .9s cubic-bezier(.2,.8,.2,1)}
+  .col .b.est{background:repeating-linear-gradient(45deg,var(--gray),var(--gray) 10px,#cfd5df 10px,#cfd5df 20px)}
+  .col .b.acc{background:var(--accent)}
+  .col .b.acc.est{background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 10px,#ff9a6c 10px,#ff9a6c 20px)}
+  .col .x{position:absolute;bottom:-46px;font-size:24px;color:var(--sub);white-space:nowrap}
+  .on .col .b, .slide.active .card:not(.frag) .col .b{height:var(--h)}
+  .badge{display:inline-block;padding:10px 20px;border-radius:999px;font-weight:800;font-size:26px}
+  .badge.gray{background:#eceff3;color:var(--sub)}
+  .badge.acc{background:var(--accent);color:#fff}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:27px}
+  th{text-align:left;font-size:22px;color:var(--sub);font-weight:700;padding:0 20px 16px;border-bottom:3px solid var(--navy)}
+  td{padding:22px 20px;border-bottom:1px solid var(--line);vertical-align:middle;line-height:1.4}
+  tr.frag{transform:translateX(-24px)}
+  tr.frag.on{transform:none}
+  .tname{font-weight:800;color:var(--navy);font-size:30px}
+  .tno{display:inline-flex;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;align-items:center;justify-content:center;font-size:22px;margin-right:14px;font-weight:700}
+  .delta{display:flex;align-items:center;gap:14px;font-weight:800;font-size:32px;white-space:nowrap}
+  .delta .from{color:#9aa2b1}
+  .delta .arrow{color:var(--accent);font-size:28px}
+  .delta .to{color:var(--accent)}
+  .note-s{font-size:22px;color:var(--sub)}
+
+  /* hbar */
+  .hbars{display:flex;flex-direction:column;gap:30px;margin-top:30px}
+  .hrow{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:20px}
+  .hrow .lab{font-size:26px;font-weight:700;color:var(--navy)}
+  .htrack{height:64px;position:relative}
+  .hfill{height:100%;width:0;border-radius:0 12px 12px 0;background:var(--gray);transition:width .9s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:18px;color:#fff;font-weight:800;font-size:28px;white-space:nowrap}
+  .hfill.acc{background:var(--accent)}
+  .on .hfill, .slide.active .card:not(.frag) .hfill{width:var(--w)}
+
+  /* donut */
+  .donut{width:260px;height:260px;border-radius:50%;position:relative;
+    background:conic-gradient(var(--accent) 0 41%, #e6e9ef 41% 100%)}
+  .donut::after{content:"";position:absolute;inset:44px;background:var(--bg);border-radius:50%}
+  .donut span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;font-size:58px;font-weight:800;color:var(--navy)}
+
+  .big{font-size:84px;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1}
+  .big small{font-size:36px;font-weight:700;margin-left:4px}
+  .implic{margin-top:auto;background:var(--navy);color:#fff;border-radius:18px;padding:26px 32px;font-size:26px;line-height:1.5}
+  .implic b{color:#ffb38f}
+
+  .price{display:flex;align-items:center;gap:24px;margin-top:20px}
+  .price .old{font-size:44px;font-weight:700;color:#9aa2b1;text-decoration:line-through}
+  .price .new{font-size:64px;font-weight:800;color:var(--accent)}
+
+  /* decision table */
+  .dtable td{padding:13px 18px;font-size:24px}
+  .dtable th{font-size:21px}
+  .prio{display:inline-block;padding:8px 18px;border-radius:999px;font-weight:800;font-size:22px;white-space:nowrap}
+  .p1{background:var(--accent);color:#fff}
+  .p2{background:var(--accent-soft);color:var(--accent);border:2px solid var(--accent)}
+  .p3{background:#eceff3;color:var(--sub)}
+  .hold{margin-top:18px;display:flex;gap:22px;align-items:stretch}
+  .hold .h{flex:1;border:2px dashed #c4cad5;border-radius:16px;padding:18px 26px;font-size:23px;color:var(--sub);line-height:1.45}
+  .hold .h b{color:var(--navy)}
+
+  /* UI */
+  #counter{position:fixed;right:24px;bottom:18px;color:#cfd6e4;font-size:15px;font-weight:600;background:rgba(13,20,36,.75);padding:6px 14px;border-radius:999px;z-index:20;font-family:inherit}
+  #progress{position:fixed;left:0;top:0;height:4px;background:var(--accent);z-index:20;transition:width .3s}
+  #hint{position:fixed;left:24px;bottom:18px;color:#8f9ab0;font-size:13px;z-index:20;background:rgba(13,20,36,.75);padding:6px 14px;border-radius:999px;transition:opacity .6s}
+  #notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(15,22,40,.96);color:#e8edf7;padding:22px 32px 56px;font-size:17px;line-height:1.7;z-index:30;display:none;border-top:3px solid var(--accent)}
+  #notes.show{display:block}
+  #notes h4{font-size:14px;color:#ffb38f;margin-bottom:8px;letter-spacing:.05em}
+  aside.notes{display:none}
+  @media print{ #counter,#hint,#progress,#notes{display:none!important} }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="viewport"><div id="stage">
+
+<!-- 1. 표지 -->
+<section class="slide cover">
+  <div class="bar"></div>
+  <div class="kicker">한끼배달 경영진 전략 회의 · 2027 투자 방향 논의</div>
+  <h1>2026년 음식 배달 · 퀵커머스<br>업계 주요 트렌드</h1>
+  <div class="subtitle">성장은 어디서 나오고, 2027년에 무엇에 투자할 것인가</div>
+  <div class="meta">
+    <div>출처<strong>한끼리서치 「2026 음식 배달 시장 리포트」</strong></div>
+    <div>조사<strong>배달 앱 이용자 3,000명 · 2026.11.3–14</strong></div>
+    <div>표본오차<strong>±1.8%p (95% 신뢰수준)</strong></div>
+  </div>
+  <aside class="notes">
+    오늘 말씀드릴 내용은 한끼리서치가 2026년 12월에 낸 「2026 음식 배달 시장 리포트」를 바탕으로, 2027년 투자 판단에 필요한 부분만 골라 정리한 것입니다.
+    조사는 전국 만 15–69세 배달 앱 이용자 3,000명을 대상으로 2026년 11월 3–14일에 온라인으로 진행됐고, 표본오차는 95% 신뢰수준에서 ±1.8%p입니다.
+    순서는 시장 규모 → 5대 트렌드 요약 → 핵심 트렌드 세 가지(퀵커머스, 구독, 가격 민감 소비) → 2027 투자 우선순위 순입니다. 마지막 장에서 결정이 필요한 사항을 정리하겠습니다.
+  </aside>
+</section>
+
+<!-- 2. 시장 규모 -->
+<section class="slide">
+  <div class="kicker">01 · 시장 규모</div>
+  <h2>음식 배달은 완만하게 크고, 성장의 축은 <b class="hl">퀵커머스</b>로 옮겨가고 있다</h2>
+  <div class="body">
+    <div class="card frag" style="flex:1.35">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><h3>국내 음식 배달 거래액</h3><div class="cap">단위: 조 원 · 빗금 = 추정</div></div>
+        <span class="badge gray">2026년 성장률 4.6%</span>
+      </div>
+      <div class="colchart" style="margin-bottom:50px">
+        <div class="col"><div class="v">26.0</div><div class="b" style="--h:78%"></div><div class="x">2022</div></div>
+        <div class="col"><div class="v">26.4</div><div class="b" style="--h:79.2%"></div><div class="x">2023</div></div>
+        <div class="col"><div class="v">27.1</div><div class="b" style="--h:81.3%"></div><div class="x">2024</div></div>
+        <div class="col"><div class="v">28.3</div><div class="b" style="--h:84.9%"></div><div class="x">2025</div></div>
+        <div class="col"><div class="v">29.6</div><div class="b est" style="--h:88.8%"></div><div class="x">2026(추정)</div></div>
+      </div>
+    </div>
+    <div class="card frag" style="flex:1">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><h3>퀵커머스 거래액</h3><div class="cap">단위: 조 원 · 빗금 = 추정</div></div>
+        <span class="badge acc">연평균 32%</span>
+      </div>
+      <div class="colchart" style="margin-bottom:50px">
+        <div class="col"><div class="v">3.1</div><div class="b acc" style="--h:51.7%"></div><div class="x">2024</div></div>
+        <div class="col"><div class="v">4.2</div><div class="b acc" style="--h:70%"></div><div class="x">2025</div></div>
+        <div class="col"><div class="v" style="color:var(--accent)">5.4</div><div class="b acc est" style="--h:90%"></div><div class="x">2026(추정)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="src">출처: 한끼리서치 「2026 음식 배달 시장 리포트」(2026.12). 두 차트의 세로축 범위는 서로 다름(음식 배달 0–33조, 퀵커머스 0–6조).</div>
+  <aside class="notes">
+    먼저 시장 전체 그림입니다. [클릭] 국내 음식 배달 거래액은 2022년 26.0조 원에서 2026년 29.6조 원(추정)으로, 매년 조금씩 늘고 있지만 2026년 성장률은 4.6%에 그칩니다. 이미 성숙기에 들어선 시장입니다.
+    [클릭] 반면 퀵커머스 거래액은 2024년 3.1조 원, 2025년 4.2조 원, 2026년 5.4조 원(추정)으로 연평균 32% 늘었습니다.
+    규모는 아직 음식 배달이 훨씬 크지만, 새로 생기는 성장은 퀵커머스 쪽에서 나오고 있다는 점이 2027년 투자 판단의 출발점입니다.
+    참고로 두 차트는 세로축 범위가 다르니, 막대 높이를 서로 비교하지 마시고 추세만 봐 주시면 됩니다.
+  </aside>
+</section>
+
+<!-- 3. 5대 트렌드 요약 -->
+<section class="slide">
+  <div class="kicker">02 · 5대 트렌드 한눈에 보기</div>
+  <h2>이용자는 <b class="hl">더 자주, 더 작게, 더 싸게</b> 주문하는 쪽으로 움직이고 있다</h2>
+  <div class="body" style="flex-direction:column;gap:0">
+    <table>
+      <thead><tr><th style="width:26%">트렌드</th><th style="width:30%">핵심 지표</th><th style="width:20%">변화</th><th>함께 볼 숫자</th></tr></thead>
+      <tbody>
+        <tr class="frag"><td class="tname"><span class="tno">1</span>퀵커머스</td><td>배달 앱 주문 중 장보기 주문 비중</td><td><div class="delta"><span class="from">8%</span><span class="arrow">→</span><span class="to">14%</span></div><div class="note-s">2024 → 2026</div></td><td class="note-s">장보기 주문의 41%가 저녁 6–9시</td></tr>
+        <tr class="frag"><td class="tname"><span class="tno">2</span>구독 멤버십</td><td>월 구독 멤버십 이용자 비중</td><td><div class="delta"><span class="from">22%</span><span class="arrow">→</span><span class="to">37%</span></div></td><td class="note-s">월 주문: 구독자 6.8번 vs 비구독자 3.1번</td></tr>
+        <tr class="frag"><td class="tname"><span class="tno">3</span>1인분</td><td>1인분 메뉴 주문 비중</td><td><div class="delta"><span class="from">31%</span><span class="arrow">→</span><span class="to">39%</span></div></td><td class="note-s">최소 주문 금액 없는 가게를 고른다 64%</td></tr>
+        <tr class="frag"><td class="tname"><span class="tno">4</span>포장 주문</td><td>포장(직접 픽업) 주문 비중</td><td><div class="delta"><span class="from">9%</span><span class="arrow">→</span><span class="to">13%</span></div></td><td class="note-s">이유 1위: 배달팁 부담 58%</td></tr>
+        <tr class="frag"><td class="tname"><span class="tno">5</span>AI 추천 · 배차</td><td>AI 추천을 눌러 주문한 비중</td><td><div class="delta"><span class="to">18%</span></div></td><td class="note-s">AI 배차 도입 업체, 평균 배차 시간 12% 단축</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="src">출처: 한끼리서치(2026.12). 트렌드 1 외 항목의 비교 시점은 원고에 따로 명시되어 있지 않음.</div>
+  <aside class="notes">
+    리포트가 꼽은 다섯 가지 트렌드를 한 표로 정리했습니다. 한 줄씩 보겠습니다.
+    [클릭] 첫째, 퀵커머스. 배달 앱 주문 중 마트·편의점 상품 주문, 즉 장보기 주문 비중이 2024년 8%에서 2026년 14%로 늘었습니다.
+    [클릭] 둘째, 구독 멤버십 이용자가 22%에서 37%로 늘었고, 구독자는 비구독자보다 훨씬 자주 주문합니다.
+    [클릭] 셋째, 1인분 메뉴 주문 비중이 31%에서 39%로 늘었습니다.
+    [클릭] 넷째, 포장 주문이 9%에서 13%로 늘었는데, 배달팁 부담이 가장 큰 이유입니다.
+    [클릭] 다섯째, AI 추천을 통한 주문이 18%이고, AI 배차를 도입한 업체는 배차 시간이 12% 줄었습니다.
+    세 가지 흐름으로 묶으면 '퀵커머스 확장', '구독으로 인한 주문 빈도 증가', 그리고 1인분·포장으로 나타나는 '가격 민감 소비'입니다. 다음 장부터 이 세 가지를 차례로 보겠습니다.
+  </aside>
+</section>
+
+<!-- 4. 퀵커머스 -->
+<section class="slide">
+  <div class="kicker">03 · 트렌드 ① 퀵커머스</div>
+  <h2>장보기 주문이 빠르게 늘고, 수요는 <b class="hl">저녁 6–9시</b>에 몰린다</h2>
+  <div class="body">
+    <div class="card frag" style="flex:1">
+      <h3>장보기 주문 비중</h3><div class="cap">배달 앱 전체 주문 대비</div>
+      <div class="colchart" style="margin:30px 40px 50px">
+        <div class="col"><div class="v">8%</div><div class="b" style="--h:50%"></div><div class="x">2024</div></div>
+        <div class="col"><div class="v" style="color:var(--accent)">14%</div><div class="b acc" style="--h:87.5%"></div><div class="x">2026</div></div>
+      </div>
+    </div>
+    <div class="card frag" style="flex:1;align-items:center;text-align:center">
+      <h3>장보기 주문의 시간대</h3><div class="cap">저녁 6–9시 집중도</div>
+      <div style="flex:1;display:flex;align-items:center"><div class="donut"><span>41%</span></div></div>
+      <div style="font-size:26px;color:var(--navy);font-weight:700">장보기 주문의 41%가 저녁 6–9시</div>
+    </div>
+    <div class="card frag" style="flex:1">
+      <h3>경쟁사 움직임 · B사</h3><div class="cap">퀵커머스 물류센터 수</div>
+      <div style="display:flex;align-items:baseline;gap:22px;margin-top:40px">
+        <span class="big" style="color:#9aa2b1">12<small>곳</small></span>
+        <span style="font-size:48px;color:var(--accent);font-weight:800">→</span>
+        <span class="big" style="color:var(--accent)">20<small>곳</small></span>
+      </div>
+      <div class="implic"><b>시사점</b><br>직접 물류로 B사를 따라가기보다, 편의점 · 마트 제휴로 저녁 수요부터 빠르게 잡는 방안이 유력</div>
+    </div>
+  </div>
+  <div class="src">출처: 한끼리서치(2026.12). 장보기 주문 = 음식점이 아닌 마트 · 편의점 상품 주문. 퀵커머스 = 주문 뒤 1시간 안에 식료품 · 생필품을 배달하는 서비스.</div>
+  <aside class="notes">
+    첫 번째 핵심 트렌드, 퀵커머스입니다. 여기서 장보기 주문은 음식점이 아닌 마트·편의점 상품 주문을 말합니다.
+    [클릭] 배달 앱 주문 가운데 장보기 주문 비중이 2024년 8%에서 2026년 14%로 늘었습니다. 앞에서 본 퀵커머스 거래액 연평균 32% 성장과 같은 방향입니다.
+    [클릭] 수요는 특정 시간대에 몰립니다. 장보기 주문의 41%가 저녁 6–9시에 들어옵니다. 퇴근 후 저녁 준비 수요로 보이며, 이 시간대 배송 역량이 곧 경쟁력입니다.
+    [클릭] 경쟁사 B사는 퀵커머스 물류센터를 12곳에서 20곳으로 늘리며 직접 물류에 투자하고 있습니다.
+    한끼리서치는 우리가 직접 물류센터를 짓기보다 편의점·마트와 제휴하라고 제안합니다. 이미 앞서 있는 B사와 같은 방식으로 경쟁하기보다, 제휴로 빠르게 상품 구색과 거점을 확보하는 것이 현실적이라는 판단입니다.
+  </aside>
+</section>
+
+<!-- 5. 구독 -->
+<section class="slide">
+  <div class="kicker">04 · 트렌드 ② 구독 멤버십</div>
+  <h2>구독자는 비구독자보다 <b class="hl">훨씬 자주</b> 주문한다 — 경쟁은 이미 가격전</h2>
+  <div class="body">
+    <div class="card frag" style="flex:.8">
+      <h3>월 구독 멤버십 이용자 비중</h3><div class="cap">배달 앱 이용자 대비</div>
+      <div class="colchart" style="margin:30px 30px 50px">
+        <div class="col"><div class="v">22%</div><div class="b" style="--h:55%"></div><div class="x">이전</div></div>
+        <div class="col"><div class="v" style="color:var(--accent)">37%</div><div class="b acc" style="--h:92.5%"></div><div class="x">현재</div></div>
+      </div>
+    </div>
+    <div class="card frag" style="flex:1.2">
+      <h3>한 달 평균 주문 횟수</h3><div class="cap">구독자 vs 비구독자</div>
+      <div class="hbars" style="margin-top:60px">
+        <div class="hrow"><div class="lab">구독자</div><div class="htrack"><div class="hfill acc" style="--w:85%">6.8번</div></div></div>
+        <div class="hrow"><div class="lab">비구독자</div><div class="htrack"><div class="hfill" style="--w:38.75%">3.1번</div></div></div>
+      </div>
+      <div class="implic"><b>시사점</b> 구독은 이용자를 묶어 두고 주문 빈도를 끌어올리는 핵심 수단. 한끼리서치는 2027년 상반기 출시를 제안</div>
+    </div>
+    <div class="card frag" style="flex:.8">
+      <h3>경쟁사 움직임 · A사</h3><div class="cap">월 구독료 인하 (2026년 9월)</div>
+      <div class="price" style="flex-direction:column;align-items:flex-start;gap:6px;margin-top:40px">
+        <span class="old">3,900원</span>
+        <span class="new">2,900원</span>
+      </div>
+      <div style="margin-top:auto;font-size:24px;color:var(--sub);line-height:1.5">후발 주자로서 가격만으로 맞서기 어려움 → 혜택 설계(무료배달 · 장보기 연계 등)로 차별화 필요</div>
+    </div>
+  </div>
+  <div class="src">출처: 한끼리서치(2026.12). 구독 이용자 비중의 비교 시점은 원고에 명시되어 있지 않음.</div>
+  <aside class="notes">
+    두 번째 핵심 트렌드, 구독 멤버십입니다.
+    [클릭] 월 구독 멤버십을 쓰는 이용자가 22%에서 37%로 늘었습니다. 이제 이용자 셋 중 한 명 이상이 어딘가의 구독자입니다.
+    [클릭] 중요한 건 주문 빈도입니다. 구독자는 한 달에 6.8번, 비구독자는 3.1번 주문합니다. 구독이 이용자를 한 플랫폼에 묶어 두고 주문을 늘리는 효과가 분명합니다. 다만 이 수치는 구독 때문에 주문이 늘었다는 인과 관계라기보다, 원래 자주 주문하는 사람이 구독할 가능성도 함께 반영돼 있다는 점은 감안해야 합니다.
+    [클릭] 경쟁 상황을 보면 A사가 2026년 9월에 월 구독료를 3,900원에서 2,900원으로 내렸습니다. 구독 시장은 이미 가격 경쟁 단계에 들어갔습니다.
+    따라서 우리가 2027년 상반기에 구독을 낸다면, 가격만으로 맞서기보다 퀵커머스 장보기 연계나 1인분 혜택처럼 우리만의 혜택을 묶는 설계가 필요하다고 봅니다.
+  </aside>
+</section>
+
+<!-- 6. 가격 민감 소비 -->
+<section class="slide">
+  <div class="kicker">05 · 트렌드 ③ 가격 민감 소비 (1인분 · 포장)</div>
+  <h2>이용자는 <b class="hl">최소 주문 금액과 배달팁</b>을 피하는 방향으로 주문한다</h2>
+  <div class="body">
+    <div class="card frag" style="flex:1">
+      <h3>1인분 메뉴</h3><div class="cap">1인분 메뉴 주문 비중</div>
+      <div style="display:flex;gap:40px;align-items:stretch;flex:1;margin-top:10px">
+        <div class="colchart" style="flex:1;margin:20px 0 50px">
+          <div class="col"><div class="v">31%</div><div class="b" style="--h:62%"></div><div class="x">이전</div></div>
+          <div class="col"><div class="v" style="color:var(--accent)">39%</div><div class="b acc" style="--h:78%"></div><div class="x">현재</div></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
+          <div class="big" style="color:var(--accent)">64<small>%</small></div>
+          <div style="font-size:24px;color:var(--navy);font-weight:700;line-height:1.4">최소 주문 금액이 없는 가게를 고른다</div>
+        </div>
+      </div>
+      <div class="implic"><b>시사점</b> 1인분 메뉴 전용관 — 비교적 적은 투자로 빠르게 실행 가능</div>
+    </div>
+    <div class="card frag" style="flex:1">
+      <h3>포장 주문</h3><div class="cap">포장(직접 가지러 가는) 주문 비중</div>
+      <div style="display:flex;gap:40px;align-items:stretch;flex:1;margin-top:10px">
+        <div class="colchart" style="flex:1;margin:20px 0 50px">
+          <div class="col"><div class="v">9%</div><div class="b" style="--h:18%"></div><div class="x">이전</div></div>
+          <div class="col"><div class="v" style="color:var(--accent)">13%</div><div class="b acc" style="--h:26%"></div><div class="x">현재</div></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
+          <div class="big" style="color:var(--accent)">58<small>%</small></div>
+          <div style="font-size:24px;color:var(--navy);font-weight:700;line-height:1.4">포장을 고르는 이유 1위:<br>배달팁 부담</div>
+        </div>
+      </div>
+      <div class="implic"><b>경쟁사 · C사</b> 포장 주문 수수료 0% 행사 진행 중 — 수수료 인하는 수익성 영향 검토 후 판단</div>
+    </div>
+  </div>
+  <div class="src">출처: 한끼리서치(2026.12). 두 막대 차트는 같은 세로축(0–50%)을 사용. 비교 시점은 원고에 명시되어 있지 않음.</div>
+  <aside class="notes">
+    세 번째 흐름은 가격에 민감해진 소비입니다. 1인분과 포장, 두 가지로 나타납니다.
+    [클릭] 1인분 메뉴 주문 비중이 31%에서 39%로 늘었고, 최소 주문 금액이 없는 가게를 고른다는 응답이 64%입니다. 혼자 먹는 이용자가 최소 주문 금액 때문에 주문을 포기하거나 다른 앱으로 가지 않게 하는 것이 핵심입니다. 한끼리서치가 제안한 1인분 메뉴 전용관은 물류 투자 없이 앱 안의 구성과 가맹점 정책으로 할 수 있어 비교적 빠르게 실행할 수 있습니다.
+    [클릭] 포장 주문도 9%에서 13%로 늘었습니다. 이유 1위는 배달팁 부담으로 58%입니다. 경쟁사 C사는 포장 주문 수수료 0% 행사를 하고 있습니다.
+    한끼리서치는 포장 주문 수수료를 낮춰 포장 비중을 키우라고 제안하지만, 수수료 인하는 바로 매출 감소로 이어지기 때문에 다른 제안보다 수익성 검토가 먼저 필요하다고 봅니다. 두 차트는 같은 세로축이라 직접 비교하셔도 됩니다.
+  </aside>
+</section>
+
+<!-- 7. 2027 투자 우선순위 -->
+<section class="slide">
+  <div class="kicker">06 · 2027 투자 우선순위 (검토안)</div>
+  <h2>구독과 퀵커머스 제휴에 먼저 투자하고, 포장 수수료는 <b class="hl">조건부</b>로 검토한다</h2>
+  <div class="body" style="flex-direction:column;gap:0;margin-top:40px">
+    <table class="dtable">
+      <thead><tr><th style="width:23%">투자 영역 (한끼리서치 제안)</th><th style="width:27%">근거</th><th style="width:21%">경쟁 상황</th><th style="width:13%">우선순위</th><th>실행 메모</th></tr></thead>
+      <tbody>
+        <tr class="frag"><td class="tname" style="font-size:26px">구독 멤버십 출시<div class="note-s">2027년 상반기</div></td><td>구독 이용자 22% → 37%<br>월 주문 6.8번 vs 3.1번</td><td>A사 구독료 3,900원 → 2,900원</td><td><span class="prio p1">1순위</span></td><td class="note-s">가격 대신 혜택 묶음으로 차별화</td></tr>
+        <tr class="frag"><td class="tname" style="font-size:26px">퀵커머스 편의점 · 마트 제휴</td><td>거래액 연평균 32%<br>장보기 주문 8% → 14%</td><td>B사 물류센터 12곳 → 20곳</td><td><span class="prio p1">1순위</span></td><td class="note-s">직접 물류 대신 제휴, 저녁 6–9시(41%) 대응 우선</td></tr>
+        <tr class="frag"><td class="tname" style="font-size:26px">1인분 메뉴 전용관</td><td>1인분 주문 31% → 39%<br>최소 주문 금액 없는 가게 선호 64%</td><td class="note-s">원고에 경쟁사 움직임 없음</td><td><span class="prio p2">2순위</span></td><td class="note-s">투자 부담이 적어 빠르게 실행</td></tr>
+        <tr class="frag"><td class="tname" style="font-size:26px">포장 주문 수수료 인하</td><td>포장 주문 9% → 13%<br>이유 1위 배달팁 부담 58%</td><td>C사 포장 수수료 0% 행사</td><td><span class="prio p3">조건부</span></td><td class="note-s">수수료 수익 영향 분석 후 결정</td></tr>
+      </tbody>
+    </table>
+    <div class="hold frag">
+      <div class="h"><b>함께 검토 · AI 배차</b><br>도입 업체 평균 배차 시간 12% 단축 → 퀵커머스 저녁 피크 대응에 활용</div>
+      <div class="h"><b>보류 · 다회용기</b><br>선택 주문 2%로 거의 늘지 않음</div>
+      <div class="h"><b>보류 · 드론 배송</b><br>해외 시범 사업 단계, 상용화 시점 불확실</div>
+    </div>
+  </div>
+  <div class="src">출처: 한끼리서치(2026.12) 제안을 바탕으로 정리. 우선순위와 실행 메모는 본 발표의 검토 의견이며 확정안이 아님.</div>
+  <aside class="notes">
+    마지막으로 2027년 투자 우선순위 검토안입니다. 한끼리서치의 네 가지 제안을 근거와 경쟁 상황에 맞춰 정리했습니다. 우선순위와 실행 메모는 리포트 내용이 아니라 저희 검토 의견입니다.
+    [클릭] 1순위, 구독 멤버십 출시. 구독자 주문 빈도가 6.8번 대 3.1번으로 차이가 크고 구독 이용자도 37%까지 늘었습니다. A사가 2,900원까지 내렸으니 가격보다 혜택 설계로 차별화해야 합니다.
+    [클릭] 역시 1순위, 퀵커머스 제휴. 성장의 축이 여기에 있고, B사가 물류센터를 20곳까지 늘렸습니다. 직접 물류 대신 편의점·마트 제휴로 빠르게 들어가고, 장보기 주문의 41%가 몰리는 저녁 6–9시 대응을 먼저 갖추는 것을 제안합니다.
+    [클릭] 2순위, 1인분 메뉴 전용관. 근거가 분명하고 투자 부담이 적어 빠르게 실행할 수 있습니다. 구독 혜택과 묶는 것도 방법입니다.
+    [클릭] 포장 수수료 인하는 조건부입니다. 포장 수요는 늘고 있고 C사도 0% 행사를 하고 있지만, 수수료 수익에 직접 영향을 주므로 분석 후 결정하는 것이 좋겠습니다.
+    [클릭] 이 밖에 AI 배차는 리포트 제안에는 없지만 배차 시간 12% 단축 효과가 있어 퀵커머스 피크 대응과 함께 검토할 만합니다. 다회용기(2%)와 드론 배송(상용화 불확실)은 2027년 투자 대상에서는 보류를 제안합니다.
+    오늘 결정이 필요한 것은 두 가지입니다. 첫째, 구독과 퀵커머스 제휴를 2027년 1순위로 확정할지. 둘째, 포장 수수료 인하에 대한 수익성 분석을 진행할지입니다.
+  </aside>
+</section>
+
+</div></div>
+
+<div id="notes"><h4>발표자 노트 (N 키로 열고 닫기)</h4><div id="notesText"></div></div>
+<div id="hint">← → 넘기기 · N 발표자 노트 · F 전체 화면</div>
+<div id="counter"></div>
+
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  const stage=document.getElementById('stage');
+  const counter=document.getElementById('counter');
+  const progress=document.getElementById('progress');
+  const notes=document.getElementById('notes');
+  const notesText=document.getElementById('notesText');
+  let cur=0, step=0;
+
+  function fit(){
+    const s=Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    stage.style.transform='scale('+s+')';
+  }
+  window.addEventListener('resize',fit); fit();
+
+  const frags=i=>[...slides[i].querySelectorAll('.frag')];
+
+  function render(){
+    slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
+    frags(cur).forEach((f,i)=>f.classList.toggle('on',i<step));
+    const total=frags(cur).length;
+    counter.textContent=(cur+1)+' / '+slides.length+(total?'  ·  단계 '+step+'/'+total:'');
+    progress.style.width=((cur+1)/slides.length*100)+'%';
+    const n=slides[cur].querySelector('aside.notes');
+    notesText.innerHTML=n?n.innerHTML.trim().split(/\n\s*/).map(p=>'<p>'+p+'</p>').join(''):'';
+    history.replaceState(null,'','#'+(cur+1));
+  }
+  function go(i,toEnd){
+    if(i<0||i>=slides.length) return;
+    cur=i; step=toEnd?frags(i).length:0;
+    // restart bar animations
+    slides[i].querySelectorAll('.b,.hfill').forEach(el=>{el.style.transition='none';void el.offsetWidth;el.style.transition='';});
+    render();
+  }
+  function next(){ if(step<frags(cur).length){step++;render();} else go(cur+1); }
+  function prev(){ if(step>0){step--;render();} else go(cur-1,true); }
+
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home'){go(0);}
+    else if(e.key==='End'){go(slides.length-1,true);}
+    else if(e.key==='n'||e.key==='N'){notes.classList.toggle('show');}
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  document.getElementById('viewport').addEventListener('click',e=>{ (e.clientX<window.innerWidth*0.25)?prev():next(); });
+
+  const h=parseInt(location.hash.slice(1),10);
+  go(h>=1&&h<=slides.length?h-1:0);
+  setTimeout(()=>{document.getElementById('hint').style.opacity='0.35';},5000);
+})();
+</script>
+</body>
+</html>

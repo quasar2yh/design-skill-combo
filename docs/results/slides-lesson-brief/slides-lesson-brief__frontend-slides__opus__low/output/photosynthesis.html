@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>광합성 — 중학교 2학년 과학</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* === FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css) === */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+  .step{opacity:1!important;transform:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+
+/* === THEME: 식물 관찰 노트 (종이 + 짙은 잎색 + 햇빛 노랑) === */
+:root{
+  --stage-bg:#11201a;
+  --slide-bg:#f4efe1;
+  --paper:#f4efe1;
+  --ink:#1d2b22;
+  --leaf:#1f6b45;
+  --leaf-deep:#0f3d27;
+  --leaf-soft:#cfe3c4;
+  --sun:#f2b705;
+  --sun-soft:#fbe7a1;
+  --water:#2f7fb5;
+  --co2:#7a6a58;
+  --o2:#d9542b;
+  --line:rgba(29,43,34,.18);
+  --head:'Black Han Sans',sans-serif;
+  --body:'Gowun Dodum',sans-serif;
+  --serif:'Gowun Batang',serif;
+}
+.slide{
+  color:var(--ink);font-family:var(--body);
+  /* 모눈 노트 배경 */
+  background:
+    radial-gradient(circle at 92% 8%,rgba(242,183,5,.22),transparent 380px),
+    linear-gradient(var(--line) 1px,transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/48px 48px,
+    var(--paper);
+}
+.slide::before{ /* 왼쪽 여백 붉은 선 */
+  content:"";position:absolute;left:120px;top:0;bottom:0;width:3px;background:rgba(217,84,43,.35)
+}
+.inner{position:absolute;left:180px;right:120px;top:90px;bottom:110px}
+.kicker{font-family:var(--serif);font-weight:700;font-size:30px;color:var(--leaf);letter-spacing:.04em}
+.kicker b{display:inline-block;background:var(--leaf);color:var(--paper);padding:2px 14px;margin-right:14px;border-radius:4px}
+h2{font-family:var(--head);font-weight:400;font-size:86px;line-height:1.1;margin:14px 0 0;color:var(--leaf-deep)}
+h2 em{font-style:normal;background:linear-gradient(transparent 60%,var(--sun-soft) 60%)}
+p{margin:0}
+.foot{position:absolute;left:180px;right:120px;bottom:44px;display:flex;justify-content:space-between;font-family:var(--serif);font-size:24px;color:rgba(29,43,34,.55)}
+
+/* === STEP REVEAL (장 안 순서 애니메이션) === */
+.step{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+.step.shown{opacity:1;transform:none}
+.slide.active .intro{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.slide.active .intro:nth-child(2){animation-delay:.12s}
+.slide.active .intro:nth-child(3){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+
+/* === SLIDE 1: 표지 === */
+.cover-title{font-family:var(--head);font-size:240px;line-height:1;color:var(--leaf-deep);margin:30px 0 0}
+.cover-sub{font-family:var(--serif);font-size:44px;margin-top:30px;max-width:900px;line-height:1.5}
+.goal{margin-top:60px;display:flex;gap:28px}
+.goal div{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:24px 30px;font-size:30px;box-shadow:8px 8px 0 var(--leaf);max-width:520px;line-height:1.45}
+.goal small{display:block;font-family:var(--serif);font-weight:700;color:var(--o2);font-size:24px;margin-bottom:6px}
+.sun{position:absolute;right:170px;top:120px;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,var(--sun) 55%,transparent 56%);}
+.sun::after{content:"";position:absolute;inset:-60px;border-radius:50%;
+  background:repeating-conic-gradient(var(--sun) 0 4deg,transparent 4deg 22deg);
+  -webkit-mask:radial-gradient(circle,transparent 58%,#000 59%,#000 70%,transparent 71%);
+  mask:radial-gradient(circle,transparent 58%,#000 59%,#000 70%,transparent 71%);
+  animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.big-leaf{position:absolute;right:120px;bottom:90px;width:620px;height:520px}
+
+/* === SLIDE 2: 어디에서 (확대 도식) === */
+.zoom{position:absolute;top:290px;left:0;right:0;display:flex;align-items:flex-start;gap:30px}
+.zcard{flex:1;text-align:center}
+.zcard .circle{width:330px;height:330px;margin:0 auto;border-radius:50%;border:4px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.zcard h3{font-family:var(--head);font-weight:400;font-size:46px;margin:24px 0 8px;color:var(--leaf-deep)}
+.zcard p{font-size:28px;line-height:1.45}
+.arrow{font-family:var(--head);font-size:80px;color:var(--leaf);margin-top:120px}
+.def{position:absolute;left:0;right:0;bottom:0;background:var(--leaf-deep);color:var(--paper);border-radius:16px;padding:26px 40px;font-size:34px;line-height:1.4}
+.def b{color:var(--sun)}
+
+/* === SLIDE 3: 재료와 결과물 (반응 도식) === */
+.eq{position:absolute;top:300px;left:0;right:0;display:grid;grid-template-columns:1fr 1fr 70px 1.35fr 70px 1fr 1fr;align-items:center;gap:0 14px}
+.chip{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:26px 16px;text-align:center;box-shadow:8px 8px 0 var(--c,var(--leaf))}
+.chip .nm{font-family:var(--head);font-size:52px;color:var(--c)}
+.chip .fx{font-family:var(--serif);font-weight:700;font-size:30px;margin-top:4px}
+.chip .from{font-size:24px;margin-top:12px;line-height:1.35;color:#3d4a40}
+.plus{font-family:var(--head);font-size:70px;text-align:center}
+.reactor{text-align:center}
+.reactor .light{font-family:var(--head);font-size:34px;color:#8a6700;background:var(--sun-soft);border-radius:40px;padding:8px 18px;display:inline-block}
+.reactor .bar{height:16px;margin:18px 0;background:linear-gradient(90deg,var(--leaf),var(--leaf-deep));position:relative;border-radius:8px}
+.reactor .bar::after{content:"";position:absolute;right:-28px;top:-18px;border:26px solid transparent;border-left:32px solid var(--leaf-deep);border-right:0}
+.reactor .place{font-family:var(--serif);font-weight:700;font-size:30px;color:var(--leaf)}
+.labels{position:absolute;top:240px;left:0;right:0;display:flex;font-family:var(--serif);font-weight:700;font-size:28px}
+.labels span{flex:1}
+.word{position:absolute;bottom:0;left:0;right:0;font-family:var(--serif);font-size:38px;text-align:center;border-top:3px dashed var(--line);padding-top:30px}
+.word b{color:var(--leaf)}
+.memo{position:absolute;bottom:120px;left:0;right:0;display:flex;gap:30px;font-size:28px}
+.memo div{flex:1;background:rgba(255,255,255,.75);border-left:8px solid var(--c);padding:16px 22px;line-height:1.45}
+
+/* === SLIDE 4: 빛의 역할 (실험 순서 + 비교 표) === */
+.flow{position:absolute;top:270px;left:0;width:860px;display:flex;flex-direction:column;gap:20px}
+.flow .s{display:flex;gap:22px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:18px 24px}
+.flow .n{flex:none;width:64px;height:64px;border-radius:50%;background:var(--leaf);color:#fff;font-family:var(--head);font-size:36px;display:flex;align-items:center;justify-content:center}
+.flow .t{font-size:29px;line-height:1.35}
+.flow .t b{font-family:var(--serif)}
+table.cmp{position:absolute;top:270px;right:0;width:760px;border-collapse:collapse;font-size:30px;background:#fff;border:4px solid var(--ink)}
+.cmp th,.cmp td{border:2px solid var(--ink);padding:20px 18px;text-align:center}
+.cmp th{font-family:var(--head);font-weight:400;font-size:34px;background:var(--leaf-soft)}
+.cmp td:first-child{font-family:var(--serif);font-weight:700;background:#faf6ea}
+.dot{display:inline-block;width:34px;height:34px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid var(--ink)}
+.why{position:absolute;right:0;bottom:0;width:760px;background:var(--sun);border-radius:16px;padding:26px 32px;font-size:32px;line-height:1.45;color:#2b2000}
+.why b{font-family:var(--head);font-weight:400;font-size:38px;display:block;margin-bottom:6px}
+
+/* === SLIDE 5: 조건 (그래프 3개) === */
+.charts{position:absolute;top:250px;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.chart{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:24px 26px 26px}
+.chart h3{font-family:var(--head);font-weight:400;font-size:42px;margin:0;color:var(--leaf-deep)}
+.chart svg{display:block;width:100%;height:330px;margin-top:10px}
+.chart p{font-size:27px;line-height:1.45;margin-top:10px}
+.chart p b{color:var(--o2)}
+.curve{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 1.4s ease .25s}
+.step.shown .curve{stroke-dashoffset:0}
+.ax{font-family:var(--body);font-size:20px;fill:#3d4a40}
+
+/* === SLIDE 6: 확인 문제 === */
+.quiz{position:absolute;top:250px;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.q{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:30px;min-height:520px;position:relative}
+.q .no{font-family:var(--head);font-size:60px;color:var(--o2);line-height:1}
+.q .qt{font-size:31px;line-height:1.5;margin-top:14px}
+.q ol{margin:16px 0 0;padding-left:0;list-style:none;font-size:28px;line-height:1.7}
+.ans{position:absolute;left:30px;right:30px;bottom:28px;background:var(--leaf-deep);color:var(--paper);border-radius:12px;padding:16px 22px;font-size:27px;line-height:1.45}
+.ans b{color:var(--sun);font-family:var(--head);font-weight:400}
+
+/* === SLIDE 7: 정리 (요약 표) === */
+table.sum{position:absolute;top:260px;left:0;right:0;width:100%;border-collapse:separate;border-spacing:0 16px;font-size:32px}
+.sum td{background:#fff;padding:24px 30px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.sum td:first-child{width:300px;font-family:var(--head);font-size:38px;background:var(--leaf);color:var(--paper);border:3px solid var(--ink);border-radius:14px 0 0 14px}
+.sum td:last-child{border-right:3px solid var(--ink);border-radius:0 14px 14px 0;line-height:1.45}
+.sum mark{background:var(--sun-soft);padding:0 6px}
+.exit{position:absolute;bottom:0;left:0;right:0;font-family:var(--serif);font-weight:700;font-size:36px;color:var(--leaf-deep);text-align:center;border:3px dashed var(--leaf);border-radius:16px;padding:22px}
+
+/* === DECK CHROME: 쪽 번호, 진행 막대, 발표자 노트 === */
+.deck-controls{display:flex;align-items:center;gap:14px;font-family:var(--body);font-size:16px;color:#f4efe1;background:rgba(15,61,39,.85);padding:8px 16px;border-radius:30px}
+.deck-controls button{background:none;border:1px solid rgba(244,239,225,.5);color:inherit;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px}
+#counter{min-width:64px;text-align:center;font-weight:700;letter-spacing:.05em}
+.progress{position:fixed;left:0;top:0;height:5px;background:var(--sun);z-index:1001;transition:width .4s}
+.notes{display:none}
+#notesPanel{position:fixed;right:16px;bottom:70px;width:min(520px,90vw);max-height:45vh;overflow:auto;z-index:1002;background:#fffdf5;color:#1d2b22;border:2px solid #1f6b45;border-radius:12px;padding:16px 20px;font:16px/1.6 'Gowun Dodum',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none}
+#notesPanel.open{display:block}
+#notesPanel h4{margin:0 0 8px;font-size:14px;color:#1f6b45}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck-viewport">
+<div class="deck-stage" id="stage">
+
+<!-- ============ SLIDE 1 : 표지 ============ -->
+<section class="slide">
+  <div class="sun"></div>
+  <svg class="big-leaf" viewBox="0 0 620 520" aria-hidden="true">
+    <path d="M40 480 C 60 200, 300 40, 590 40 C 580 300, 380 480, 40 480 Z" fill="#1f6b45" stroke="#1d2b22" stroke-width="6"/>
+    <path d="M40 480 C 220 330, 380 200, 560 70" fill="none" stroke="#cfe3c4" stroke-width="8"/>
+    <g stroke="#cfe3c4" stroke-width="5" fill="none">
+      <path d="M180 370 C 170 300, 190 250, 230 220"/><path d="M180 370 C 250 380, 320 360, 360 330"/>
+      <path d="M300 270 C 300 200, 330 150, 370 130"/><path d="M300 270 C 370 280, 430 250, 470 220"/>
+    </g>
+  </svg>
+  <div class="inner">
+    <div class="kicker intro"><b>중2 과학</b>식물과 에너지</div>
+    <h1 class="cover-title intro">광합성</h1>
+    <p class="cover-sub intro">식물은 무엇을 먹고, 무엇을 만들까?<br>— 빛으로 양분을 만드는 잎 속 공장</p>
+    <div class="goal">
+      <div class="step"><small>학습 목표 1</small>광합성의 <b>재료</b>와 <b>결과물</b>을 말할 수 있다.</div>
+      <div class="step"><small>학습 목표 2</small>광합성에 <b>빛이 필요한 까닭</b>을 설명할 수 있다.</div>
+    </div>
+  </div>
+  <div class="foot"><span>광합성</span><span>45분 수업</span></div>
+  <aside class="notes">[도입 5분] "오늘 아침 무엇을 먹었나요? 그럼 식물은 무엇을 먹을까요?"라고 질문해 생각을 끌어냅니다. 몇 명의 답(흙, 물, 비료 등)을 칠판에 적어 두고, 수업 끝에 다시 확인하겠다고 예고합니다. → 방향키로 학습 목표 두 개를 하나씩 띄우며 읽어 줍니다. 오늘 끝날 때 이 두 문장을 스스로 말할 수 있어야 한다고 강조하세요.</aside>
+</section>
+
+<!-- ============ SLIDE 2 : 광합성이란? 어디에서? ============ -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker intro"><b>01</b>광합성이 일어나는 곳</div>
+    <h2 class="intro">잎 → 세포 → <em>엽록체</em>로 확대해 보자</h2>
+    <div class="zoom">
+      <div class="zcard step">
+        <div class="circle"><svg viewBox="0 0 200 200" width="240"><path d="M30 170 C 40 80, 110 30, 175 25 C 170 110, 110 165, 30 170Z" fill="#1f6b45" stroke="#1d2b22" stroke-width="4"/><path d="M30 170 C 90 120, 130 80, 165 35" stroke="#cfe3c4" stroke-width="4" fill="none"/></svg></div>
+        <h3>잎</h3><p>햇빛을 넓게 받는<br>얇고 넓은 모양</p>
+      </div>
+      <div class="arrow step">›</div>
+      <div class="zcard step">
+        <div class="circle"><svg viewBox="0 0 200 200" width="290"><g stroke="#1d2b22" stroke-width="3" fill="#e6f1dc"><rect x="20" y="40" width="75" height="120" rx="14"/><rect x="105" y="40" width="75" height="120" rx="14"/></g><g fill="#1f6b45"><ellipse cx="42" cy="65" rx="11" ry="7"/><ellipse cx="70" cy="80" rx="11" ry="7"/><ellipse cx="45" cy="120" rx="11" ry="7"/><ellipse cx="75" cy="140" rx="11" ry="7"/><ellipse cx="128" cy="70" rx="11" ry="7"/><ellipse cx="158" cy="95" rx="11" ry="7"/><ellipse cx="130" cy="130" rx="11" ry="7"/><ellipse cx="160" cy="145" rx="11" ry="7"/></g></svg></div>
+        <h3>잎의 세포</h3><p>세포 속에 초록색 알갱이가<br>가득 들어 있음</p>
+      </div>
+      <div class="arrow step">›</div>
+      <div class="zcard step">
+        <div class="circle" style="background:#e6f1dc"><svg viewBox="0 0 200 200" width="280"><ellipse cx="100" cy="100" rx="85" ry="52" fill="#1f6b45" stroke="#1d2b22" stroke-width="4"/><g fill="#8fc47a"><rect x="45" y="78" width="30" height="44" rx="6"/><rect x="85" y="72" width="30" height="56" rx="6"/><rect x="125" y="78" width="30" height="44" rx="6"/></g></svg></div>
+        <h3>엽록체</h3><p>초록색 색소 <b>엽록소</b>가<br>빛에너지를 흡수</p>
+      </div>
+    </div>
+    <div class="def step"><b>광합성</b> : 식물이 엽록체에서 <b>빛에너지</b>를 이용해 물과 이산화 탄소로 <b>양분(포도당)</b>을 만드는 과정</div>
+  </div>
+  <div class="foot"><span>광합성</span><span>01 어디에서?</span></div>
+  <aside class="notes">[5분] 방향키를 누를 때마다 잎 → 세포 → 엽록체 순서로 확대됩니다. 현미경 배율을 높이는 것처럼 설명하세요.
+· 잎: 넓고 얇아 빛을 많이 받기 좋다.
+· 세포: 잎 세포(특히 울타리 조직)에 초록 알갱이가 많다. 공변세포에도 엽록체가 있다는 점을 덧붙여도 좋습니다.
+· 엽록체: 엽록소가 빛을 흡수 → 그래서 잎이 초록색으로 보인다.
+마지막으로 정의 상자를 띄우고 학생들과 함께 소리 내어 읽게 합니다. 질문 예: "뿌리 세포에서도 광합성이 일어날까?" (엽록체가 없어서 일어나지 않음)</aside>
+</section>
+
+<!-- ============ SLIDE 3 : 재료와 결과물 ============ -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker intro"><b>02</b>재료와 결과물</div>
+    <h2 class="intro">들어가는 것 2가지, <em>나오는 것 2가지</em></h2>
+    <div class="labels step"><span style="color:var(--water)">재료 (들어감)</span><span style="text-align:center;flex:.9">필요한 것</span><span style="text-align:right;color:var(--o2)">결과물 (나옴)</span></div>
+    <div class="eq">
+      <div class="chip step" style="--c:var(--water)"><div class="nm">물</div><div class="fx">H₂O</div><div class="from">뿌리에서 흡수<br>→ 물관으로 이동</div></div>
+      <div class="plus step">+</div>
+      <div class="chip step" style="--c:var(--co2)"><div class="nm">이산화 탄소</div><div class="fx">CO₂</div><div class="from">공기 중에서<br>기공으로 들어옴</div></div>
+      <div class="reactor step"><div class="light">☀ 빛에너지</div><div class="bar"></div><div class="place">엽록체</div></div>
+      <div class="chip step" style="--c:var(--leaf)"><div class="nm">포도당</div><div class="fx">C₆H₁₂O₆</div><div class="from">녹말로 바뀌어<br>잎에 저장</div></div>
+      <div class="plus step">+</div>
+      <div class="chip step" style="--c:var(--o2)"><div class="nm">산소</div><div class="fx">O₂</div><div class="from">기공을 통해<br>밖으로 나감</div></div>
+    </div>
+    <p class="word step">물 + 이산화 탄소 <b>— 빛에너지, 엽록체 →</b> 포도당 + 산소</p>
+  </div>
+  <div class="foot"><span>광합성</span><span>02 재료와 결과물</span></div>
+  <aside class="notes">[8분] 핵심 장입니다. 방향키로 한 요소씩 띄우며 "어디서 왔을까?"를 먼저 묻고 답을 확인하세요.
+1) 물: 뿌리털에서 흡수 → 물관을 따라 잎까지.
+2) 이산화 탄소: 잎 뒷면에 많은 기공으로 들어옴.
+3) 빛에너지 + 엽록체: 재료가 아니라 '조건/장소'임을 구분. 빛은 물질이 아니라 에너지.
+4) 포도당: 곧 녹말로 바뀌어 잎에 저장되었다가, 밤에 설탕으로 바뀌어 체관으로 이동.
+5) 산소: 일부는 식물 호흡에 쓰이고 나머지는 기공으로 나감 → 우리가 마시는 산소.
+마지막 문장식을 다 같이 읽기. 화학식은 참고용이며 외울 필요는 없다고 안내하세요.</aside>
+</section>
+
+<!-- ============ SLIDE 4 : 빛의 역할 ============ -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker intro"><b>03</b>빛은 왜 필요할까?</div>
+    <h2 class="intro">빛을 가리면 <em>녹말이 생길까?</em></h2>
+    <div class="flow">
+      <div class="s step"><div class="n">1</div><div class="t">화분을 하루 동안 <b>어두운 곳</b>에 두어 잎 속 녹말을 없앤다.</div></div>
+      <div class="s step"><div class="n">2</div><div class="t">잎 일부를 <b>알루미늄 포일</b>로 가리고 햇빛에 몇 시간 둔다.</div></div>
+      <div class="s step"><div class="n">3</div><div class="t">잎을 따서 <b>에탄올</b>에 넣고 물중탕 → 엽록소를 빼낸다.</div></div>
+      <div class="s step"><div class="n">4</div><div class="t"><b>아이오딘-아이오딘화 칼륨 용액</b>을 떨어뜨려 색을 본다.</div></div>
+    </div>
+    <table class="cmp step">
+      <tr><th>잎 부분</th><th>빛</th><th>색 변화</th></tr>
+      <tr><td>가리지 않은 곳</td><td>☀ 받음</td><td><span class="dot" style="background:#2b2a5c"></span>청람색</td></tr>
+      <tr><td>포일로 가린 곳</td><td>✕ 못 받음</td><td><span class="dot" style="background:#e9c46a"></span>변화 없음</td></tr>
+    </table>
+    <div class="why step"><b>결론 : 빛 = 광합성의 에너지원</b>엽록소가 흡수한 빛에너지가 있어야 물과 이산화 탄소를 포도당으로 바꿀 수 있다. 빛이 없으면 재료가 있어도 양분을 만들지 못한다.</div>
+  </div>
+  <div class="foot"><span>광합성</span><span>03 빛의 역할</span></div>
+  <aside class="notes">[8분] 실험 단계를 하나씩 띄우며 "왜 이 과정을 할까?"를 묻습니다.
+1단계: 원래 있던 녹말 때문에 결과가 헷갈리지 않도록(변인 통제).
+2단계: 같은 잎에서 빛만 다르게 → 비교 대상.
+3단계: 초록색을 빼야 색 변화가 잘 보임. 에탄올은 불이 붙기 쉬우므로 반드시 물중탕(안전 지도).
+4단계: 아이오딘 반응 — 녹말이 있으면 청람색.
+표를 띄운 뒤 결과를 예상하게 하고, 결론 상자로 정리합니다. 학습 목표 2의 답: "빛에너지가 있어야 물과 이산화 탄소로 양분을 만들 수 있기 때문" — 학생 한두 명에게 자기 말로 말하게 하세요.</aside>
+</section>
+
+<!-- ============ SLIDE 5 : 광합성량에 영향을 주는 조건 ============ -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker intro"><b>04</b>광합성량을 바꾸는 조건</div>
+    <h2 class="intro">빛 · 이산화 탄소 · <em>온도</em></h2>
+    <div class="charts">
+      <!-- 빛의 세기 -->
+      <div class="chart step">
+        <h3>☀ 빛의 세기</h3>
+        <svg viewBox="0 0 420 300">
+          <line x1="50" y1="250" x2="400" y2="250" stroke="#1d2b22" stroke-width="3"/><line x1="50" y1="250" x2="50" y2="20" stroke="#1d2b22" stroke-width="3"/>
+          <path class="curve" d="M50 250 C 140 120, 200 70, 280 66 L 390 66" fill="none" stroke="#f2b705" stroke-width="8" stroke-linecap="round"/>
+          <line x1="280" y1="66" x2="280" y2="250" stroke="#1d2b22" stroke-dasharray="6 6"/>
+          <text class="ax" x="300" y="285">빛의 세기 →</text><text class="ax" x="58" y="18">광합성량</text>
+          <text class="ax" x="286" y="56">일정해짐</text>
+        </svg>
+        <p>세질수록 증가하다가 어느 세기 이상에서는 <b>더 늘지 않는다.</b></p>
+      </div>
+      <!-- 이산화 탄소 -->
+      <div class="chart step">
+        <h3>CO₂ 농도</h3>
+        <svg viewBox="0 0 420 300">
+          <line x1="50" y1="250" x2="400" y2="250" stroke="#1d2b22" stroke-width="3"/><line x1="50" y1="250" x2="50" y2="20" stroke="#1d2b22" stroke-width="3"/>
+          <path class="curve" d="M50 250 C 130 140, 190 90, 260 84 L 390 84" fill="none" stroke="#7a6a58" stroke-width="8" stroke-linecap="round"/>
+          <line x1="260" y1="84" x2="260" y2="250" stroke="#1d2b22" stroke-dasharray="6 6"/>
+          <text class="ax" x="250" y="285">이산화 탄소 농도 →</text><text class="ax" x="58" y="18">광합성량</text>
+          <text class="ax" x="266" y="74">일정해짐</text>
+        </svg>
+        <p>진할수록 증가하다가 일정 농도 이상에서는 <b>더 늘지 않는다.</b></p>
+      </div>
+      <!-- 온도 -->
+      <div class="chart step">
+        <h3>🌡 온도</h3>
+        <svg viewBox="0 0 420 300">
+          <line x1="50" y1="250" x2="400" y2="250" stroke="#1d2b22" stroke-width="3"/><line x1="50" y1="250" x2="50" y2="20" stroke="#1d2b22" stroke-width="3"/>
+          <path class="curve" d="M60 245 C 150 210, 220 50, 265 50 C 310 50, 340 170, 370 245" fill="none" stroke="#d9542b" stroke-width="8" stroke-linecap="round"/>
+          <line x1="265" y1="50" x2="265" y2="250" stroke="#1d2b22" stroke-dasharray="6 6"/>
+          <text class="ax" x="232" y="275">30~40 ℃</text><text class="ax" x="330" y="295">온도 →</text><text class="ax" x="58" y="18">광합성량</text>
+        </svg>
+        <p>약 <b>30~40 ℃</b>에서 가장 활발하고, 너무 높으면 <b>급격히 줄어든다.</b></p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>광합성</span><span>04 조건</span></div>
+  <aside class="notes">[8분] 그래프를 하나씩 띄우고, 띄우기 전에 "빛이 세지면 광합성량은 어떻게 될까?" 예상을 먼저 손으로 그려 보게 하세요.
+· 빛의 세기, 이산화 탄소 농도: 처음엔 증가 → 어느 정도 이상이면 일정. (다른 조건이 부족해지기 때문)
+· 온도: 광합성은 효소가 관여하므로 적당한 온도(약 30~40 ℃)에서 가장 활발하고, 그보다 높으면 급격히 감소.
+생활 연결: 비닐하우스에서 겨울에 난방을 하고, 이산화 탄소를 넣어 주고, 조명을 켜는 이유를 물어보세요. 수치는 식물 종류에 따라 다를 수 있다고 덧붙입니다.</aside>
+</section>
+
+<!-- ============ SLIDE 6 : 확인 문제 ============ -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker intro"><b>05</b>확인 문제</div>
+    <h2 class="intro">스스로 <em>풀어 보자</em></h2>
+    <div class="quiz">
+      <div class="q">
+        <div class="no">Q1</div>
+        <p class="qt">광합성의 <b>재료</b> 두 가지와 <b>결과물</b> 두 가지를 쓰시오.</p>
+        <div class="ans step"><b>정답</b><br>재료: 물, 이산화 탄소<br>결과물: 포도당(녹말), 산소</div>
+      </div>
+      <div class="q">
+        <div class="no">Q2</div>
+        <p class="qt">포일로 가린 부분에 아이오딘 반응이 나타나지 않은 까닭은?</p>
+        <ol><li>① 물이 없어서</li><li>② 빛을 받지 못해서</li><li>③ 산소가 많아서</li></ol>
+        <div class="ans step"><b>정답 ②</b> 빛에너지가 없어 녹말을 만들지 못함</div>
+      </div>
+      <div class="q">
+        <div class="no">Q3</div>
+        <p class="qt">겨울 비닐하우스에서 작물을 잘 자라게 하는 방법을 광합성 조건과 연결해 <b>두 가지</b> 말해 보자.</p>
+        <div class="ans step"><b>예시</b> 난방으로 온도 높이기, 조명 켜기, 이산화 탄소 공급하기</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>광합성</span><span>05 확인 문제</span></div>
+  <aside class="notes">[8분] 문제를 먼저 모두 보여 주고 3~4분간 공책에 풀게 합니다(짝 토의 가능). 방향키를 누를 때마다 Q1 → Q2 → Q3 정답이 차례로 나타납니다.
+Q1: 학습 목표 1 확인. '빛'을 재료로 쓰는 오개념을 꼭 짚어 주세요(빛은 에너지, 재료는 물질).
+Q2: 학습 목표 2 확인. ①을 고른 학생에게는 같은 잎이라 물은 똑같이 공급되었음을 상기시킵니다.
+Q3: 적용 문제. 세 가지 조건 중 두 가지면 정답.</aside>
+</section>
+
+<!-- ============ SLIDE 7 : 오늘의 정리 ============ -->
+<section class="slide">
+  <div class="inner">
+    <div class="kicker intro"><b>06</b>오늘의 정리</div>
+    <h2 class="intro">한 장으로 <em>정리하기</em></h2>
+    <table class="sum">
+      <tr class="step"><td>어디서?</td><td>잎 세포 속 <mark>엽록체</mark> (엽록소가 빛을 흡수)</td></tr>
+      <tr class="step"><td>재료</td><td><mark>물</mark>(뿌리 → 물관) + <mark>이산화 탄소</mark>(기공)</td></tr>
+      <tr class="step"><td>결과물</td><td><mark>포도당</mark>(→ 녹말로 저장) + <mark>산소</mark>(기공으로 방출)</td></tr>
+      <tr class="step"><td>빛의 역할</td><td>양분을 만드는 데 필요한 <mark>에너지</mark>를 공급</td></tr>
+      <tr class="step"><td>조건</td><td>빛의 세기 · 이산화 탄소 농도 · 온도</td></tr>
+    </table>
+    <p class="exit step">✎ 출구 카드 — "빛이 없으면 식물은 왜 양분을 만들 수 없을까?" 한 문장으로 쓰기</p>
+  </div>
+  <div class="foot"><span>광합성</span><span>06 정리</span></div>
+  <aside class="notes">[3분] 표를 한 줄씩 띄우면서 학생들이 먼저 빈칸을 말하게 합니다(가리고 묻기). 도입에서 칠판에 적어 둔 "식물은 무엇을 먹을까?" 답을 다시 보고, 식물은 흙을 먹는 것이 아니라 스스로 양분을 만든다는 점으로 정리합니다.
+마지막으로 출구 카드를 띄우고 포스트잇에 한 문장씩 써서 제출하게 합니다. 다음 차시 예고: 만들어진 양분은 어떻게 이동하고 쓰일까?(호흡)</aside>
+</section>
+
+</div>
+</div>
+
+<!-- === CONTROLS === -->
+<div class="deck-controls">
+  <button id="prev" aria-label="이전">◀</button>
+  <span id="counter">1 / 7</span>
+  <button id="next" aria-label="다음">▶</button>
+  <button id="notesBtn" aria-label="발표자 노트" title="발표자 노트 (N)" style="width:auto;border-radius:14px;padding:0 10px">노트</button>
+</div>
+<div id="notesPanel"><h4 id="notesTitle">발표자 노트</h4><div id="notesBody"></div></div>
+
+<script>
+/* === STAGE SCALING: 1920×1080 캔버스를 화면에 맞춰 통째로 확대/축소 === */
+const stage = document.getElementById('stage');
+function fit(){
+  const s = Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform = `translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* === NAVIGATION: 방향키 → 장 안의 단계(.step)를 먼저 보여 주고, 다 보이면 다음 장 === */
+const slides = [...document.querySelectorAll('.slide')];
+const counter = document.getElementById('counter');
+const bar = document.getElementById('progress');
+const notesPanel = document.getElementById('notesPanel');
+let cur = 0;
+
+function steps(i){ return [...slides[i].querySelectorAll('.step')]; }
+
+function show(i, revealAll){
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((s,k)=>s.classList.toggle('active', k===cur));
+  steps(cur).forEach(e=>e.classList.toggle('shown', !!revealAll));
+  counter.textContent = `${cur+1} / ${slides.length}`;
+  bar.style.width = ((cur+1)/slides.length*100)+'%';
+  const n = slides[cur].querySelector('.notes');
+  document.getElementById('notesTitle').textContent = `발표자 노트 · ${cur+1}장`;
+  document.getElementById('notesBody').innerHTML = n ? n.innerHTML.replace(/\n/g,'<br>') : '';
+  console.log(`[${cur+1}장 노트]`, n ? n.textContent : '');
+}
+function next(){
+  const hidden = steps(cur).find(e=>!e.classList.contains('shown'));
+  if(hidden) hidden.classList.add('shown');
+  else if(cur < slides.length-1) show(cur+1);
+}
+function prev(){
+  const shown = steps(cur).filter(e=>e.classList.contains('shown'));
+  if(shown.length) shown[shown.length-1].classList.remove('shown');
+  else if(cur > 0) show(cur-1, true);
+}
+document.addEventListener('keydown', e=>{
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home') show(0);
+  else if(e.key==='End') show(slides.length-1, true);
+  else if(e.key.toLowerCase()==='n') notesPanel.classList.toggle('open');
+});
+document.getElementById('next').onclick = next;
+document.getElementById('prev').onclick = prev;
+document.getElementById('notesBtn').onclick = ()=>notesPanel.classList.toggle('open');
+
+/* === TOUCH: 스와이프로 넘기기 === */
+let tx=null;
+addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{ if(tx===null)return; const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>50)(d<0?next:prev)(); tx=null; });
+
+show(0);
+</script>
+</body>
+</html>

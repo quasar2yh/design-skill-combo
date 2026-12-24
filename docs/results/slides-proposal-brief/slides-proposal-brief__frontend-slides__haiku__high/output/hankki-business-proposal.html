@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한끼배달 비즈니스 · 인사팀 시범 운영 제안</title>
+
+    <!-- Fonts: Google Fonts (Korean). Gowun Batang = display serif, Noto Sans KR = body. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (THEME)
+           Change these to change the whole look.
+           =========================================== */
+        :root {
+            /* Colors: warm "lunchbox" palette — cream paper, ink, tomato, mustard */
+            --paper: #F4EEE2;
+            --paper-2: #EAE2D2;
+            --card: #FBF8F1;
+            --ink: #1D1A17;
+            --ink-2: #4A443D;
+            --muted: #7A7166;
+            --line: rgba(29, 26, 23, 0.14);
+            --tomato: #E4472B;
+            --mustard: #F0B03A;
+
+            /* Stage / letterbox colors used by viewport-base.css */
+            --stage-bg: #120F0D;
+            --slide-bg: var(--paper);
+
+            /* Typography — authored at 1920×1080 stage size */
+            --font-display: 'Gowun Batang', 'Noto Serif KR', serif;
+            --font-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+            /* Animation */
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* ===========================================
+           BASE STYLES
+           =========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           VIEWPORT BASE (mandatory fixed 16:9 stage)
+           =========================================== */
+        /* 1. Lock the browser viewport */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 2. Full-window deck viewport */
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 3. Fixed 16:9 design canvas.
+           JavaScript sets transform: translate(...) scale(...). */
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        /* 4. Slides stack inside the fixed stage.
+           Content must be laid out at 1920×1080, not reflowed per device. */
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        /* 5. Keep media inside authored slide bounds */
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* 6. Presentation chrome stays outside the slide design system */
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1003;
+        }
+
+        /* 7. Print one fixed-size slide per page */
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .deck-controls {
+                display: none !important;
+            }
+        }
+
+        /* 8. Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           ANIMATIONS
+           - .rv     : plays once when its slide becomes .active (staggered via --d)
+           - .frag   : build step; hidden until you press → (in-slide, in order)
+           - .seg    : bar segments grow from the baseline
+           =========================================== */
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(36px); }
+            to   { opacity: 1; transform: none; }
+        }
+        @keyframes grow {
+            from { transform: scaleY(0); }
+            to   { transform: scaleY(1); }
+        }
+
+        .slide.active .rv {
+            animation: rise 0.9s var(--ease) both;
+            animation-delay: var(--d, 0s);
+        }
+        .slide.active .seg {
+            animation: grow 1s var(--ease) both;
+            animation-delay: var(--d, 0s);
+        }
+
+        .frag {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+        }
+        .frag.on {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* ===========================================
+           SLIDE LAYOUT PRIMITIVES
+           =========================================== */
+        /* Content box: 120px side margins, 110px top, 120px bottom */
+        .pad {
+            position: absolute;
+            left: 120px;
+            right: 120px;
+            top: 110px;
+            bottom: 120px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide { font-family: var(--font-body); color: var(--ink); }
+
+        .kicker {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--tomato);
+        }
+
+        .title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 72px;
+            line-height: 1.22;
+            margin-top: 18px;
+            color: var(--ink);
+            word-break: keep-all;
+        }
+
+        .foot {
+            font-size: 20px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-top: auto;
+            padding-top: 14px;
+        }
+
+        /* ===========================================
+           SLIDE 1 · COVER
+           =========================================== */
+        .cover {
+            background:
+                radial-gradient(circle at 82% 28%, rgba(228, 71, 43, 0.28), transparent 42%),
+                radial-gradient(circle at 10% 100%, rgba(240, 176, 58, 0.12), transparent 40%),
+                var(--ink);
+            color: var(--paper);
+        }
+        .cover .kicker { color: var(--mustard); font-size: 30px; }
+        .cover-text {
+            position: absolute;
+            left: 120px;
+            top: 236px;
+            width: 920px;
+        }
+        .cover h1 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 176px;
+            line-height: 1.08;
+            margin-top: 26px;
+            color: var(--paper);
+        }
+        .cover-lead {
+            font-size: 42px;
+            line-height: 1.5;
+            color: rgba(244, 238, 226, 0.82);
+            margin-top: 44px;
+            word-break: keep-all;
+        }
+        .cover-meta {
+            font-size: 26px;
+            color: rgba(244, 238, 226, 0.55);
+            margin-top: 90px;
+            letter-spacing: 0.04em;
+        }
+
+        /* Decorative "plate" graphic on the cover (pure CSS) */
+        .cover-plate {
+            position: absolute;
+            right: 130px;
+            top: 170px;
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 32%, #FFF9EE 0%, #EFE6D4 62%, #DCCFB6 100%);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45), inset 0 0 0 26px #E9DFCB;
+        }
+        .plate-core {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 460px;
+            height: 460px;
+            margin: -230px 0 0 -230px;
+            border-radius: 50%;
+            background: var(--tomato);
+            color: var(--paper);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 -20px 0 rgba(0, 0, 0, 0.12);
+        }
+        .plate-num {
+            font-family: var(--font-display);
+            font-size: 200px;
+            line-height: 1;
+            font-weight: 700;
+        }
+        .plate-unit {
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.4;
+            text-align: center;
+            margin-top: 6px;
+        }
+        .plate-chip {
+            position: absolute;
+            background: var(--mustard);
+            color: var(--ink);
+            font-weight: 900;
+            font-size: 28px;
+            padding: 14px 28px;
+            border-radius: 999px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            white-space: nowrap;
+        }
+        .plate-chip.c1 { left: -60px; top: 110px; transform: rotate(-6deg); }
+        .plate-chip.c2 { right: -30px; bottom: 150px; background: var(--paper); transform: rotate(4deg); }
+
+        /* ===========================================
+           SLIDE 2 · PROBLEM
+           =========================================== */
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 56px;
+        }
+        .stat {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 52px 46px 44px;
+        }
+        .stat::before {
+            content: "";
+            position: absolute;
+            left: 46px;
+            top: 0;
+            width: 80px;
+            height: 8px;
+            background: var(--tomato);
+            border-radius: 0 0 6px 6px;
+        }
+        .stat-num {
+            font-family: var(--font-display);
+            font-size: 170px;
+            line-height: 1;
+            font-weight: 700;
+            color: var(--tomato);
+        }
+        .stat-num small {
+            font-family: var(--font-body);
+            font-size: 46px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-left: 12px;
+        }
+        .stat h3 {
+            font-size: 38px;
+            font-weight: 900;
+            margin-top: 26px;
+            word-break: keep-all;
+        }
+        .stat p {
+            font-size: 26px;
+            line-height: 1.55;
+            color: var(--ink-2);
+            margin-top: 16px;
+            word-break: keep-all;
+        }
+        .banner {
+            margin-top: 40px;
+            background: var(--ink);
+            color: var(--paper);
+            border-radius: 22px;
+            padding: 42px 60px;
+            font-size: 34px;
+            line-height: 1.6;
+            word-break: keep-all;
+        }
+        .banner strong { color: var(--mustard); font-weight: 900; }
+
+        /* ===========================================
+           SLIDE 3 · SOLUTION (flow diagram)
+           =========================================== */
+        .flow {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            margin-top: 50px;
+        }
+        .step {
+            position: relative;
+            margin: 0 22px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 34px 30px;
+            min-height: 360px;
+        }
+        /* Arrow in the gap to the next step (appears with the card) */
+        .step:not(:last-child)::after {
+            content: "→";
+            position: absolute;
+            right: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 44px;
+            color: var(--tomato);
+            font-weight: 700;
+        }
+        .step-no {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--ink);
+            color: var(--paper);
+            display: grid;
+            place-items: center;
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 700;
+        }
+        .step.hot .step-no { background: var(--tomato); }
+        .step h3 {
+            font-size: 38px;
+            font-weight: 900;
+            margin-top: 26px;
+        }
+        .step p {
+            font-size: 26px;
+            line-height: 1.55;
+            color: var(--ink-2);
+            margin-top: 16px;
+            word-break: keep-all;
+        }
+        .outcomes {
+            margin-top: auto;
+            padding-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+        .chip {
+            display: flex;
+            align-items: baseline;
+            gap: 24px;
+            background: var(--ink);
+            color: var(--paper);
+            border-radius: 22px;
+            padding: 26px 36px;
+        }
+        .chip strong {
+            font-family: var(--font-display);
+            font-size: 72px;
+            line-height: 1;
+            color: var(--mustard);
+            white-space: nowrap;
+        }
+        .chip span { font-size: 28px; font-weight: 500; word-break: keep-all; }
+
+        /* ===========================================
+           SLIDE 4 · CASES (table)
+           =========================================== */
+        .cases {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 60px;
+            font-size: 28px;
+        }
+        .cases th {
+            text-align: left;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--muted);
+            padding: 0 22px 18px;
+            border-bottom: 2px solid var(--ink);
+        }
+        .cases td {
+            padding: 30px 22px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle;
+            line-height: 1.4;
+        }
+        .cases td span {
+            display: block;
+            font-size: 22px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        .cases em {
+            font-style: normal;
+            color: var(--tomato);
+            font-weight: 900;
+            margin-left: 10px;
+        }
+        .cases tr.frag { transform: none; }
+        .callout {
+            margin-top: auto;
+            background: var(--paper-2);
+            border-left: 10px solid var(--tomato);
+            border-radius: 0 18px 18px 0;
+            padding: 36px 48px;
+            font-size: 32px;
+            line-height: 1.55;
+            word-break: keep-all;
+        }
+        .callout strong { color: var(--tomato); }
+
+        /* ===========================================
+           SLIDE 5 · COST & SAVINGS (chart + table)
+           Bar scale: 1 px = 7.69 만 원 (0.13 px per 만 원)
+           =========================================== */
+        .cols {
+            display: grid;
+            grid-template-columns: 600px 1010px;
+            gap: 70px;
+            margin-top: 40px;
+        }
+        .chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 80px;
+        }
+        .bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 200px;
+        }
+        .bar-total {
+            font-family: var(--font-display);
+            font-size: 34px;
+            font-weight: 700;
+            white-space: nowrap;
+            margin-bottom: 12px;
+            height: 44px;
+        }
+        .bar-stack {
+            width: 200px;
+            display: flex;
+            flex-direction: column;
+        }
+        .seg {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            transform-origin: bottom center;
+        }
+        .seg-ink    { background: var(--ink);    color: var(--paper); }
+        .seg-tomato { background: var(--tomato); color: var(--paper); }
+        .seg-mustard{ background: var(--mustard); color: var(--ink); }
+        .bar-label {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--ink-2);
+            margin-top: 14px;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px 26px;
+            margin-top: 22px;
+            font-size: 22px;
+            color: var(--ink-2);
+        }
+        .legend i {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+            vertical-align: -3px;
+        }
+        .calc-unit {
+            font-size: 22px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .calc {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 26px;
+        }
+        .calc th {
+            text-align: left;
+            font-size: 22px;
+            color: var(--muted);
+            padding: 0 16px 14px;
+            border-bottom: 2px solid var(--ink);
+        }
+        .calc td {
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--line);
+            line-height: 1.4;
+            vertical-align: middle;
+        }
+        .calc td.num, .calc th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        .calc td.note { font-size: 23px; color: var(--ink-2); }
+        .calc tr.frag { transform: none; }
+        .calc tr.sum td { font-weight: 900; background: var(--card); }
+        .calc tr.save td {
+            font-weight: 900;
+            background: var(--tomato);
+            color: var(--paper);
+            border-bottom: none;
+        }
+        .calc tr.save td.note { color: var(--paper); font-weight: 500; }
+        .calc-foot {
+            margin-top: auto;
+            font-size: 22px;
+            color: var(--ink-2);
+            line-height: 1.6;
+            word-break: keep-all;
+        }
+
+        /* ===========================================
+           SLIDE 6 · PROCESS (timeline)
+           =========================================== */
+        .timeline {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin-top: 90px;
+        }
+        .tl-line {
+            position: absolute;
+            left: 12.5%;
+            right: 12.5%;
+            top: 40px;
+            height: 4px;
+            background: var(--ink);
+        }
+        .tl-step {
+            text-align: center;
+            padding: 0 22px;
+        }
+        .tl-dot {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: var(--tomato);
+            color: var(--paper);
+            display: grid;
+            place-items: center;
+            font-family: var(--font-display);
+            font-size: 40px;
+            font-weight: 700;
+            box-shadow: 0 0 0 12px var(--paper);
+            position: relative;
+        }
+        .tl-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 34px 30px 38px;
+            margin-top: 40px;
+            height: 330px;
+        }
+        .tl-when {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--tomato);
+        }
+        .tl-card h3 {
+            font-family: var(--font-display);
+            font-size: 46px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        .tl-card p {
+            font-size: 26px;
+            line-height: 1.55;
+            color: var(--ink-2);
+            margin-top: 14px;
+            word-break: keep-all;
+        }
+        .criteria-label {
+            margin-top: auto;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+        .criteria {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+        .criteria div {
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            padding: 22px 28px;
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            word-break: keep-all;
+        }
+
+        /* ===========================================
+           SLIDE 7 · ASK
+           =========================================== */
+        .asks {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 70px;
+        }
+        .ask {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 44px 44px 48px;
+            min-height: 380px;
+        }
+        .ask-no {
+            font-family: var(--font-display);
+            font-size: 96px;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--tomato);
+        }
+        .ask h3 {
+            font-size: 40px;
+            font-weight: 900;
+            margin-top: 26px;
+            word-break: keep-all;
+        }
+        .ask p {
+            font-size: 27px;
+            line-height: 1.6;
+            color: var(--ink-2);
+            margin-top: 18px;
+            word-break: keep-all;
+        }
+        .cta {
+            margin-top: auto;
+            background: var(--ink);
+            color: var(--paper);
+            border-radius: 22px;
+            padding: 44px 56px;
+        }
+        .cta .cta-head {
+            font-family: var(--font-display);
+            font-size: 52px;
+            font-weight: 700;
+            color: var(--mustard);
+        }
+        .cta p {
+            font-size: 32px;
+            line-height: 1.6;
+            margin-top: 14px;
+            word-break: keep-all;
+        }
+
+        /* ===========================================
+           PRESENTER CHROME (outside the slide stage)
+           =========================================== */
+        .progress {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 5px;
+            width: 0;
+            background: var(--tomato);
+            transition: width 0.4s var(--ease);
+            z-index: 1004;
+        }
+        /* Controls and hint fade out after idle; they return on mouse/keys */
+        .deck-controls,
+        .hint {
+            transition: opacity 0.4s ease;
+        }
+        body.idle .deck-controls,
+        body.idle .hint {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(29, 26, 23, 0.88);
+            color: var(--paper);
+            padding: 8px 10px;
+            border-radius: 999px;
+            font-family: var(--font-body);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .deck-controls button {
+            background: transparent;
+            border: 0;
+            color: inherit;
+            font: inherit;
+            font-size: 20px;
+            min-width: 46px;
+            height: 46px;
+            padding: 0 14px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .deck-controls button:hover { background: rgba(255, 255, 255, 0.14); }
+        .deck-controls button:focus-visible { outline: 2px solid var(--mustard); outline-offset: 2px; }
+        #counter {
+            min-width: 128px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            font-variant-numeric: tabular-nums;
+        }
+        #editState {
+            font-size: 16px;
+            color: var(--mustard);
+            padding: 0 8px;
+        }
+        .hint {
+            position: fixed;
+            left: 22px;
+            bottom: 26px;
+            font-size: 16px;
+            color: rgba(244, 238, 226, 0.5);
+            line-height: 1.6;
+            z-index: 1000;
+        }
+        .notes-panel {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            max-height: 36vh;
+            overflow: auto;
+            background: rgba(18, 15, 13, 0.96);
+            color: var(--paper);
+            padding: 26px 56px 96px;
+            transform: translateY(100%);
+            transition: transform 0.4s var(--ease);
+            z-index: 1002;
+        }
+        .notes-panel.open { transform: none; }
+        .notes-panel h4 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--mustard);
+            letter-spacing: 0.04em;
+            margin-bottom: 12px;
+        }
+        .notes-panel p {
+            font-size: 26px;
+            line-height: 1.65;
+            white-space: pre-line;
+            word-break: keep-all;
+        }
+        /* Edit mode: outline editable text */
+        body.editing .slide [contenteditable="true"] {
+            outline: 2px dashed rgba(228, 71, 43, 0.5);
+            outline-offset: 6px;
+            cursor: text;
+        }
+    </style>
+</head>
+<body>
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- ============================================
+                 SLIDE 1 · COVER
+                 ============================================ -->
+            <section class="slide cover active" aria-label="1. 표지">
+                <div class="cover-plate" aria-hidden="true">
+                    <div class="plate-core">
+                        <span class="plate-num">600</span>
+                        <span class="plate-unit">명의 식대를<br>한 줄로 관리</span>
+                    </div>
+                    <span class="plate-chip c1">월 식대 1억 2,000만 원</span>
+                    <span class="plate-chip c2">정산 클릭 한 번</span>
+                </div>
+                <div class="cover-text">
+                    <p class="kicker rv" style="--d:0.1s">인사팀 제안 · 시범 운영 미팅</p>
+                    <h1 class="rv" style="--d:0.25s">한끼배달<br>비즈니스</h1>
+                    <p class="cover-lead rv" style="--d:0.45s">600명 규모 식대 운영,<br>한 팀에서 8주만 함께 시작해 보시죠.</p>
+                    <p class="cover-meta rv" style="--d:0.65s">한끼배달 · 2026년 12월</p>
+                </div>
+            </section>
+
+            <!-- ============================================
+                 SLIDE 2 · PROBLEM
+                 Build: each stat card, then the banner (→ key)
+                 ============================================ -->
+            <section class="slide" aria-label="2. 고객사의 문제">
+                <div class="pad">
+                    <header>
+                        <p class="kicker rv">01 · 지금의 식대 운영</p>
+                        <h2 class="title rv" style="--d:0.1s">월 1억 2,000만 원 식대, 관리는 아직 수작업입니다</h2>
+                    </header>
+
+                    <div class="stat-row">
+                        <article class="stat frag">
+                            <p class="stat-num">40<small>시간</small></p>
+                            <h3>월 정산 작업 시간</h3>
+                            <p>영수증 수합, 대조, 재요청을 인사·총무 담당자가 매달 반복합니다.</p>
+                        </article>
+                        <article class="stat frag">
+                            <p class="stat-num">1.5<small>%</small></p>
+                            <h3>미증빙·목적 외 지출 (추정)</h3>
+                            <p>월 약 180만 원이 증빙 없이, 또는 식사 목적과 무관하게 집행되고 있을 가능성이 있습니다.</p>
+                        </article>
+                        <article class="stat frag">
+                            <p class="stat-num">7<small>일</small></p>
+                            <h3>월말 정산 마감까지 평균</h3>
+                            <p>제출 독촉과 누락 확인 때문에 마감이 매번 뒤로 밀립니다.</p>
+                        </article>
+                    </div>
+
+                    <div class="banner frag">
+                        <strong>문제의 핵심은 금액이 아니라 보이지 않는 관리 비용입니다.</strong>
+                    </div>
+
+                    <p class="foot rv" style="--d:0.3s">※ 추정치 기준: 직원 600명 × 월 식대 20만 원, 정산 담당 인건비 시간당 4만 원 (5장 산정과 동일)</p>
+                </div>
+            </section>
+
+            <!-- ============================================
+                 SLIDE 3 · SOLUTION (flow diagram)
+                 Build: 5 steps in order, then 3 outcome chips
+                 ============================================ -->
+            <section class="slide" aria-label="3. 해결 방법">
+                <div class="pad">
+                    <header>
+                        <p class="kicker rv">02 · 해결 방법</p>
+                        <h2 class="title rv" style="--d:0.1s">한끼배달 비즈니스, 식대의 흐름을 한 줄로 묶습니다</h2>
+                    </header>
+
+                    <ol class="flow">
+                        <li class="step frag">
+                            <span class="step-no">1</span>
+                            <h3>한도 설정</h3>
+                            <p>부서·직원별 월 식대 한도를 엑셀 한 번 업로드로 등록합니다.</p>
+                        </li>
+                        <li class="step frag">
+                            <span class="step-no">2</span>
+                            <h3>한도 내 주문</h3>
+                            <p>직원은 앱에서 주문만 합니다. 한도 초과 주문은 자동으로 막힙니다.</p>
+                        </li>
+                        <li class="step frag">
+                            <span class="step-no">3</span>
+                            <h3>자동 증빙</h3>
+                            <p>주문마다 영수증과 사용 내역이 법인 명의로 자동 생성됩니다.</p>
+                        </li>
+                        <li class="step frag">
+                            <span class="step-no">4</span>
+                            <h3>부서별 대시보드</h3>
+                            <p>사용 현황과 이상 패턴을 인사팀이 한눈에 확인합니다.</p>
+                        </li>
+                        <li class="step frag hot">
+                            <span class="step-no">5</span>
+                            <h3>월말 정산</h3>
+                            <p>정산서를 한 번에 내려받고, 누락 재요청도 자동으로 발송됩니다.</p>
+                        </li>
+                    </ol>
+
+                    <div class="outcomes">
+                        <div class="chip frag"><strong>−80%</strong><span>월 정산 작업 시간 (40시간 → 8시간)</span></div>
+                        <div class="chip frag"><strong>−70%</strong><span>미증빙·목적 외 지출 (월 180만 → 54만 원)</span></div>
+                        <div class="chip frag"><strong>0원</strong><span>시범 1개 팀(약 30명)의 8주 이용료</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================
+                 SLIDE 4 · CASES (table)
+                 Build: 3 company rows, one per key press
+                 ============================================ -->
+            <section class="slide" aria-label="4. 도입 사례">
+                <div class="pad">
+                    <header>
+                        <p class="kicker rv">03 · 도입 사례</p>
+                        <h2 class="title rv" style="--d:0.1s">비슷한 규모의 IT 기업 3곳은 한 팀에서 시작했습니다</h2>
+                    </header>
+
+                    <table class="cases">
+                        <thead>
+                            <tr>
+                                <th>고객사 (가상)</th>
+                                <th>직원 수</th>
+                                <th>도입 방식</th>
+                                <th>정산 시간 / 월</th>
+                                <th>미증빙 지출</th>
+                                <th>직원 만족도</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="frag">
+                                <td><strong>A사</strong><span>SaaS 스타트업</span></td>
+                                <td>450명</td>
+                                <td>1개 팀 8주 → 전사</td>
+                                <td>36시간 → 6시간 <em>−83%</em></td>
+                                <td><em>−68%</em></td>
+                                <td>4.4 / 5</td>
+                            </tr>
+                            <tr class="frag">
+                                <td><strong>B사</strong><span>게임 개발사</span></td>
+                                <td>800명</td>
+                                <td>1개 본부 8주 → 전사</td>
+                                <td>52시간 → 12시간 <em>−77%</em></td>
+                                <td><em>−71%</em></td>
+                                <td>4.2 / 5</td>
+                            </tr>
+                            <tr class="frag">
+                                <td><strong>C사</strong><span>핀테크</span></td>
+                                <td>320명</td>
+                                <td>1개 팀 10주 → 전사</td>
+                                <td>24시간 → 5시간 <em>−79%</em></td>
+                                <td><em>−62%</em></td>
+                                <td>4.5 / 5</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="callout frag">
+                        <strong>공통점:</strong> 전사가 아니라 한 팀에서 시작했습니다. 8~10주 동안 숫자로 확인한 뒤 확대했고, 정산 시간은 77~83% 줄었습니다.
+                    </div>
+
+                    <p class="foot rv" style="--d:0.4s">※ 발표용 가상 사례 데이터입니다. 실제 고객사 데이터로 교체하여 사용하세요.</p>
+                </div>
+            </section>
+
+            <!-- ============================================
+                 SLIDE 5 · COST & SAVINGS (stacked bar chart + calc table)
+                 Chart values (만 원/년): before 4,080 · after 2,832
+                 Scale 0.13 px per 만 원 → before 531px, after 368px
+                 ============================================ -->
+            <section class="slide" aria-label="5. 비용과 절감 효과">
+                <div class="pad">
+                    <header>
+                        <p class="kicker rv">04 · 비용과 절감 효과</p>
+                        <h2 class="title rv" style="--d:0.1s">연 1,248만 원 순절감, 이용료의 1.7배 효과</h2>
+                    </header>
+
+                    <div class="cols">
+                        <!-- Left: stacked bars (heights = value × 0.13 px) -->
+                        <div class="chart" role="img" aria-label="도입 전 연 4,080만 원, 도입 후 연 2,832만 원">
+                            <div class="bars">
+                                <div class="bar-col">
+                                    <p class="bar-total">4,080만 원</p>
+                                    <div class="bar-stack">
+                                        <div class="seg seg-tomato" style="height:281px; --d:0.2s">2,160</div>
+                                        <div class="seg seg-ink" style="height:250px; --d:0.2s">1,920</div>
+                                    </div>
+                                    <p class="bar-label">도입 전</p>
+                                </div>
+                                <div class="bar-col">
+                                    <p class="bar-total">2,832만 원</p>
+                                    <div class="bar-stack">
+                                        <div class="seg seg-mustard" style="height:234px; --d:0.6s">1,800</div>
+                                        <div class="seg seg-tomato" style="height:84px; --d:0.6s">648</div>
+                                        <div class="seg seg-ink" style="height:50px; --d:0.6s">384</div>
+                                    </div>
+                                    <p class="bar-label">도입 후</p>
+                                </div>
+                            </div>
+                            <div class="legend">
+                                <span><i style="background:var(--ink)"></i>정산 인건비</span>
+                                <span><i style="background:var(--tomato)"></i>미증빙·목적 외 지출</span>
+                                <span><i style="background:var(--mustard)"></i>한끼배달 이용료</span>
+                            </div>
+                        </div>
+
+                        <!-- Right: calculation table (unit: 만 원 / 년) -->
+                        <div class="calc-block">
+                            <p class="calc-unit rv" style="--d:0.3s">단위: 만 원 / 년</p>
+                            <table class="calc">
+                                <thead>
+                                    <tr>
+                                        <th>항목</th>
+                                        <th>산정 근거</th>
+                                        <th class="num">도입 전</th>
+                                        <th class="num">도입 후</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="frag">
+                                        <td>정산 인건비</td>
+                                        <td class="note">월 40시간 × 시간당 4만 원, 80% 감소 (→ 8시간)</td>
+                                        <td class="num">1,920</td>
+                                        <td class="num">384</td>
+                                    </tr>
+                                    <tr class="frag">
+                                        <td>미증빙·목적 외 지출</td>
+                                        <td class="note">월 식대 1억 2,000만 원 × 1.5%, 70% 감소</td>
+                                        <td class="num">2,160</td>
+                                        <td class="num">648</td>
+                                    </tr>
+                                    <tr class="frag">
+                                        <td>한끼배달 이용료</td>
+                                        <td class="note">600명 × 월 2,500원 × 12개월</td>
+                                        <td class="num">–</td>
+                                        <td class="num">1,800</td>
+                                    </tr>
+                                    <tr class="sum frag">
+                                        <td>합계</td>
+                                        <td class="note">1,920 + 2,160 / 384 + 648 + 1,800</td>
+                                        <td class="num">4,080</td>
+                                        <td class="num">2,832</td>
+                                    </tr>
+                                    <tr class="save frag">
+                                        <td>순절감</td>
+                                        <td class="note">총 절감 3,048 − 이용료 1,800</td>
+                                        <td class="num" colspan="2">1,248</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p class="calc-foot">
+                                식대 자체(월 1억 2,000만 원, 직원 1인당 월 20만 원)는 도입 전후 동일하게 지급됩니다.
+                                절감은 운영 비용과 누수에서만 발생합니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================
+                 SLIDE 6 · PROCESS (timeline)
+                 Build: 4 phases in order, then success criteria
+                 ============================================ -->
+            <section class="slide" aria-label="6. 도입 절차">
+                <div class="pad">
+                    <header>
+                        <p class="kicker rv">05 · 도입 절차</p>
+                        <h2 class="title rv" style="--d:0.1s">시범은 8주, 숫자를 보고 전사 확대를 결정합니다</h2>
+                    </header>
+
+                    <div class="timeline">
+                        <div class="tl-line"></div>
+                        <div class="tl-step frag">
+                            <div class="tl-dot">1</div>
+                            <div class="tl-card">
+                                <p class="tl-when">1주차 · 1/11~</p>
+                                <h3>킥오프</h3>
+                                <p>시범 팀을 고르고 성공 기준을 함께 정합니다.</p>
+                            </div>
+                        </div>
+                        <div class="tl-step frag">
+                            <div class="tl-dot">2</div>
+                            <div class="tl-card">
+                                <p class="tl-when">2주차 · 1/18~</p>
+                                <h3>세팅</h3>
+                                <p>직원 명단 업로드와 월 식대 한도 설정을 마칩니다 (약 30명).</p>
+                            </div>
+                        </div>
+                        <div class="tl-step frag">
+                            <div class="tl-dot">3</div>
+                            <div class="tl-card">
+                                <p class="tl-when">3~8주차 · 1/25~3/7</p>
+                                <h3>시범 운영</h3>
+                                <p>주 1회 15분 점검, 이상 주문과 누락 영수증을 함께 확인합니다.</p>
+                            </div>
+                        </div>
+                        <div class="tl-step frag">
+                            <div class="tl-dot">4</div>
+                            <div class="tl-card">
+                                <p class="tl-when">9주차 · 3/8~</p>
+                                <h3>리뷰·결정</h3>
+                                <p>성과를 보고하고, 기준을 넘으면 전사 확대 일정을 잡습니다.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="criteria-label rv" style="--d:0.2s">시범 성공 기준</p>
+                    <div class="criteria">
+                        <div class="frag">정산 시간 50% 이상 감소</div>
+                        <div class="frag">미증빙 지출 50% 이상 감소</div>
+                        <div class="frag">직원 만족도 4.0 / 5 이상</div>
+                        <div class="frag">시범 기간 이용료 면제</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================
+                 SLIDE 7 · ASK (decision requested today)
+                 Build: 3 requests in order, then the CTA bar
+                 ============================================ -->
+            <section class="slide" aria-label="7. 요청 사항">
+                <div class="pad">
+                    <header>
+                        <p class="kicker rv">06 · 요청 사항</p>
+                        <h2 class="title rv" style="--d:0.1s">오늘 동의를 부탁드리는 것은 한 팀, 8주입니다</h2>
+                    </header>
+
+                    <div class="asks">
+                        <article class="ask frag">
+                            <div class="ask-no">01</div>
+                            <h3>시범 팀 1개 선정</h3>
+                            <p>식대 사용이 많은 팀(약 30명)을 추천해 주세요.</p>
+                        </article>
+                        <article class="ask frag">
+                            <div class="ask-no">02</div>
+                            <h3>담당자 2명 지정</h3>
+                            <p>인사팀 운영 담당 1명, 재무·총무 정산 검수 1명이면 충분합니다.</p>
+                        </article>
+                        <article class="ask frag">
+                            <div class="ask-no">03</div>
+                            <h3>식대 데이터 1개월분 공유</h3>
+                            <p>도입 전 기준선을 재기 위한 자료입니다. 개인 식별 정보는 가려도 됩니다.</p>
+                        </article>
+                    </div>
+
+                    <div class="cta frag">
+                        <div class="cta-head">오늘 결정: 시범 운영 동의</div>
+                        <p>동의해 주시면 12/31까지 시범 계약을 검토하고, 2027년 1/11에 킥오프, 3월 초에 성과 리뷰를 진행합니다.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Presenter chrome (outside the stage) -->
+    <div class="progress" id="progress"></div>
+
+    <div class="deck-controls" role="toolbar" aria-label="슬라이드 조작">
+        <button type="button" id="prevBtn" aria-label="이전 장">‹</button>
+        <span id="counter" aria-live="polite">01 / 07</span>
+        <button type="button" id="nextBtn" aria-label="다음 장">›</button>
+        <button type="button" id="notesBtn" aria-label="발표자 노트 열기/닫기 (N)">노트</button>
+        <button type="button" id="editBtn" aria-label="편집 모드 (E)">편집</button>
+        <span id="editState" style="display:none">편집 중 · Ctrl+S 저장</span>
+    </div>
+    <div class="hint">← → 또는 Space 로 넘기기 · N 발표자 노트 · E 텍스트 편집</div>
+
+    <aside class="notes-panel" id="notesPanel" aria-live="polite">
+        <h4 id="notesTitle">발표자 노트</h4>
+        <p id="notesBody"></p>
+    </aside>
+
+    <script>
+        /* ===========================================
+           SPEAKER NOTES (one entry per slide, in order)
+           Edit here to change the presenter notes.
+           =========================================== */
+        const NOTES = [
+            /* 1 · 표지 (약 1분) */
+            "[약 1분] 오늘 20분 중 목표는 하나입니다. 인사팀이 한 팀 시범 운영에 동의하는 것.\n600명 식대를 한 번에 바꾸자는 제안이 아니라, 한 팀 8주로 숫자를 보고 판단하자는 제안입니다.\n인사말은 짧게 하고 바로 다음 장으로 넘어가세요.",
+
+            /* 2 · 문제 (약 3분) */
+            "[약 3분] 현재 식대 운영에서 드는 비용 세 가지를 짚습니다. 정산 40시간, 추정 누수 1.5%, 마감 지연 7일.\n숫자는 추정치이고, 5장과 같은 가정(600명, 월 20만 원, 담당자 시간당 4만 원)으로 계산했습니다.\n질문으로 시작하면 좋습니다: \"여러분 팀은 월말 정산에 며칠 걸리나요?\"\n → 키를 눌러 카드 3장과 하단 배너를 순서대로 보여 주세요.",
+
+            /* 3 · 해결 (약 4분) */
+            "[약 4분] 한끼배달 비즈니스는 기능을 늘리는 것이 아니라 식대 흐름을 한 줄로 묶는 것입니다.\n단계를 하나씩 눌러 보여 주세요. 핵심은 직원이 영수증을 낼 필요가 없고, 인사팀은 정산서를 받는다는 점입니다.\n하단 세 칩의 수치(−80%, −70%, 0원)는 5장 계산과 같은 값입니다.",
+
+            /* 4 · 사례 (약 3분) */
+            "[약 3분] 실제 발표에서는 실제 고객사 사례로 교체하세요. 이 장의 세 사례는 발표용 가상 데이터입니다.\n공통점은 전사가 아니라 한 팀에서 시작했다는 것입니다. 행을 하나씩 보여 주며 \"시범 → 숫자 확인 → 확대\" 흐름을 강조하세요.\n정산 시간 감소율: A사 −83%, B사 −77%, C사 −79%.",
+
+            /* 5 · 비용과 절감 (약 4분) — 가장 중요한 장 */
+            "[약 4분] 가장 중요한 장입니다. 식대 자체(월 1억 2,000만 원)는 줄지 않습니다. 줄어드는 것은 정산 인건비와 누수, 그리고 이용료가 새로 생깁니다.\n계산 순서: 정산 40시간 × 4만 원 × 12개월 = 1,920만 → 80% 감소 후 384만.\n누수 180만 × 12 = 2,160만 → 70% 감소 후 648만. 이용료 600명 × 2,500원 × 12 = 1,800만.\n도입 후 합계 2,832만 원, 순절감 4,080 − 2,832 = 1,248만 원. 총 절감 3,048만 원은 이용료의 약 1.7배입니다.\n예상 질문: \"식대 자체를 줄일 수 있나요?\" → 아닙니다. 운영 효율과 누수 제안입니다.",
+
+            /* 6 · 도입 절차 (약 2분) */
+            "[약 2분] 시범은 8주입니다. 1주차 킥오프, 2주차 세팅, 3~8주차 운영, 9주차 리뷰.\n성공 기준은 정산 시간 50% 이상 감소, 미증빙 지출 50% 이상 감소, 만족도 4.0 이상입니다.\n시범 기간 이용료 면제는 영업 조건이므로, 발표 전에 실제 정책과 맞는지 확인하세요.",
+
+            /* 7 · 요청 사항 (약 3분) — 마무리 인사 없이 질문으로 끝냅니다 */
+            "[약 3분] 마지막 요청입니다. 오늘 결정하실 것은 시범 운영 동의 하나입니다.\n준비물은 세 가지입니다: 시범 팀 1개, 담당자 2명, 식대 데이터 1개월분.\n동의해 주시면 바로 일정을 확정하겠습니다. 남은 시간은 질문에 씁니다.\n(발표 종료 후 이 화면에서 멈추고 질의응답으로 넘어가세요.)"
+        ];
+
+        /* ===========================================
+           OPTIONAL: restore a saved inline edit
+           (Saved with Ctrl+S in edit mode, stored in this browser only.)
+           To reset to the original text, run in the console:
+           localStorage.removeItem('hankki-business-deck-v1')
+           =========================================== */
+        const STORAGE_KEY = 'hankki-business-deck-v1';
+        const savedMarkup = localStorage.getItem(STORAGE_KEY);
+        if (savedMarkup) {
+            document.getElementById('deckStage').innerHTML = savedMarkup;
+        }
+
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           - Stage scaling (fixed 1920×1080, letterboxed)
+           - Build steps: .frag elements appear in order on →
+           - Keyboard, buttons, touch swipe
+           - Slide counter, progress bar, speaker notes (N)
+           - Inline editing (E), save (Ctrl+S)
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.stage = document.getElementById('deckStage');
+                this.slides = Array.from(this.stage.querySelectorAll('.slide'));
+                this.total = this.slides.length;
+                this.index = 0;
+                this.notesOpen = false;
+                this.editing = false;
+
+                this.els = {
+                    counter: document.getElementById('counter'),
+                    progress: document.getElementById('progress'),
+                    notes: document.getElementById('notesPanel'),
+                    notesTitle: document.getElementById('notesTitle'),
+                    notesBody: document.getElementById('notesBody'),
+                    editState: document.getElementById('editState'),
+                    editBtn: document.getElementById('editBtn'),
+                };
+
+                this.setupStageScale();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupButtons();
+                this.setupIdleChrome();
+
+                // Open at a specific slide with #n (e.g. #5). Opening via hash shows the whole slide.
+                const hashNum = parseInt(location.hash.replace('#', ''), 10);
+                if (Number.isInteger(hashNum) && hashNum >= 1 && hashNum <= this.total) {
+                    this.show(hashNum - 1, true);
+                } else {
+                    this.show(0, false);
+                }
+            }
+
+            /* --- Stage scaling: whole 1920×1080 stage, uniform scale, letterboxed --- */
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            /* --- Helpers --- */
+            current() { return this.slides[this.index]; }
+            fragsOf(slide) { return Array.from(slide.querySelectorAll('.frag')); }
+
+            /* --- Navigation core ---
+               showAll = true  → all build steps of the target slide are visible (going back / deep link)
+               showAll = false → build steps start hidden (going forward) */
+            show(i, showAll = false) {
+                this.index = Math.max(0, Math.min(i, this.total - 1));
+                this.slides.forEach((slide, k) => {
+                    const on = k === this.index;
+                    slide.classList.toggle('active', on);
+                    slide.classList.toggle('visible', on);
+                });
+                this.fragsOf(this.current()).forEach(f => f.classList.toggle('on', showAll));
+                this.updateUI();
+            }
+
+            /* → : reveal the next build step on this slide; if none left, go to next slide */
+            next() {
+                const hidden = this.fragsOf(this.current()).find(f => !f.classList.contains('on'));
+                if (hidden) { hidden.classList.add('on'); return; }
+                if (this.index < this.total - 1) this.show(this.index + 1, false);
+            }
+
+            /* ← : hide the last revealed build step; if none, go to previous slide (fully built) */
+            prev() {
+                const shown = this.fragsOf(this.current()).filter(f => f.classList.contains('on'));
+                if (shown.length) { shown[shown.length - 1].classList.remove('on'); return; }
+                if (this.index > 0) this.show(this.index - 1, true);
+            }
+
+            /* --- UI: counter, progress bar, notes --- */
+            updateUI() {
+                const n = this.index + 1;
+                this.els.counter.textContent = `${String(n).padStart(2, '0')} / ${String(this.total).padStart(2, '0')}`;
+                this.els.progress.style.width = `${(n / this.total) * 100}%`;
+                this.els.notesTitle.textContent = `발표자 노트 · ${n}장 / ${this.total}장`;
+                this.els.notesBody.textContent = NOTES[this.index] || '';
+            }
+
+            toggleNotes() {
+                this.notesOpen = !this.notesOpen;
+                this.els.notes.classList.toggle('open', this.notesOpen);
+            }
+
+            /* --- Inline editing --- */
+            toggleEdit() {
+                this.editing = !this.editing;
+                const selector = '.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide td, .slide th, .slide span, .slide strong, .slide em, .slide div.chip, .slide .stat-num, .slide .tl-dot, .slide .ask-no';
+                document.querySelectorAll(selector).forEach(el => {
+                    if (el.closest('.plate-core') && !el.matches('.plate-num, .plate-unit')) return;
+                    el.contentEditable = this.editing ? 'true' : 'false';
+                });
+                document.body.classList.toggle('editing', this.editing);
+                this.els.editState.style.display = this.editing ? 'inline' : 'none';
+                this.els.editBtn.style.background = this.editing ? 'rgba(240,176,58,0.25)' : '';
+            }
+
+            save() {
+                const wasEditing = this.editing;
+                if (wasEditing) this.toggleEdit();           // strip contenteditable before saving
+                localStorage.setItem(STORAGE_KEY, this.stage.innerHTML);
+                if (wasEditing) this.toggleEdit();
+                this.els.editState.textContent = '저장됨';
+                this.els.editState.style.display = 'inline';
+                setTimeout(() => {
+                    this.els.editState.textContent = '편집 중 · Ctrl+S 저장';
+                    this.els.editState.style.display = this.editing ? 'inline' : 'none';
+                }, 1500);
+            }
+
+            /* --- Keyboard --- */
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    // Ctrl+S / Cmd+S always saves edits
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        this.save();
+                        return;
+                    }
+                    // While typing in an editable element, leave keys to the text
+                    if (e.target && e.target.isContentEditable) {
+                        if (e.key === 'Escape') this.toggleEdit();
+                        return;
+                    }
+                    switch (e.key) {
+                        case 'ArrowRight':
+                        case 'ArrowDown':
+                        case 'PageDown':
+                        case ' ':
+                            e.preventDefault();
+                            this.next();
+                            break;
+                        case 'ArrowLeft':
+                        case 'ArrowUp':
+                        case 'PageUp':
+                            e.preventDefault();
+                            this.prev();
+                            break;
+                        case 'Home':
+                            e.preventDefault();
+                            this.show(0, false);
+                            break;
+                        case 'End':
+                            e.preventDefault();
+                            this.show(this.total - 1, true);
+                            break;
+                        case 'n':
+                        case 'N':
+                            this.toggleNotes();
+                            break;
+                        case 'e':
+                        case 'E':
+                            this.toggleEdit();
+                            break;
+                        case 'Escape':
+                            if (this.notesOpen) this.toggleNotes();
+                            break;
+                    }
+                });
+            }
+
+            /* --- On-screen buttons --- */
+            setupButtons() {
+                const bind = (id, fn) => {
+                    const btn = document.getElementById(id);
+                    btn.addEventListener('click', () => { fn(); btn.blur(); });
+                };
+                bind('prevBtn', () => this.prev());
+                bind('nextBtn', () => this.next());
+                bind('notesBtn', () => this.toggleNotes());
+                bind('editBtn', () => this.toggleEdit());
+            }
+
+            /* --- Presenter chrome auto-hides after 2.5s idle (keeps the slide clear) --- */
+            setupIdleChrome() {
+                let timer = null;
+                const wake = () => {
+                    document.body.classList.remove('idle');
+                    clearTimeout(timer);
+                    timer = setTimeout(() => {
+                        if (!this.notesOpen && !this.editing) document.body.classList.add('idle');
+                    }, 2500);
+                };
+                ['mousemove', 'keydown', 'touchstart', 'click'].forEach(ev =>
+                    document.addEventListener(ev, wake, { passive: true }));
+                wake();
+            }
+
+            /* --- Touch swipe: left = next, right = previous --- */
+            setupTouchNav() {
+                let startX = null;
+                const viewport = this.stage.parentElement;
+                viewport.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                }, { passive: true });
+                viewport.addEventListener('touchend', (e) => {
+                    if (startX === null) return;
+                    const dx = e.changedTouches[0].clientX - startX;
+                    startX = null;
+                    if (Math.abs(dx) > 50) {
+                        if (dx < 0) this.next(); else this.prev();
+                    }
+                });
+            }
+        }
+
+        new SlidePresentation();
+    </script>
+</body>
+</html>

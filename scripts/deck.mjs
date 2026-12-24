@@ -4,9 +4,10 @@
 // A step is a key press that changed the screen. It stays on the same slide when the slide number on screen stays
 // the same or, with no number, when everything visible before is still visible (something was added, as an in-slide
 // animation does). Otherwise it starts the next slide. The walk ends when a press changes nothing (tried twice), when
-// the deck wraps back to its first screen, or after MAX_STEPS. The first key that changes the screen is used:
-// ArrowRight, ArrowDown, PageDown, then Space. Each press also records the motion it set off (entryMotion), which
-// tells a slide whose parts come in one after another on their own from one that appears at once.
+// the deck wraps back to its first screen, when a slide goes back to a screen it already showed (a last slide that
+// clears itself and starts its steps over on the next press), or after MAX_STEPS. The first key that changes the
+// screen is used: ArrowRight, ArrowDown, PageDown, then Space. Each press also records the motion it set off
+// (entryMotion), which tells a slide whose parts come in one after another on their own from one that appears at once.
 
 export const DECK_VIEWPORT = { width: 1280, height: 720 };
 /** How many steps shots.mjs puts on the sheet of every step (about 2,300px tall, which the judge reads in one image). */
@@ -70,16 +71,23 @@ function deckState() {
     range.selectNodeContents(n);
     const b = el.closest("text") ? el.getBoundingClientRect() : range.getBoundingClientRect();
     if (!inView(b)) continue;
+    // A box that hides its overflow and has at most 1px inside its borders (a speaker-notes drawer folded to height 0,
+    // perhaps with a border line still showing, or a 1px caption for screen readers) shows none of its text: that text
+    // is hidden, not cut off, and it is left out of the visible text too. Only HTML boxes are measured this way: inline
+    // boxes and the parts of an SVG (which clip by default) report no inner size.
+    let isCut = b.right > vw + 2 || b.bottom > vh + 2 || b.left < -2 || b.top < -2;
+    let folded = false;
+    for (let x = el; x && x !== document.body; x = x.parentElement) {
+      const cs = getComputedStyle(x);
+      if (!/hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
+      if (x instanceof HTMLElement && cs.display !== "inline" && (x.clientWidth <= 1 || x.clientHeight <= 1)) { folded = true; break; }
+      const xb = x.getBoundingClientRect();
+      isCut ||= b.right > xb.right + 2 || b.bottom > xb.bottom + 2 || b.left < xb.left - 2 || b.top < xb.top - 2;
+    }
+    if (folded) continue;
     const lines = (el.closest("text") ? [b] : [...range.getClientRects()]).filter((r) => r.width > 1 && r.height > 1 && inView(r));
     for (const r of lines) boxes.push({ id: texts.length, x: r.left, y: r.top, w: r.width, h: r.height, chars: t.length / lines.length });
     texts.push(t.slice(0, 80));
-    let isCut = b.right > vw + 2 || b.bottom > vh + 2 || b.left < -2 || b.top < -2;
-    for (let x = el; !isCut && x && x !== document.body; x = x.parentElement) {
-      const cs = getComputedStyle(x);
-      if (!/hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
-      const xb = x.getBoundingClientRect();
-      isCut = b.right > xb.right + 2 || b.bottom > xb.bottom + 2 || b.left < xb.left - 2 || b.top < xb.top - 2;
-    }
     if (isCut) cut.push(t.slice(0, 40));
   }
   const chars = boxes.reduce((a, x) => a + x.chars, 0);
@@ -160,7 +168,8 @@ function sameSlide(a, b) {
 /**
  * Walk the deck on an opened page. onStep({ slide, step, state }) runs after each settled screen (slide and step count
  * from 0), so a caller can take a screenshot. Returns the key used, the steps, and per slide its number of steps and
- * its first and last step.
+ * its first and last step. `ended` says why the walk stopped: "no-key" (no key changed the screen), "end" (a press
+ * changed nothing), "wrap" (back to the first screen), "loop" (back to a screen the slide already showed) or "max".
  */
 export async function walkDeck(page, { onStep } = {}) {
   const read = () => page.evaluate(deckState);
@@ -204,6 +213,8 @@ export async function walkDeck(page, { onStep } = {}) {
       if (sig(s) === sig(steps.at(-1).state)) { ended = "end"; break; }
     }
     if (sig(s) === sig(steps[0].state)) { ended = "wrap"; break; }
+    const lastSlide = steps.at(-1).slide;
+    if (steps.some((e) => e.slide === lastSlide && sig(e.state) === sig(s))) { ended = "loop"; break; }
     await add(s);
   }
 

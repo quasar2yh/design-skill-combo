@@ -13,7 +13,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 121회 · 성공 121회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
+실행 169회 · 성공 169회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -144,10 +144,22 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
 | 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-lesson-brief/slides-lesson-brief__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 83.5 | 7/7 | 1.1분 | $0.36 | 2 | 7.3k | 1 |
+| [baseline](docs/results/slides-lesson-brief/slides-lesson-brief__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 94.0 | 7/7 | 2.9분 | $0.62 | 3 | 20.2k | 1 |
 | [baseline](docs/results/slides-lesson-brief/slides-lesson-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 97.5 | 7/7 | 11.0분 | $2.57 | 26 | 67.8k | 1 |
+| [baseline](docs/results/slides-lesson-brief/slides-lesson-brief__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 95.5 | 7/7 | 10.1분 | $1.48 | 26 | 78.3k | 1 |
+| [baseline](docs/results/slides-lesson-brief/slides-lesson-brief__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 85.0 | 7/7 | 2.4분 | $0.03 | 3 | 34.8k | 1 |
 | [auto-slides](docs/results/slides-lesson-brief/slides-lesson-brief__auto-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `visual-explainer:generate-slides` | 98.5 | 7/7 | 11.8분 | $2.97 | 28 | 75.3k | 1 |
+| [frontend-slides](docs/results/slides-lesson-brief/slides-lesson-brief__frontend-slides__opus__low/meta.json) | Opus 5.5 | low | 성공 | `/frontend-slides:frontend-slides` | 85.5 | 7/7 | 2.5분 | $0.63 | 3 | 17.4k | 1 |
+| [frontend-slides](docs/results/slides-lesson-brief/slides-lesson-brief__frontend-slides__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | `/frontend-slides:frontend-slides` | 95.0 | 7/7 | 6.3분 | $1.72 | 19 | 38.3k | 1 |
 | [frontend-slides](docs/results/slides-lesson-brief/slides-lesson-brief__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 94.0 | 7/7 | 11.6분 | $2.80 | 35 | 73.4k | 1 |
+| [frontend-slides](docs/results/slides-lesson-brief/slides-lesson-brief__frontend-slides__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 92.5 | 7/7 | 12.2분 | $1.68 | 32 | 85.7k | 1 |
+| [frontend-slides](docs/results/slides-lesson-brief/slides-lesson-brief__frontend-slides__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 93.5 | 7/7 | 4.9분 | $0.15 | 32 | 69.0k | 1 |
+| [huashu-design](docs/results/slides-lesson-brief/slides-lesson-brief__huashu-design__opus__low/meta.json) | Opus 5.5 | low | 성공 | `/huashu-design:huashu-design` | 90.0 | 7/7 | 2.4분 | $0.59 | 4 | 16.1k | 1 |
+| [huashu-design](docs/results/slides-lesson-brief/slides-lesson-brief__huashu-design__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | `/huashu-design:huashu-design` | 95.0 | 7/7 | 24.1분 | $2.59 | 44 | 53.5k | 1 |
 | [huashu-design](docs/results/slides-lesson-brief/slides-lesson-brief__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 97.5 | 7/7 | 12.6분 | $3.15 | 45 | 75.6k | 1 |
+| [huashu-design](docs/results/slides-lesson-brief/slides-lesson-brief__huashu-design__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | `/huashu-design:huashu-design` | 98.5 | 7/7 | 12.5분 | $1.75 | 32 | 88.1k | 1 |
+| [huashu-design](docs/results/slides-lesson-brief/slides-lesson-brief__huashu-design__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | `/huashu-design:huashu-design` | 92.0 | 7/7 | 4.4분 | $0.13 | 22 | 59.0k | 1 |
 | [html-ppt](docs/results/slides-lesson-brief/slides-lesson-brief__html-ppt__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/html-ppt:html-ppt` | 98.5 | 7/7 | 11.4분 | $2.97 | 28 | 74.2k | 1 |
 | [visual-explainer-slides](docs/results/slides-lesson-brief/slides-lesson-brief__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` ↳ `visual-explainer:visual-explainer` | 98.5 | 7/7 | 11.4분 | $2.56 | 21 | 74.2k | 1 |
 
@@ -155,10 +167,22 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
 | 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-earnings-full/slides-earnings-full__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 93.5 | 9/9 | 1.6분 | $0.37 | 6 | 10.8k | 1 |
+| [baseline](docs/results/slides-earnings-full/slides-earnings-full__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 88.0 | 9/9 | 2.7분 | $0.62 | 4 | 20.0k | 1 |
 | [baseline](docs/results/slides-earnings-full/slides-earnings-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 96.0 | 9/9 | 5.5분 | $1.43 | 19 | 37.7k | 1 |
+| [baseline](docs/results/slides-earnings-full/slides-earnings-full__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 85.5 | 9/9 | 7.0분 | $1.02 | 27 | 55.9k | 1 |
+| [baseline](docs/results/slides-earnings-full/slides-earnings-full__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 81.5 | 9/9 | 3.9분 | $0.04 | 4 | 55.8k | 1 |
 | [auto-slides](docs/results/slides-earnings-full/slides-earnings-full__auto-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | 선택 안 함 | 87.0 | 9/9 | 5.9분 | $1.62 | 26 | 39.2k | 1 |
+| [frontend-slides](docs/results/slides-earnings-full/slides-earnings-full__frontend-slides__opus__low/meta.json) | Opus 5.5 | low | 성공 | `/frontend-slides:frontend-slides` | 88.0 | 9/9 | 1.9분 | $0.58 | 3 | 15.1k | 1 |
+| [frontend-slides](docs/results/slides-earnings-full/slides-earnings-full__frontend-slides__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | `/frontend-slides:frontend-slides` | 89.5 | 9/9 | 6.9분 | $2.03 | 24 | 47.9k | 1 |
 | [frontend-slides](docs/results/slides-earnings-full/slides-earnings-full__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 95.0 | 9/9 | 7.8분 | $2.20 | 26 | 52.5k | 1 |
+| [frontend-slides](docs/results/slides-earnings-full/slides-earnings-full__frontend-slides__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 95.0 | 9/9 | 15.5분 | $1.55 | 30 | 76.6k | 1 |
+| [frontend-slides](docs/results/slides-earnings-full/slides-earnings-full__frontend-slides__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 83.0 | 9/9 | 7.3분 | $0.24 | 29 | 91.1k | 1 |
+| [huashu-design](docs/results/slides-earnings-full/slides-earnings-full__huashu-design__opus__low/meta.json) | Opus 5.5 | low | 성공 | `/huashu-design:huashu-design` | 88.5 | 9/9 | 1.7분 | $0.51 | 6 | 12.5k | 1 |
+| [huashu-design](docs/results/slides-earnings-full/slides-earnings-full__huashu-design__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | `/huashu-design:huashu-design` | 89.5 | 9/9 | 8.0분 | $2.12 | 34 | 44.5k | 2 |
 | [huashu-design](docs/results/slides-earnings-full/slides-earnings-full__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 92.0 | 9/9 | 8.8분 | $2.07 | 27 | 50.4k | 1 |
+| [huashu-design](docs/results/slides-earnings-full/slides-earnings-full__huashu-design__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | `/huashu-design:huashu-design` | 84.0 | 9/9 | 8.9분 | $1.38 | 35 | 65.0k | 1 |
+| [huashu-design](docs/results/slides-earnings-full/slides-earnings-full__huashu-design__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | `/huashu-design:huashu-design` | 82.0 | 9/9 | 4.5분 | $0.10 | 25 | 56.2k | 1 |
 | [html-ppt](docs/results/slides-earnings-full/slides-earnings-full__html-ppt__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/html-ppt:html-ppt` | 88.5 | 9/9 | 10.7분 | $3.28 | 44 | 70.5k | 1 |
 | [visual-explainer-slides](docs/results/slides-earnings-full/slides-earnings-full__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` | 95.0 | 9/9 | 11.3분 | $3.13 | 32 | 76.4k | 1 |
 
@@ -184,9 +208,21 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
 | 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-proposal-brief/slides-proposal-brief__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 89.5 | 6/6 | 1.5분 | $0.33 | 4 | 10.1k | 1 |
+| [baseline](docs/results/slides-proposal-brief/slides-proposal-brief__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 95.5 | 6/6 | 3.8분 | $0.90 | 13 | 26.2k | 1 |
 | [baseline](docs/results/slides-proposal-brief/slides-proposal-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 98.0 | 6/6 | 7.7분 | $1.80 | 15 | 51.8k | 1 |
+| [baseline](docs/results/slides-proposal-brief/slides-proposal-brief__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 98.0 | 6/6 | 10.7분 | $1.62 | 27 | 87.7k | 1 |
+| [baseline](docs/results/slides-proposal-brief/slides-proposal-brief__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 89.5 | 6/6 | 3.7분 | $0.04 | 4 | 52.5k | 1 |
+| [frontend-slides](docs/results/slides-proposal-brief/slides-proposal-brief__frontend-slides__opus__low/meta.json) | Opus 5.5 | low | 성공 | `/frontend-slides:frontend-slides` | 92.5 | 6/6 | 2.1분 | $0.57 | 3 | 15.0k | 1 |
+| [frontend-slides](docs/results/slides-proposal-brief/slides-proposal-brief__frontend-slides__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | `/frontend-slides:frontend-slides` | 96.0 | 6/6 | 7.0분 | $1.60 | 20 | 42.1k | 1 |
 | [frontend-slides](docs/results/slides-proposal-brief/slides-proposal-brief__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 98.0 | 6/6 | 11.3분 | $2.59 | 27 | 69.0k | 1 |
+| [frontend-slides](docs/results/slides-proposal-brief/slides-proposal-brief__frontend-slides__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 95.5 | 6/6 | 10.1분 | $1.52 | 33 | 74.7k | 1 |
+| [frontend-slides](docs/results/slides-proposal-brief/slides-proposal-brief__frontend-slides__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 93.5 | 6/6 | 5.5분 | $0.20 | 29 | 74.7k | 1 |
+| [huashu-design](docs/results/slides-proposal-brief/slides-proposal-brief__huashu-design__opus__low/meta.json) | Opus 5.5 | low | 성공 | `/huashu-design:huashu-design` | 90.5 | 6/6 | 1.7분 | $0.45 | 2 | 11.9k | 1 |
+| [huashu-design](docs/results/slides-proposal-brief/slides-proposal-brief__huashu-design__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | `/huashu-design:huashu-design` | 97.0 | 5/6 | 5.6분 | $1.47 | 19 | 34.5k | 1 |
 | [huashu-design](docs/results/slides-proposal-brief/slides-proposal-brief__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 97.0 | 6/6 | 16.2분 | $4.09 | 73 | 78.2k | 2 |
+| [huashu-design](docs/results/slides-proposal-brief/slides-proposal-brief__huashu-design__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | `/huashu-design:huashu-design` | 96.0 | 6/6 | 12.9분 | $1.65 | 33 | 81.9k | 1 |
+| [huashu-design](docs/results/slides-proposal-brief/slides-proposal-brief__huashu-design__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | `/huashu-design:huashu-design` | 92.5 | 6/6 | 8.3분 | $0.14 | 20 | 70.7k | 1 |
 | [visual-explainer-slides](docs/results/slides-proposal-brief/slides-proposal-brief__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` ↳ `visual-explainer:visual-explainer` | 98.0 | 6/6 | 13.7분 | $3.21 | 34 | 90.7k | 1 |
 
 ### slides-proposal-full — 가상의 음식 배달 플랫폼 "한끼배달"이 가상의 IT 기업 "노을소프트" 인사팀에 사내 식대 서비스 "한끼배달 비즈니스" 도입을 제안하는 슬라이드를 아래 원고로 만들어줘. 발표는 20분 미팅 안에서 하고, 목표는 노을소프트 인사팀이 한 팀 시범 운영에 동의하는 거야.
@@ -194,7 +230,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
 | [baseline](docs/results/slides-proposal-full/slides-proposal-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 90.0 | 9/9 | 4.9분 | $1.34 | 20 | 33.0k | 1 |
-| [frontend-slides](docs/results/slides-proposal-full/slides-proposal-full__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 90.5 | 9/9 | 8.9분 | $2.34 | 23 | 59.5k | 1 |
+| [frontend-slides](docs/results/slides-proposal-full/slides-proposal-full__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 89.0 | 9/9 | 8.9분 | $2.34 | 23 | 59.5k | 1 |
 | [huashu-design](docs/results/slides-proposal-full/slides-proposal-full__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 94.0 | 9/9 | 9.5분 | $2.76 | 51 | 55.3k | 1 |
 | [visual-explainer-slides](docs/results/slides-proposal-full/slides-proposal-full__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` | 90.5 | 9/9 | 10.7분 | $2.68 | 30 | 70.0k | 1 |
 
@@ -211,9 +247,21 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
 | 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/slides-trend-full/slides-trend-full__baseline__opus__low/meta.json) | Opus 5.5 | low | 성공 | – | 85.0 | 9/9 | 1.5분 | $0.37 | 4 | 11.0k | 1 |
+| [baseline](docs/results/slides-trend-full/slides-trend-full__baseline__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | – | 87.5 | 9/9 | 3.4분 | $1.01 | 19 | 23.0k | 1 |
 | [baseline](docs/results/slides-trend-full/slides-trend-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 87.5 | 9/9 | 6.1분 | $1.44 | 22 | 41.4k | 1 |
+| [baseline](docs/results/slides-trend-full/slides-trend-full__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 92.0 | 9/9 | 5.5분 | $0.90 | 22 | 44.5k | 1 |
+| [baseline](docs/results/slides-trend-full/slides-trend-full__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 81.5 | 9/9 | 3.9분 | $0.05 | 13 | 54.5k | 1 |
+| [frontend-slides](docs/results/slides-trend-full/slides-trend-full__frontend-slides__opus__low/meta.json) | Opus 5.5 | low | 성공 | `/frontend-slides:frontend-slides` | 86.0 | 9/9 | 1.9분 | $0.57 | 3 | 14.5k | 1 |
+| [frontend-slides](docs/results/slides-trend-full/slides-trend-full__frontend-slides__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | `/frontend-slides:frontend-slides` | 86.5 | 9/9 | 5.8분 | $1.52 | 22 | 38.5k | 1 |
 | [frontend-slides](docs/results/slides-trend-full/slides-trend-full__frontend-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 88.5 | 9/9 | 10.0분 | $2.40 | 25 | 59.7k | 1 |
+| [frontend-slides](docs/results/slides-trend-full/slides-trend-full__frontend-slides__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 91.5 | 9/9 | 9.7분 | $1.44 | 26 | 73.5k | 1 |
+| [frontend-slides](docs/results/slides-trend-full/slides-trend-full__frontend-slides__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | `/frontend-slides:frontend-slides` | 78.5 | 9/9 | 7.7분 | $0.36 | 27 | 101.7k | 1 |
+| [huashu-design](docs/results/slides-trend-full/slides-trend-full__huashu-design__opus__low/meta.json) | Opus 5.5 | low | 성공 | `/huashu-design:huashu-design` | 83.5 | 9/9 | 1.6분 | $0.48 | 4 | 11.7k | 1 |
+| [huashu-design](docs/results/slides-trend-full/slides-trend-full__huashu-design__opus__medium/meta.json) | Opus 5.5 | medium | 성공 | `/huashu-design:huashu-design` | 91.0 | 9/9 | 6.9분 | $1.88 | 33 | 38.4k | 2 |
 | [huashu-design](docs/results/slides-trend-full/slides-trend-full__huashu-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/huashu-design:huashu-design` | 91.0 | 9/9 | 9.8분 | $2.45 | 37 | 53.5k | 2 |
+| [huashu-design](docs/results/slides-trend-full/slides-trend-full__huashu-design__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | `/huashu-design:huashu-design` | 86.5 | 9/9 | 9.9분 | $1.49 | 31 | 70.8k | 2 |
+| [huashu-design](docs/results/slides-trend-full/slides-trend-full__huashu-design__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | `/huashu-design:huashu-design` | 80.5 | 9/9 | 5.0분 | $0.12 | 31 | 58.0k | 1 |
 | [visual-explainer-slides](docs/results/slides-trend-full/slides-trend-full__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` | 85.0 | 9/9 | 9.7분 | $2.26 | 13 | 67.3k | 1 |
 
 <!-- RESULTS:END -->
