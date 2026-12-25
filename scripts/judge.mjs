@@ -14,6 +14,8 @@
 //     an anchor named in --only is scored too, with itself left out of the scale; --hide-anchor leaves others out
 // An evaluation is current while the evaluation model, its effort, this script's instructions, the rubric (with its
 // anchors) and the primary HTML are all unchanged. On a usage limit it stops; the same command resumes.
+// A rubric for games or animation scenes gets the one sheet of frames taken at fixed moments, the measures and the
+// words on screen at each (stage-check.mjs). The page is not opened again.
 // A rubric for slides gets slide evidence (each slide, a sheet of every step, the stepping measures, the text of
 // each slide and the speaker notes found) in place of full-page screenshots. A rubric with `draft: true` is scored
 // only with --trial.
@@ -26,6 +28,7 @@ import { RESULTS_DIR, ROOT, claudeSignedIn, claudeVersion, findClaude, list, loa
 import { roundHalf, runScores } from "../docs/eval.js";
 import { PROMPT_HASH, SYSTEM } from "./judge-prompt.mjs";
 import { STEPS_ON_SHEET } from "./deck.mjs";
+import { stageOf } from "./stage.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 if (args.help) {
@@ -210,6 +213,7 @@ function answerKey(prompt) {
 const pct = (x) => `${Math.round(x * 100)}%`;
 function checksText(c, rub) {
   if (!c) return "자동 검사 결과가 없습니다.";
+  if (c.stage) return stageText(c, rub);
   const lines = [];
   const miss = c.items.filter((i) => !i.ok);
   lines.push(`- 요구 항목: ${c.passed}/${c.total} 통과 (페이지 글에 해당 낱말이 있는지 본 검사).${miss.length ? " 통과하지 못한 것: " + miss.map((i) => `${i.label}${i.missing ? ` (찾지 못한 낱말: ${i.missing.join(", ")})` : ""}${i.forbidden ? ` (있으면 안 되는 낱말이 나옴: ${i.forbidden.join(", ")})` : ""}`).join("; ") : ""}`);
@@ -225,6 +229,35 @@ function checksText(c, rub) {
   if (k && !k.error) lines.push(`- 클릭 기록: 조작 요소 ${k.controls}개 중 보이는 ${k.tried}개를 한 번씩 눌러 ${k.changed}개에서 화면이 바뀜.${k.noEffect?.length ? ` 바뀌지 않은 것: ${k.noEffect.map((x) => `"${x}"`).join(", ")}.` : ""}${k.navigated ? ` "${k.navigated}"을 누르면 다른 페이지로 이동함.` : ""} 누를 때 JS 오류 ${k.errorCount}개.${k.idle ? " (가만히 있어도 화면이 계속 바뀌는 페이지)" : ""}`);
   if (rub.criteria.some((x) => x.auto)) lines.push(`- 기술 완성도는 위 측정값으로 따로 계산하므로 채점하지 않는다.`);
   return lines.join("\n");
+}
+
+function stageText(c, rub) {
+  const s = c.stage;
+  const game = rubricMedium(rub) === "games";
+  const names = (xs) => xs.map((i) => i.label).join("; ");
+  const miss = c.items.filter((i) => !i.ok);
+  const inCode = c.items.filter((i) => i.inCode);
+  return [
+    ...(c.total ? [`- 요구 항목: ${c.passed}/${c.total} 통과 (화면 글자에 해당 낱말이 있는지 본 검사).${miss.length ? ` 통과하지 못한 것: ${names(miss)}.` : ""}${inCode.length ? ` 화면에는 나오지 않았고 코드에만 있는 것(입력 순서가 닿지 않은 화면이거나 캔버스에 그린 글자): ${names(inCode)}.` : ""}`] : []),
+    game
+      ? `- 입력 순서: 시작할 때 ${s.start.length ? `"${s.start.join('", "')}"을 눌렀다` : "누를 시작 버튼을 찾지 못해 화면 가운데를 클릭하고 Enter와 스페이스를 눌렀다"}. 마지막에는 ${s.again ? `"${s.again}"을 눌렀다` : "다시 시작 버튼이 보이지 않아 R 키를 눌렀다"}.`
+      : `- 재생: 클릭하지 않아도 ${s.autoplay ? "화면이 바뀜" : "화면이 거의 바뀌지 않음"}. 반복: ${s.loop == null ? "화면이 바뀌지 않아 알 수 없음" : `22초와 27초 화면이 2초와 7초 화면과 ${s.loop ? "비슷함(20초 뒤 처음으로 돌아감)" : "다름(20초 뒤 처음으로 돌아가지 않음)"}`}.`,
+    `- 화면끼리의 차이 (캔버스만, 색 값 0–255의 평균 차이): ${s.moved.join(" · ")}. 0에 가까우면 두 화면이 같다는 뜻이다. 한 가지 색뿐인 빈 화면 ${s.blank}/${s.frames.length}장.`,
+    `- 실제 시간으로 잰 속도: ${s.fps == null ? "재지 못함" : `평균 ${s.fps}fps, 가장 느린 1초 ${s.slowest}fps`}. 콘솔 오류 ${s.errorCount}개.`,
+    `- 기술 완성도는 위 측정값으로 따로 계산하므로 채점하지 않는다.`,
+  ].join("\n");
+}
+
+/** The sheet of frames of a game or scene run. */
+function stageImages(m, dir, rub) {
+  const s = m.shots?.find((x) => x.file === m.primary && x.stage);
+  if (!s?.full) return [text("화면을 찍지 못했습니다.")];
+  const { frames, width, height } = s.stage;
+  const game = rubricMedium(rub) === "games";
+  const what = game
+    ? "모든 결과물에 같은 입력을 같은 순서로 넣으며 찍은 화면"
+    : "페이지를 열고 아무것도 누르지 않은 채 정해진 시각에 찍은 화면";
+  return [text(`${what} ${frames.length}장 (${width}×${height}, 왼쪽 위에서 오른쪽으로, 위에서 아래로). 칸 아래 글자가 ${game ? "그때 한 입력" : "그 시각"}이다: ${frames.join(" → ")}`), image(readFileSync(join(dir, s.full)).toString("base64"))];
 }
 
 const KEY_NAMES = { ArrowRight: "→", ArrowDown: "↓", PageDown: "PageDown", Space: "스페이스" };
@@ -294,6 +327,7 @@ async function anchorBlocks(rub, self) {
 async function evidence(r) {
   const { m, dir, rub } = r;
   const isDeck = rubricMedium(rub) === "slides";
+  const isStage = Boolean(stageOf(rubricMedium(rub)));
   const blocks = [text(rubricText(rub)), ...(await anchorBlocks(rub, r.id))];
   const key = answerKey(m.prompt);
   blocks.push(text([
@@ -303,9 +337,9 @@ async function evidence(r) {
     "## 자동 검사", checksText(m.checks, rub),
   ].join("\n\n")));
   let images = 0;
-  const shot = isDeck ? null : m.shots?.find((s) => s.file === m.primary && s.full);
-  if (isDeck) {
-    const d = deckImages(m, dir);
+  const shot = isDeck || isStage ? null : m.shots?.find((s) => s.file === m.primary && s.full);
+  if (isDeck || isStage) {
+    const d = isDeck ? deckImages(m, dir) : stageImages(m, dir, rub);
     blocks.push(...d);
     images += d.filter((b) => b.type === "image").length;
   }
@@ -330,7 +364,16 @@ async function evidence(r) {
     images++;
   }
   const reply = existsSync(join(dir, "response.md")) ? readFileSync(join(dir, "response.md"), "utf8").trim() : "";
+  const ending = [
+    "## 만든 모델의 마지막 답변", clip(reply, REPLY_MAX) || "(없음)",
+    `이제 ${rub.criteria.filter((c) => !c.auto).map((c) => c.id).join(", ")} 기준을 채점하라.`,
+  ];
   const d = isDeck ? m.checks?.deck : null;
+  if (isStage) {
+    const words = (m.checks?.stage?.frames ?? []).map((x) => `${x.label}: ${x.text || "(없음)"}`).join("\n");
+    blocks.push(text(["## 화면마다 보이는 글자 (캔버스 위에 겹친 글자. 캔버스 안에 그린 글자는 그림에서 본다)", clip(words, TEXT_MAX) || "(없음)", ...ending].join("\n\n")));
+    return { blocks, images, textChars: words.length };
+  }
   // A deck's text is read slide by slide while stepping through it (check.mjs), with the speaker notes found.
   const t = d?.perSlide
     ? { visible: d.perSlide.map((s) => `${s.n}장: ${s.text}`).join("\n"), hidden: d.notes.samples.join("\n") }
@@ -341,8 +384,7 @@ async function evidence(r) {
         "## 발표자 노트 (페이지에서 찾은 것)", clip(t.hidden, HIDDEN_MAX) || "(찾지 못함)"]
       : ["## 페이지 글 (처음 열었을 때 보이는 글)", clip(t.visible, TEXT_MAX) || "(없음)",
         "## 숨은 글 (탭, 단계, 대화상자 안)", clip(t.hidden, HIDDEN_MAX) || "(없음)"]),
-    "## 만든 모델의 마지막 답변", clip(reply, REPLY_MAX) || "(없음)",
-    `이제 ${rub.criteria.filter((c) => !c.auto).map((c) => c.id).join(", ")} 기준을 채점하라.`,
+    ...ending,
   ].join("\n\n")));
   return { blocks, images, textChars: t.visible.length + t.hidden.length };
 }

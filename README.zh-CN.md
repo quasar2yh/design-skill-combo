@@ -16,9 +16,10 @@
 - **隔离的运行环境**：每次运行都从一个空的临时文件夹开始，运行者自己的技能、插件、MCP 和 CLAUDE.md 都不会带入，只加载该变体指定的插件。技能固定到提交 SHA。
 - **自动采集**：每次运行把耗时、费用（按 API 单价换算）、轮次与 token、模型实际调用的技能、生成的文件和完整对话记录写入 `meta.json`，并用浏览器给结果 HTML 截图。
 - **需求项检查**：把提示词要求的项目写成正则表达式，工具会在渲染后的页面上找出缺失项、被截断的文字和 JS 错误。
-- **自动评估**：按类别的评分标准（设计图 · 说明 · 数据 · UX/UI）为每次运行逐项打分并给出理由，合计为满分 100 的综合分。评估模型只看截图和测量值，不知道结果是哪个模型或技能做的。
+- **游戏与动画场景测量**：由工具驱动页面的时钟，让所有结果都在相同时刻截图，所有游戏都接受相同的输入。同时测量帧率、空白画面、控制台错误，以及场景能否自动播放和循环。
+- **自动评估**：按类别的评分标准（设计图 · 说明 · 数据 · UX/UI · 幻灯片 · 游戏 · 动画场景）为每次运行逐项打分并给出理由，合计为满分 100 的综合分。评估模型只看截图和测量值，不知道结果是哪个模型或技能做的。
 - **对比画廊**，发布在 GitHub Pages 上：
-  - 在起始页选择媒介（网页或幻灯片），每页顶部的横条可直接切换到其他媒介
+  - 在起始页选择媒介（网页、幻灯片、游戏或动画场景），每页顶部的横条可直接切换到其他媒介
   - 缩略图画廊，以及最多 4 个结果并排的实时对比
   - 评估页：按综合、最佳结果、Token 效率和核心标准排名，并附质量–Token 散点图
   - 锦标赛：在隐藏条件的结果中一轮一轮地挑选，直到只剩一个冠军。点赞和冠军可以匿名收集，无需登录。
@@ -91,14 +92,15 @@
 | `baseline` | 无 | 原文 |
 | `auto` | 全部 5 个 | 原文；是否使用技能由模型决定 |
 | `auto-slides` | 加上 3 个幻灯片技能，共 8 个 | 用于幻灯片提示词；原文 |
-| 技能变体 | 包含该技能的那一个插件 | 前面加上 `/插件:技能` |
+| `threejs-skills` | 仅该插件 | 原文；它没有需要先调用的入口技能，由模型自己挑选 |
+| 其他技能变体 | 包含该技能的那一个插件 | 前面加上 `/插件:技能` |
 
 - **即使本机装了技能，也不会进入 baseline。** 每次运行都在仓库外的空临时文件夹中新启动一个 `claude -p`。
   - `--setting-sources project` 让它不读取用户文件夹（`~/.claude`）的设置。
   - 工作文件夹在仓库外，所以本仓库的 `.claude/settings.json` 也不会被读取。
   - 插件只通过 `--plugin-dir` 加入变体指定的那些。
 - Claude Code 自带的技能也会关闭，且不接入任何 MCP 服务器。baseline 的模型拿不到技能列表，因此无法自行调用技能。
-- 系统提示词、公共指令、允许的工具以及时间和费用上限，所有变体都相同。预设可以单独设定上限。baseline 不是通过 API 只调用模型，而是没有技能的 Claude Code。
+- 系统提示词、公共指令、允许的工具以及时间和费用上限，所有变体都相同。预设可以单独设定上限。外部生成服务（Tripo、Gemini、ElevenLabs）的 API 密钥不会传给运行。baseline 不是通过 API 只调用模型，而是没有技能的 Claude Code。
 - 运行开始时 Claude Code 报告的技能和插件列表会记入 `meta.json`，可以据此确认确实没有带入技能。
 
 各参数的说明、Codex CLI 的隔离方式、检查命令和局限见 [HOW-IT-WORKS.md](HOW-IT-WORKS.md)（韩语）。
@@ -130,7 +132,7 @@
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
 npm ci                 # 安装截图用的 Playwright
-npm run setup          # 按固定提交拉取 8 个技能，并只安装在本仓库内
+npm run setup          # 按固定提交拉取 13 个技能，并只安装在本仓库内
 npm run doctor         # 一次性检查准备项、登录状态和技能安装
 ```
 
@@ -151,6 +153,7 @@ npm run doctor         # 一次性检查准备项、登录状态和技能安装
 - **移除**：`npm run setup -- --remove` 会删除上表中不纳入 git 的文件和注册，让仓库回到刚克隆时的状态。
 - **只用于基准测试**：`npm run setup -- --bench-only` 只生成 `.cache/plugins/`，不为 Claude Code 和 Codex 会话注册。
 - 本仓库中的 Claude Code 会话会始终带上这 8 个插件（32 个技能）的说明，约 2,500 个 token。
+- 用于游戏和动画场景的 5 个技能包（140 个技能）说明太长，因此不注册到会话，只放在 `.cache/plugins/` 中（`bench.config.json` 的 `benchOnly`）。
 - 基准测试每次都在空文件夹中运行，因此既不读取用户文件夹中的技能，也不读取本仓库的项目设置。如果用户文件夹中也有同名技能，`npm run doctor` 会提示。
 
 ### 3. 运行
@@ -187,8 +190,9 @@ npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 ```bash
 npm run shots          # 结果 HTML 截图 + 需求项检查
 npm run judge          # 按评分标准自动评估（只评没有评估或评估已过期的运行；通过 Claude Code 运行）
+npm run public         # 对游戏和动画场景只保留页面用到的文件和源代码，其余移到 work/full/
 npm run site           # 更新画廊数据（docs/results/index.json）和 RESULTS.md 表格
-npm run update         # 依次运行 shots → judge → site
+npm run update         # 依次运行 shots → judge → public → site
 npm run compare        # 更新 README 用的对比图（docs/compare/*.jpg）
 npm run serve          # 在 http://localhost:4173 查看画廊
 ```
@@ -197,7 +201,7 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 
 | 选项 | 默认值 | 说明 |
 |---|---|---|
-| `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、`features-models`、按提示词命名的预设） |
+| `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、按提示词命名的预设） |
 | `--prompt` | 全部提示词 | `prompts/` 中的文件名（不含扩展名） |
 | `--variants` | `baseline` | `bench.config.json` 中 `variants` 的键 |
 | `--models` | 预设值或 `opus` | `bench.config.json` 中的模型 ID 或 `gpt` 分组。指定后会覆盖预设的模型列表。 |
@@ -221,7 +225,7 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 }
 ```
 
-如果仓库里没有 `.claude-plugin/plugin.json`，只有 `SKILL.md` 文件夹，就用 `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }` 代替 `pluginDir`，工具会自动生成清单（archify 就是这样配置的）。
+如果仓库里没有 `.claude-plugin/plugin.json`，只有 `SKILL.md` 文件夹，就用 `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }` 代替 `pluginDir`，工具会自动生成清单（archify 就是这样配置的）。文件夹较多时可以写成 `"skills/*"` 这样的模式。加上 `"benchOnly": true` 则只用于基准测试运行，不注册到会话。
 
 ### 添加需求项
 
@@ -244,13 +248,21 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 | diagram-design | [cathrynlavery/diagram-design @ `8a6398c`](https://github.com/cathrynlavery/diagram-design/tree/8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6) | 编辑排版风格的 HTML/SVG 图表，可导入 Mermaid 等 |
 | visual-explainer | [nicobailon/visual-explainer @ `916b212`](https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521) | 以图为主的说明页（流程图、分步器、对比） |
 | taste-skill | [Leonxlnx/taste-skill @ `952435f`](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0) | "看不出 AI 痕迹"的网站前端，附浏览器检查关卡 |
+| frontend-slides | [zarazhangrui/frontend-slides @ `9906a34`](https://github.com/zarazhangrui/frontend-slides/tree/9906a34d640d2111f724544cbc50f7f130569ae1) | HTML 幻灯片：看图挑选风格，可转换 PPTX |
+| huashu-design | [alchaincyf/huashu-design @ `6ac2c1c`](https://github.com/alchaincyf/huashu-design/tree/6ac2c1cd578d84efe7064cafaaf8b99e152785d8) | 用 HTML 制作原型、幻灯片和动画 |
+| html-ppt | [lewislulu/html-ppt-skill @ `fd16290`](https://github.com/lewislulu/html-ppt-skill/tree/fd1629067909ff55b36b905476de4e5f26062a1f) | 基于模板的 HTML 幻灯片（多种主题、版式和动画） |
+| threejs-skills | [CloudAI-X/threejs-skills @ `9dd1234`](https://github.com/CloudAI-X/threejs-skills/tree/9dd1234d3a3bbc23be6d0d46bce63c2962b940c6) | 按功能划分的 three.js 指南（18 个技能） |
+| threejs-graphics | [scottstts/Threejs-Awesome-Graphics-Agent-Skills @ `9384ecd`](https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills/tree/9384ecd3073733427b21748eb07d10b288142392) | three.js 图形技法集，附路由技能（28 个技能） |
+| threejs-game-skills | [majidmanzarpour/threejs-game-skills @ `def2d5b`](https://github.com/majidmanzarpour/threejs-game-skills/tree/def2d5b2525bde4cfc1a4f4be33049f7a09c60c9) | three.js 游戏制作技能集，附导演技能（10 个技能） |
+| awesome-gamedev | [gamedev-skills/awesome-gamedev-agent-skills @ `2edd54a`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/2edd54a2af7234030770e862b155057df79988be) | 涵盖游戏开发各方面的技能集（83 个技能） |
+| threejs-cinematic | [michaelheina/threejs-cinematic-skill-for-agents @ `97cabb3`](https://github.com/michaelheina/threejs-cinematic-skill-for-agents/tree/97cabb3a2703d4793ac7ae94aba950fd8318267a) | three.js 电影感场景的导演与镜头 |
 
 ## 结果文件夹结构
 
 ```
 docs/
   index.html                         画廊起始页：选择媒介（GitHub Pages）
-  web/, slides/                      各媒介的画廊（网页、幻灯片）
+  web/, slides/, games/, scenes/     各媒介的画廊（网页、幻灯片、游戏、动画场景）
   compare/<prompt>.jpg               README 对比图（npm run compare）
   share/<run-id>.html                锦标赛冠军的分享页（npm run site）
   results/index.json                 所有运行的摘要（npm run site）
@@ -260,12 +272,12 @@ docs/
     command.txt                      实际执行的 CLI 命令
     response.md                      模型的最后一条回复
     transcript.jsonl                 完整的流记录（本地路径和用户名已匿名化）
-    output/…                         模型生成的原始文件
-    shots/<n>.jpg, <n>.full.jpg      截图（首屏、整页）
+    output/…                         模型生成的原始文件（游戏和场景只保留页面用到的文件和源代码）
+    shots/<n>.jpg, <n>.full.jpg      截图（首屏、整页；游戏和场景为代表画面和各时刻画面）
 ```
 
 要接着跑之前的实验，请参考 [RESUME.md](RESUME.md)（韩语）。要从多人那里收集点赞和冠军，请按 [votes/SETUP.md](votes/SETUP.md)（韩语）操作。
 
 ## 许可
 
-工具代码使用 MIT 许可。参与比较的技能归各自作者所有，遵循各自的许可（运行时下载，不包含在本仓库中）。`docs/results/` 中的产出物是上述技能和 Claude 根据虚构提示词生成的结果。
+工具代码使用 MIT 许可。参与比较的技能归各自作者所有，遵循各自的许可（运行时下载，不包含在本仓库中）。`docs/results/` 中的产出物是上述技能和 Claude 根据虚构提示词生成的结果。其中包含的 three.js 等库和外部素材遵循各自的许可。

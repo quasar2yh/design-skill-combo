@@ -56,6 +56,46 @@
       "wrap": { "name": "html-ppt", "version": "0.0.0-fd16290", "skills": [{ "from": ".", "name": "html-ppt" }] },
       "pluginName": "html-ppt",
       "license": "MIT"
+    },
+    "threejs-skills": {
+      "repo": "https://github.com/CloudAI-X/threejs-skills",
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "wrap": { "name": "threejs-skills", "version": "0.0.0-9dd1234", "skills": ["skills/*"] },
+      "pluginName": "threejs-skills",
+      "benchOnly": true,
+      "license": "MIT"
+    },
+    "threejs-graphics": {
+      "repo": "https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills",
+      "commit": "9384ecd3073733427b21748eb07d10b288142392",
+      "wrap": { "name": "threejs-graphics", "version": "0.14.1", "skills": ["skills/*"] },
+      "pluginName": "threejs-graphics",
+      "benchOnly": true,
+      "license": "MIT"
+    },
+    "threejs-game-skills": {
+      "repo": "https://github.com/majidmanzarpour/threejs-game-skills",
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "wrap": { "name": "threejs-game-skills", "version": "0.1.0", "skills": ["skills/*"] },
+      "pluginName": "threejs-game-skills",
+      "benchOnly": true,
+      "license": "MIT"
+    },
+    "awesome-gamedev": {
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "wrap": { "name": "gamedev", "version": "0.0.0-2edd54a", "skills": ["router", "skills/*/*"] },
+      "pluginName": "gamedev",
+      "benchOnly": true,
+      "license": "Apache-2.0"
+    },
+    "threejs-cinematic": {
+      "repo": "https://github.com/michaelheina/threejs-cinematic-skill-for-agents",
+      "commit": "97cabb3a2703d4793ac7ae94aba950fd8318267a",
+      "wrap": { "name": "threejs-cinematic", "version": "0.0.0-97cabb3", "skills": ["skills/*"] },
+      "pluginName": "threejs-cinematic",
+      "benchOnly": true,
+      "license": "MIT"
     }
   },
 
@@ -137,6 +177,30 @@
       "label": "visual-explainer · generate-slides",
       "plugins": ["visual-explainer"],
       "invoke": "visual-explainer:generate-slides"
+    },
+    "threejs-skills": {
+      "label": "threejs-skills (부르지 않음 · 모델이 선택)",
+      "plugins": ["threejs-skills"]
+    },
+    "threejs-graphics": {
+      "label": "threejs-graphics · skill-router",
+      "plugins": ["threejs-graphics"],
+      "invoke": "threejs-graphics:threejs-skill-router"
+    },
+    "threejs-game-skills": {
+      "label": "threejs-game-skills · game-director",
+      "plugins": ["threejs-game-skills"],
+      "invoke": "threejs-game-skills:threejs-game-director"
+    },
+    "awesome-gamedev": {
+      "label": "awesome-gamedev · game-loop",
+      "plugins": ["awesome-gamedev"],
+      "invoke": "gamedev:game-loop"
+    },
+    "threejs-cinematic": {
+      "label": "threejs-cinematic · cinematic-scenes",
+      "plugins": ["threejs-cinematic"],
+      "invoke": "threejs-cinematic:threejs-cinematic-scenes"
     }
   },
 
@@ -206,6 +270,12 @@
     "slides-models": [
       { "prompt": ["slides-lesson-brief", "slides-earnings-full", "slides-proposal-brief", "slides-trend-full"], "variants": ["baseline", "huashu-design", "frontend-slides"], "models": ["sonnet", "haiku"], "efforts": ["high"] },
       { "prompt": ["slides-lesson-brief", "slides-earnings-full", "slides-proposal-brief", "slides-trend-full"], "variants": ["baseline", "huashu-design", "frontend-slides"], "models": ["opus"], "efforts": ["low", "medium"] }
+    ],
+    "game-pilot": [
+      { "prompt": ["game-runner-brief", "game-shooter-full"], "variants": ["baseline", "threejs-skills", "threejs-graphics", "threejs-game-skills", "awesome-gamedev"], "models": ["opus"], "efforts": ["high"], "timeoutMinutes": 60, "maxBudgetUsd": 50 }
+    ],
+    "scene-pilot": [
+      { "prompt": ["scene-dragon-brief", "scene-temple-full"], "variants": ["baseline", "threejs-skills", "threejs-graphics", "threejs-cinematic"], "models": ["opus"], "efforts": ["high"], "timeoutMinutes": 60, "maxBudgetUsd": 50 }
     ]
   },
 
@@ -227,6 +297,7 @@
     "timeoutMinutes": 40,
     "maxBudgetUsd": 25,
     "concurrency": 3,
+    "withoutEnv": ["TRIPO_API_KEY", "GEMINI_API_KEY", "ELEVENLABS_API_KEY"],
     "appendSystemPrompt": "This is a non-interactive benchmark run: nobody will answer questions, so make reasonable assumptions and finish the whole task in one go. Reply in the language of the user's request. Save every deliverable file inside the current working directory (subfolders are fine). Do not open a browser window or the OS file viewer, do not start servers that keep running after you finish, and do not publish or upload anything.",
     "allowedTools": ["Bash", "PowerShell", "Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "Skill", "Task", "TodoWrite", "WebSearch", "NotebookEdit"],
     "disallowedTools": ["Artifact", "ArtifactComments", "ArtifactData", "DesignSync", "RemoteTrigger", "CronCreate", "CronDelete", "PushNotification", "ScheduleWakeup", "SendMessage", "EnterWorktree", "ExitWorktree"],

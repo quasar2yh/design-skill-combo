@@ -16,9 +16,10 @@ The prompts, the gallery and the result notes are written in Korean. This page t
 - **Isolated runs**: every run starts in an empty temporary folder. The runner's own skills, plugins, MCP servers and CLAUDE.md are left out; only the plugins the variant names are loaded. Skills are pinned to a commit SHA.
 - **Automatic capture**: each run records time, cost (converted at API prices), turns and tokens, the skills the model actually called, the files it wrote and the full transcript in `meta.json`, and screenshots the resulting HTML in a browser.
 - **Requirement checks**: write the items a prompt asks for as regular expressions, and the harness finds missing items, clipped text and JS errors on the rendered page.
-- **Automatic evaluation**: each run gets a score and a reason per criterion from its category's rubric (blueprint · explanation · data · UX/UI), adding up to an overall score out of 100. The evaluation model sees screenshots and measurements without knowing which model or skill made the result.
+- **Game and animation scene measurements**: the harness drives the page's clock, so every result is captured at the same moments, and every game gets the same input. It also measures frame rate, blank screens and console errors, and whether a scene plays by itself and loops.
+- **Automatic evaluation**: each run gets a score and a reason per criterion from its category's rubric (blueprint · explanation · data · UX/UI · slides · games · animation scenes), adding up to an overall score out of 100. The evaluation model sees screenshots and measurements without knowing which model or skill made the result.
 - **Comparison gallery**, published on GitHub Pages:
-  - a start page to pick a medium (web pages or slides), and a strip on top of every page to jump to another medium
+  - a start page to pick a medium (web pages, slides, games or animation scenes), and a strip on top of every page to jump to another medium
   - a thumbnail gallery and live side-by-side comparison of up to four results
   - an evaluation tab: rankings by overall score, best result, token efficiency and the key criterion, with a quality–token scatter plot
   - a tournament: pick between results with their conditions hidden, one game at a time, until one champion is left. Likes and champions can be gathered anonymously, without sign-in.
@@ -91,14 +92,15 @@ Variants differ in only two things: **the plugins they load and the skill call p
 | `baseline` | none | as written |
 | `auto` | all 5 | as written; the model decides whether to use a skill |
 | `auto-slides` | all 8, with the three slide skills | for the slide prompts; as written |
-| skill variant | the one plugin that holds the skill | prefixed with `/plugin:skill` |
+| `threejs-skills` | that one plugin | as written; it has no entry skill to call first, so the model picks from its skills |
+| any other skill variant | the one plugin that holds the skill | prefixed with `/plugin:skill` |
 
 - **Installed skills do not reach baseline.** Each run starts a fresh `claude -p` in an empty temporary folder outside the repository.
   - `--setting-sources project` keeps your user settings (`~/.claude`) out.
   - The folder is outside the repository, so this repository's `.claude/settings.json` is not read either.
   - `--plugin-dir` adds only the plugins the variant names.
 - Claude Code's bundled skills are turned off and no MCP servers are attached. The baseline model gets no skill list, so it cannot call a skill on its own.
-- The system prompt, shared instructions, allowed tools and time and cost limits are the same for every variant. A preset can set its own limits. Baseline is Claude Code without skills, not the bare model through the API.
+- The system prompt, shared instructions, allowed tools and time and cost limits are the same for every variant. A preset can set its own limits. API keys of outside generation services (Tripo, Gemini, ElevenLabs) are not passed to a run. Baseline is Claude Code without skills, not the bare model through the API.
 - The skill and plugin lists that Claude Code reports when a run starts are saved in `meta.json`, so you can check that nothing slipped in.
 
 Per-flag details, how Codex CLI runs are isolated, a check command and the limits are in [HOW-IT-WORKS.md](HOW-IT-WORKS.md) (Korean).
@@ -130,7 +132,7 @@ Per-flag details, how Codex CLI runs are isolated, a check command and the limit
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
 npm ci                 # installs Playwright for screenshots
-npm run setup          # fetches the 8 skills at pinned commits and installs them inside this repository
+npm run setup          # fetches the 13 skills at pinned commits and installs them inside this repository
 npm run doctor         # checks requirements, sign-in and the skill install in one go
 ```
 
@@ -151,6 +153,7 @@ npm run doctor         # checks requirements, sign-in and the skill install in o
 - **Remove**: `npm run setup -- --remove` deletes the untracked files and registrations above and returns the repository to its freshly cloned state.
 - **Benchmark only**: `npm run setup -- --bench-only` builds only `.cache/plugins/` and registers nothing for Claude Code or Codex sessions.
 - Claude Code sessions in this repository always carry the descriptions of the eight plugins (32 skills), about 2,500 tokens.
+- The five skill packs for games and animation scenes (140 skills) stay in `.cache/plugins/` only. Their descriptions are too long to put in every session, so they are not registered (`benchOnly` in `bench.config.json`).
 - Benchmark runs start in an empty folder every time, so they read neither the skills in your user folders nor this repository's project settings. If skills with the same names are also in your user folders, `npm run doctor` tells you.
 
 ### 3. Run
@@ -187,8 +190,9 @@ npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 ```bash
 npm run shots          # screenshots of the result HTML + requirement checks
 npm run judge          # automatic evaluation against the rubrics (only runs without a current one; runs through Claude Code)
+npm run public         # for games and animation scenes, keep the files the page uses and the source code; the rest moves to work/full/
 npm run site           # rebuild the gallery data (docs/results/index.json) and the RESULTS.md table
-npm run update         # shots → judge → site in one go
+npm run update         # shots → judge → public → site in one go
 npm run compare        # rebuild the README comparison images (docs/compare/*.jpg)
 npm run serve          # open the gallery at http://localhost:4173
 ```
@@ -197,7 +201,7 @@ npm run serve          # open the gallery at http://localhost:4173
 
 | Option | Default | Description |
 |---|---|---|
-| `--preset` | – | A `presets` name from `bench.config.json`; several separated by commas (`standard`, `prototype`, `features`, `features-models`, one preset per prompt) |
+| `--preset` | – | A `presets` name from `bench.config.json`; several separated by commas (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, one preset per prompt) |
 | `--prompt` | every prompt | A file name in `prompts/`, without the extension |
 | `--variants` | `baseline` | Keys of `variants` in `bench.config.json` |
 | `--models` | Preset values or `opus` | Model IDs or the `gpt` group in `bench.config.json`. Overrides the preset’s model list when supplied. |
@@ -221,7 +225,7 @@ Add the repository and commit to `skills` in `bench.config.json`, add a variant 
 }
 ```
 
-If the repository has no `.claude-plugin/plugin.json` and only a `SKILL.md` folder, use `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }` in place of `pluginDir` and a manifest is generated (archify is set up this way).
+If the repository has no `.claude-plugin/plugin.json` and only a `SKILL.md` folder, use `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }` in place of `pluginDir` and a manifest is generated (archify is set up this way). For many folders, write a pattern such as `"skills/*"`. Add `"benchOnly": true` to use a skill in benchmark runs only, without registering it for sessions.
 
 ### Add requirement checks
 
@@ -244,13 +248,21 @@ Prompts that need input files can keep them in [`fixtures/<prompt>/`](fixtures/)
 | diagram-design | [cathrynlavery/diagram-design @ `8a6398c`](https://github.com/cathrynlavery/diagram-design/tree/8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6) | Editorial-style HTML/SVG diagrams; imports Mermaid and others |
 | visual-explainer | [nicobailon/visual-explainer @ `916b212`](https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521) | Figure-first explainer pages (flow charts, steppers, comparisons) |
 | taste-skill | [Leonxlnx/taste-skill @ `952435f`](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0) | Website front ends that don't look AI-made, with a browser check gate |
+| frontend-slides | [zarazhangrui/frontend-slides @ `9906a34`](https://github.com/zarazhangrui/frontend-slides/tree/9906a34d640d2111f724544cbc50f7f130569ae1) | HTML slide decks; pick a style from visual previews, convert PPTX |
+| huashu-design | [alchaincyf/huashu-design @ `6ac2c1c`](https://github.com/alchaincyf/huashu-design/tree/6ac2c1cd578d84efe7064cafaaf8b99e152785d8) | Prototypes, slides and animations made in HTML |
+| html-ppt | [lewislulu/html-ppt-skill @ `fd16290`](https://github.com/lewislulu/html-ppt-skill/tree/fd1629067909ff55b36b905476de4e5f26062a1f) | Template-based HTML slides (many themes, layouts and animations) |
+| threejs-skills | [CloudAI-X/threejs-skills @ `9dd1234`](https://github.com/CloudAI-X/threejs-skills/tree/9dd1234d3a3bbc23be6d0d46bce63c2962b940c6) | Guides to three.js, one per feature (18 skills) |
+| threejs-graphics | [scottstts/Threejs-Awesome-Graphics-Agent-Skills @ `9384ecd`](https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills/tree/9384ecd3073733427b21748eb07d10b288142392) | three.js graphics techniques with a router (28 skills) |
+| threejs-game-skills | [majidmanzarpour/threejs-game-skills @ `def2d5b`](https://github.com/majidmanzarpour/threejs-game-skills/tree/def2d5b2525bde4cfc1a4f4be33049f7a09c60c9) | Making three.js games, with a director skill (10 skills) |
+| awesome-gamedev | [gamedev-skills/awesome-gamedev-agent-skills @ `2edd54a`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/2edd54a2af7234030770e862b155057df79988be) | Skills for game development in general (83 skills) |
+| threejs-cinematic | [michaelheina/threejs-cinematic-skill-for-agents @ `97cabb3`](https://github.com/michaelheina/threejs-cinematic-skill-for-agents/tree/97cabb3a2703d4793ac7ae94aba950fd8318267a) | Directing cinematic three.js scenes |
 
 ## Result folder layout
 
 ```
 docs/
   index.html                         the gallery's start page: pick a medium (GitHub Pages)
-  web/, slides/                      a gallery per medium (web pages, slides)
+  web/, slides/, games/, scenes/     a gallery per medium (web pages, slides, games, animation scenes)
   compare/<prompt>.jpg               README comparison images (npm run compare)
   share/<run-id>.html                share pages for tournament champions (npm run site)
   results/index.json                 summary of every run (npm run site)
@@ -260,12 +272,12 @@ docs/
     command.txt                      the CLI command that ran
     response.md                      the model's last reply
     transcript.jsonl                 the full stream (local paths and user name anonymised)
-    output/…                         the files the model wrote, as they are
-    shots/<n>.jpg, <n>.full.jpg      screenshots (first screen, full page)
+    output/…                         the files the model wrote, as they are (games and scenes: only what the page uses, and the source code)
+    shots/<n>.jpg, <n>.full.jpg      screenshots (first screen, full page; games and scenes: the cover frame and the timed frames)
 ```
 
 To pick up an earlier experiment, see [RESUME.md](RESUME.md) (Korean). To gather likes and champions from many people, follow [votes/SETUP.md](votes/SETUP.md) (Korean).
 
 ## License
 
-The harness code is MIT. The compared skills belong to their authors and follow their own licenses (they are downloaded at run time and not included in this repository). The outputs in `docs/results/` were produced by those skills and Claude from made-up prompts.
+The harness code is MIT. The compared skills belong to their authors and follow their own licenses (they are downloaded at run time and not included in this repository). The outputs in `docs/results/` were produced by those skills and Claude from made-up prompts. Libraries such as three.js and external assets inside them follow their own licenses.

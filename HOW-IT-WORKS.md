@@ -20,6 +20,11 @@
    - 실행한 명령(`command.txt`)
    - 지표(`meta.json`)
 
+게임과 애니메이션 장면은 옮기는 방법이 조금 다릅니다. 찍고 재고 채점하는 데 전체 결과물이 필요하기 때문입니다.
+
+- 파일 하나의 상한이 20MB가 아니라 100MB입니다. 페이지가 `node_modules`에서 바로 불러오는 npm 패키지도 함께 옮기고, 목록을 `meta.json`의 `packages`에 적습니다.
+- 채점이 끝나면 `npm run public`이 페이지가 불러오는 파일과 소스 코드만 남깁니다. 나머지는 git 밖의 `work/full/<프롬프트>/<run-id>/`로 옮기고, 목록과 크기를 `meta.json`의 `public`에 적습니다. 그래서 갤러리와 저장소의 `output/`에는 모델이 만든 파일이 다 있지 않을 수 있습니다. 까닭은 [ADR 0006](docs/adr/0006-game-scene-public-copy.md)에 있습니다.
+
 ## 변형마다 다른 것
 
 변형끼리 다른 것은 두 가지뿐입니다. 불러오는 플러그인과, 프롬프트 앞에 붙이는 스킬 호출입니다.
@@ -29,9 +34,11 @@
 | `baseline` | 없음 | 프롬프트 원문 |
 | `auto` | 5개 모두 | 프롬프트 원문. 스킬을 쓸지, 어느 것을 쓸지는 모델이 정합니다 |
 | `auto-slides` | 슬라이드 스킬 3개(frontend-slides · huashu-design · html-ppt)를 더한 8개 모두 | 슬라이드 프롬프트용. `auto`와 같이 원문 그대로입니다. `auto`에 더하지 않은 것은 지난 `auto` 실행과 조건을 같게 두기 위해서입니다 |
+| `threejs-skills` | threejs-skills 하나(스킬 18개) | 프롬프트 원문. 이 스킬 묶음에는 먼저 부를 진입 스킬이 없어서, 스킬 변형 가운데 이것만 호출을 붙이지 않습니다. 쓸지, 어느 것을 쓸지는 모델이 정하고, 부른 스킬은 `skillCalls`에 남습니다 |
 | 스킬 변형 | 그 스킬이 든 플러그인 하나 | `/<플러그인>:<스킬>` 뒤에 원문. 예: `/archify:archify 가상의 음식 배달 플랫폼…` |
 
 - 스킬 변형은 플러그인 단위로 불러오므로, 같은 플러그인의 다른 스킬도 함께 보입니다. 예를 들어 `effective-html-wireframe`에서는 effective-html의 스킬 8개가 모두 보이고, 그중 `html-wireframe`을 슬래시 명령으로 호출합니다.
+- 게임과 애니메이션 장면 프롬프트에는 `auto` 변형을 두지 않습니다. `threejs-game-skills`에는 외부 생성 서비스(Tripo · Gemini · ElevenLabs)를 부르는 기능이 있지만 API 키 없이 돌립니다.
 - 인자가 필요한 변형은 `invokeArgs`를 스킬 이름 뒤에 붙입니다. 예: `/diagram-design:import-mermaid order-flow.mmd --format=html …`
 
 ## 모든 변형에 똑같은 것
@@ -41,7 +48,8 @@
 | Claude Code | 실행 시점에 설치된 버전입니다. `meta.json`의 `claudeVersion`에 남습니다 |
 | 시스템 프롬프트 | Claude Code 기본 시스템 프롬프트에 공통 지시 하나를 덧붙입니다(`--append-system-prompt`). 공통 지시는 묻지 말고 끝까지 할 것, 요청한 언어로 답할 것, 파일은 작업 폴더에 저장할 것, 브라우저를 열거나 서버를 띄우거나 게시하지 말 것입니다 |
 | 도구 | `run.allowedTools`(Bash, Read, Write, Edit, Skill, Task, WebSearch 등)는 묻지 않고 허용합니다. `run.disallowedTools`(Artifact, 예약 실행, 원격 실행 등)는 뺍니다. 권한 모드는 `acceptEdits`이고 권한 질문은 띄우지 않습니다 |
-| 상한 | 실행당 40분, $25입니다. 오래 걸리는 매체는 프리셋 항목에 `timeoutMinutes` · `maxBudgetUsd`를 적어 상한을 따로 둡니다. `--timeout`, `--budget`은 둘 다 덮어씁니다. 같은 프롬프트의 실행은 상한이 모두 같아야 하므로, 한 프롬프트에 상한이 다른 프리셋을 함께 돌리면 멈추고 알립니다. 실행에 쓴 상한은 `meta.json`의 `caps`에 남고, `--dry-run`에도 실행마다 보입니다. 프리셋 없이 `--prompt`로 돌리면 기본 상한을 쓰므로, 상한이 다른 프리셋의 실행과 견주려면 `--timeout`, `--budget`을 맞춰 적습니다 |
+| 상한 | 실행당 40분, $25입니다. 오래 걸리는 매체는 프리셋 항목에 `timeoutMinutes` · `maxBudgetUsd`를 적어 상한을 따로 둡니다. 게임과 애니메이션 장면(`game-pilot` · `scene-pilot`)은 60분, $50입니다. `--timeout`, `--budget`은 둘 다 덮어씁니다. 같은 프롬프트의 실행은 상한이 모두 같아야 하므로, 한 프롬프트에 상한이 다른 프리셋을 함께 돌리면 멈추고 알립니다. 실행에 쓴 상한은 `meta.json`의 `caps`에 남고, `--dry-run`에도 실행마다 보입니다. 프리셋 없이 `--prompt`로 돌리면 기본 상한을 쓰므로, 상한이 다른 프리셋의 실행과 견주려면 `--timeout`, `--budget`을 맞춰 적습니다 |
+| 환경 변수 | 하네스를 띄운 셸의 것을 물려받습니다. 다만 외부 생성 서비스의 API 키(`run.withoutEnv`의 `TRIPO_API_KEY` · `GEMINI_API_KEY` · `ELEVENLABS_API_KEY`)는 뺍니다. 키가 있는 컴퓨터에서만 스킬이 유료 기능을 쓰는 일을 막습니다 |
 | Claude Code 내장 구성 | Claude Code 자체의 내장 플러그인(`cc-plugin-*@builtin`)과 서브에이전트(Explore, Plan, general-purpose 등)는 변형과 상관없이 같습니다 |
 
 ## baseline에서 스킬을 빼는 방법
@@ -51,7 +59,7 @@
 | 스킬이 들어오는 경로 | 실행에서 막는 방법 |
 |---|---|
 | 사용자 폴더 `~/.claude`의 개인 스킬, 설치한 플러그인, 사용자 설정의 `enabledPlugins`, 훅, CLAUDE.md | `--setting-sources project`를 줘서 사용자 설정을 읽지 않습니다 |
-| 이 저장소의 `.claude/settings.json`. `npm run setup`이 여기서 플러그인 8개를 프로젝트 범위로 켭니다 | 작업 폴더가 저장소 밖 빈 임시 폴더라 읽을 프로젝트 설정이 없습니다 |
+| 이 저장소의 `.claude/settings.json`. `npm run setup`이 여기서 플러그인 8개를 프로젝트 범위로 켭니다. 게임 · 장면용 스킬 5종(`benchOnly`)은 켜지 않고 `.cache/plugins/`에만 둡니다 | 작업 폴더가 저장소 밖 빈 임시 폴더라 읽을 프로젝트 설정이 없습니다 |
 | Claude Code 번들 스킬 | 실행마다 만드는 설정 파일(`--settings`)에 `disableBundledSkills: true`를 넣습니다. 그래도 남는 `design` · `doctor` · `plugin-authoring`은 `skillOverrides`로 끕니다 |
 | MCP 서버와 claude.ai 커넥터 | `--strict-mcp-config`를 주고 MCP 설정은 넘기지 않습니다. 그래서 하나도 붙지 않습니다 |
 | 변형이 넣는 플러그인 | `--plugin-dir .cache/plugins/<id>`로 변형의 `plugins`에 있는 것만 넣습니다. baseline은 이 목록이 비어 있습니다 |
@@ -125,5 +133,6 @@ Codex CLI에는 `--plugin-dir`가 없고, 정해진 폴더에서 스킬을 찾�
 ## 관련 문서
 
 - 자동 평가 방식: [docs/adr/0001-automated-absolute-evaluation.md](docs/adr/0001-automated-absolute-evaluation.md)
+- 게임 · 애니메이션 장면을 찍고 재는 방법: [docs/adr/0007-game-scene-harness-controlled-capture.md](docs/adr/0007-game-scene-harness-controlled-capture.md)
 - 용어: [GLOSSARY.md](GLOSSARY.md)
 - 결과 표와 관찰: [RESULTS.md](RESULTS.md)

@@ -7,12 +7,15 @@
 //   .claude/settings.local.json          this machine's path to the marketplace (git-ignored)
 //   .agents/skills/design-skill-combo/   project skills for Codex sessions opened here
 //
+// A skill with `benchOnly: true` gets only its plugin directory: the 3D packs hold 140 skills, whose descriptions
+// would otherwise sit in every session opened here.
+//
 //   npm run setup                        install or update to the commits in bench.config.json
 //   npm run setup -- --only archify      only these skills
 //   npm run setup -- --bench-only        only what benchmark runs need (no Claude Code or Codex registration)
 //   npm run setup -- --remove            remove all of the above and unregister the marketplace
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { isAbsolute, join, relative, sep } from "node:path";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, isAbsolute, join, relative, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 import { CACHE, CODEX_SKILLS_DIR as CODEX_DIR, MARKETPLACE, PLUGIN_DIR, ROOT, SRC_DIR, findClaude, gitCache, loadConfig, parseArgs, list } from "./lib.mjs";
 import { codexSkills, copyCodexSkills } from "./codex.mjs";
@@ -85,7 +88,7 @@ function marketplaceEntry(id) {
 }
 
 function writeMarketplace() {
-  const ids = Object.keys(skills).filter((id) => existsSync(join(PLUGIN_DIR, id)));
+  const ids = Object.keys(skills).filter((id) => !skills[id].benchOnly && existsSync(join(PLUGIN_DIR, id)));
   const file = join(CACHE, ".claude-plugin", "marketplace.json");
   mkdirSync(join(CACHE, ".claude-plugin"), { recursive: true });
   writeFileSync(file, JSON.stringify({
@@ -146,7 +149,7 @@ function remove() {
     // Uninstalling rewrites .claude/settings.json; put the tracked file back so this only
     // undoes what setup did on this machine.
     const tracked = existsSync(PROJECT_SETTINGS) ? readFileSync(PROJECT_SETTINGS, "utf8") : null;
-    for (const id of selected) {
+    for (const id of selected.filter((x) => !skills[x].benchOnly)) {
       const name = `${pluginName(id)}@${MARKETPLACE}`;
       const r = claudePlugin(bin, "uninstall", name, "--scope", "project");
       console.log(`${name}: ${r.outcome === "ok" ? "uninstalled" : `not installed (${r.message})`}`);
@@ -164,6 +167,18 @@ function remove() {
     console.log(`${id}: removed from .cache/ and .agents/skills/`);
   }
   if (existsSync(PLUGIN_DIR)) writeMarketplace();
+}
+
+/** The skill folders a `wrap.skills` entry names: a folder, `{ from, name }`, or a path where `*` is any folder. */
+function wrapFolders(src, entry) {
+  if (typeof entry !== "string") return [entry];
+  let paths = [""];
+  for (const part of entry.split("/")) {
+    paths = paths.flatMap((p) => (part === "*" ? readdirSync(join(src, p), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : [part]).map((name) => join(p, name)));
+  }
+  const folders = paths.filter((p) => existsSync(join(src, p, "SKILL.md"))).map((p) => ({ from: p, name: basename(p) }));
+  if (!folders.length) throw new Error(`No SKILL.md under "${entry}" in ${src}`);
+  return folders;
 }
 
 if (args.remove) {
@@ -193,8 +208,8 @@ for (const id of selected) {
   }
 
   // Build the plugin directory. Repos that ship a plugin manifest are copied as-is;
-  // repos that only ship SKILL.md folders get a minimal generated manifest. A wrap skill is a folder name, or
-  // { "from": ".", "name": "<skill>" } for a repo whose root is the skill.
+  // repos that only ship SKILL.md folders get a minimal generated manifest. A wrap skill is a folder, a
+  // pattern of folders ("skills/*"), or { "from": ".", "name": "<skill>" } for a repo whose root is the skill.
   const dest = join(PLUGIN_DIR, id);
   removeGenerated(PLUGIN_DIR, dest);
   if (s.wrap) {
@@ -203,17 +218,17 @@ for (const id of selected) {
       join(dest, ".claude-plugin", "plugin.json"),
       JSON.stringify({ name: s.wrap.name, version: s.wrap.version, description: `${id} skills from ${s.repo} @ ${s.commit.slice(0, 7)}` }, null, 2),
     );
-    for (const skill of s.wrap.skills) {
-      const { from, name } = typeof skill === "string" ? { from: skill, name: skill } : skill;
+    for (const { from, name } of s.wrap.skills.flatMap((entry) => wrapFolders(src, entry))) {
+      if (existsSync(join(dest, "skills", name))) throw new Error(`${id} has two skills named ${name}`);
       cpSync(join(src, from), join(dest, "skills", name), { recursive: true, filter: (p) => !/[\\/]\.git([\\/]|$)/.test(p) });
     }
   } else {
     cpSync(join(src, s.pluginDir), dest, { recursive: true, filter: (p) => !/[\\/]\.git([\\/]|$)/.test(p) });
   }
   console.log(`  → plugin dir ${relative(ROOT, dest)}`);
-  if (!args["bench-only"]) installCodex(id);
+  if (!args["bench-only"] && !s.benchOnly) installCodex(id);
 }
 
 writeMarketplace();
-if (!args["bench-only"]) registerClaude(selected);
+if (!args["bench-only"]) registerClaude(selected.filter((id) => !skills[id].benchOnly));
 console.log("\nDone. Check everything with: npm run doctor");

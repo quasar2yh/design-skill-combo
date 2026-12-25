@@ -15,14 +15,19 @@
 // and its text, plus the key that
 // worked, speaker notes found in the page and whether the last slide is a thank-you slide. `clipped` and `layout`
 // then come from the slides; there is no click sweep and no 390px check.
+// A game or an animation scene (docs/adr/0007) is walked at fixed moments with fixed input instead (stage-check.mjs),
+// and `stage` records its frame rate, motion, blank frames and errors; a scene has no checklist.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative, sep } from "node:path";
 import { chromium } from "playwright-core";
 import { AUX_HTML, RESULTS_DIR, ROOT, isolatedPage, loadRubrics, mediumOf, parseArgs, serveStatic } from "./lib.mjs";
 import { DECK_VIEWPORT, closingSlide, findNotes, walkDeck } from "./deck.mjs";
+import { stageOf } from "./stage.mjs";
+import { checkStage } from "./stage-check.mjs";
 
 const args = parseArgs(process.argv.slice(2));
+const { rubrics } = loadRubrics();
 const lists = {};
 const checklist = (prompt) => {
   if (!(prompt in lists)) {
@@ -30,7 +35,8 @@ const checklist = (prompt) => {
     const raw = existsSync(f) ? readFileSync(f, "utf8") : null;
     const lf = raw?.replace(/\r\n/g, "\n");
     const hash = (text) => createHash("sha1").update(text).digest("hex").slice(0, 10);
-    lists[prompt] = lf ? { ...JSON.parse(lf), hashes: [hash(lf), hash(lf.replace(/\n/g, "\r\n"))] } : null;
+    lists[prompt] = lf ? { ...JSON.parse(lf), hashes: [hash(lf), hash(lf.replace(/\n/g, "\r\n"))] }
+      : stageOf(mediumOf(rubrics, prompt)) ? { requirements: [], hashes: ["no-list"] } : null;
   }
   return lists[prompt];
 };
@@ -58,12 +64,12 @@ if (!browser) throw new Error("No Chrome/Edge found.");
 const openDesk = () => isolatedPage(browser, { viewport: { width: 1440, height: 900 } });
 const openPhone = () => isolatedPage(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
 const openDeck = () => isolatedPage(browser, { viewport: DECK_VIEWPORT });
-const { rubrics } = loadRubrics();
 const { server, url: base } = await serveStatic(RESULTS_DIR);
 const pageUrl = (dir, p) => base + relative(RESULTS_DIR, join(dir, ...p.split("/"))).split(sep).map(encodeURIComponent).join("/");
 
 for (const { m, f, dir } of todo) {
   const list = checklist(m.prompt);
+  if (stageOf(mediumOf(rubrics, m.prompt))) { await stageRun(m, f, dir, list); continue; }
   const isDeck = mediumOf(rubrics, m.prompt) === "slides";
   // Read every deliverable HTML (not sources or a skill's QA by-products): some runs split variants into files.
   const files = (m.files ?? []).map((x) => x.path)
@@ -200,6 +206,23 @@ for (const { m, f, dir } of todo) {
 }
 await browser.close();
 server.close();
+
+async function stageRun(m, f, dir, list) {
+  const medium = mediumOf(rubrics, m.prompt);
+  try {
+    const url = pageUrl(dir, m.primary);
+    const r = await checkStage({ open: (viewport) => isolatedPage(browser, { viewport }), url, dir, medium, requirements: list.requirements });
+    m.loaded = [...new Set([...(m.loaded ?? []), ...r.files])].sort();
+    m.checks = { hash: list.hashes[0], file: m.primary, ...r.checks };
+  } catch (e) {
+    console.log(`  ✘ ${m.id}: ${String(e.message).split("\n")[0]}`);
+    return;
+  }
+  writeFileSync(f, JSON.stringify(m, null, 2));
+  const s = m.checks.stage;
+  const miss = m.checks.items.filter((i) => !i.ok).map((i) => i.id);
+  console.log(`  ${m.checks.total ? `${m.checks.passed}/${m.checks.total} ` : ""}${m.id}  ${s.fps ?? "?"} fps (slowest second ${s.slowest ?? "?"}) · blank ${s.blank}/${s.frames.length} · errors ${s.errorCount}${medium === "scenes" ? ` · autoplay ${s.autoplay ? "yes" : "no"} · loop ${s.loop == null ? "?" : s.loop ? "yes" : "no"} (${s.loopDiffs.join(", ")} vs ${s.typicalDiffs.join(", ")})` : ` · start [${s.start.join(", ")}] · again [${s.again ?? "R key"}]`}${s.missing.length ? ` · 404: ${s.missing.join(", ")}` : ""}${miss.length ? `  missing: ${miss.join(", ")}` : ""}`);
+}
 
 // Step through a deck (deck.mjs) and sum up each slide as its last step left it. JS errors on load are counted with
 // the page above; `errorCount` counts those thrown while stepping.

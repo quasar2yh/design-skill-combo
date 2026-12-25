@@ -11,6 +11,10 @@ export const MEDIA = [
     how: "나란히 비교에서 한 칸을 스크롤하면 다른 칸도 같은 위치로 따라갑니다." },
   { id: "slides", label: "슬라이드", sample: "slides-earnings-full",
     how: "자세히 보기에서 ← → 키로 넘기고, 장마다 찍은 이미지를 한 줄로 봅니다." },
+  { id: "games", label: "게임", sample: "game-runner-brief",
+    how: "자세히 보기에서 실제 게임을 열어 직접 해 봅니다. 모든 게임에 같은 입력을 넣으며 찍은 화면도 함께 봅니다." },
+  { id: "scenes", label: "애니메이션 장면", short: "장면", sample: "scene-dragon-brief",
+    how: "20초짜리 3D 장면이 바로 재생됩니다. 정해진 시각에 찍은 화면 8장으로도 견줍니다." },
 ];
 /** The medium with this id, or undefined when the gallery has no page for it (yet). */
 export const mediumById = (id) => MEDIA.find((m) => m.id === id);

@@ -22,8 +22,10 @@ import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
-  PLUGIN_DIR, RESULTS_DIR, ROOT, WORK_DIR, claudeSignedIn, claudeVersion, pickPrimary, findClaude, list, listPrompts, loadConfig, loadPrompt, parseArgs, runId,
+  PLUGIN_DIR, RESULTS_DIR, ROOT, WORK_DIR, claudeSignedIn, claudeVersion, pickPrimary, findClaude, list, listPrompts, loadConfig, loadPrompt, loadRubrics,
+  mediumOf, parseArgs, runId,
 } from "./lib.mjs";
+import { stageOf } from "./stage.mjs";
 import { buildCodexArgs, cleanCodexEvent, codexEvents, codexIsolation, codexShellEnv, codexSkills, findCodex, stageCodexSkills } from "./codex.mjs";
 
 const args = parseArgs(process.argv.slice(2));
@@ -177,6 +179,10 @@ const SKIP_DIRS = new Set([".claude", ".agents", ".codex", "node_modules", ".git
 // never uses; its reports and screenshots next to them are kept.
 const SKIP_SCRATCH = /^\.taste-skill[\\/](chrome-[^\\/]*|cand\d*)$/;
 const MAX_FILE = 20 * 1024 * 1024;
+// A game or scene run keeps everything until it is captured and scored; public.mjs then moves away what its page does
+// not load (docs/adr/0006). 100 MB is the most GitHub takes for one file.
+const MAX_STAGE_FILE = 100 * 1024 * 1024;
+const { rubrics } = loadRubrics();
 
 function walk(dir, base = dir, acc = []) {
   for (const ent of readdirSync(dir, { withFileTypes: true })) {
@@ -205,13 +211,33 @@ function seedFixture(prompt, work) {
   return new Map(walk(work).map((rel) => [rel, sha(join(work, rel))]));
 }
 
-function collectOutputs(work, outDir, inputs = new Map()) {
+// A page may load an npm package straight from node_modules (an import map to ./node_modules/three/…). The packages the
+// output names are copied next to it, though they are not listed file by file.
+function collectPackages(work, outDir, files) {
+  const found = new Set();
+  for (const f of files) {
+    if (!f.path || !/\.(html?|m?js|css)$/i.test(f.path) || /\.config\.m?js$/i.test(f.path)) continue;
+    const text = readFileSync(join(work, ...f.original.split("/")), "utf8");
+    for (const [, name] of text.matchAll(/node_modules\/((?:@[\w.-]+\/)?\w[\w.-]*)\//g)) {
+      // From the page's folder upwards, as its relative address would point.
+      for (let dir = dirname(f.original); ; dir = dirname(dir)) {
+        const rel = join(dir, "node_modules", ...name.split("/"));
+        if (existsSync(join(work, rel))) { found.add(rel); break; }
+        if (dir === "." || dir === dirname(dir)) break;
+      }
+    }
+  }
+  for (const rel of found) cpSync(join(work, rel), join(outDir, ...publicPath(rel).split("/")), { recursive: true, dereference: true });
+  return [...found].map((rel) => `output/${publicPath(rel)}`).sort();
+}
+
+function collectOutputs(work, outDir, inputs = new Map(), maxFile = MAX_FILE) {
   const files = [];
   for (const rel of walk(work)) {
     if (inputs.has(rel) && inputs.get(rel) === sha(join(work, rel))) continue;
     const src = join(work, rel);
     const st = statSync(src);
-    if (st.size > MAX_FILE) { files.push({ path: null, original: rel.split(sep).join("/"), bytes: st.size, skipped: "too large" }); continue; }
+    if (st.size > maxFile) { files.push({ path: null, original: rel.split(sep).join("/"), bytes: st.size, skipped: "too large" }); continue; }
     const pub = publicPath(rel);
     const dest = join(outDir, ...pub.split("/"));
     mkdirSync(dirname(dest), { recursive: true });
@@ -372,9 +398,11 @@ async function runCell(cell) {
     if (ev.type === "result") result = ev;
   };
 
+  // Keys of paid services a skill would use when it finds them: what one computer has must not change the runs.
+  const inherited = Object.fromEntries(Object.entries(process.env).filter(([k]) => !config.run.withoutEnv.includes(k.toUpperCase())));
   const child = spawn(runner.bin, cliArgs, {
     cwd: work, stdio: [isCodex ? "pipe" : "ignore", "pipe", "pipe"],
-    env: { ...process.env, ...(isCodex ? codexShellEnv() : { CLAUDE_CODE_DISABLE_TERMINAL_TITLE: "1" }) },
+    env: { ...inherited, ...(isCodex ? codexShellEnv() : { CLAUDE_CODE_DISABLE_TERMINAL_TITLE: "1" }) },
   });
   child.on("error", (error) => { stderr += error.message; });
   if (child.stdin) {
@@ -425,7 +453,9 @@ async function runCell(cell) {
   if (m.status !== "ok") m.error = scrub([error.trim(), stderr.trim().slice(-2000)].filter(Boolean).join("\n") || `exit code ${code}`);
 
   if (inputs.size) m.fixture = [...inputs.keys()].map((r) => r.split(sep).join("/"));
-  m.files = collectOutputs(work, join(resDir, "output"), inputs);
+  const isStage = Boolean(stageOf(mediumOf(rubrics, cell.prompt)));
+  m.files = collectOutputs(work, join(resDir, "output"), inputs, isStage ? MAX_STAGE_FILE : MAX_FILE);
+  if (isStage) m.packages = collectPackages(work, join(resDir, "output"), m.files);
   m.primary = pickPrimary(m.files, response);
   if (isCodex && m.status === "ok" && !m.primary && existsSync(join(ROOT, "checks", `${cell.prompt}.json`))) {
     m.status = "error";

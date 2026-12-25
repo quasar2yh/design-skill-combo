@@ -3,7 +3,7 @@
 // evaluation (eval.json) and the rubrics. An evaluation whose rubric, primary page or evaluation model no longer
 // matches is marked `stale`: the gallery shows the run as waiting for an evaluation.
 // It also writes docs/share/<run id>.html for each successful run: a page with a preview card (og tags) that a
-// tournament champion's link points to, which then opens the prompt's medium page (docs/web/, docs/slides/).
+// tournament champion's link points to, which then opens the prompt's medium page (docs/web/, docs/slides/, …).
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PROMPT_HASH } from "./judge-prompt.mjs";
@@ -45,7 +45,9 @@ for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
       m.primary = primary;
       writeFileSync(f, JSON.stringify(m, null, 2));
     }
-    runs.push({ ...m, eval: m.status === "ok" ? readEval(join(pdir, id), m) : null, base: `results/${prompt}/${id}/` });
+    // What only the scripts need stays in meta.json.
+    const { loaded: _loaded, packages: _packages, public: pub, ...shown } = m;
+    runs.push({ ...shown, ...(pub && { public: { bytes: pub.bytes, movedBytes: pub.movedBytes } }), eval: m.status === "ok" ? readEval(join(pdir, id), m) : null, base: `results/${prompt}/${id}/` });
   }
 }
 
@@ -123,7 +125,7 @@ function sharePage(r) {
 <meta property="og:site_name" content="Design Skill Combo">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-${shot ? `<meta property="og:image" content="${esc(pagesUrl + r.base + shot.thumb)}">\n<meta property="og:image:width" content="1440">\n<meta property="og:image:height" content="900">\n` : ""}<meta property="og:url" content="${esc(self)}">
+${shot ? `<meta property="og:image" content="${esc(pagesUrl + r.base + shot.thumb)}">\n<meta property="og:image:width" content="1440">\n<meta property="og:image:height" content="${shot.stage?.height ?? 900}">\n` : ""}<meta property="og:url" content="${esc(self)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${esc(self)}">
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f3f2ec;color:#161c1a;font:16px/1.6 system-ui,sans-serif}a{color:#245544}</style>

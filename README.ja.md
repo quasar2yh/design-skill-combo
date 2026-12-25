@@ -16,9 +16,10 @@
 - **隔離された実行環境**：毎回空の一時フォルダーで実行し、実行者自身のスキル・プラグイン・MCP・CLAUDE.md は持ち込まず、バリアントが指定したプラグインだけを読み込みます。スキルはコミット SHA で固定します。
 - **自動収集**：実行ごとに所要時間、費用（API 単価で換算）、ターン数とトークン、モデルが実際に呼んだスキル、生成ファイル、全トランスクリプトを `meta.json` に残し、結果の HTML をブラウザーでスクリーンショットします。
 - **要件チェック**：プロンプトが求める項目を正規表現で書いておくと、レンダリング後の画面から抜けている項目、切れた文字、JS エラーを見つけます。
-- **自動評価**：カテゴリごとの評価基準（設計図 · 説明 · データ · UX/UI）で、実行ごとに基準別の点数と根拠を付け、100 点満点の総合点を出します。評価モデルは、どのモデルとスキルで作ったかを知らないまま、スクリーンショットと測定値を見ます。
+- **ゲームとアニメーションシーンの測定**：ハーネスがページの時計を動かし、すべての成果物を同じ時刻に、ゲームには同じ入力を与えながら撮影します。fps、何も映らない画面、コンソールエラー、シーンの自動再生と繰り返しも測ります。
+- **自動評価**：カテゴリごとの評価基準（設計図 · 説明 · データ · UX/UI · スライド · ゲーム · アニメーションシーン）で、実行ごとに基準別の点数と根拠を付け、100 点満点の総合点を出します。評価モデルは、どのモデルとスキルで作ったかを知らないまま、スクリーンショットと測定値を見ます。
 - **比較ギャラリー**（GitHub Pages で公開）：
-  - スタートページで媒体（Web ページかスライド）を選び、各ページ上部の帯から別の媒体へ直接移動
+  - スタートページで媒体（Web ページ · スライド · ゲーム · アニメーションシーン）を選び、各ページ上部の帯から別の媒体へ直接移動
   - サムネイルギャラリーと、最大 4 件を並べるライブ比較
   - 評価タブ：総合 · 最高の結果 · トークン効率 · 重点基準ごとの順位と、品質 · トークンの散布図
   - トーナメント：条件を隠した結果から 1 試合ずつ選び、優勝作を決めます。いいねと優勝作はログインなしで匿名で集められます。
@@ -91,14 +92,15 @@
 | `baseline` | なし | 原文のまま |
 | `auto` | 5 つすべて | 原文のまま。スキルを使うかどうかはモデルが決めます |
 | `auto-slides` | スライド用スキル 3 つを加えた 8 つすべて | スライドのプロンプト用。原文のまま |
-| スキルバリアント | そのスキルを含むプラグイン 1 つ | 先頭に `/プラグイン:スキル` を付けます |
+| `threejs-skills` | そのプラグイン 1 つ | 原文のまま。最初に呼ぶ入口のスキルがないため、モデルが選んで使います |
+| その他のスキルバリアント | そのスキルを含むプラグイン 1 つ | 先頭に `/プラグイン:スキル` を付けます |
 
 - **スキルがインストールされていても baseline には入りません。** 実行ごとに、リポジトリの外の空の一時フォルダーで `claude -p` を新しく起動します。
   - `--setting-sources project` により、ユーザーフォルダー（`~/.claude`）の設定は読みません。
   - 作業フォルダーがリポジトリの外にあるため、このリポジトリの `.claude/settings.json` も読まれません。
   - プラグインは、バリアントが指定したものだけを `--plugin-dir` で加えます。
 - Claude Code の同梱スキルもオフにし、MCP サーバーはつなぎません。baseline のモデルにはスキル一覧が渡らないので、自分からスキルを呼ぶことはできません。
-- システムプロンプト、共通の指示、許可するツール、時間と費用の上限は全バリアントで同じです。上限はプリセットごとに変えられます。baseline は API でモデルだけを呼んだものではなく、スキルのない Claude Code です。
+- システムプロンプト、共通の指示、許可するツール、時間と費用の上限は全バリアントで同じです。上限はプリセットごとに変えられます。外部の生成サービス（Tripo · Gemini · ElevenLabs）の API キーは実行に渡しません。baseline は API でモデルだけを呼んだものではなく、スキルのない Claude Code です。
 - 実行開始時に Claude Code が報告したスキルとプラグインの一覧を `meta.json` に残し、本当に入っていないかを確かめます。
 
 フラグごとの説明、Codex CLI の隔離方法、確認コマンドと限界は [HOW-IT-WORKS.md](HOW-IT-WORKS.md)（韓国語）にあります。
@@ -130,7 +132,7 @@
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
 npm ci                 # スクリーンショット用の Playwright をインストール
-npm run setup          # 8 つのスキルを固定コミットで取得し、このリポジトリ内だけにインストール
+npm run setup          # 13 のスキルを固定コミットで取得し、このリポジトリ内だけにインストール
 npm run doctor         # 必要なもの・ログイン・スキルのインストールをまとめて確認
 ```
 
@@ -151,6 +153,7 @@ npm run doctor         # 必要なもの・ログイン・スキルのインス�
 - **削除**：`npm run setup -- --remove` は上の表のうち git に含まれないファイルと登録を削除し、リポジトリをクローン直後の状態に戻します。
 - **ベンチマーク用だけ**：`npm run setup -- --bench-only` は `.cache/plugins/` だけを作り、Claude Code と Codex のセッションには登録しません。
 - このリポジトリの Claude Code セッションには、8 つのプラグイン（スキル 32 個）の説明が常に約 2,500 トークン付きます。
+- ゲームとアニメーションシーン用の 5 つのスキル集（スキル 140 個）は、説明が長すぎるためセッションには登録せず、`.cache/plugins/` だけに置きます（`bench.config.json` の `benchOnly`）。
 - ベンチマーク実行は毎回空のフォルダーで動くため、ユーザーフォルダーのスキルもこのリポジトリのプロジェクト設定も読みません。同じ名前のスキルがユーザーフォルダーにもあれば、`npm run doctor` が知らせます。
 
 ### 3. 実行
@@ -187,8 +190,9 @@ npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 ```bash
 npm run shots          # 結果 HTML のスクリーンショット + 要件チェック
 npm run judge          # 評価基準で自動評価（評価がない、または古い実行だけ。Claude Code で実行）
+npm run public         # ゲームとアニメーションシーンは、ページが使うファイルとソースコードだけを残し、残りを work/full/ へ移動
 npm run site           # ギャラリーのデータ（docs/results/index.json）と RESULTS.md の表を更新
-npm run update         # shots → judge → site を順に実行
+npm run update         # shots → judge → public → site を順に実行
 npm run compare        # README 用の比較画像（docs/compare/*.jpg）を更新
 npm run serve          # http://localhost:4173 でギャラリーを表示
 ```
@@ -197,7 +201,7 @@ npm run serve          # http://localhost:4173 でギャラリーを表示
 
 | オプション | 既定値 | 説明 |
 |---|---|---|
-| `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、`features-models`、プロンプト名ごとのプリセット） |
+| `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、プロンプト名ごとのプリセット） |
 | `--prompt` | すべてのプロンプト | `prompts/` のファイル名（拡張子なし） |
 | `--variants` | `baseline` | `bench.config.json` の `variants` のキー |
 | `--models` | プリセットの値、または `opus` | `bench.config.json` のモデル ID または `gpt` グループ。指定するとプリセットのモデルを上書きします。 |
@@ -221,7 +225,7 @@ npm run serve          # http://localhost:4173 でギャラリーを表示
 }
 ```
 
-リポジトリに `.claude-plugin/plugin.json` がなく `SKILL.md` のフォルダーだけの場合は、`pluginDir` の代わりに `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }` を使うとマニフェストを生成します（archify はこの方式です）。
+リポジトリに `.claude-plugin/plugin.json` がなく `SKILL.md` のフォルダーだけの場合は、`pluginDir` の代わりに `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }` を使うとマニフェストを生成します（archify はこの方式です）。フォルダーが多いときは `"skills/*"` のように書けます。`"benchOnly": true` を加えると、ベンチマーク実行だけで使い、セッションには登録しません。
 
 ### 要件チェックを追加する
 
@@ -244,13 +248,21 @@ npm run serve          # http://localhost:4173 でギャラリーを表示
 | diagram-design | [cathrynlavery/diagram-design @ `8a6398c`](https://github.com/cathrynlavery/diagram-design/tree/8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6) | エディトリアル調の HTML/SVG 図、Mermaid などの取り込み |
 | visual-explainer | [nicobailon/visual-explainer @ `916b212`](https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521) | 図が主役の説明ページ（フロー図・ステッパー・比較） |
 | taste-skill | [Leonxlnx/taste-skill @ `952435f`](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0) | 「AI っぽくない」ウェブサイトのフロントエンド、ブラウザー検査ゲート付き |
+| frontend-slides | [zarazhangrui/frontend-slides @ `9906a34`](https://github.com/zarazhangrui/frontend-slides/tree/9906a34d640d2111f724544cbc50f7f130569ae1) | HTML スライド。見本を見てスタイルを選択、PPTX の変換 |
+| huashu-design | [alchaincyf/huashu-design @ `6ac2c1c`](https://github.com/alchaincyf/huashu-design/tree/6ac2c1cd578d84efe7064cafaaf8b99e152785d8) | HTML で作るプロトタイプ・スライド・アニメーション |
+| html-ppt | [lewislulu/html-ppt-skill @ `fd16290`](https://github.com/lewislulu/html-ppt-skill/tree/fd1629067909ff55b36b905476de4e5f26062a1f) | テンプレートを使う HTML スライド（多数のテーマ・レイアウト・アニメーション） |
+| threejs-skills | [CloudAI-X/threejs-skills @ `9dd1234`](https://github.com/CloudAI-X/threejs-skills/tree/9dd1234d3a3bbc23be6d0d46bce63c2962b940c6) | three.js の機能別ガイド集（スキル 18 個） |
+| threejs-graphics | [scottstts/Threejs-Awesome-Graphics-Agent-Skills @ `9384ecd`](https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills/tree/9384ecd3073733427b21748eb07d10b288142392) | three.js のグラフィックス技法集とルーター（スキル 28 個） |
+| threejs-game-skills | [majidmanzarpour/threejs-game-skills @ `def2d5b`](https://github.com/majidmanzarpour/threejs-game-skills/tree/def2d5b2525bde4cfc1a4f4be33049f7a09c60c9) | three.js のゲーム制作集とディレクター（スキル 10 個） |
+| awesome-gamedev | [gamedev-skills/awesome-gamedev-agent-skills @ `2edd54a`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/2edd54a2af7234030770e862b155057df79988be) | ゲーム開発全般のスキル集（スキル 83 個） |
+| threejs-cinematic | [michaelheina/threejs-cinematic-skill-for-agents @ `97cabb3`](https://github.com/michaelheina/threejs-cinematic-skill-for-agents/tree/97cabb3a2703d4793ac7ae94aba950fd8318267a) | three.js のシネマティックなシーン演出 |
 
 ## 結果フォルダーの構成
 
 ```
 docs/
   index.html                         ギャラリーのスタートページ：媒体を選ぶ（GitHub Pages）
-  web/, slides/                      媒体ごとのギャラリー（Web ページ・スライド）
+  web/, slides/, games/, scenes/     媒体ごとのギャラリー（Web ページ・スライド・ゲーム・アニメーションシーン）
   compare/<prompt>.jpg               README 用の比較画像（npm run compare）
   share/<run-id>.html                トーナメント優勝作の共有ページ（npm run site）
   results/index.json                 全実行のまとめ（npm run site）
@@ -260,12 +272,12 @@ docs/
     command.txt                      実行した CLI コマンド
     response.md                      モデルの最後の応答
     transcript.jsonl                 全ストリーム（ローカルパスとユーザー名は匿名化）
-    output/…                         モデルが作ったファイルそのまま
-    shots/<n>.jpg, <n>.full.jpg      スクリーンショット（ファーストビュー、ページ全体）
+    output/…                         モデルが作ったファイルそのまま（ゲームとシーンは、ページが使うファイルとソースコードだけ）
+    shots/<n>.jpg, <n>.full.jpg      スクリーンショット（ファーストビュー、ページ全体。ゲームとシーンは代表画面と時刻ごとの画面）
 ```
 
 以前の実験を続けて実行するには [RESUME.md](RESUME.md)（韓国語）を参照してください。いいねと優勝作を多くの人から集めるには [votes/SETUP.md](votes/SETUP.md)（韓国語）の手順に従ってください。
 
 ## ライセンス
 
-ツールのコードは MIT です。比較対象のスキルは各作者のもので、それぞれのライセンスに従います（実行時にダウンロードし、このリポジトリには含めていません）。`docs/results/` の成果物は、上記のスキルと Claude が架空のプロンプトから生成したものです。
+ツールのコードは MIT です。比較対象のスキルは各作者のもので、それぞれのライセンスに従います（実行時にダウンロードし、このリポジトリには含めていません）。`docs/results/` の成果物は、上記のスキルと Claude が架空のプロンプトから生成したものです。その中の three.js などのライブラリーと外部アセットは、それぞれのライセンスに従います。

@@ -24,7 +24,7 @@ function runItem(r, sc) {
   return {
     id: r.id, run: r, prompt: r.prompt, label: runLabel(r), sub: `${modelName(r)} · ${r.effort}`,
     group: groupOf(r.variant), modelGroup: modelGroup(r.model), thumb: thumbUrl(r), crit: sc.crit, score: sc.score, anchor: Boolean(r.eval?.anchor),
-    m: { tokens: r.usage?.output ?? null, cost: r.costUsd ?? null, time: r.durationMs ?? r.wallMs ?? null, turns: r.numTurns ?? null, tools: toolTotal(r), req: r.checks ? r.checks.passed / r.checks.total : null },
+    m: { tokens: r.usage?.output ?? null, cost: r.costUsd ?? null, time: r.durationMs ?? r.wallMs ?? null, turns: r.numTurns ?? null, tools: toolTotal(r), req: r.checks?.total ? r.checks.passed / r.checks.total : null },
   };
 }
 /** The runs shown by the filters: scored ones to rank, the rest waiting for an evaluation. */

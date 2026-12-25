@@ -4,6 +4,8 @@
 // A slide deck (a prompt of the slides medium) is stepped through at 1280×720 instead (deck.mjs): the first
 // screen, each slide as its last step left it (shots/deck/<n>.jpg), every slide on one sheet (the full image) and
 // every step on another (shots/deck/steps.jpg). Decks get no phone screenshots.
+// A game or an animation scene (docs/adr/0007) is walked at fixed moments with fixed input (stage.mjs): its frames go on
+// one sheet (the full image), and the thumbnail is one of them. Only the primary page, and no phone screenshots.
 //   node scripts/shots.mjs            only runs without screenshots
 //   node scripts/shots.mjs --force    redo all
 //   node scripts/shots.mjs --only <run-id substring>
@@ -12,7 +14,9 @@ import { join, relative, sep } from "node:path";
 import { chromium } from "playwright-core";
 import { AUX_HTML, RESULTS_DIR, isolatedPage, loadRubrics, mediumOf, parseArgs, serveStatic } from "./lib.mjs";
 import { DECK_VIEWPORT, STEPS_ON_SHEET, walkDeck } from "./deck.mjs";
-import { sheet } from "./sheet.mjs";
+import { TIMED_SHEET, sheet } from "./sheet.mjs";
+import { openStage, stageOf } from "./stage.mjs";
+import { loadedFiles, runPrefix } from "./stage-check.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const MAX_HTML_PER_RUN = 8;
@@ -38,10 +42,12 @@ for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
     if (args.only && !id.includes(args.only)) continue;
     const m = JSON.parse(readFileSync(f, "utf8"));
     const desk = args.force || !m.shots;
-    const deck = mediumOf(rubrics, prompt) === "slides";
-    const phone = !deck && Boolean(m.primary) && (args.force || !m.phone);
+    const medium = mediumOf(rubrics, prompt);
+    const deck = medium === "slides";
+    const stage = stageOf(medium);
+    const phone = !deck && !stage && Boolean(m.primary) && (args.force || !m.phone);
     if (!desk && !phone) continue;
-    metas.push({ m, dir: join(pdir, id), file: f, desk, phone, deck });
+    metas.push({ m, dir: join(pdir, id), file: f, desk, phone, deck, stage });
   }
 }
 console.log(`${metas.length} runs to screenshot`);
@@ -126,10 +132,37 @@ async function deckShots(dir, m, f, i) {
   }
 }
 
-for (const { m, dir, file, desk, phone, deck } of metas) {
+/** The primary page of a game or scene run, walked as `stage` says. Notes the files it loaded in `m.loaded`. */
+async function stageShots(dir, m, stage) {
+  const page = await isolatedPage(browser, { viewport: stage.viewport, deviceScaleFactor: 1 });
+  try {
+    const opened = await openStage(page, pageUrl(dir, m.primary));
+    const frames = [];
+    const did = await stage.walk(opened, async ({ i, label }) => { if (i < stage.onSheet) frames.push({ label, buf: await page.screenshot({ type: "jpeg", quality: 88 }) }); });
+    const thumb = "shots/0.jpg";
+    const full = "shots/0.full.jpg";
+    writeFileSync(join(dir, thumb), frames[stage.cover].buf);
+    const height = await sheet(openDesk, frames, { ...TIMED_SHEET, aspect: stage.viewport.width / stage.viewport.height, path: join(dir, full) });
+    m.loaded = loadedFiles(opened.requests, runPrefix(dir));
+    console.log(`  ✔ ${m.id} · ${m.primary} (${frames.length} frames${opened.errors.length ? `, ${opened.errors.length} errors` : ""})`);
+    return { file: m.primary, thumb, full, height, errors: [...new Set(opened.errors)].slice(0, 10), stage: { ...stage.viewport, frames: frames.map((x) => x.label), cover: stage.cover, ...did } };
+  } catch (e) {
+    console.log(`  ✘ ${m.id} · ${m.primary}: ${String(e.message).split("\n")[0]}`);
+    return { file: m.primary, error: String(e.message).split("\n")[0] };
+  } finally {
+    await page.close();
+  }
+}
+
+for (const { m, dir, file, desk, phone, deck, stage } of metas) {
   mkdirSync(join(dir, "shots"), { recursive: true });
   if (phone) m.phone = await phoneShot(dir, m);
   if (!desk) { writeFileSync(file, JSON.stringify(m, null, 2)); continue; }
+  if (stage) {
+    m.shots = m.primary ? [await stageShots(dir, m, stage)] : [];
+    writeFileSync(file, JSON.stringify(m, null, 2));
+    continue;
+  }
   const html = (m.files ?? [])
     .filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path) && (f.path === m.primary || !AUX_HTML.test(f.path)))
     .sort((a, b) => (a.path === m.primary ? -1 : b.path === m.primary ? 1 : a.path.localeCompare(b.path)))

@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { AUX_HTML, RESULTS_DIR, ROOT, parseArgs } from "./lib.mjs";
-import { rubricOf, runScores } from "../docs/eval.js";
+import { picksSkill, rubricOf, runScores } from "../docs/eval.js";
 
 const args = parseArgs(process.argv.slice(2));
 const idx = JSON.parse(readFileSync(join(RESULTS_DIR, "index.json"), "utf8"));
@@ -26,16 +26,17 @@ const vOrder = Object.keys(idx.variants);
 const mOrder = Object.keys(idx.models);
 
 function skillCell(r) {
+  const picks = picksSkill(idx.variants, r);
   if (r.runner === "codex") {
     const reads = (r.skillReads ?? []).map((s) => `\`${s}\``).join(" ");
     return [r.codexInvoke && `\`${r.codexInvoke}\``, reads && `읽기 기록 ${reads}`].filter(Boolean).join(" · ")
-      || (r.variant.startsWith("auto") ? "읽기 기록 없음" : "–");
+      || (picks ? "읽기 기록 없음" : "–");
   }
   const parts = [];
   if (r.invoke) parts.push(`\`/${r.invoke}\``);
   const auto = [...new Set(r.skillCalls ?? [])].filter((s) => !r.invoke || !s.endsWith(r.invoke.split(":").pop()));
   if (auto.length) parts.push(auto.map((s) => `↳ \`${s}\``).join(" "));
-  return parts.join(" ") || (r.variant.startsWith("auto") ? "선택 안 함" : "–");
+  return parts.join(" ") || (picks ? "선택 안 함" : "–");
 }
 
 const versions = [["Claude Code", "claudeVersion"], ["Codex CLI", "codexVersion"]].flatMap(([label, key]) => {
@@ -50,7 +51,7 @@ for (const p of idx.prompts) {
   for (const r of rs) {
     const html = (r.files ?? []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path) && !AUX_HTML.test(f.path)).length;
     const status = r.status === "ok" ? "성공" : r.rateLimited ? "사용 한도" : r.status;
-    md += `| [${r.variant}${r.rep > 1 ? ` #${r.rep}` : ""}](docs/${r.base}meta.json) | ${model(r)} | ${r.effort} | ${status} | ${skillCell(r)} | ${score(r)} | ${r.checks ? `${r.checks.passed}/${r.checks.total}` : "–"} | ${t(r.durationMs ?? r.wallMs)} | ${usd(r.costUsd)} | ${r.numTurns ?? "–"} | ${k(r.usage?.output)} | ${html} |\n`;
+    md += `| [${r.variant}${r.rep > 1 ? ` #${r.rep}` : ""}](docs/${r.base}meta.json) | ${model(r)} | ${r.effort} | ${status} | ${skillCell(r)} | ${score(r)} | ${r.checks?.total ? `${r.checks.passed}/${r.checks.total}` : "–"} | ${t(r.durationMs ?? r.wallMs)} | ${usd(r.costUsd)} | ${r.numTurns ?? "–"} | ${k(r.usage?.output)} | ${html} |\n`;
   }
 }
 

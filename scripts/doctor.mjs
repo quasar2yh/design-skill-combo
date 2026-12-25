@@ -100,6 +100,7 @@ for (const id of ids) {
   const built = existsSync(join(plugin, ".claude-plugin")) || existsSync(join(plugin, "skills"));
   if (head !== s.commit) { setupNeeded = true; fail(id, head ? `checked out ${head.slice(0, 7)}, pinned ${s.commit.slice(0, 7)}` : "not downloaded"); continue; }
   if (!built) { setupNeeded = true; fail(id, "plugin directory missing"); continue; }
+  if (s.benchOnly) { ok(id, `${s.commit.slice(0, 7)} (benchmark runs only)`); continue; }
   const codexHere = existsSync(join(CODEX_SKILLS_DIR, id));
   ok(id, `${s.commit.slice(0, 7)}${codexHere ? "" : " (Codex project skills missing)"}`);
   if (!codexHere) setupNeeded = true;
@@ -110,7 +111,7 @@ if (claude) {
   const r = spawnSync(claude, ["plugin", "list", "--json"], { cwd: ROOT, encoding: "utf8" });
   let installed = [];
   try { installed = JSON.parse(r.stdout); } catch { /* reported below */ }
-  const names = ids.map((id) => {
+  const names = ids.filter((id) => !config.skills[id].benchOnly).map((id) => {
     const manifest = join(PLUGIN_DIR, id, ".claude-plugin", "plugin.json");
     return `${existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).name : config.skills[id].pluginName}@${MARKETPLACE}`;
   });

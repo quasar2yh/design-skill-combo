@@ -1,6 +1,6 @@
 // Data, state and views of the gallery. shell.js builds a medium page's shell (sidebar, filters, tray) and mounts the views from here;
 // the 평가 view lives in eval-view.js and the 토너먼트 view in tournament.js.
-import { rubricOf, runScores } from "./eval.js";
+import { picksSkill, rubricOf, runScores } from "./eval.js";
 export const $ = (s, el = document) => el.querySelector(s);
 export const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -27,6 +27,8 @@ export const CATEGORIES = [
   { id: "slides-earnings", label: "슬라이드 · 실적", prompts: ["slides-earnings-brief", "slides-earnings-full"] },
   { id: "slides-proposal", label: "슬라이드 · 제안서", prompts: ["slides-proposal-brief", "slides-proposal-full"] },
   { id: "slides-trend", label: "슬라이드 · 트렌드", prompts: ["slides-trend-brief", "slides-trend-full"] },
+  { id: "game", label: "게임", prompts: ["runner", "shooter", "siege"].flatMap((x) => [`game-${x}-brief`, `game-${x}-full`]) },
+  { id: "scene", label: "애니메이션 장면", prompts: ["dragon", "chilseok", "temple", "neon", "earbuds", "penguin", "abstract"].flatMap((x) => [`scene-${x}-brief`, `scene-${x}-full`]) },
 ];
 export const PROMPT_NAMES = {
   wireframe: "와이어프레임", prototype: "프로토타입", landing: "랜딩 페이지",
@@ -36,6 +38,16 @@ export const PROMPT_NAMES = {
   "slides-earnings-brief": "실적 · 간단", "slides-earnings-full": "실적 · 구체",
   "slides-proposal-brief": "제안서 · 간단", "slides-proposal-full": "제안서 · 구체",
   "slides-trend-brief": "트렌드 · 간단", "slides-trend-full": "트렌드 · 구체",
+  "game-runner-brief": "숲길 러너 · 간단", "game-runner-full": "숲길 러너 · 구체",
+  "game-shooter-brief": "드론 슈터 · 간단", "game-shooter-full": "드론 슈터 · 구체",
+  "game-siege-brief": "투석기 퍼즐 · 간단", "game-siege-full": "투석기 퍼즐 · 구체",
+  "scene-dragon-brief": "깨어나는 용 · 간단", "scene-dragon-full": "깨어나는 용 · 구체",
+  "scene-chilseok-brief": "칠석 · 간단", "scene-chilseok-full": "칠석 · 구체",
+  "scene-temple-brief": "신전 원테이크 · 간단", "scene-temple-full": "신전 원테이크 · 구체",
+  "scene-neon-brief": "네온 도시 · 간단", "scene-neon-full": "네온 도시 · 구체",
+  "scene-earbuds-brief": "이어폰 광고 · 간단", "scene-earbuds-full": "이어폰 광고 · 구체",
+  "scene-penguin-brief": "펭귄 · 간단", "scene-penguin-full": "펭귄 · 구체",
+  "scene-abstract-brief": "추상 · 간단", "scene-abstract-full": "추상 · 구체",
 };
 export const VIEWS = [
   { id: "gallery", label: "갤러리" },
@@ -76,7 +88,7 @@ export function render() { writeHash(); renderFn(); }
 let leave = () => false;
 
 /**
- * Loads results/index.json. `root` leads from the page to docs/. A medium page (`medium` "web" or "slides") keeps
+ * Loads results/index.json. `root` leads from the page to docs/. A medium page (`medium`: an id of MEDIA) keeps
  * only that medium's prompts and runs. `away(prompt)` is called on load and on every hash change; when it sends the
  * reader elsewhere, load resolves to false and nothing is drawn.
  */
@@ -158,9 +170,12 @@ export function tourRecord(prompt) {
 export function setTourRecord(prompt, patch) { localStorage.setItem(TOUR_KEY(prompt), JSON.stringify({ ...tourRecord(prompt), ...patch })); }
 const needsGate = (prompt) => { const r = tourRecord(prompt); return !r.game && !r.seen && !r.champion; };
 
+/** Whether this prompt's pages scroll. A game or an animation scene fills one screen and runs on its own. */
+export const scrolls = () => !["games", "scenes"].includes(promptOf()?.medium);
+
 export function checkTag(r, cls = "tag") {
   const c = r.checks;
-  if (!c) return null;
+  if (!c?.total) return null; // not checked, or a prompt without a checklist (animation scenes)
   const all = c.passed === c.total;
   const miss = c.items.filter((i) => !i.ok).map((i) => i.label).join(", ");
   return h("span", { class: `${cls} ${all ? "is-pass" : "is-miss"}`, title: all ? "프롬프트 요구 항목이 모두 결과물에 있음" : "빠진 항목: " + miss }, `요구 ${c.passed}/${c.total}`);
@@ -172,12 +187,12 @@ export function skillTags(r, cls = "tag") {
     for (const name of r.skillReads ?? []) {
       out.push(h("span", { class: `${cls} is-skill`, title: "실행 로그에서 확인한 SKILL.md 읽기" }, `읽기 · ${name}`));
     }
-    if (!out.length) out.push(h("span", { class: `${cls} is-none` }, r.variant.startsWith("auto") ? "읽기 기록 없음" : "스킬 없음"));
+    if (!out.length) out.push(h("span", { class: `${cls} is-none` }, picksSkill(DATA.variants, r) ? "읽기 기록 없음" : "스킬 없음"));
     return out;
   }
   if (r.invoke) out.push(h("span", { class: `${cls} is-skill`, title: "슬래시 명령으로 강제 호출" }, "/" + r.invoke.split(":").pop()));
   for (const s of new Set(r.skillCalls || [])) if (!r.invoke || !s.endsWith(r.invoke.split(":").pop())) out.push(h("span", { class: `${cls} is-skill`, title: "모델이 스스로 호출" }, "→ " + s.split(":").pop()));
-  if (!out.length) out.push(h("span", { class: `${cls} is-none` }, r.variant.startsWith("auto") ? "스킬 안 부름" : "스킬 없음"));
+  if (!out.length) out.push(h("span", { class: `${cls} is-none` }, picksSkill(DATA.variants, r) ? "스킬 안 부름" : "스킬 없음"));
   return out;
 }
 
@@ -312,15 +327,20 @@ export function clearSel() { S.sel = []; render(); }
 export const selRuns = () => S.sel.map((id) => RUNS.find((r) => r.id === id)).filter(Boolean);
 
 // ---------- live page, scaled to fit ----------
+/** A scene is asked for as a 16:9 screen: show it in that shape. Every other page fills the space it gets. */
+const wide = () => promptOf()?.medium === "scenes";
 export function scaledFrame(src, width = 1440) {
+  if (wide()) width = 1440;
   const wrap = h("div", { class: "frame-wrap" });
   const frame = h("iframe", { src, loading: "lazy", width, title: "결과 페이지" });
   wrap.append(frame);
   const fit = () => {
     const vp = wrap.parentElement; if (!vp) return;
-    const s = vp.clientWidth / width;
+    const height = wide() ? (width * 9) / 16 : null;
+    const s = height ? Math.min(vp.clientWidth / width, vp.clientHeight / height) : vp.clientWidth / width;
     frame.style.transform = `scale(${s})`;
-    frame.style.height = `${vp.clientHeight / s}px`;
+    frame.style.height = `${height ?? vp.clientHeight / s}px`;
+    if (height) { frame.style.left = `${(vp.clientWidth - width * s) / 2}px`; frame.style.top = `${(vp.clientHeight - height * s) / 2}px`; }
     wrap.style.height = `${vp.clientHeight}px`;
   };
   new ResizeObserver(fit).observe(wrap);
@@ -377,7 +397,7 @@ export function compareToolbar() {
   return h("div", { class: "cmp-tools" },
     h("div", { class: "seg", role: "radiogroup", "aria-label": "보기 방식" },
       ["live", "shot"].map((m) => h("button", { role: "radio", "aria-checked": S.cmpMode === m, onclick: () => { S.cmpMode = m; render(); } }, m === "live" ? "실제 페이지" : "스크린샷"))),
-    h("label", { class: "check" }, h("input", { type: "checkbox", checked: syncOn, onchange: (e) => { syncOn = e.target.checked; } }), " 스크롤 맞추기"));
+    scrolls() ? h("label", { class: "check" }, h("input", { type: "checkbox", checked: syncOn, onchange: (e) => { syncOn = e.target.checked; } }), " 스크롤 맞추기") : null);
 }
 export function renderCompare(v, { picker = true } = {}) {
   const rs = selRuns();
@@ -400,15 +420,18 @@ export function openDetail(id) {
   if (!dlg) { dlg = h("dialog", { id: "detail", class: "detail", "aria-label": "결과 자세히" }); document.body.append(dlg); dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); }
   const files = htmlFiles(r);
   let file = r.primary || files[0]?.path;
-  const frame = h("iframe", { src: pageUrl(r, file) || "about:blank", title: "결과물" });
+  const frame = h("iframe", { class: wide() ? "wide" : null, src: pageUrl(r, file) || "about:blank", title: "결과물" });
   // A slide deck listens for keys in its own page: give it the focus once it loads, pass on the keys pressed while the
   // focus is still in the dialog, and let Escape inside it close the dialog.
+  // A game takes the keyboard too, Escape included: it may be the game's own pause key.
   const deck = (r.shots || []).find((s) => s.file === file && s.deck)?.deck;
+  const isGame = promptOf(r.prompt)?.medium === "games";
+  const stageShot = (r.shots || []).find((s) => s.file === r.primary && s.stage);
   const win = () => { try { return frame.contentWindow?.document ? frame.contentWindow : null; } catch { return null; } };
   frame.addEventListener("load", () => {
     const w = win();
-    if (!deck || !w) return;
-    w.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) dlg.close(); });
+    if (!w || !(deck || stageShot)) return;
+    if (deck) w.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) dlg.close(); });
     w.focus();
   });
   dlg.onkeydown = (e) => {
@@ -423,6 +446,7 @@ export function openDetail(id) {
   const drawTabs = () => tabs.replaceChildren(...[
     ...files.map((f) => h("button", { "aria-pressed": f.path === file, onclick: () => { file = f.path; frame.src = pageUrl(r, file); drawTabs(); } }, f.original)),
     deck ? h("span", { class: "fine" }, "← → 키로 넘기기") : null,
+    isGame ? h("span", { class: "fine" }, "게임 화면을 클릭하면 키보드로 조작합니다") : null,
     h("span", { class: "push" }),
     file ? h("a", { class: "btn btn-sm", href: pageUrl(r, file), target: "_blank", rel: "noopener" }, "새 탭에서 열기") : null,
     h("button", { class: "btn btn-sm" + (isSel(r.id) ? " is-on" : ""), "aria-pressed": isSel(r.id), onclick: () => { toggleSel(r.id); drawTabs(); } }, isSel(r.id) ? "✓ 비교에 담김" : "비교 담기"),
@@ -444,8 +468,12 @@ export function openDetail(id) {
       h("dt", {}, "토큰"), h("dd", {}, `입력 ${fmtK(r.usage?.input)} · 출력 ${fmtK(r.usage?.output)} · 캐시 읽기 ${fmtK(r.usage?.cacheRead)} · 캐시 쓰기 ${fmtK(r.usage?.cacheWrite)}`),
       h("dt", {}, "도구 호출"), h("dd", {}, tools),
       h("dt", {}, r.runner === "codex" ? "Codex CLI" : "Claude Code"), h("dd", {}, r.codexVersion ?? r.claudeVersion)),
-    r.checks ? h("h3", {}, `요구 항목 ${r.checks.passed}/${r.checks.total}`) : null,
-    r.checks ? h("ul", { class: "checks" }, r.checks.items.map((i) => h("li", { class: i.ok ? "ok" : "no" }, h("span", { "aria-hidden": "true" }, i.ok ? "✓" : "✗"), " ", i.label))) : null,
+    r.checks?.total ? h("h3", {}, `요구 항목 ${r.checks.passed}/${r.checks.total}`) : null,
+    r.checks?.total ? h("ul", { class: "checks" }, r.checks.items.map((i) => h("li", { class: i.ok ? "ok" : "no" }, h("span", { "aria-hidden": "true" }, i.ok ? "✓" : "✗"), " ", i.label, i.inCode ? h("span", { class: "fine" }, " (화면에는 안 나오고 코드에서 찾음)") : null))) : null,
+    r.checks?.stage ? h("h3", {}, "측정") : null,
+    r.checks?.stage ? h("p", { class: "fine" }, stageLine(r.checks.stage)) : null,
+    stageShot ? h("h3", {}, `${isGame ? "같은 입력을 넣으며" : "정해진 시각에"} 찍은 화면 (${stageShot.stage.frames.length}장)`) : null,
+    stageShot ? h("a", { class: "stage-sheet", href: runUrl(r, stageShot.full), target: "_blank", rel: "noopener", title: "크게 보기" }, h("img", { src: runUrl(r, stageShot.full), alt: stageShot.stage.frames.join(", "), loading: "lazy" })) : null,
     r.checks?.deck ? h("p", { class: "fine" }, deckLine(r.checks.deck)) : null,
     deck?.slides?.length ? h("h3", {}, `장별 이미지 (${deck.slides.length}장, 장마다 마지막 단계)`) : null,
     deck?.slides?.length ? h("div", { class: "deck-strip" }, deck.slides.map((s, i) =>
@@ -491,8 +519,19 @@ function deckLine(d) {
     d.closing ? "마지막 장이 인사 장" : null,
   ].filter(Boolean).join(" · ");
 }
+/** What was measured on a game or an animation scene (scripts/stage-check.mjs). */
+function stageLine(s) {
+  return [
+    s.fps == null ? "fps를 재지 못함" : `평균 ${s.fps}fps · 가장 느린 1초 ${s.slowest}fps`,
+    `콘솔 오류 ${s.errorCount}건`,
+    s.blank ? `빈 화면 ${s.blank}/${s.frames.length}장` : "빈 화면 없음",
+    s.autoplay == null ? null : s.autoplay ? "클릭 없이 재생됨" : "저절로 재생되지 않음",
+    s.loop == null ? null : s.loop ? "20초 뒤 처음으로 돌아감" : "20초 뒤 처음으로 돌아가지 않음",
+  ].filter(Boolean).join(" · ");
+}
 function autoNote(c, crit) {
   if (!c) return "자동 검사 결과가 없습니다.";
+  if (c.stage) return `자동 측정: ${stageLine(c.stage)}`;
   const parts = [];
   if (c.overflowX > 4) parts.push(`페이지 가로 넘침 ${c.overflowX}px`);
   if (c.clipped) parts.push(`잘린 글자 ${c.clipped}곳`);

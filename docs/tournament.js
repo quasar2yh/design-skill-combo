@@ -4,7 +4,7 @@
 // the shared totals when the site has a votes endpoint (votes.js).
 import {
   S, DATA, RUNS, h, render, setView, runLabel, modelName, promptName, thumbUrl, pageUrl, runUrl, shotFor, fmtTime, fmtCost, fmtK,
-  scaledFrame, syncScroll, visibleRuns, scoreOf, fmtScore, tourRecord, setTourRecord, TOUR_KEY,
+  scaledFrame, scrolls, syncScroll, visibleRuns, scoreOf, fmtScore, tourRecord, setTourRecord, TOUR_KEY,
 } from "./gallery.js";
 import { crowd, isLiked, likeCount, setChampion, setLike, sharing } from "./votes.js";
 
@@ -508,7 +508,7 @@ function stage() {
     h("div", { class: "stage-head" },
       h("h2", {}, G.challenge ? "도전전" : G.plan.name, m.length === 2 ? " · 1:1" : ` · ${m.length}개 중 하나`),
       h("span", { class: "push" }),
-      m.length === 2 ? h("label", { class: "check sync-opt" }, h("input", { type: "checkbox", checked: syncOn, onchange: (e) => { syncOn = e.target.checked; body.toggleSync?.(syncOn); } }), "스크롤 함께") : null,
+      m.length === 2 && scrolls() ? h("label", { class: "check sync-opt" }, h("input", { type: "checkbox", checked: syncOn, onchange: (e) => { syncOn = e.target.checked; body.toggleSync?.(syncOn); } }), "스크롤 함께") : null,
       h("button", { class: "btn btn-sm", disabled: !G.history.length || Boolean(G.champion), onclick: undo }, "되돌리기", h("kbd", {}, "⌫"))),
     body);
 }
@@ -544,7 +544,7 @@ function champion() {
   for (let i = 0; i < 22; i++) conf.append(h("i", { style: `left:${(i * 37) % 100}%;background:${colors[i % colors.length]};--d:${7 + (i % 5) * 1.3}s;--delay:${(i % 11) * 0.7}s;--fall:${560 + (i % 4) * 60}px;--spin:${(i % 2 ? 1 : -1) * (200 + i * 9)}deg` }));
   return [
     h("section", { class: "hero", "aria-label": "우승작" }, conf,
-      h("a", { class: "hero-shot", href: pageUrl(r), target: "_blank", rel: "noopener" }, h("img", { src: thumbUrl(r), alt: "우승작 첫 화면" })),
+      h("a", { class: "hero-shot", href: pageUrl(r), target: "_blank", rel: "noopener" }, h("img", { src: thumbUrl(r), alt: "우승작 화면" })),
       h("div", { class: "hero-body" },
         crownSvg(56),
         h("h1", {}, c.skill),

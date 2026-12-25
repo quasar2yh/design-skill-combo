@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { ROOT, RESULTS_DIR } from "./lib.mjs";
+import { picksSkill } from "../docs/eval.js";
 
 const OUT = join(ROOT, "docs", "compare");
 const idx = JSON.parse(readFileSync(join(RESULTS_DIR, "index.json"), "utf8"));
@@ -21,27 +22,27 @@ for (const p of idx.prompts) {
   const runs = idx.runs.filter((r) => r.prompt === p.id && usable(r));
   const skills = runs.filter((r) => r.model === "opus" && r.effort === "high")
     .sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
-  if (skills.length > 1) sheets.push({ name: p.id, title: `${p.id} — 스킬별 (Opus · high)`, runs: skills, label: (r) => r.variant });
+  if (skills.length > 1) sheets.push({ medium: p.medium, name: p.id, title: `${p.id} — 스킬별 (Opus · high)`, runs: skills, label: (r) => r.variant });
   const codexModels = new Set(runs.filter((r) => r.runner === "codex").map((r) => r.model));
   for (const id of codexModels) {
     const high = runs.filter((r) => r.model === id && r.effort === "high")
       .sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
-    if (high.length > 1) sheets.push({ name: `${p.id}-${id}`, title: `${p.id} — 스킬별 (${id} · high)`, runs: high, label: (r) => r.variant });
+    if (high.length > 1) sheets.push({ medium: p.medium, name: `${p.id}-${id}`, title: `${p.id} — 스킬별 (${id} · high)`, runs: high, label: (r) => r.variant });
   }
   const models = runs.filter((r) => r.variant === "baseline")
     .sort((a, b) => mOrder.indexOf(a.model) - mOrder.indexOf(b.model) || idx.efforts.indexOf(a.effort) - idx.efforts.indexOf(b.effort));
-  if (models.length > 2) sheets.push({ name: `${p.id}-models`, title: `${p.id} — 모델·effort별 (스킬 없음)`, runs: models, label: (r) => `${model(r)} · ${r.effort}` });
+  if (models.length > 2) sheets.push({ medium: p.medium, name: `${p.id}-models`, title: `${p.id} — 모델·effort별 (스킬 없음)`, runs: models, label: (r) => `${model(r)} · ${r.effort}` });
 }
 
-function html({ title, runs, label }) {
+function html({ title, medium, runs, label }) {
   const cols = runs.length > 4 ? 3 : 2;
   const cells = runs.map((r) => {
     const img = readFileSync(join(RESULTS_DIR, "..", r.base, r.shots[0].thumb)).toString("base64");
     const detected = r.skillReads ?? r.skillCalls ?? [];
-    const auto = r.variant.startsWith("auto") && detected.length ? ` → ${[...new Set(detected)].join(", ")}` : "";
+    const auto = picksSkill(idx.variants, r) && detected.length ? ` → ${[...new Set(detected)].join(", ")}` : "";
     const ms = r.durationMs ?? r.wallMs;
-    const stats = [ms != null && `${(ms / 60000).toFixed(1)}분`, r.costUsd != null && `$${r.costUsd.toFixed(2)}`, r.checks && `요구 항목 ${r.checks.passed}/${r.checks.total}`].filter(Boolean).join(" · ");
-    return `<figure><figcaption><b>${esc(label(r))}</b><span class="auto">${esc(auto)}</span><span class="stats">${esc(stats)}</span></figcaption><img${r.shots[0].deck ? ' class="deck"' : ""} src="data:image/jpeg;base64,${img}"></figure>`;
+    const stats = [ms != null && `${(ms / 60000).toFixed(1)}분`, r.costUsd != null && `$${r.costUsd.toFixed(2)}`, r.checks?.total > 0 && `요구 항목 ${r.checks.passed}/${r.checks.total}`].filter(Boolean).join(" · ");
+    return `<figure><figcaption><b>${esc(label(r))}</b><span class="auto">${esc(auto)}</span><span class="stats">${esc(stats)}</span></figcaption><img${["slides", "scenes"].includes(medium) ? ' class="wide"' : ""} src="data:image/jpeg;base64,${img}"></figure>`;
   }).join("");
   return `<!doctype html><meta charset="utf-8"><style>
     body{margin:0;background:#eceae4;font:15px/1.4 "Segoe UI","Malgun Gothic",system-ui,sans-serif;color:#1c1b19}
@@ -52,7 +53,7 @@ function html({ title, runs, label }) {
     figcaption{display:flex;gap:8px;white-space:nowrap;align-items:baseline;padding:9px 12px;border-bottom:1px solid #e4e1d9}
     figcaption b{font-size:15px}.auto{color:#6b675e;font-size:13px}.stats{margin-left:auto;color:#6b675e;font-size:13px;white-space:nowrap}
     img{display:block;width:600px;height:375px;object-fit:cover;object-position:top}
-    img.deck{height:338px}
+    img.wide{height:338px}
   </style><main><h1>${esc(title)}</h1><div class="grid">${cells}</div></main>`;
 }
 

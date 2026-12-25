@@ -15,9 +15,10 @@
 - **격리된 실행 환경**: 매 실행은 빈 임시 폴더에서 돌고, 실행자 개인의 스킬·플러그인·MCP·CLAUDE.md는 빠지며 변형이 지정한 플러그인만 들어갑니다. 스킬은 커밋 SHA로 고정합니다.
 - **자동 수집**: 실행마다 시간, 비용(API 단가 환산), 턴·토큰, 모델이 실제로 호출한 스킬, 생성 파일, 전체 트랜스크립트를 `meta.json`에 남기고 결과 HTML을 브라우저로 스크린샷합니다.
 - **요구 항목 검사**: 프롬프트가 요구한 항목을 정규식으로 적어 두면, 렌더된 화면에서 빠진 항목·잘린 글자·JS 오류를 찾아 줍니다.
-- **자동 평가**: 카테고리별 기준표(설계도 · 설명 · 데이터 · UX/UI)로 실행마다 기준별 점수와 근거를 매겨 100점 만점 종합 점수를 냅니다. 평가 모델은 어떤 모델과 스킬로 만들었는지 모른 채 스크린샷과 측정값을 봅니다.
+- **게임 · 애니메이션 장면 측정**: 하네스가 페이지의 시계를 움직여 모든 결과물을 같은 시각에, 게임은 같은 입력을 넣으며 찍습니다. fps, 빈 화면, 콘솔 오류, 장면의 자동 재생과 반복도 잽니다.
+- **자동 평가**: 카테고리별 기준표(설계도 · 설명 · 데이터 · UX/UI · 슬라이드 · 게임 · 애니메이션 장면)로 실행마다 기준별 점수와 근거를 매겨 100점 만점 종합 점수를 냅니다. 평가 모델은 어떤 모델과 스킬로 만들었는지 모른 채 스크린샷과 측정값을 봅니다.
 - **비교 갤러리**: GitHub Pages로 보여 줍니다.
-  - 시작 페이지에서 매체(웹 페이지 · 슬라이드)를 고르고, 모든 페이지 맨 위의 띠로 다른 매체로 바로 옮겨 갑니다
+  - 시작 페이지에서 매체(웹 페이지 · 슬라이드 · 게임 · 애니메이션 장면)를 고르고, 모든 페이지 맨 위의 띠로 다른 매체로 바로 옮겨 갑니다
   - 썸네일 갤러리와, 최대 4개를 나란히 띄우는 실시간 비교
   - 평가 탭: 종합 · 최고 결과 · 토큰 효율 · 핵심 기준별 순위와 품질 · 토큰 산점도
   - 토너먼트: 조건을 가린 결과를 한 판씩 골라 우승작을 정합니다. 좋아요와 우승작은 로그인 없이 익명으로 모을 수 있습니다.
@@ -90,14 +91,15 @@
 | `baseline` | 없음 | 원문 그대로 |
 | `auto` | 5개 모두 | 원문 그대로. 스킬을 쓸지는 모델이 정합니다 |
 | `auto-slides` | 슬라이드 스킬 3개를 더한 8개 모두 | 슬라이드 프롬프트용. 원문 그대로 |
-| 스킬 변형 | 그 스킬의 플러그인 하나 | 앞에 `/플러그인:스킬`을 붙입니다 |
+| `threejs-skills` | 그 플러그인 하나 | 원문 그대로. 먼저 부를 진입 스킬이 없어서 모델이 골라 씁니다 |
+| 그 밖의 스킬 변형 | 그 스킬의 플러그인 하나 | 앞에 `/플러그인:스킬`을 붙입니다 |
 
 - **스킬이 설치돼 있어도 baseline에는 들어가지 않습니다.** 실행마다 저장소 밖 빈 임시 폴더에서 `claude -p`를 새로 띄웁니다.
   - 사용자 폴더(`~/.claude`)의 설정은 `--setting-sources project`로 읽지 않습니다.
   - 작업 폴더가 저장소 밖이라 이 저장소의 `.claude/settings.json`도 읽히지 않습니다.
   - 플러그인은 변형이 지정한 것만 `--plugin-dir`로 넣습니다.
 - Claude Code 번들 스킬도 끄고 MCP 서버는 붙이지 않습니다. 그래서 baseline 모델은 스킬 목록을 받지 못하고, 스킬을 스스로 부를 수 없습니다.
-- 시스템 프롬프트, 공통 지시, 허용 도구, 시간·비용 상한은 모든 변형이 같습니다. 상한은 프리셋마다 다를 수 있습니다. baseline은 API로 모델만 부른 것이 아니라 스킬 없는 Claude Code입니다.
+- 시스템 프롬프트, 공통 지시, 허용 도구, 시간·비용 상한은 모든 변형이 같습니다. 상한은 프리셋마다 다를 수 있습니다. 외부 생성 서비스(Tripo · Gemini · ElevenLabs)의 API 키는 실행에 넘기지 않습니다. baseline은 API로 모델만 부른 것이 아니라 스킬 없는 Claude Code입니다.
 - 실행이 시작될 때 Claude Code가 보고한 스킬·플러그인 목록을 `meta.json`에 남겨, 실제로 빠졌는지 확인합니다.
 
 플래그별 설명, Codex CLI의 격리 방식, 확인 명령과 한계는 [HOW-IT-WORKS.md](HOW-IT-WORKS.md)에 있습니다.
@@ -129,7 +131,7 @@
 git clone https://github.com/quasar2yh/design-skill-combo.git
 cd design-skill-combo
 npm ci                 # 스크린샷용 Playwright 설치
-npm run setup          # 스킬 8종을 고정 커밋으로 받아 이 저장소 안에 설치
+npm run setup          # 스킬 13종을 고정 커밋으로 받아 이 저장소 안에 설치
 npm run doctor         # 준비물 · 로그인 · 스킬 설치를 한 번에 점검
 ```
 
@@ -150,6 +152,7 @@ npm run doctor         # 준비물 · 로그인 · 스킬 설치를 한 번에 �
 - **제거**: `npm run setup -- --remove`는 위에서 git에 포함되지 않는 파일과 등록을 지워, 저장소를 처음 받은 상태로 되돌립니다.
 - **벤치마크용만**: `npm run setup -- --bench-only`는 `.cache/plugins/`만 만들고, Claude Code와 Codex 세션에는 등록하지 않습니다.
 - 이 저장소의 Claude Code 세션에는 플러그인 8개(스킬 32개)의 설명이 항상 약 2,500토큰 붙습니다.
+- 게임 · 애니메이션 장면용 스킬 5종(스킬 140개)은 설명이 너무 길어 세션에 등록하지 않고 `.cache/plugins/`에만 둡니다(`bench.config.json`의 `benchOnly`).
 - 벤치마크 실행은 매번 빈 폴더에서 돌기 때문에, 사용자 폴더의 스킬도 이 저장소의 프로젝트 설정도 읽지 않습니다. 같은 이름의 스킬이 사용자 폴더에도 있으면 `npm run doctor`가 알려 줍니다.
 
 ### 3. 실행
@@ -186,8 +189,9 @@ npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 ```bash
 npm run shots          # 결과 HTML 스크린샷 + 요구 항목 검사
 npm run judge          # 기준표로 자동 평가 (평가가 없거나 낡은 실행만, Claude Code로 실행)
+npm run public         # 게임 · 애니메이션 장면에서 페이지가 쓰는 파일과 소스 코드만 남기고 나머지는 work/full/로 옮김
 npm run site           # 갤러리 데이터(docs/results/index.json)와 RESULTS.md 표 갱신
-npm run update         # shots → judge → site를 차례로
+npm run update         # shots → judge → public → site를 차례로
 npm run compare        # README용 비교 이미지(docs/compare/*.jpg) 갱신
 npm run serve          # http://localhost:4173 에서 갤러리 보기
 ```
@@ -196,7 +200,7 @@ npm run serve          # http://localhost:4173 에서 갤러리 보기
 
 | 옵션 | 기본값 | 설명 |
 |---|---|---|
-| `--preset` | – | `bench.config.json`의 `presets` 이름. 쉼표로 여러 개 (`standard`, `prototype`, `features`, `features-models`, 프롬프트 이름별 프리셋) |
+| `--preset` | – | `bench.config.json`의 `presets` 이름. 쉼표로 여러 개 (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, 프롬프트 이름별 프리셋) |
 | `--prompt` | 모든 프롬프트 | `prompts/`의 파일 이름(확장자 제외) |
 | `--variants` | `baseline` | `bench.config.json`의 `variants` 키 |
 | `--models` | 프리셋 값 또는 `opus` | `bench.config.json`의 모델 ID나 `gpt` 그룹. 지정하면 프리셋의 모델을 덮어씁니다. |
@@ -220,7 +224,7 @@ npm run serve          # http://localhost:4173 에서 갤러리 보기
 }
 ```
 
-저장소에 `.claude-plugin/plugin.json`이 없고 `SKILL.md` 폴더만 있다면 `pluginDir` 대신 `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }`를 쓰면 매니페스트를 만들어 줍니다 (archify가 이 방식).
+저장소에 `.claude-plugin/plugin.json`이 없고 `SKILL.md` 폴더만 있다면 `pluginDir` 대신 `"wrap": { "name": "my-skill", "version": "1.0.0", "skills": ["path/to/skill-folder"] }`를 쓰면 매니페스트를 만들어 줍니다 (archify가 이 방식). 폴더가 많으면 `"skills/*"`처럼 적습니다. `"benchOnly": true`를 더하면 벤치마크 실행에만 쓰고 세션에는 등록하지 않습니다.
 
 ### 요구 항목 추가하기
 
@@ -243,13 +247,21 @@ npm run serve          # http://localhost:4173 에서 갤러리 보기
 | diagram-design | [cathrynlavery/diagram-design @ `8a6398c`](https://github.com/cathrynlavery/diagram-design/tree/8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6) | 에디토리얼 스타일 HTML/SVG 다이어그램, Mermaid 등 가져오기 |
 | visual-explainer | [nicobailon/visual-explainer @ `916b212`](https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521) | 그림 중심 설명 페이지 (흐름도·스테퍼·비교) |
 | taste-skill | [Leonxlnx/taste-skill @ `952435f`](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0) | "AI 티 안 나는" 웹사이트 프론트엔드, 브라우저 검사 게이트 |
+| frontend-slides | [zarazhangrui/frontend-slides @ `9906a34`](https://github.com/zarazhangrui/frontend-slides/tree/9906a34d640d2111f724544cbc50f7f130569ae1) | HTML 슬라이드. 스타일을 그림으로 보고 고르기, PPTX 변환 |
+| huashu-design | [alchaincyf/huashu-design @ `6ac2c1c`](https://github.com/alchaincyf/huashu-design/tree/6ac2c1cd578d84efe7064cafaaf8b99e152785d8) | HTML로 만드는 프로토타입 · 슬라이드 · 애니메이션 |
+| html-ppt | [lewislulu/html-ppt-skill @ `fd16290`](https://github.com/lewislulu/html-ppt-skill/tree/fd1629067909ff55b36b905476de4e5f26062a1f) | 템플릿 기반 HTML 슬라이드 (여러 테마 · 레이아웃 · 애니메이션) |
+| threejs-skills | [CloudAI-X/threejs-skills @ `9dd1234`](https://github.com/CloudAI-X/threejs-skills/tree/9dd1234d3a3bbc23be6d0d46bce63c2962b940c6) | three.js 기능별 안내 묶음 (스킬 18개) |
+| threejs-graphics | [scottstts/Threejs-Awesome-Graphics-Agent-Skills @ `9384ecd`](https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills/tree/9384ecd3073733427b21748eb07d10b288142392) | three.js 그래픽 기법 묶음과 라우터 (스킬 28개) |
+| threejs-game-skills | [majidmanzarpour/threejs-game-skills @ `def2d5b`](https://github.com/majidmanzarpour/threejs-game-skills/tree/def2d5b2525bde4cfc1a4f4be33049f7a09c60c9) | three.js 게임 제작 묶음과 디렉터 (스킬 10개) |
+| awesome-gamedev | [gamedev-skills/awesome-gamedev-agent-skills @ `2edd54a`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/2edd54a2af7234030770e862b155057df79988be) | 게임 개발 전반의 스킬 묶음 (스킬 83개) |
+| threejs-cinematic | [michaelheina/threejs-cinematic-skill-for-agents @ `97cabb3`](https://github.com/michaelheina/threejs-cinematic-skill-for-agents/tree/97cabb3a2703d4793ac7ae94aba950fd8318267a) | three.js 시네마틱 장면 연출 |
 
 ## 결과 폴더 구조
 
 ```
 docs/
   index.html                         갤러리 시작 페이지: 매체 고르기 (GitHub Pages)
-  web/, slides/                      매체별 갤러리 (웹 페이지 · 슬라이드)
+  web/, slides/, games/, scenes/     매체별 갤러리 (웹 페이지 · 슬라이드 · 게임 · 애니메이션 장면)
   compare/<prompt>.jpg               README 비교 이미지 (npm run compare)
   share/<run-id>.html                토너먼트 우승작 공유 페이지 (npm run site)
   results/index.json                 모든 실행 요약 (npm run site)
@@ -259,12 +271,12 @@ docs/
     command.txt                      실행한 CLI 명령
     response.md                      모델의 마지막 응답
     transcript.jsonl                 전체 스트림 (로컬 경로·사용자명 익명화)
-    output/…                         모델이 만든 파일 그대로
-    shots/<n>.jpg, <n>.full.jpg      스크린샷 (첫 화면, 전체 페이지)
+    output/…                         모델이 만든 파일 그대로 (게임 · 장면은 페이지가 쓰는 파일과 소스 코드만)
+    shots/<n>.jpg, <n>.full.jpg      스크린샷 (첫 화면, 전체 페이지. 게임 · 장면은 대표 화면과 시간별 화면)
 ```
 
 이전 실험을 이어서 돌리려면 [RESUME.md](RESUME.md)를 참고하세요. 좋아요와 우승작을 여러 사람에게서 모으려면 [votes/SETUP.md](votes/SETUP.md)를 따르세요.
 
 ## 라이선스
 
-하네스 코드는 MIT입니다. 비교 대상 스킬은 각 저작자의 것이며 각자의 라이선스를 따릅니다 (실행 시 내려받으며 이 저장소에는 포함하지 않습니다). `docs/results/`의 산출물은 위 스킬과 Claude가 가상의 프롬프트로 생성한 결과물입니다.
+하네스 코드는 MIT입니다. 비교 대상 스킬은 각 저작자의 것이며 각자의 라이선스를 따릅니다 (실행 시 내려받으며 이 저장소에는 포함하지 않습니다). `docs/results/`의 산출물은 위 스킬과 Claude가 가상의 프롬프트로 생성한 결과물입니다. 그 안에 든 three.js 같은 라이브러리와 외부 에셋은 각자의 라이선스를 따릅니다.

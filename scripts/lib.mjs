@@ -133,6 +133,7 @@ const TYPES = {
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif",
   ".md": "text/plain; charset=utf-8", ".jsonl": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8",
   ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".webm": "video/webm", ".wasm": "application/wasm",
+  ".gltf": "model/gltf+json", ".glb": "model/gltf-binary", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav",
 };
 
 /**
@@ -166,16 +167,19 @@ export async function isolatedPage(browser, options) {
 
 /**
  * Choose the deliverable to show first: the HTML the model named in its final reply, then files that are not
- * a skill's QA by-products, then index.html, then the newest. `keep` (the page chosen earlier) wins a tie: run.mjs
+ * a skill's QA by-products, then index.html, then the newest. A built dist/index.html comes before the index.html beside
+ * that folder, which is its source and does not run without the build tool. `keep` (the page chosen earlier) wins a tie: run.mjs
  * drops the file times after choosing, so a later re-pick could otherwise only break the tie by list order.
  */
 export function pickPrimary(files, response = "", keep = null) {
   const html = files.filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path));
   if (!html.length) return null;
   const said = response.replace(/\\/g, "/");
+  const originals = new Set(html.map((f) => f.original));
+  const built = (f) => /(^|\/)(dist|build)\/index\.html$/i.test(f.original) && originals.has(f.original.replace(/(dist|build)\/index\.html$/i, "index.html"));
   const score = (f) => {
     const base = f.original.split("/").pop();
-    return (said.includes(f.original) ? 8 : said.includes(base) ? 4 : 0) + (AUX_HTML.test(f.original) ? 0 : 2) + (/^index\.html?$/i.test(base) ? 1 : 0);
+    return (said.includes(f.original) ? 8 : said.includes(base) ? 4 : 0) + (AUX_HTML.test(f.original) ? 0 : 2) + (/^index\.html?$/i.test(base) ? 1 : 0) + (built(f) ? 5 : 0);
   };
   return html
     .map((f, i) => ({ f, s: score(f), t: f.mtimeMs ?? -i }))
