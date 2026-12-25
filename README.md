@@ -97,7 +97,7 @@
   - 작업 폴더가 저장소 밖이라 이 저장소의 `.claude/settings.json`도 읽히지 않습니다.
   - 플러그인은 변형이 지정한 것만 `--plugin-dir`로 넣습니다.
 - Claude Code 번들 스킬도 끄고 MCP 서버는 붙이지 않습니다. 그래서 baseline 모델은 스킬 목록을 받지 못하고, 스킬을 스스로 부를 수 없습니다.
-- 시스템 프롬프트, 공통 지시, 허용 도구, 시간·비용 상한은 모든 변형이 같습니다. baseline은 API로 모델만 부른 것이 아니라 스킬 없는 Claude Code입니다.
+- 시스템 프롬프트, 공통 지시, 허용 도구, 시간·비용 상한은 모든 변형이 같습니다. 상한은 프리셋마다 다를 수 있습니다. baseline은 API로 모델만 부른 것이 아니라 스킬 없는 Claude Code입니다.
 - 실행이 시작될 때 Claude Code가 보고한 스킬·플러그인 목록을 `meta.json`에 남겨, 실제로 빠졌는지 확인합니다.
 
 플래그별 설명, Codex CLI의 격리 방식, 확인 명령과 한계는 [HOW-IT-WORKS.md](HOW-IT-WORKS.md)에 있습니다.
@@ -203,8 +203,8 @@ npm run serve          # http://localhost:4173 에서 갤러리 보기
 | `--efforts` | `high` | `low`, `medium`, `high`, `xhigh`, `max` |
 | `--repeat` | 1 | 같은 조건 반복 횟수 |
 | `--concurrency` | 3 | 동시 실행 수 |
-| `--timeout` | 40 | 실행당 제한 시간(분) |
-| `--budget` | 25 | Claude Code 실행당 비용 상한(USD, `--max-budget-usd`) |
+| `--timeout` | 프리셋 값 또는 40 | 실행당 제한 시간(분) |
+| `--budget` | 프리셋 값 또는 25 | Claude Code 실행당 비용 상한(USD, `--max-budget-usd`) |
 | `--force` | – | 이미 성공한 결과도 다시 실행 |
 
 ### 스킬 추가하기

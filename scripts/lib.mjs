@@ -28,12 +28,22 @@ export function loadRubrics() {
   return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : { rubrics: [] };
 }
 
-/** Prompts whose rubric has `deck: true`: their results are slide decks, stepped through with the keyboard (deck.mjs). */
-export const deckPrompts = () => new Set(loadRubrics().rubrics.filter((r) => r.deck).flatMap((r) => r.prompts));
+/**
+ * The medium of a rubric's prompts: which gallery page they live on (docs/media.js) and how their results are captured.
+ * A rubric names it as `medium`; the rubrics from before the field say it through `deck` (slides) or not at all (web),
+ * because adding the field to them would mark every one of their evaluations stale (docs/adr/0008).
+ */
+export const rubricMedium = (rub) => rub?.medium ?? (rub?.deck ? "slides" : "web");
+export const mediumOf = (rubrics, prompt) => rubricMedium(rubrics.find((r) => r.prompts.includes(prompt)));
 
 // An evaluation records these hashes; when one no longer matches, the run waits for a new evaluation.
 export const shortHash = (x) => createHash("sha1").update(x).digest("hex").slice(0, 12);
 export const rubricHash = (rubric) => shortHash(JSON.stringify(rubric));
+const lineEnds = (page, end) => Buffer.from(page.toString("latin1").replace(/\r?\n/g, end), "latin1");
+/** A page's hash with its line ends as LF: a Windows checkout may turn them into CRLF, and that is the same page. */
+export const pageHash = (page) => shortHash(lineEnds(page, "\n"));
+/** Also accepts the hash of the page's own bytes, which evaluations recorded until 2026-12-25. */
+export const samePage = (hash, page) => hash === pageHash(page) || hash === shortHash(page) || hash === shortHash(lineEnds(page, "\r\n"));
 
 export function loadPrompt(id) {
   const file = join(PROMPT_DIR, `${id}.md`);

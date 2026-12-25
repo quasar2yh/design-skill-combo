@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Screenshot every HTML deliverable of every run with a real browser (system Chrome or Edge), and the primary page
 // at phone width (390px): its first screen and up to four screens of the page.
-// A slide deck (a prompt whose rubric has `deck: true`) is stepped through at 1280×720 instead (deck.mjs): the first
+// A slide deck (a prompt of the slides medium) is stepped through at 1280×720 instead (deck.mjs): the first
 // screen, each slide as its last step left it (shots/deck/<n>.jpg), every slide on one sheet (the full image) and
 // every step on another (shots/deck/steps.jpg). Decks get no phone screenshots.
 //   node scripts/shots.mjs            only runs without screenshots
@@ -10,8 +10,9 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { chromium } from "playwright-core";
-import { AUX_HTML, RESULTS_DIR, deckPrompts, isolatedPage, parseArgs, serveStatic } from "./lib.mjs";
+import { AUX_HTML, RESULTS_DIR, isolatedPage, loadRubrics, mediumOf, parseArgs, serveStatic } from "./lib.mjs";
 import { DECK_VIEWPORT, STEPS_ON_SHEET, walkDeck } from "./deck.mjs";
+import { sheet } from "./sheet.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const MAX_HTML_PER_RUN = 8;
@@ -26,7 +27,7 @@ async function launch() {
   throw new Error("No Chrome/Edge found for screenshots. Install Google Chrome or run `npx playwright install chromium`.");
 }
 
-const DECKS = deckPrompts();
+const { rubrics } = loadRubrics();
 const metas = [];
 for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
   const pdir = join(RESULTS_DIR, prompt);
@@ -37,7 +38,7 @@ for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
     if (args.only && !id.includes(args.only)) continue;
     const m = JSON.parse(readFileSync(f, "utf8"));
     const desk = args.force || !m.shots;
-    const deck = DECKS.has(prompt);
+    const deck = mediumOf(rubrics, prompt) === "slides";
     const phone = !deck && Boolean(m.primary) && (args.force || !m.phone);
     if (!desk && !phone) continue;
     metas.push({ m, dir: join(pdir, id), file: f, desk, phone, deck });
@@ -91,26 +92,6 @@ async function phoneShot(dir, m) {
   }
 }
 
-/** Lay 16:9 images out in a grid 1440px wide, each with a label under it; returns the sheet's height. */
-async function sheet(items, cols, path) {
-  const gap = 16;
-  const w = Math.floor((1440 - gap * (cols + 1)) / cols);
-  const page = await openDesk();
-  try {
-    await page.setContent(`<!doctype html><body style="margin:0;background:#e9e7e1;font:600 15px system-ui,sans-serif">
-      <div style="display:grid;grid-template-columns:repeat(${cols},${w}px);gap:${gap}px;padding:${gap}px">${items.map((x) => `
-        <figure style="margin:0"><img src="data:image/jpeg;base64,${x.buf.toString("base64")}" style="display:block;width:${w}px;height:${Math.round((w * 9) / 16)}px;object-fit:contain;background:#fff;outline:1px solid #c9c5bb">
-        <figcaption style="padding:5px 2px 0;color:#3b3934">${x.label}</figcaption></figure>`).join("")}
-      </div>`);
-    await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
-    const height = Math.ceil(await page.evaluate(() => document.body.firstElementChild.getBoundingClientRect().height));
-    await page.screenshot({ path, type: "jpeg", quality: 74, fullPage: true, clip: { x: 0, y: 0, width: 1440, height } });
-    return height;
-  } finally {
-    await page.close();
-  }
-}
-
 async function deckShots(dir, m, f, i) {
   const page = await openDeck();
   const errors = [];
@@ -133,8 +114,8 @@ async function deckShots(dir, m, f, i) {
       writeFileSync(join(dir, img), x.buf);
       return { img, steps: walk.slides[n].steps };
     });
-    const height = await sheet(lasts.map((x, n) => ({ buf: x.buf, label: `${n + 1}장` })), 3, join(dir, full));
-    await sheet(frames.slice(0, STEPS_ON_SHEET).map((x) => ({ buf: x.buf, label: `${x.slide + 1}장 · ${x.step + 1}/${walk.slides[x.slide].steps}` })), 4, join(dir, stepsSheet));
+    const height = await sheet(openDesk, lasts.map((x, n) => ({ buf: x.buf, label: `${n + 1}장` })), { cols: 3, path: join(dir, full) });
+    await sheet(openDesk, frames.slice(0, STEPS_ON_SHEET).map((x) => ({ buf: x.buf, label: `${x.slide + 1}장 · ${x.step + 1}/${walk.slides[x.slide].steps}` })), { cols: 4, path: join(dir, stepsSheet) });
     console.log(`  ✔ ${m.id} · ${f.path} (deck: ${slides.length} slides, ${frames.length} steps, ${walk.key ?? "no key"}${errors.length ? `, ${errors.length} JS errors` : ""})`);
     return { file: f.path, thumb, full, height, errors, deck: { key: walk.key, ended: walk.ended, steps: frames.length, stepsSheet, slides } };
   } catch (e) {

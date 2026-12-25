@@ -5,8 +5,8 @@
 - `docs/index.html`은 시작 페이지다. 매체마다 카드가 하나 있다.
 - `docs/web/`과 `docs/slides/`는 매체 페이지다. 두 페이지는 같은 코드(`shell.js`, `gallery.js`, `eval-view.js`, `tournament.js`)를 쓰고, `start("web")`처럼 매체 이름만 다르다.
 - 모든 페이지 맨 위에 매체 띠가 있다. 로고는 시작 페이지로, 매체 이름은 그 매체 페이지로 간다.
-- 결과 데이터는 `results/index.json` 하나로 둔다. `build-site`가 프롬프트마다 `medium`을 붙인다. 기준표에 `deck`이 있으면 `slides`, 없으면 `web`이다.
-- 매체를 `evals/rubrics.json`에 적지 않는다. 기준표가 조금이라도 바뀌면 기준표 해시가 바뀌어, 모든 평가가 낡은 것으로 표시되기 때문이다.
+- 결과 데이터는 `results/index.json` 하나로 둔다. `build-site`가 프롬프트마다 `medium`을 붙인다. 기준표에 `deck`이 있으면 `slides`, 없으면 `web`이다(2026-12-25부터는 기준표에 `medium`이 있으면 그 값이 먼저다. ADR 0008).
+- 매체를 `evals/rubrics.json`에 적지 않는다. 기준표가 조금이라도 바뀌면 기준표 해시가 바뀌어, 모든 평가가 낡은 것으로 표시되기 때문이다. (이 항목은 [ADR 0008](0008-new-rubrics-name-their-medium.md)이 대체했다. 새 기준표에는 매체를 적는다.)
 
 예전 갤러리 링크(`/#p=<프롬프트>&view=…`)는 계속 열린다.
 - 시작 페이지가 `index.json`에서 그 프롬프트의 매체를 찾아, 같은 해시를 붙여 매체 페이지로 넘긴다. 찾는 동안에는 시작 페이지를 숨긴다.
@@ -22,5 +22,5 @@
 
 대가는 이렇다.
 - 갤러리 주소가 바뀐다. 웹 페이지는 `/web/`, 슬라이드는 `/slides/`이고, 기본 주소는 시작 페이지가 된다. 예전 링크는 `index.json`을 받은 뒤에 한 번 더 넘어간다.
-- 매체를 하나 더하려면 세 가지가 필요하다: `docs/media.js`의 `MEDIA`에 한 줄, `build-site`의 `mediumOf`에 규칙 하나, `docs/<매체>/index.html` 하나. 영상 비교처럼 그 매체에만 있는 화면은 따로 만든다.
+- 매체를 하나 더하려면 세 가지가 필요하다: `docs/media.js`의 `MEDIA`에 한 줄, `build-site`의 `mediumOf`에 규칙 하나(ADR 0008부터는 기준표의 `medium`), `docs/<매체>/index.html` 하나. 영상 비교처럼 그 매체에만 있는 화면은 따로 만든다.
 - 매체 띠만큼 세로 공간이 준다(48px, 휴대폰 52px).

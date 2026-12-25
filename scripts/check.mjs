@@ -10,7 +10,7 @@
 // Layout measures of the primary page: the rendered size of text, text boxes that overlap each other, interactive
 // controls, and at 390px whether the page scrolls sideways or puts text off screen. `clicks` presses each visible control
 // once and counts how many changed the page.
-// A slide deck (a prompt whose rubric has `deck: true`) is stepped through at 1280×720 instead (deck.mjs), and `deck`
+// A slide deck (a prompt of the slides medium) is stepped through at 1280×720 instead (deck.mjs), and `deck`
 // records per slide its steps, the motion set off on entering it, slide number, cut-off text, text size and overlaps,
 // and its text, plus the key that
 // worked, speaker notes found in the page and whether the last slide is a thank-you slide. `clipped` and `layout`
@@ -19,7 +19,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative, sep } from "node:path";
 import { chromium } from "playwright-core";
-import { AUX_HTML, RESULTS_DIR, ROOT, deckPrompts, isolatedPage, parseArgs, serveStatic } from "./lib.mjs";
+import { AUX_HTML, RESULTS_DIR, ROOT, isolatedPage, loadRubrics, mediumOf, parseArgs, serveStatic } from "./lib.mjs";
 import { DECK_VIEWPORT, closingSlide, findNotes, walkDeck } from "./deck.mjs";
 
 const args = parseArgs(process.argv.slice(2));
@@ -58,13 +58,13 @@ if (!browser) throw new Error("No Chrome/Edge found.");
 const openDesk = () => isolatedPage(browser, { viewport: { width: 1440, height: 900 } });
 const openPhone = () => isolatedPage(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
 const openDeck = () => isolatedPage(browser, { viewport: DECK_VIEWPORT });
-const DECKS = deckPrompts();
+const { rubrics } = loadRubrics();
 const { server, url: base } = await serveStatic(RESULTS_DIR);
 const pageUrl = (dir, p) => base + relative(RESULTS_DIR, join(dir, ...p.split("/"))).split(sep).map(encodeURIComponent).join("/");
 
 for (const { m, f, dir } of todo) {
   const list = checklist(m.prompt);
-  const isDeck = DECKS.has(m.prompt);
+  const isDeck = mediumOf(rubrics, m.prompt) === "slides";
   // Read every deliverable HTML (not sources or a skill's QA by-products): some runs split variants into files.
   const files = (m.files ?? []).map((x) => x.path)
     .filter((p) => p && /\.html?$/i.test(p) && !/\.src\.html$/i.test(p) && !AUX_HTML.test(p));

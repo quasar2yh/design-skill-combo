@@ -7,6 +7,10 @@
 //   node scripts/run.mjs --id my-prompt --text "…" --variants baseline,auto
 //   node scripts/run.mjs --preset standard --repeat 2    a second run of each condition (at most 2)
 //
+// A run's time and cost caps are `run.timeoutMinutes` and `run.maxBudgetUsd` in bench.config.json, unless its preset
+// entry sets its own; --timeout and --budget override both. Every run of a prompt gets the same caps, so presets that
+// name one prompt with different caps cannot run together.
+//
 // Each run gets an empty folder under work/, loads only the plugins its variant names
 // (`--setting-sources project` keeps your own skills, plugins, hooks and CLAUDE.md out),
 // and its transcript, metrics and generated files are copied to docs/results/<prompt>/<run-id>/.
@@ -26,8 +30,6 @@ const args = parseArgs(process.argv.slice(2));
 const config = loadConfig();
 const opts = {
   concurrency: Number(args.concurrency ?? config.run.concurrency),
-  timeoutMin: Number(args.timeout ?? config.run.timeoutMinutes),
-  budget: Number(args.budget ?? config.run.maxBudgetUsd),
   repeat: Number(args.repeat ?? 1),
   force: Boolean(args.force),
   dryRun: Boolean(args["dry-run"]),
@@ -37,7 +39,7 @@ const MAX_REPEAT = 2;
 if (!(opts.repeat >= 1 && opts.repeat <= MAX_REPEAT)) throw new Error(`--repeat must be 1 or ${MAX_REPEAT}.`);
 
 if (args.help) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 12).join("\n").replace(/^\/\/ ?/gm, ""));
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 16).join("\n").replace(/^\/\/ ?/gm, ""));
   process.exit(0);
 }
 
@@ -72,9 +74,25 @@ const groups = args.preset
       efforts: list(args.efforts) ?? ["high"],
     }];
 
+const ENTRY_KEYS = ["prompt", "variants", "models", "efforts", "timeoutMinutes", "maxBudgetUsd"];
+/** The caps of a preset entry's runs. Codex has no cost cap. */
+function capsOf(entry, runner) {
+  const cap = (flag, key) => {
+    const v = args[flag] === true ? NaN : Number(args[flag] ?? entry[key] ?? config.run[key]);
+    // setTimeout() fires at once above 24.8 days, so a day is the most a run may take.
+    if (!(v > 0 && (flag !== "timeout" || v <= 1440))) throw new Error(`--${flag} (${key}) must be a number above 0${flag === "timeout" ? ", at most 1440 minutes" : ""}.`);
+    return v;
+  };
+  return { timeoutMinutes: cap("timeout", "timeoutMinutes"), ...(runner === "claude" && { maxBudgetUsd: cap("budget", "maxBudgetUsd") }) };
+}
+const capText = (caps) => `${caps.timeoutMinutes} min${caps.maxBudgetUsd ? `, $${caps.maxBudgetUsd}` : ""}`;
+
 const cells = [];
 const seenIds = new Set();
+const promptCaps = new Map();
 for (const g of groups) {
+  const unknown = Object.keys(g).filter((k) => !ENTRY_KEYS.includes(k));
+  if (unknown.length) throw new Error(`Unknown key in a preset entry: ${unknown.join(", ")}. Known: ${ENTRY_KEYS.join(", ")}`);
   for (const prompt of [g.prompt].flat())
     for (const variant of g.variants)
       for (const model of expandModels(modelOverride ?? g.models))
@@ -86,7 +104,11 @@ for (const g of groups) {
             if (!config.efforts.includes(effort)) throw new Error(`Unknown effort "${effort}"`);
             const runner = config.models[model].startsWith("gpt-") ? "codex" : "claude";
             if (runner === "codex" && args.budget !== undefined) throw new Error("--budget is supported only by Claude Code.");
-            const cell = { prompt, variant, model, effort, rep, runner };
+            const caps = capsOf(g, runner);
+            const known = promptCaps.get(`${prompt} ${runner}`) ?? caps;
+            promptCaps.set(`${prompt} ${runner}`, known);
+            if (capText(known) !== capText(caps)) throw new Error(`"${prompt}" has two caps in these presets: ${capText(known)} and ${capText(caps)}. Run the presets one at a time, or set --timeout and --budget.`);
+            const cell = { prompt, variant, model, effort, rep, runner, caps };
             cell.id = runId(cell);
             if (!seenIds.has(cell.id)) { seenIds.add(cell.id); cells.push(cell); }
           }
@@ -99,7 +121,7 @@ const todo = cells.filter((c) => {
 });
 
 console.log(`${cells.length} runs in matrix, ${todo.length} to do (${cells.length - todo.length} already have results; --force to redo).`);
-for (const c of todo) console.log(`  · ${c.id}`);
+for (const c of todo) console.log(`  · ${c.id}  (${capText(c.caps)})`);
 if (opts.dryRun || todo.length === 0) process.exit(0);
 
 for (const c of todo)
@@ -246,7 +268,7 @@ function buildArgs(cell, promptText, settingsFile) {
     "--settings", settingsFile,
     "--permission-mode", "acceptEdits",
     "--permission-prompts", "none",
-    "--max-budget-usd", String(opts.budget),
+    "--max-budget-usd", String(cell.caps.maxBudgetUsd),
     "--append-system-prompt", r.appendSystemPrompt,
     "--allowed-tools", ...r.allowedTools,
     "--disallowed-tools", ...r.disallowedTools,
@@ -294,7 +316,7 @@ async function runCell(cell) {
     id: cell.id, prompt: cell.prompt, variant: cell.variant, variantLabel: variant.label,
     invoke: variant.invoke ?? null, model: cell.model, modelId: config.models[cell.model], effort: cell.effort, rep: cell.rep,
     plugins: variant.plugins.map((p) => ({ id: p, repo: config.skills[p].repo, commit: config.skills[p].commit })),
-    runner: cell.runner, startedAt: new Date().toISOString(),
+    runner: cell.runner, caps: cell.caps, startedAt: new Date().toISOString(),
     skillsAvailable: [], skillCalls: [], toolCounts: {}, subagents: 0, rateLimited: false,
   };
   let cliArgs;
@@ -370,7 +392,7 @@ async function runCell(cell) {
   child.stderr.on("data", (d) => { stderr += d; });
 
   let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; killTree(child); }, opts.timeoutMin * 60_000);
+  const timer = setTimeout(() => { timedOut = true; killTree(child); }, cell.caps.timeoutMinutes * 60_000);
   const code = await new Promise((res) => child.on("close", res));
   clearTimeout(timer);
   handle(buf);

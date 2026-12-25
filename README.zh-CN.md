@@ -98,7 +98,7 @@
   - 工作文件夹在仓库外，所以本仓库的 `.claude/settings.json` 也不会被读取。
   - 插件只通过 `--plugin-dir` 加入变体指定的那些。
 - Claude Code 自带的技能也会关闭，且不接入任何 MCP 服务器。baseline 的模型拿不到技能列表，因此无法自行调用技能。
-- 系统提示词、公共指令、允许的工具以及时间和费用上限，所有变体都相同。baseline 不是通过 API 只调用模型，而是没有技能的 Claude Code。
+- 系统提示词、公共指令、允许的工具以及时间和费用上限，所有变体都相同。预设可以单独设定上限。baseline 不是通过 API 只调用模型，而是没有技能的 Claude Code。
 - 运行开始时 Claude Code 报告的技能和插件列表会记入 `meta.json`，可以据此确认确实没有带入技能。
 
 各参数的说明、Codex CLI 的隔离方式、检查命令和局限见 [HOW-IT-WORKS.md](HOW-IT-WORKS.md)（韩语）。
@@ -204,8 +204,8 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 | `--efforts` | `high` | `low`、`medium`、`high`、`xhigh`、`max` |
 | `--repeat` | 1 | 同一条件的重复次数 |
 | `--concurrency` | 3 | 同时运行的数量 |
-| `--timeout` | 40 | 每次运行的时间上限（分钟） |
-| `--budget` | 25 | Claude Code 每次运行的费用上限（美元，`--max-budget-usd`） |
+| `--timeout` | 预设值或 40 | 每次运行的时间上限（分钟） |
+| `--budget` | 预设值或 25 | Claude Code 每次运行的费用上限（美元，`--max-budget-usd`） |
 | `--force` | – | 已成功的结果也重新运行 |
 
 ### 添加技能

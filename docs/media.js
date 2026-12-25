@@ -3,9 +3,11 @@
 // each medium has a tab. scripts/build-site.mjs gives each prompt its medium in results/index.json.
 import { h } from "./gallery.js";
 
-// `sample` is the prompt whose best runs fill the medium's card on the start page; `how` says what its page adds.
+// `short` is the name the strip uses on phones, where five tabs share 390px. `sample` is the prompt whose best runs fill
+// the medium's card on the start page; `how` says what its page adds. An entry here needs its page (docs/<id>/) and a
+// rubric with that `medium` in evals/rubrics.json (docs/adr/0008).
 export const MEDIA = [
-  { id: "web", label: "웹 페이지", sample: "landing",
+  { id: "web", label: "웹 페이지", short: "웹", sample: "landing",
     how: "나란히 비교에서 한 칸을 스크롤하면 다른 칸도 같은 위치로 따라갑니다." },
   { id: "slides", label: "슬라이드", sample: "slides-earnings-full",
     how: "자세히 보기에서 ← → 키로 넘기고, 장마다 찍은 이미지를 한 줄로 봅니다." },
@@ -46,8 +48,8 @@ export function stripBar({ current, root = "", counts = null, repoUrl = null }) 
   return [
     h("a", { class: "strip-brand", href: root || "./", "aria-label": "Design Skill Combo 시작 페이지", "aria-current": current === "start" ? "page" : null },
       MARK(), h("span", { class: "name", "aria-hidden": "true" }, "Design Skill Combo")),
-    h("nav", { class: "media", "aria-label": "매체" }, MEDIA.map((m) => h("a", { href: mediumHref(m.id, root), "aria-current": m.id === current ? "page" : null },
-      m.label, counts ? h("span", { class: "n", "aria-label": `실행 ${counts[m.id].runs}개` }, counts[m.id].runs) : null))),
+    h("nav", { class: "media", "aria-label": "매체" }, MEDIA.map((m) => h("a", { href: mediumHref(m.id, root), "aria-label": counts ? `${m.label}, 실행 ${counts[m.id].runs}개` : m.label, "aria-current": m.id === current ? "page" : null },
+      h("span", { class: "full" }, m.label), h("span", { class: "short", "aria-hidden": "true" }, m.short ?? m.label), counts ? h("span", { class: "n" }, counts[m.id].runs) : null))),
     h("div", { class: "strip-right" }, h("span", {}, "같은 프롬프트 · 다른 스킬·모델·effort"),
       repoUrl ? h("a", { href: repoUrl, target: "_blank", rel: "noopener" }, "GitHub") : null),
   ];

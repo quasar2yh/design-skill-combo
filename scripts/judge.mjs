@@ -14,7 +14,7 @@
 //     an anchor named in --only is scored too, with itself left out of the scale; --hide-anchor leaves others out
 // An evaluation is current while the evaluation model, its effort, this script's instructions, the rubric (with its
 // anchors) and the primary HTML are all unchanged. On a usage limit it stops; the same command resumes.
-// A rubric with `deck: true` gets slide evidence (each slide, a sheet of every step, the stepping measures, the text of
+// A rubric for slides gets slide evidence (each slide, a sheet of every step, the stepping measures, the text of
 // each slide and the speaker notes found) in place of full-page screenshots. A rubric with `draft: true` is scored
 // only with --trial.
 import { spawn, spawnSync } from "node:child_process";
@@ -22,7 +22,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { chromium } from "playwright-core";
-import { RESULTS_DIR, ROOT, claudeSignedIn, claudeVersion, findClaude, list, loadConfig, loadPrompt, loadRubrics, isolatedPage, parseArgs, rubricHash, serveStatic, shortHash as sha } from "./lib.mjs";
+import { RESULTS_DIR, ROOT, claudeSignedIn, claudeVersion, findClaude, list, loadConfig, loadPrompt, loadRubrics, isolatedPage, pageHash, parseArgs, rubricHash, rubricMedium, samePage, serveStatic } from "./lib.mjs";
 import { roundHalf, runScores } from "../docs/eval.js";
 import { PROMPT_HASH, SYSTEM } from "./judge-prompt.mjs";
 import { STEPS_ON_SHEET } from "./deck.mjs";
@@ -73,7 +73,8 @@ for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
     if (!existsSync(join(dir, "meta.json"))) continue;
     const m = readJson(join(dir, "meta.json"));
     if (m.status !== "ok" || !m.primary || !existsSync(join(dir, ...m.primary.split("/")))) continue;
-    all.push({ m, dir, rub, id, primaryHash: sha(readFileSync(join(dir, ...m.primary.split("/")))) });
+    const page = readFileSync(join(dir, ...m.primary.split("/")));
+    all.push({ m, dir, rub, id, page, primaryHash: pageHash(page) });
   }
 }
 
@@ -82,7 +83,7 @@ function staleness(r) {
   const anchor = r.rub.anchors.find((a) => a.run === r.id);
   if (!existsSync(f)) return "new";
   const e = readJson(f);
-  if (e.input?.primaryHash !== r.primaryHash || e.input?.primary !== r.m.primary) return "page";
+  if (!samePage(e.input?.primaryHash, r.page) || e.input?.primary !== r.m.primary) return "page";
   if (e.judge?.rubric !== rubricHash(r.rub)) return "rubric";
   if (anchor) return e.anchor ? null : "anchor";
   if (e.anchor) return "anchor";
@@ -212,7 +213,7 @@ function checksText(c, rub) {
   const lines = [];
   const miss = c.items.filter((i) => !i.ok);
   lines.push(`- 요구 항목: ${c.passed}/${c.total} 통과 (페이지 글에 해당 낱말이 있는지 본 검사).${miss.length ? " 통과하지 못한 것: " + miss.map((i) => `${i.label}${i.missing ? ` (찾지 못한 낱말: ${i.missing.join(", ")})` : ""}${i.forbidden ? ` (있으면 안 되는 낱말이 나옴: ${i.forbidden.join(", ")})` : ""}`).join("; ") : ""}`);
-  if (rub.deck) {
+  if (rubricMedium(rub) === "slides") {
     lines.push(deckText(c));
     if (rub.criteria.some((x) => x.auto)) lines.push(`- 기술 완성도는 위 측정값으로 따로 계산하므로 채점하지 않는다.`);
     return lines.join("\n");
@@ -280,7 +281,7 @@ async function anchorBlocks(rub, self) {
     const r = all.find((x) => x.id === a.run);
     const shot = r.m.shots?.find((s) => s.file === r.m.primary && s.thumb);
     // A deck shows its sheet of every step: its cover alone says little about the slides.
-    const sheet = rub.deck ? r.m.shots?.find((s) => s.file === r.m.primary && s.deck)?.deck.stepsSheet : null;
+    const sheet = rubricMedium(rub) === "slides" ? r.m.shots?.find((s) => s.file === r.m.primary && s.deck)?.deck.stepsSheet : null;
     const lines = [`## 기준 예시 ${i + 1} — 과제: ${loadPrompt(r.m.prompt).split("\n")[0]}`, `한 줄 평: ${a.summary}`];
     for (const c of rub.criteria.filter((x) => !x.auto)) lines.push(`- ${c.id} ${a.scores[c.id].score}점: ${a.scores[c.id].note}`);
     blocks.push(text(lines.join("\n")));
@@ -292,6 +293,7 @@ async function anchorBlocks(rub, self) {
 
 async function evidence(r) {
   const { m, dir, rub } = r;
+  const isDeck = rubricMedium(rub) === "slides";
   const blocks = [text(rubricText(rub)), ...(await anchorBlocks(rub, r.id))];
   const key = answerKey(m.prompt);
   blocks.push(text([
@@ -301,8 +303,8 @@ async function evidence(r) {
     "## 자동 검사", checksText(m.checks, rub),
   ].join("\n\n")));
   let images = 0;
-  const shot = rub.deck ? null : m.shots?.find((s) => s.file === m.primary && s.full);
-  if (rub.deck) {
+  const shot = isDeck ? null : m.shots?.find((s) => s.file === m.primary && s.full);
+  if (isDeck) {
     const d = deckImages(m, dir);
     blocks.push(...d);
     images += d.filter((b) => b.type === "image").length;
@@ -328,7 +330,7 @@ async function evidence(r) {
     images++;
   }
   const reply = existsSync(join(dir, "response.md")) ? readFileSync(join(dir, "response.md"), "utf8").trim() : "";
-  const d = rub.deck ? m.checks?.deck : null;
+  const d = isDeck ? m.checks?.deck : null;
   // A deck's text is read slide by slide while stepping through it (check.mjs), with the speaker notes found.
   const t = d?.perSlide
     ? { visible: d.perSlide.map((s) => `${s.n}장: ${s.text}`).join("\n"), hidden: d.notes.samples.join("\n") }

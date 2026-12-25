@@ -98,7 +98,7 @@ Variants differ in only two things: **the plugins they load and the skill call p
   - The folder is outside the repository, so this repository's `.claude/settings.json` is not read either.
   - `--plugin-dir` adds only the plugins the variant names.
 - Claude Code's bundled skills are turned off and no MCP servers are attached. The baseline model gets no skill list, so it cannot call a skill on its own.
-- The system prompt, shared instructions, allowed tools and time and cost limits are the same for every variant. Baseline is Claude Code without skills, not the bare model through the API.
+- The system prompt, shared instructions, allowed tools and time and cost limits are the same for every variant. A preset can set its own limits. Baseline is Claude Code without skills, not the bare model through the API.
 - The skill and plugin lists that Claude Code reports when a run starts are saved in `meta.json`, so you can check that nothing slipped in.
 
 Per-flag details, how Codex CLI runs are isolated, a check command and the limits are in [HOW-IT-WORKS.md](HOW-IT-WORKS.md) (Korean).
@@ -204,8 +204,8 @@ npm run serve          # open the gallery at http://localhost:4173
 | `--efforts` | `high` | `low`, `medium`, `high`, `xhigh`, `max` |
 | `--repeat` | 1 | Runs per condition |
 | `--concurrency` | 3 | Runs at the same time |
-| `--timeout` | 40 | Time limit per run, in minutes |
-| `--budget` | 25 | Claude Code cost cap per run in USD (`--max-budget-usd`) |
+| `--timeout` | from the preset, or 40 | Time limit per run, in minutes |
+| `--budget` | from the preset, or 25 | Claude Code cost cap per run in USD (`--max-budget-usd`) |
 | `--force` | – | Rerun results that already succeeded |
 
 ### Add a skill
