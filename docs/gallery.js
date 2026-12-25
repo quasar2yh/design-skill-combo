@@ -132,7 +132,9 @@ export const fmtK = (n) => n == null ? "–" : n >= 1000 ? `${(n / 1000).toFixed
 export const statusLabel = (r) => r.status === "ok" ? "성공" : r.status === "limit" || r.rateLimited ? "사용 한도" : r.status === "timeout" ? "시간 초과" : "실패";
 // Same as AUX_HTML in scripts/lib.mjs: pages a skill writes for its own checks or copies from its kit.
 const AUX_HTML = /(visual-check|preview|review-\d|[./-]check\.html|snapshot|\/gate\/|(^|\/)(\.|dot-)taste-skill\/|(^|\/)assets\/.+\.html?$)/i;
-export const htmlFiles = (r) => (r.files || []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path) && (f.path === r.primary || !AUX_HTML.test(f.path)));
+// Of a game or a scene only its primary page: its other HTML is source, which shows nothing without the build tool.
+const isStage = (medium) => ["games", "scenes"].includes(medium);
+export const htmlFiles = (r) => (r.files || []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path) && (f.path === r.primary || (!isStage(promptOf(r.prompt)?.medium) && !AUX_HTML.test(f.path))));
 export const shotFor = (r, file = r.primary) => (r.shots || []).find((s) => s.file === file && s.thumb) || (r.shots || []).find((s) => s.thumb);
 export const thumbUrl = (r) => { const s = shotFor(r); return s ? ROOT + r.base + s.thumb : null; };
 export const pageUrl = (r, file = r.primary) => file ? ROOT + r.base + file : null;
@@ -171,7 +173,7 @@ export function setTourRecord(prompt, patch) { localStorage.setItem(TOUR_KEY(pro
 const needsGate = (prompt) => { const r = tourRecord(prompt); return !r.game && !r.seen && !r.champion; };
 
 /** Whether this prompt's pages scroll. A game or an animation scene fills one screen and runs on its own. */
-export const scrolls = () => !["games", "scenes"].includes(promptOf()?.medium);
+export const scrolls = () => !isStage(promptOf()?.medium);
 
 export function checkTag(r, cls = "tag") {
   const c = r.checks;

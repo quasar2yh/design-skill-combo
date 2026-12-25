@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>달빛 여우 — 숲길 질주</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="dashfx"></div>
+
+  <div id="hud" class="hidden">
+    <div id="hud-left">
+      <div class="label">점수</div>
+      <div id="score">0</div>
+      <div id="sub"><span id="fireflies">0</span> 반딧불 · <span id="dist">0</span> m</div>
+    </div>
+    <div id="hud-right">
+      <div id="hearts" title="꼬리불 (생명)"><span class="flame"></span><span class="flame"></span><span class="flame"></span></div>
+      <div id="speed">0 km/h</div>
+    </div>
+    <div id="combo"></div>
+    <button id="dash" type="button" tabindex="-1">
+      <div id="dash-fill"></div>
+      <span id="dash-label">정령 질주 · 반딧불을 모으세요</span>
+    </button>
+    <div id="hint"></div>
+    <div id="popups"></div>
+  </div>
+
+  <div id="title" class="screen hidden">
+    <div class="panel">
+      <div class="moon-mark"></div>
+      <h1>달빛 여우</h1>
+      <p class="subtitle">달빛 숲길을 끝없이 달리는 여우 정령</p>
+      <p class="desc">쓰러진 나무와 가시덤불을 피하고, 길 위의 반딧불을 모아 점수를 올리세요.<br>달릴수록 숲길은 점점 빨라집니다. 꼬리불 세 개가 모두 꺼지면 끝!</p>
+      <table class="controls">
+        <tr><th>차선 이동</th><td>← → / A D</td><td>화면 왼쪽·오른쪽 클릭</td></tr>
+        <tr><th>점프 <small>낮은 나무</small></th><td>↑ / W / Space</td><td>화면 가운데 클릭</td></tr>
+        <tr><th>슬라이드 <small>높은 나무</small></th><td>↓ / S <small>(공중에선 급강하)</small></td><td>우클릭</td></tr>
+        <tr><th>정령 질주</th><td>Shift / E <small>(게이지가 차면)</small></td><td>휠 클릭 · 게이지 클릭</td></tr>
+        <tr><th>기타</th><td>P / Esc 일시정지 · M 소리</td><td></td></tr>
+      </table>
+      <button id="start-btn" class="big-btn" type="button">달리기 시작</button>
+      <div class="key-hint">Enter 또는 Space</div>
+      <div id="best-title" class="best"></div>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <div class="panel small">
+      <h2>잠시 멈춤</h2>
+      <p class="desc">숲이 숨을 고르고 있어요.</p>
+      <button id="resume-btn" class="big-btn" type="button">계속 달리기</button>
+      <div class="key-hint">P / Esc 또는 클릭</div>
+    </div>
+  </div>
+
+  <div id="over" class="screen hidden">
+    <div class="panel">
+      <h2>빛이 흩어졌습니다</h2>
+      <div id="new-record" class="hidden">새 최고 기록!</div>
+      <div class="final-score"><span id="final-score">0</span><small>점</small></div>
+      <div class="stats">
+        <div><b id="final-fireflies">0</b><span>반딧불</span></div>
+        <div><b id="final-dist">0</b><span>거리 (m)</span></div>
+        <div><b id="final-time">0:00</b><span>달린 시간</span></div>
+        <div><b id="final-near">0</b><span>아슬아슬</span></div>
+        <div><b id="final-perfect">0</b><span>완벽한 줄</span></div>
+      </div>
+      <div id="best-over" class="best"></div>
+      <button id="restart-btn" class="big-btn" type="button">다시 달리기</button>
+      <div class="key-hint">Enter 또는 Space</div>
+    </div>
+  </div>
+
+  <div id="loading">숲길을 불러오는 중…</div>
+
+  <script>
+    // three.js(CDN)를 불러오지 못했을 때 안내
+    window.__bootTimer = setTimeout(function () {
+      var el = document.getElementById('loading');
+      if (el && !window.__gameReady) {
+        el.textContent = '게임을 불러오지 못했어요. 인터넷 연결을 확인하고 정적 웹 서버(예: npx serve)로 열어 주세요.';
+      }
+    }, 12000);
+  </script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

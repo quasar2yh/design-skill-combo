@@ -13,7 +13,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 169회 · 성공 169회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
+실행 187회 · 성공 187회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -264,6 +264,44 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [huashu-design](docs/results/slides-trend-full/slides-trend-full__huashu-design__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | `/huashu-design:huashu-design` | 80.5 | 9/9 | 5.0분 | $0.12 | 31 | 58.0k | 1 |
 | [visual-explainer-slides](docs/results/slides-trend-full/slides-trend-full__visual-explainer-slides__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:generate-slides` | 85.0 | 9/9 | 9.7분 | $2.26 | 13 | 67.3k | 1 |
 
+### game-runner-brief — 달빛이 비치는 숲길을 여우 정령이 끝없이 달리는 3D 러너 게임을 만들어줘. 쓰러진 나무와 가시덤불을 피하고, 길 위에 떠 있는 반딧불을 모아 점수를 올리는 게임이야. 달릴수록 점점 빨라져. 조작과 세부 규칙은 알아서 정해줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/game-runner-brief/game-runner-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 87.5 | 5/5 | 14.3분 | $2.84 | 38 | 77.4k | 1 |
+| [threejs-skills](docs/results/game-runner-brief/game-runner-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | 85.5 | 5/5 | 17.7분 | $3.59 | 37 | 95.2k | 1 |
+| [threejs-graphics](docs/results/game-runner-brief/game-runner-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 87.5 | 5/5 | 19.9분 | $4.47 | 58 | 107.8k | 1 |
+| [threejs-game-skills](docs/results/game-runner-brief/game-runner-brief__threejs-game-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-game-skills:threejs-game-director` ↳ `threejs-game-skills:threejs-gameplay-systems` | 87.5 | 5/5 | 33.2분 | $5.53 | 76 | 125.9k | 3 |
+| [awesome-gamedev](docs/results/game-runner-brief/game-runner-brief__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 87.5 | 5/5 | 19.4분 | $4.04 | 47 | 98.9k | 1 |
+
+### game-shooter-full — 아래 기획서대로 3D 탑다운 슈터의 첫 플레이어블 빌드를 만들어줘. 나는 이 게임의 기획자이고, 이 문서는 개발에 넘기는 1차 사양이야. 수치는 출발점이니 손맛을 위해 조금 조정해도 되지만, 바꿨다면 마지막 답변에 무엇을 왜 바꿨는지 적어줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/game-shooter-full/game-shooter-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | 14/14 | 29.8분 | $4.37 | 63 | 123.7k | 1 |
+| [threejs-skills](docs/results/game-shooter-full/game-shooter-full__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | 87.5 | 14/14 | 38.4분 | $5.31 | 69 | 123.4k | 1 |
+| [threejs-graphics](docs/results/game-shooter-full/game-shooter-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-vfx` | 90.0 | 14/14 | 43.1분 | $8.41 | 104 | 203.2k | 1 |
+| [threejs-game-skills](docs/results/game-shooter-full/game-shooter-full__threejs-game-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-game-skills:threejs-game-director` | 87.5 | 14/14 | 43.9분 | $8.88 | 90 | 190.2k | 2 |
+| [awesome-gamedev](docs/results/game-shooter-full/game-shooter-full__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 87.5 | 14/14 | 32.2분 | $6.42 | 64 | 153.8k | 1 |
+
+### scene-dragon-brief — 구름 위로 솟은 산꼭대기에서 천 년 동안 잠들어 있던 용이 깨어나는 장면을 만들어줘. 해가 떠오르면 용이 눈을 뜨고, 날개를 펴고, 하늘로 날아올라. 장엄하고 영화 같은 분위기면 좋겠어. 카메라와 연출은 알아서 정해줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-dragon-brief/scene-dragon-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 80.0 | – | 36.0분 | $7.62 | 113 | 186.6k | 1 |
+| [threejs-skills](docs/results/scene-dragon-brief/scene-dragon-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | 80.0 | – | 31.7분 | $7.42 | 83 | 174.0k | 1 |
+| [threejs-graphics](docs/results/scene-dragon-brief/scene-dragon-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-volumetric-clouds` ↳ `threejs-graphics:threejs-terrain-and-landscapes` ↳ `threejs-graphics:threejs-camera-direction` | 88.5 | – | 42.8분 | $11.08 | 104 | 225.1k | 1 |
+| [threejs-cinematic](docs/results/scene-dragon-brief/scene-dragon-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 87.0 | – | 44.7분 | $12.36 | 118 | 224.1k | 1 |
+
+### scene-temple-full — 아래 연출 콘티대로 20초짜리 실시간 3D 원테이크 장면을 만들어줘. 나는 이 장면의 연출자이고, 이 문서는 촬영과 조명 팀에 넘기는 카메라 동선표야. 시간과 렌즈 값은 지켜 주고, 화면이 더 좋아지는 작은 조정은 해도 되지만 바꿨다면 마지막 답변에 적어줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-temple-full/scene-temple-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 88.5 | – | 39.3분 | $7.83 | 54 | 229.6k | 1 |
+| [threejs-skills](docs/results/scene-temple-full/scene-temple-full__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | 83.0 | – | 46.4분 | $11.44 | 120 | 259.9k | 1 |
+| [threejs-graphics](docs/results/scene-temple-full/scene-temple-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-camera-direction` | 83.0 | – | 56.2분 | $12.27 | 105 | 300.7k | 1 |
+| [threejs-cinematic](docs/results/scene-temple-full/scene-temple-full__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 83.0 | – | 49.0분 | $10.00 | 76 | 231.1k | 1 |
+
 <!-- RESULTS:END -->
 
 ## 현재까지 관찰
@@ -277,6 +315,13 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
   - **카테고리 평균**: 설계도는 모델만 쓴 Opus `high`(89.0)가 1위이고, Sonnet `high`와 diagram-design이 86.7로 같았습니다. UX/UI 설계는 effective-html(92.8), 모델만 쓴 Sonnet `high`(91.2), Opus `high`(89.3) 순입니다.
   - **effort를 올려도 점수는 오르지 않았습니다.** 와이어프레임은 `high` 85.5, `xhigh` 90, `max` 86점이고, 다이어그램 `max`는 81점으로 `high`(91)보다 낮았습니다.
   - **비용 대비**: 모델만 쓴 Sonnet `high`는 UX/UI 평균 91.2점을 실행당 평균 $0.80에, 데이터 차트 94점을 $0.23에 냈습니다. Haiku는 설명 페이지 93점을 $0.03에 냈습니다.
+
+- **게임 · 애니메이션 장면 파일럿 (2026-12-26, Opus 5.5 `high`, 18회)**: 실행마다 3번 채점한 중앙값이고, 조건마다 한 번씩만 돌렸습니다.
+  - **게임은 스킬과 상관없이 비슷했습니다.** 다섯 변형의 평균이 86.5–88.75점이고, 요구 항목은 10회 모두 다 채웠습니다. 스킬을 쓴 실행은 기준선보다 비용이 1.2–2배, 시간이 1.2–1.8배 들었습니다. 되풀이된 약점은 어두운 화면, 작은 HUD 글자, 빛 번짐에 묻힌 주인공입니다.
+  - **장면은 프롬프트마다 순위가 바뀌었습니다.** 간단한 용 장면은 threejs-graphics(88.5)와 threejs-cinematic(87)이 기준선(80)보다 높았고, 콘티가 자세한 사원 장면은 기준선(88.5)이 스킬 셋(83)보다 높았습니다. 다만 사원 기준선은 세 번의 채점이 88.5 · 88.5 · 83으로, 스킬과의 차이만큼 갈렸습니다. 용 장면에서는 눈을 뜨는 순간을 크게 잡았는지가 점수를 갈랐습니다.
+  - **사원 콘티에는 함께 지킬 수 없는 조건이 있습니다.** 카메라가 다가가면서 시야각을 70°에서 30°로 좁히면 돌문이 몇 배로 커집니다. 네 변형 모두 시야각을 거꾸로 바꿔 돌문 크기를 지키고, 마지막 답변에 까닭을 적었습니다.
+  - **슈터의 점수는 정해진 입력이 적을 맞혔는지에도 달렸습니다.** 셋은 적을 한 기 잡아 화면의 점수가 올랐고, 기준선과 threejs-graphics는 0점으로 끝났습니다. judge는 기준선의 "조작과 반응"을 점수 변화가 보이지 않는다며 4점으로 매겼지만, 똑같이 0점인 threejs-graphics에는 4.5점을 줬습니다(종합 2점 차이).
+  - fps는 내장 Intel GPU로 쟀습니다. 이 컴퓨터에는 RTX 5090도 있지만 화면 없는 Chrome은 내장 GPU를 씁니다. 게임은 모두 59fps 이상이고, 장면은 46.7–60fps입니다. 용 · threejs-cinematic(46.7)만 50fps보다 낮아 종합에서 1.5점이 깎였습니다.
 
 - **다이어그램, 같은 버전끼리 비교**: 다섯 조건을 Claude Code 2.1.351로 2회씩 다시 돌린 평균은 Opus `low` 3.7분 · $0.93, `medium` 4.5분 · $1.02, `high` 7.8분 · $1.99, Sonnet `high` 3.3분 · $0.60, diagram-design 5.6분 · $1.73입니다. `low`와 `medium`은 거의 차이가 없고, `high`에서 시간 1.7배 · 비용 2배로 뜁니다. "모델만" 결과 여덟 장은 모두 토픽마다 가로줄을 긋는 배치, 번호 붙은 실패 경로 두 갈래, 경로별 보기 버튼을 갖췄고 1440px 안에 들어왔습니다. 첫 실행에서 라벨이 겹치고 화면 밖으로 넘쳤던 `low`도, 화면을 캡처해 확인한 반복 실행에서는 그림만 보고 `medium` · `high`와 구분하기 어려웠습니다. Sonnet은 세 번 모두 10/10이지만 그림 글자가 Opus보다 작습니다. 조건마다 2회라 작은 차이에는 의미를 두지 않습니다.
 - **나머지 여섯 프롬프트, 모델·effort 비교 (2026-12-18, 같은 버전)**: 프로토타입 · 랜딩 · 설명 페이지 · Mermaid · 저장소 다이어그램 · 데이터 차트를 모델만 쓴 Sonnet · Haiku `high`와 Opus `low` · `medium`으로 한 번씩, 모두 24회 돌렸습니다 (Claude Code 2.1.351, 합계 $12.35). 24회 모두 요구한 동작 · 숫자 · 연결을 지켰습니다 (프로토타입은 직접 눌러 보고, 점수와 금액은 다시 계산하고, Mermaid와 저장소 다이어그램은 정답과 대조). 여섯 프롬프트 평균은 Opus `low` 1.5분 · $0.41, `medium` 4.4분 · $1.03, Sonnet `high` 3.1분 · $0.54, Haiku `high` 3.9분 · $0.08입니다. 차이는 정확도가 아니라 마무리에서 났습니다. Opus `low`는 Mermaid 원본을 그대로 붙여 Mermaid 라이브러리로 그리게 하고 0.6분에 끝내거나, 저장소 다이어그램을 틀보다 넓은 채로 두는 등 손을 덜 댔습니다. `medium`은 SVG를 직접 그리고, 상자를 누르면 근거 코드를 보여 주거나, 선 교차에 건너뛰기 표시를 넣는 등 장치를 더했습니다. 프로토타입의 대여일 수는 프롬프트가 셈법을 정하지 않아 갈렸습니다. Opus `low` · `medium`만 박 수로 세어 5–7일을 2일로 계산했고 (다른 결과는 3일), 이 셈법을 답변에 밝혔습니다. 절반 넘는 실행이 답변에서 브라우저로 직접 확인하지 않았다고 밝혔지만, 열어 보니 JS 오류는 없었습니다. 같은 프롬프트의 Opus `high`는 2.1.334 · 2.1.337에서 돌린 첫 실행뿐이라, 시간과 비용은 대략으로만 비교하세요.

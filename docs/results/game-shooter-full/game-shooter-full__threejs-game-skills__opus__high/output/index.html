@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="icon" href="data:," />
+    <title>반응로 사수 — R-7 정비 로봇</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="게임 화면"></canvas>
+
+      <div id="hurt-vignette" aria-hidden="true"></div>
+      <div id="flash-overlay" aria-hidden="true"></div>
+      <div id="arrows" aria-hidden="true"></div>
+      <div id="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+      <section id="hud" aria-live="polite">
+        <div class="hud-cluster hud-left">
+          <div class="hud-label">기체 내구도</div>
+          <div id="hp-pips" class="hp-pips"></div>
+          <div class="hud-row">
+            <div class="hud-chip"><span class="chip-k">웨이브</span><strong id="wave-value">1 / 5</strong></div>
+            <div class="hud-chip"><span class="chip-k">남은 적</span><strong id="remaining-value">0</strong></div>
+          </div>
+          <div id="upgrade-badges" class="upgrade-badges"></div>
+        </div>
+        <div class="hud-cluster hud-right">
+          <div class="hud-label">점수</div>
+          <strong id="score-value" class="score">0</strong>
+          <div id="timer-value" class="timer">00:00</div>
+          <div id="mute-value" class="mute">소리 켜짐 · M</div>
+        </div>
+        <div id="boss-bar" class="boss-bar">
+          <div class="boss-name">관제 코어 <span id="boss-phase"></span></div>
+          <div class="boss-track"><div id="boss-fill" class="boss-fill"></div></div>
+        </div>
+        <div class="dash-gauge" id="dash-gauge">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="dash-bg" cx="32" cy="32" r="26"></circle>
+            <circle id="dash-ring" class="dash-ring" cx="32" cy="32" r="26"></circle>
+          </svg>
+          <div class="dash-text"><b>대시</b><span id="dash-label">준비</span></div>
+          <kbd>SPACE</kbd>
+        </div>
+        <div id="banner" class="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
+      </section>
+
+      <div id="touch-controls" aria-hidden="true">
+        <div id="stick-move" class="stick"><div class="knob"></div><span>이동</span></div>
+        <div id="stick-aim" class="stick"><div class="knob"></div><span>조준·사격</span></div>
+        <button id="dash-button" type="button">대시</button>
+        <button id="pause-button" type="button" aria-label="일시정지">II</button>
+      </div>
+
+      <section id="screen-title" class="screen visible">
+        <div class="panel title-panel">
+          <div class="kicker">궤도 정거장 7구역 · 비상 경보</div>
+          <h1>반응로 사수</h1>
+          <p class="lede">해킹당한 드론 떼가 반응로로 몰려온다. 정비 로봇 R-7로 다섯 웨이브와 관제 코어를 막아 내라.</p>
+          <div class="controls-grid">
+            <div><kbd>W A S D</kbd><span>이동</span></div>
+            <div><kbd>마우스</kbd><span>조준</span></div>
+            <div><kbd>왼쪽 클릭</kbd><span>사격 (누르고 있기)</span></div>
+            <div><kbd>SPACE</kbd><span>대시 · 무적</span></div>
+            <div><kbd>1 2 3</kbd><span>강화 선택</span></div>
+            <div><kbd>P / ESC</kbd><span>일시정지</span></div>
+            <div><kbd>M</kbd><span>음소거</span></div>
+          </div>
+          <div class="touch-help">
+            <div><b>왼쪽 스틱</b><span>이동</span></div>
+            <div><b>오른쪽 스틱</b><span>조준 · 자동 사격</span></div>
+            <div><b>대시 버튼</b><span>대시 · 무적</span></div>
+            <div><b>카드 탭</b><span>강화 선택</span></div>
+          </div>
+          <div class="tip"><b class="tip-red">붉은 조준선</b>은 1.2초 뒤 저격이 날아온다는 신호. 선에서 벗어나거나 대시로 피하세요.</div>
+          <button id="start-button" class="primary" type="button">출격 <small>ENTER</small></button>
+        </div>
+      </section>
+
+      <section id="screen-upgrade" class="screen">
+        <div class="upgrade-wrap">
+          <div class="kicker" id="upgrade-kicker">웨이브 1 정리 완료</div>
+          <h2>강화 모듈 선택</h2>
+          <div id="cards" class="cards"></div>
+          <div class="hint">숫자 키 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 또는 카드를 클릭</div>
+        </div>
+      </section>
+
+      <section id="screen-pause" class="screen">
+        <div class="panel small-panel">
+          <h2>일시정지</h2>
+          <button id="resume-button" class="primary" type="button">계속하기 <small>P</small></button>
+          <button id="quit-button" class="secondary" type="button">처음부터 다시</button>
+        </div>
+      </section>
+
+      <section id="screen-result" class="screen">
+        <div class="panel result-panel">
+          <div class="kicker" id="result-kicker">임무 결과</div>
+          <h2 id="result-title">정거장 사수 성공</h2>
+          <p id="result-sub" class="lede"></p>
+          <div class="stats">
+            <div><span>생존 시간</span><strong id="stat-time">0:00</strong></div>
+            <div><span>처치 수</span><strong id="stat-kills">0</strong></div>
+            <div><span>명중률</span><strong id="stat-acc">0%</strong></div>
+            <div><span>도달 웨이브</span><strong id="stat-wave">1</strong></div>
+          </div>
+          <div class="final-score"><span>최종 점수</span><strong id="stat-score">0</strong></div>
+          <button id="restart-button" class="primary" type="button">다시 시작 <small>R / ENTER</small></button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>반응로 사수 — 궤도 정거장 방어전</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --cyan: #3ee6ff; --orange: #ff7a1a; --red: #ff2a3c; --ink: #e8eef5; --dim: #8b97a6;
+    --panel: rgba(12, 16, 22, 0.86); --line: rgba(62, 230, 255, 0.35);
+    font-family: "Pretendard", "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05070b; color: var(--ink); user-select: none; -webkit-user-select: none; }
+  canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  body.playing canvas#game { cursor: none; }
+  canvas#arrows { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  /* HUD */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #hud-tl { position: absolute; left: 20px; top: 16px; }
+  #hp { display: flex; gap: 6px; }
+  #hp .pip { width: 26px; height: 14px; border: 2px solid var(--cyan); border-radius: 3px; background: var(--cyan); box-shadow: 0 0 8px rgba(62,230,255,.6); transition: background .15s, box-shadow .15s; }
+  #hp .pip.off { background: transparent; box-shadow: none; border-color: rgba(62,230,255,.3); }
+  #hp.hurt .pip { animation: hurt .35s; }
+  @keyframes hurt { 0%,100% { transform: none; } 30% { transform: translateX(-3px); border-color: var(--red); } 60% { transform: translateX(3px); } }
+  #hp-label { font-size: 12px; color: var(--dim); letter-spacing: .1em; margin-bottom: 4px; }
+  #score { margin-top: 10px; font-size: 26px; font-weight: 800; letter-spacing: .02em; text-shadow: 0 0 12px rgba(62,230,255,.35); font-variant-numeric: tabular-nums; }
+  #score small { font-size: 12px; color: var(--dim); font-weight: 500; margin-right: 6px; letter-spacing: .1em; }
+  #hud-tc { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); text-align: center; }
+  #wave { font-size: 20px; font-weight: 800; letter-spacing: .08em; }
+  #remain { font-size: 14px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  #bossbar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(520px, 60vw); text-align: center; }
+  #bossbar .name { font-size: 13px; color: #ff8c96; letter-spacing: .2em; margin-bottom: 4px; }
+  #bossbar .bar { height: 10px; border: 1px solid rgba(255,42,60,.7); background: rgba(40,6,10,.6); border-radius: 2px; overflow: hidden; }
+  #bossbar.exposed .name { color: #8ff3ff; text-shadow: 0 0 10px rgba(62,230,255,.7); }
+  #bossbar.exposed .bar { border-color: var(--cyan); }
+  #bossfill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff2a3c, #ff7a8a); box-shadow: 0 0 10px #ff2a3c; transition: width .1s; }
+  #hud-tr { position: absolute; right: 20px; top: 16px; text-align: right; font-size: 12px; color: var(--dim); line-height: 1.7; }
+  #dash { position: absolute; left: 20px; bottom: 20px; width: 78px; height: 78px; }
+  #dash svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  #dash circle { fill: none; stroke-width: 6; }
+  #dash .bg { stroke: rgba(255,255,255,.12); }
+  #dashring { stroke: var(--cyan); stroke-linecap: round; filter: drop-shadow(0 0 4px var(--cyan)); }
+  #dash.ready #dashring { stroke: #b9f6ff; }
+  #dash .lab { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+  #dash .lab small { font-size: 9px; color: var(--dim); font-weight: 500; letter-spacing: .1em; }
+  #upgrades-owned { position: absolute; left: 110px; bottom: 26px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 50vw; }
+  #upgrades-owned span { font-size: 11px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 10px; color: #bfefff; background: rgba(8,20,28,.6); }
+
+  #banner { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  #banner.show { opacity: 1; }
+  #banner .big { font-size: clamp(28px, 6vw, 54px); font-weight: 900; letter-spacing: .12em; text-shadow: 0 0 24px rgba(62,230,255,.55); }
+  #banner .sub { font-size: clamp(13px, 2.2vw, 18px); color: #c6d3e0; margin-top: 6px; letter-spacing: .06em; }
+  #banner.warn .big { color: #ff5866; text-shadow: 0 0 26px rgba(255,42,60,.8); }
+
+  #vignette { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(255,0,30,0) 45%, rgba(255,20,40,.55) 100%); }
+  #crosshair { position: fixed; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; border: 2px solid var(--cyan); border-radius: 50%; box-shadow: 0 0 8px rgba(62,230,255,.7); }
+  #crosshair::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: var(--cyan); border-radius: 50%; }
+
+  /* 화면 */
+  .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(ellipse at center, rgba(5,8,12,.55), rgba(3,4,7,.9)); text-align: center; padding: 24px; }
+  .screen h1 { margin: 0; font-size: clamp(36px, 8vw, 72px); font-weight: 900; letter-spacing: .14em; text-shadow: 0 0 30px rgba(62,230,255,.5); }
+  .screen h1 em { font-style: normal; color: var(--cyan); }
+  .screen h2 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 44px); letter-spacing: .12em; }
+  .screen .tag { color: #b8c4d2; margin: 10px 0 24px; font-size: clamp(14px, 2.4vw, 18px); }
+  .btn { pointer-events: auto; font: inherit; font-size: 18px; font-weight: 800; letter-spacing: .14em; color: #041014; background: var(--cyan); border: 0; border-radius: 6px; padding: 14px 40px; cursor: pointer; box-shadow: 0 0 22px rgba(62,230,255,.5); }
+  .btn:hover { filter: brightness(1.12); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
+  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: auto auto; gap: 6px 18px; margin: 0 auto 26px; font-size: 14px; color: #c9d4df; text-align: left; }
+  .controls kbd { display: inline-block; min-width: 26px; padding: 2px 7px; border: 1px solid rgba(255,255,255,.35); border-bottom-width: 3px; border-radius: 4px; font-family: inherit; font-size: 12px; color: #fff; text-align: center; margin-right: 3px; }
+  .legend { display: flex; gap: 18px; justify-content: center; font-size: 13px; color: #b6c1cd; margin-bottom: 22px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 22px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+  .hint { margin-top: 14px; font-size: 12px; color: var(--dim); }
+
+  #cards { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 18px 0 12px; }
+  .card { pointer-events: auto; width: 210px; min-height: 230px; padding: 18px 16px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(180deg, rgba(20,34,44,.95), rgba(10,15,21,.95)); cursor: pointer; color: var(--ink); font: inherit; text-align: center; transition: transform .12s, border-color .12s, box-shadow .12s; display: flex; flex-direction: column; align-items: center; }
+  .card:hover, .card:focus-visible { transform: translateY(-6px); border-color: var(--cyan); box-shadow: 0 0 26px rgba(62,230,255,.35); outline: none; }
+  .card .key { font-size: 12px; color: #041014; background: var(--cyan); border-radius: 4px; padding: 1px 8px; font-weight: 800; }
+  .card .ico { font-size: 40px; margin: 14px 0 6px; color: var(--cyan); text-shadow: 0 0 14px rgba(62,230,255,.6); height: 50px; }
+  .card .nm { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+  .card .ds { font-size: 14px; color: #c4d0dc; }
+  .card .df { margin-top: auto; padding-top: 12px; font-size: 13px; color: #9fe9f7; font-variant-numeric: tabular-nums; }
+  .card .lv { font-size: 11px; color: var(--dim); margin-top: 4px; }
+
+  .stats { display: grid; grid-template-columns: auto auto; gap: 8px 30px; margin: 20px auto 26px; font-size: 17px; text-align: left; }
+  .stats dt { color: var(--dim); }
+  .stats dd { margin: 0; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+  .stats dd.total { color: var(--cyan); font-size: 24px; }
+  #res-title.win { color: var(--cyan); }
+  #res-title.lose { color: #ff5866; }
+
+  /* 터치 */
+  #touch { position: fixed; inset: 0; touch-action: none; }
+  .stick { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.05); pointer-events: none; opacity: .0; transition: opacity .15s; }
+  .stick.on { opacity: 1; }
+  .stick .knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(62,230,255,.45); box-shadow: 0 0 14px rgba(62,230,255,.6); }
+  #stickR .knob { background: rgba(255,255,255,.35); }
+  .tbtn { position: absolute; pointer-events: auto; border-radius: 50%; border: 2px solid rgba(62,230,255,.7); background: rgba(10,30,40,.55); color: var(--ink); font: inherit; font-weight: 800; }
+  #btnDash { right: 28px; bottom: 170px; width: 84px; height: 84px; font-size: 16px; }
+  #btnDash.cool { opacity: .45; }
+  #btnPause { right: 16px; top: 64px; width: 44px; height: 44px; font-size: 14px; }
+  .touch-hint { position: absolute; bottom: 14px; width: 50%; text-align: center; font-size: 12px; color: rgba(255,255,255,.35); pointer-events: none; }
+
+  #debug { position: fixed; right: 10px; bottom: 10px; font: 12px/1.45 ui-monospace, Consolas, monospace; background: rgba(0,0,0,.65); padding: 8px 10px; border-radius: 4px; color: #9ef; white-space: pre; pointer-events: none; }
+  #err { position: fixed; left: 10px; bottom: 10px; max-width: 60vw; font: 12px monospace; color: #f88; background: rgba(0,0,0,.8); padding: 6px; }
+  body.touch #dash, body.touch #hud-tr, body.touch .kbd-only { display: none; }
+  body.touch #upgrades-owned { left: 20px; }
+  @media (max-width: 700px) {
+    .card { width: 30vw; min-width: 104px; min-height: 190px; padding: 12px 8px; }
+    .card .nm { font-size: 15px; } .card .ds { font-size: 12px; } .card .ico { font-size: 30px; height: 38px; }
+    #score { font-size: 20px; } #hp .pip { width: 18px; height: 11px; }
+    #dash { display: none; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="arrows"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="hud-tl">
+    <div id="hp-label">기체 내구도</div>
+    <div id="hp"></div>
+    <div id="score"><small>점수</small><span id="score-v">0</span></div>
+  </div>
+  <div id="hud-tc">
+    <div id="wave">웨이브 1 / 5</div>
+    <div id="remain">남은 적 0</div>
+  </div>
+  <div id="bossbar" class="hidden"><div class="name">관제 코어</div><div class="bar"><div id="bossfill"></div></div></div>
+  <div id="hud-tr"><div id="mute-ind">소리 켜짐 · M</div><div>일시정지 · P / Esc</div></div>
+  <div id="dash" class="ready">
+    <svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle id="dashring" cx="32" cy="32" r="27"/></svg>
+    <div class="lab">대시<small>SPACE</small></div>
+  </div>
+  <div id="upgrades-owned"></div>
+</div>
+
+<div id="banner"><div class="big"></div><div class="sub"></div></div>
+<div id="vignette"></div>
+<div id="crosshair" class="hidden"></div>
+
+<div id="touch" class="hidden">
+  <div id="stickL" class="stick"><div class="knob"></div></div>
+  <div id="stickR" class="stick"><div class="knob"></div></div>
+  <button id="btnDash" class="tbtn">대시</button>
+  <button id="btnPause" class="tbtn">II</button>
+  <div class="touch-hint" style="left:0">왼쪽: 이동</div>
+  <div class="touch-hint" style="right:0">오른쪽: 조준 · 자동 사격</div>
+</div>
+
+<div id="screen-title" class="screen">
+  <h1>반응로 <em>사수</em></h1>
+  <p class="tag">해킹당한 드론 떼가 궤도 정거장을 덮쳤다. 정비 로봇 한 대로 반응로를 끝까지 지켜라.</p>
+  <div class="controls" id="controls-desktop">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div>이동</div>
+    <div><kbd>마우스</kbd></div><div>조준</div>
+    <div><kbd>왼쪽 클릭</kbd></div><div>사격 (누르고 있기)</div>
+    <div><kbd>SPACE</kbd> / <kbd>오른쪽 클릭</kbd></div><div>대시 · 이동 중 무적</div>
+    <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></div><div>강화 선택</div>
+    <div><kbd>P</kbd> / <kbd>Esc</kbd> · <kbd>M</kbd></div><div>일시정지 · 음소거</div>
+  </div>
+  <div class="controls hidden" id="controls-touch">
+    <div>왼쪽 엄지</div><div>이동 스틱</div>
+    <div>오른쪽 엄지</div><div>조준 + 자동 사격</div>
+    <div>대시 버튼</div><div>짧은 무적 돌진</div>
+  </div>
+  <div class="legend">
+    <span><i style="background:#3ee6ff;box-shadow:0 0 6px #3ee6ff"></i>내 탄</span>
+    <span><i style="background:#ff7a1a;box-shadow:0 0 6px #ff7a1a"></i>적 탄</span>
+    <span><i style="background:#ff2338;height:2px;box-shadow:0 0 6px #ff2338"></i>저격 예고선 — 보면 대시!</span>
+  </div>
+  <button class="btn" id="btn-start">출격</button>
+  <div class="hint"><span class="kbd-only">Enter 키로도 시작 · </span>5개 웨이브 + 보스 · 약 3분</div>
+</div>
+
+<div id="screen-upgrade" class="screen hidden">
+  <h2>강화 선택</h2>
+  <div class="tag" id="up-sub" style="margin:4px 0 0">다음 웨이브에 대비해 하나를 고르세요</div>
+  <div id="cards"></div>
+  <div class="hint"><span class="kbd-only">1 · 2 · 3 키 또는 </span>카드를 눌러 선택</div>
+</div>
+
+<div id="screen-pause" class="screen hidden">
+  <h2>일시정지</h2>
+  <p class="tag">P 또는 Esc로 계속</p>
+  <div class="row">
+    <button class="btn" id="btn-resume">계속하기</button>
+    <button class="btn ghost" id="btn-restart-p">처음부터</button>
+  </div>
+</div>
+
+<div id="screen-result" class="screen hidden">
+  <h2 id="res-title">임무 성공</h2>
+  <div class="tag" id="res-sub"></div>
+  <dl class="stats">
+    <dt>생존 시간</dt><dd id="r-time">0:00</dd>
+    <dt>처치 수</dt><dd id="r-kills">0</dd>
+    <dt>명중률</dt><dd id="r-acc">0%</dd>
+    <dt>도달 웨이브</dt><dd id="r-wave">1</dd>
+    <dt>점수</dt><dd id="r-score" class="total">0</dd>
+  </dl>
+  <button class="btn" id="btn-restart">다시 시작</button>
+  <div class="hint kbd-only">Enter 또는 R 키</div>
+</div>
+
+<div id="debug" class="hidden"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

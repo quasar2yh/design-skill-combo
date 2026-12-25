@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>달빛 여우 — 숲길 질주</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="flash"></div>
+
+<!-- 게임 중 HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <div class="label">점수</div>
+    <div id="score" class="score">0</div>
+    <div class="row">
+      <span class="chip"><i class="dot"></i><span id="flies">0</span></span>
+      <span id="mult" class="chip mult">×1</span>
+      <span id="magnet" class="chip magnet hidden">달빛 끌림 <b id="magnetT">0</b></span>
+    </div>
+  </div>
+  <div class="hud-center">
+    <div class="dawn-label"><span id="dawnText">새벽까지 3:00</span></div>
+    <div class="dawn-bar"><div id="dawnFill"></div><div id="dawnMoon"></div></div>
+  </div>
+  <div class="hud-right">
+    <div class="label">여우 꼬리</div>
+    <div id="tails" class="tails"><i></i><i></i><i></i></div>
+    <div class="row small"><span id="dist">0 m</span><span class="sep">·</span><span id="speed">속도 0</span></div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="hint" class="hidden">← → / A D 이동 &nbsp;·&nbsp; Space / ↑ 점프 &nbsp;·&nbsp; 화면 좌·우 클릭 이동, 가운데·우클릭 점프</div>
+
+<!-- 시작 화면 -->
+<div id="start" class="overlay">
+  <div class="panel">
+    <div class="kicker">MOONLIT FOX RUN</div>
+    <h1>달빛 여우</h1>
+    <p class="lead">여우 정령이 되어 달빛 숲길을 달리세요.<br />반딧불을 모으며 <b>새벽이 올 때까지(3분)</b> 버티면 승리!</p>
+    <div class="cols">
+      <div>
+        <h3>조작</h3>
+        <ul class="keys">
+          <li><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> 옆 길로 이동</li>
+          <li><kbd>Space</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> 점프</li>
+          <li><kbd>↓</kbd> / <kbd>S</kbd> 공중에서 빠르게 착지</li>
+          <li>마우스: 화면 왼쪽·오른쪽 클릭 이동,<br />가운데 클릭 또는 우클릭 점프</li>
+          <li><kbd>P</kbd> / <kbd>Esc</kbd> 일시정지 · <kbd>M</kbd> 소리</li>
+        </ul>
+      </div>
+      <div>
+        <h3>규칙</h3>
+        <ul class="rules">
+          <li><span class="ico log"></span><span><b>쓰러진 나무</b> — 점프로 넘거나 옆으로 피하기</span></li>
+          <li><span class="ico thorn"></span><span><b>가시덤불</b> — 너무 높아 넘을 수 없어요. 옆 길로!</span></li>
+          <li><span class="ico fly"></span><span><b>반딧불</b> — 연속 10마리마다 배율 +1 (최대 ×5)</span></li>
+          <li><span class="ico orb"></span><span><b>달빛 구슬</b> — 8초 동안 반딧불을 끌어당겨요</span></li>
+          <li><span class="ico tail"></span><span>부딪히면 꼬리를 하나 잃고, 3개를 모두 잃으면 끝! 반딧불 40마리마다 꼬리가 다시 돋아나요.</span></li>
+        </ul>
+      </div>
+    </div>
+    <button id="startBtn" class="btn">달리기 시작</button>
+    <div class="sub">Space 또는 Enter 키로도 시작할 수 있어요 · <span id="bestStart">최고 기록 0</span></div>
+  </div>
+</div>
+
+<!-- 일시정지 -->
+<div id="pause" class="overlay hidden">
+  <div class="panel small">
+    <h2>잠시 쉬는 중</h2>
+    <p class="lead">P 또는 Esc 키, 아래 버튼으로 다시 달려요.</p>
+    <button id="resumeBtn" class="btn">계속 달리기</button>
+  </div>
+</div>
+
+<!-- 게임 오버 -->
+<div id="over" class="overlay hidden">
+  <div class="panel small">
+    <div id="overKicker" class="kicker">GAME OVER</div>
+    <h2 id="overTitle">정령의 빛이 흩어졌어요</h2>
+    <p id="overReason" class="lead"></p>
+    <div id="newRecord" class="badge hidden">새 최고 기록!</div>
+    <div class="stats">
+      <div><span>점수</span><b id="oScore">0</b></div>
+      <div><span>최고 기록</span><b id="oBest">0</b></div>
+      <div><span>반딧불</span><b id="oFlies">0</b></div>
+      <div><span>달린 거리</span><b id="oDist">0 m</b></div>
+      <div><span>달린 시간</span><b id="oTime">0:00</b></div>
+      <div><span>최대 배율</span><b id="oMult">×1</b></div>
+    </div>
+    <button id="retryBtn" class="btn">다시 달리기</button>
+    <div class="sub">R · Space · Enter 키로 다시 시작</div>
+  </div>
+</div>
+
+<div id="loading">숲길을 준비하는 중…</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>리액터 가드 — 궤도 정거장 방어전</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="overlay"></canvas>
+<div id="vignette"></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-tl">
+    <div class="hud-label">기체 내구도</div>
+    <div id="hp"></div>
+    <div class="dash-wrap">
+      <svg id="dash-gauge" viewBox="0 0 44 44" width="44" height="44">
+        <circle cx="22" cy="22" r="18" class="ring-bg" />
+        <circle cx="22" cy="22" r="18" class="ring-fg" id="dash-ring" />
+      </svg>
+      <div class="dash-text"><b>대시</b><span id="dash-key">SPACE</span></div>
+    </div>
+  </div>
+  <div class="hud-tc">
+    <div id="wave-label">웨이브 1 / 5</div>
+    <div id="enemy-label">남은 적 0</div>
+    <div id="boss-bar" class="hidden">
+      <div class="boss-name">관제 코어</div>
+      <div class="boss-track"><div id="boss-fill"></div></div>
+    </div>
+  </div>
+  <div class="hud-tr">
+    <div class="hud-label">점수</div>
+    <div id="score">0</div>
+    <div id="mute-label">M 소리 켜짐</div>
+  </div>
+  <div id="upgrade-chips"></div>
+</div>
+
+<div id="banner" class="hidden"><div id="banner-main"></div><div id="banner-sub"></div></div>
+
+<!-- 시작 화면 -->
+<div id="screen-title" class="screen">
+  <div class="panel title-panel">
+    <div class="kicker">궤도 정거장 K-7 · 긴급 상황</div>
+    <h1>리액터 가드</h1>
+    <p class="lead">정비 로봇 한 대가 해킹당한 드론 떼로부터<br />정거장의 반응로를 3분 동안 지킨다.</p>
+    <div class="controls">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>이동</span></div>
+      <div><kbd>마우스</kbd><span>조준</span></div>
+      <div><kbd>왼쪽 클릭</kbd><span>사격 (누르고 있기)</span></div>
+      <div><kbd>SPACE</kbd><span>대시 · 무적</span></div>
+      <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>강화 선택</span></div>
+      <div><kbd>P</kbd><kbd>Esc</kbd><span>일시정지</span>&nbsp;<kbd>M</kbd><span>음소거</span></div>
+    </div>
+    <p class="tip">붉은 조준선이 보이면 저격이 온다 — <b>대시</b>로 피하세요.</p>
+    <button id="btn-start" class="btn primary">출격하기</button>
+    <div class="hint">Enter 키로도 시작 · 휴대폰: 왼쪽 스틱 이동, 오른쪽 스틱 조준·자동 사격</div>
+    <div id="best-line" class="hint"></div>
+  </div>
+</div>
+
+<!-- 일시정지 -->
+<div id="screen-pause" class="screen hidden">
+  <div class="panel small">
+    <h2>일시정지</h2>
+    <button id="btn-resume" class="btn primary">계속하기</button>
+    <button id="btn-restart-pause" class="btn">처음부터 다시</button>
+    <div class="hint">P 또는 Esc로 계속</div>
+  </div>
+</div>
+
+<!-- 강화 선택 -->
+<div id="screen-upgrade" class="screen hidden">
+  <div class="upgrade-wrap">
+    <div class="kicker" id="upgrade-kicker">웨이브 1 정리 완료</div>
+    <h2>강화 모듈 선택</h2>
+    <div id="cards"></div>
+    <div class="hint">1 · 2 · 3 키 또는 클릭으로 선택</div>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div id="screen-result" class="screen hidden">
+  <div class="panel">
+    <div class="kicker" id="result-kicker">작전 종료</div>
+    <h1 id="result-title">승리</h1>
+    <p class="lead" id="result-sub"></p>
+    <div class="stats">
+      <div><span>생존 시간</span><b id="r-time">0:00</b></div>
+      <div><span>처치 수</span><b id="r-kills">0</b></div>
+      <div><span>명중률</span><b id="r-acc">0%</b></div>
+      <div><span>점수</span><b id="r-score">0</b></div>
+    </div>
+    <div id="r-best" class="hint"></div>
+    <button id="btn-restart" class="btn primary">다시 시작</button>
+    <div class="hint">Enter 또는 R 키로 다시 시작</div>
+  </div>
+</div>
+
+<!-- 모바일 대시 버튼 -->
+<button id="btn-dash" class="hidden" aria-label="대시">대시</button>
+<button id="btn-pause-touch" class="hidden" aria-label="일시정지">II</button>
+
+<div id="error" class="hidden"></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

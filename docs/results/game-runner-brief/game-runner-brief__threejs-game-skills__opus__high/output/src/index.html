@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1324" />
+    <link rel="icon" href="data:," />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+      crossorigin="anonymous"
+    />
+    <title>달빛 여우 — 숲길 러너</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="달빛 여우 게임 화면" tabindex="0"></canvas>
+
+      <!-- 인게임 HUD -->
+      <section id="hud" class="hidden" aria-live="polite">
+        <div class="hud-left">
+          <div class="hud-score">
+            <span class="hud-label">점수</span>
+            <strong id="score-value">0</strong>
+          </div>
+          <div class="hud-sub">
+            <span class="chip"><i class="dot firefly"></i><b id="firefly-value">0</b> 반딧불</span>
+            <span class="chip"><b id="distance-value">0</b> m</span>
+            <span class="chip combo" id="combo-chip">콤보 <b id="combo-value">×1</b></span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="dawn-track" title="새벽까지 남은 시간">
+            <span class="dawn-icon moon" aria-hidden="true"></span>
+            <div class="dawn-bar"><div id="dawn-fill"></div><div id="dawn-marker"></div></div>
+            <span class="dawn-icon sun" aria-hidden="true"></span>
+          </div>
+          <div class="hud-time"><span id="time-value">3:00</span> 남음 · <span id="speed-value">0</span> km/h</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="lives" id="lives" aria-label="정령불">
+            <span class="life"></span><span class="life"></span><span class="life"></span>
+          </div>
+          <button id="dash-button" type="button" disabled>
+            <span class="dash-fill" id="dash-fill"></span>
+            <span class="dash-text" id="dash-text">여우불 0%</span>
+          </button>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" aria-live="assertive"></div>
+      <div id="hit-vignette"></div>
+
+      <!-- 시작 화면 -->
+      <section id="title-screen" class="screen">
+        <div class="panel title-panel">
+          <p class="eyebrow">달빛 숲길 러너</p>
+          <h1>달빛 여우</h1>
+          <p class="lead">새벽이 오기 전, 여우 정령이 되어 숲길을 달려요.<br />쓰러진 나무와 가시덤불을 피하고 반딧불을 모으세요.</p>
+          <div class="controls-grid">
+            <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd><span>차선 이동</span></div>
+            <div><kbd>↑</kbd> / <kbd>W</kbd> / <kbd>Space</kbd><span>점프 — 낮은 통나무</span></div>
+            <div><kbd>↓</kbd> / <kbd>S</kbd><span>슬라이드 — 걸쳐진 나무</span></div>
+            <div><kbd>Shift</kbd> / <kbd>E</kbd><span>여우불 (게이지 가득 시)</span></div>
+            <div><kbd>좌클릭</kbd> 점프 · <kbd>우클릭</kbd> 슬라이드<span>마우스</span></div>
+            <div><kbd>드래그 ←→</kbd> 차선 · <kbd>휠 클릭</kbd> 여우불<span>마우스</span></div>
+          </div>
+          <ul class="rules">
+            <li>반딧불 1개 = 10점 × 콤보 (최대 ×5). 부딪히면 콤보가 끊겨요.</li>
+            <li>정령불 3개를 모두 잃으면 끝. 3분 동안 버티면 <b>새벽 도착</b> 보너스!</li>
+            <li>달릴수록 점점 빨라져요. <kbd>P</kbd> 일시정지 · <kbd>M</kbd> 소리</li>
+          </ul>
+          <button id="start-button" class="primary" type="button">달리기 시작</button>
+          <p class="hint">Enter 또는 Space로도 시작할 수 있어요 · 최고 기록 <b id="title-best">0</b></p>
+        </div>
+      </section>
+
+      <!-- 일시정지 -->
+      <section id="pause-screen" class="screen hidden">
+        <div class="panel small">
+          <h2>잠시 멈춤</h2>
+          <p class="lead">숨을 고르는 중…</p>
+          <button id="resume-button" class="primary" type="button">계속 달리기</button>
+          <button id="quit-button" class="secondary" type="button">처음으로</button>
+          <p class="hint"><kbd>P</kbd> / <kbd>Esc</kbd> 로 계속</p>
+        </div>
+      </section>
+
+      <!-- 게임 오버 -->
+      <section id="gameover-screen" class="screen hidden">
+        <div class="panel result-panel">
+          <p class="eyebrow" id="result-eyebrow">달리기 종료</p>
+          <h2 id="result-title">정령불이 꺼졌어요</h2>
+          <p class="lead" id="result-reason">가시덤불에 걸렸어요.</p>
+          <div class="result-score">
+            <span>최종 점수</span>
+            <strong id="result-score">0</strong>
+            <em id="result-best" class="hidden">새 최고 기록!</em>
+          </div>
+          <div class="result-stats">
+            <div><span>반딧불</span><b id="result-fireflies">0</b></div>
+            <div><span>달린 거리</span><b id="result-distance">0 m</b></div>
+            <div><span>달린 시간</span><b id="result-time">0:00</b></div>
+            <div><span>최고 콤보</span><b id="result-combo">×1</b></div>
+          </div>
+          <p class="best-line">최고 기록 <b id="result-best-score">0</b></p>
+          <button id="restart-button" class="primary" type="button">다시 달리기</button>
+          <button id="menu-button" class="secondary" type="button">시작 화면</button>
+          <p class="hint">Enter / Space / R 로 바로 다시 시작</p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

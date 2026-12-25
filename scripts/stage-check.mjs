@@ -92,6 +92,7 @@ export async function checkStage({ open, url, dir, medium, requirements }) {
     await page.close();
     await tool.close();
   }
+  // After the walk, in the same browser: the shaders it compiled are cached, so no loading screen is measured.
   const live = await liveCheck(open, url, viewport, medium);
   const moved = pictures.slice(1).map((p, i) => round(difference(p, pictures[i])));
   const files = loadedFiles(stage.requests, prefix);

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>달빛 여우길 — 여우 정령의 숲길 질주</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- 게임 중 HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left panel">
+      <div class="label">점수</div>
+      <div id="score">0</div>
+      <div class="sub">
+        <span><i class="ff-dot"></i> 반딧불 <b id="ffCount">0</b></span>
+        <span>거리 <b id="dist">0</b> m</span>
+      </div>
+    </div>
+    <div class="hud-right panel">
+      <div class="row"><span class="label">생명</span><div id="lives"></div></div>
+      <div class="row"><span class="label">영기</span><div class="bar"><div id="lightFill"></div></div></div>
+      <div class="row small"><span class="label">속도</span><b id="speed">0</b>&nbsp;km/h</div>
+    </div>
+    <div id="combo"></div>
+    <div id="warn">영기가 약해지고 있어요! 반딧불을 모으세요</div>
+    <div id="hint">
+      <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> 이동</span>
+      <span><kbd>↑</kbd> / <kbd>Space</kbd> 점프</span>
+      <span><kbd>↓</kbd> / <kbd>S</kbd> 엎드리기</span>
+      <span><kbd>P</kbd> 일시정지</span>
+    </div>
+  </div>
+
+  <div id="flash"></div>
+
+  <!-- 시작 화면 -->
+  <div id="title" class="overlay">
+    <div class="card title-card">
+      <div class="moon-badge"></div>
+      <h1>달빛 여우길</h1>
+      <p class="tagline">달빛이 내려앉은 숲, 여우 정령이 끝없이 달립니다.</p>
+
+      <div class="rules">
+        <div class="rule"><i class="ico log"></i><div><b>쓰러진 나무</b><span>점프로 뛰어넘기</span></div></div>
+        <div class="rule"><i class="ico thorn"></i><div><b>가시덤불</b><span>옆 길로 피하기 (못 넘어요)</span></div></div>
+        <div class="rule"><i class="ico branch"></i><div><b>걸쳐진 고목</b><span>엎드려서 밑으로 빠져나가기</span></div></div>
+        <div class="rule"><i class="ico fly"></i><div><b>반딧불</b><span>점수 + 영기 회복, 연속으로 모으면 배수 ↑</span></div></div>
+      </div>
+
+      <p class="desc">
+        여우의 <b>영기</b>는 계속 줄어들어요. 반딧불로 채워 주세요.<br />
+        <b>생명 3개</b>를 모두 잃거나 <b>영기</b>가 다하면 끝. 달릴수록 점점 빨라집니다.
+      </p>
+
+      <div class="controls">
+        <div><h3>키보드</h3>
+          <p><kbd>←</kbd><kbd>→</kbd> 또는 <kbd>A</kbd><kbd>D</kbd> 길 바꾸기</p>
+          <p><kbd>↑</kbd> <kbd>W</kbd> <kbd>Space</kbd> 점프</p>
+          <p><kbd>↓</kbd> <kbd>S</kbd> 엎드리기 (공중에서 누르면 급강하)</p>
+          <p><kbd>P</kbd> <kbd>Esc</kbd> 일시정지 · <kbd>M</kbd> 소리</p>
+        </div>
+        <div><h3>마우스</h3>
+          <p>화면 <b>왼쪽 / 오른쪽</b> 클릭: 길 바꾸기</p>
+          <p>화면 <b>가운데</b> 클릭: 점프</p>
+          <p><b>우클릭</b>: 엎드리기</p>
+          <p>터치: 스와이프 ← → ↑ ↓</p>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn">달리기 시작</button>
+      <div class="hint-key">Enter 또는 Space로도 시작할 수 있어요</div>
+      <div class="best">최고 기록 <b id="bestTitle">0</b></div>
+    </div>
+  </div>
+
+  <!-- 일시정지 -->
+  <div id="pause" class="overlay hidden">
+    <div class="card small">
+      <h2>잠시 쉬는 중</h2>
+      <p class="desc">숲이 여우를 기다리고 있어요.</p>
+      <button id="resumeBtn" class="btn">계속 달리기</button>
+      <div class="hint-key">P 또는 Esc로 계속</div>
+    </div>
+  </div>
+
+  <!-- 게임 오버 -->
+  <div id="over" class="overlay hidden">
+    <div class="card small">
+      <h2>정령이 숲으로 흩어졌어요</h2>
+      <p id="reason" class="desc"></p>
+      <div class="result">
+        <div><span>점수</span><b id="rScore">0</b></div>
+        <div><span>반딧불</span><b id="rFF">0</b></div>
+        <div><span>거리</span><b id="rDist">0 m</b></div>
+        <div><span>달린 시간</span><b id="rTime">0초</b></div>
+      </div>
+      <div id="newBest" class="new-best hidden">✨ 새 최고 기록! ✨</div>
+      <div class="best">최고 기록 <b id="bestOver">0</b></div>
+      <button id="restartBtn" class="btn">다시 달리기</button>
+      <div class="hint-key">Enter · Space · R 로 다시 시작</div>
+    </div>
+  </div>
+
+  <div id="mute" title="소리 켜기/끄기 (M)">소리 켜짐</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

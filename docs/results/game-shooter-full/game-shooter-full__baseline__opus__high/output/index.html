@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>반응로 방위전 — 궤도 정거장 K-7</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <canvas id="overlay"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-tl">
+      <div class="hud-label">기체 내구도</div>
+      <div id="hp"></div>
+    </div>
+    <div class="hud-tc">
+      <div id="wave">웨이브 1 / 5</div>
+      <div id="remain">남은 적 0</div>
+      <div id="bossbar" class="hidden">
+        <div class="boss-name">관제 코어</div>
+        <div class="boss-track"><div id="bossfill"></div></div>
+      </div>
+    </div>
+    <div class="hud-tr">
+      <div class="hud-label">점수</div>
+      <div id="score">0</div>
+      <button id="btnPause" class="touch-only" aria-label="일시정지">Ⅱ</button>
+    </div>
+    <div class="hud-bl">
+      <div id="dash">
+        <svg viewBox="0 0 64 64" width="64" height="64">
+          <circle cx="32" cy="32" r="27" class="dash-bg"/>
+          <circle cx="32" cy="32" r="27" id="dashRing" class="dash-ring"/>
+        </svg>
+        <div class="dash-txt"><div>대시<br><small>SPACE</small></div></div>
+      </div>
+    </div>
+    <div class="hud-br">
+      <div id="perks"></div>
+      <div id="muteTag">M 소리 켜짐</div>
+    </div>
+    <div id="banner"></div>
+    <div id="subbanner"></div>
+    <button id="btnDash" class="touch-only">대시</button>
+  </div>
+  <div id="vignette"></div>
+
+  <!-- 시작 화면 -->
+  <div id="title" class="screen">
+    <div class="panel">
+      <div class="kicker">궤도 정거장 K-7 · 긴급 상황</div>
+      <h1>반응로 방위전</h1>
+      <p class="lead">정비 로봇 한 대가 해킹당한 드론 떼로부터<br>정거장의 반응로를 3분 동안 지켜 낸다.</p>
+      <div class="controls">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</div>
+        <div><kbd>마우스</kbd> 조준 · <kbd>왼쪽 클릭</kbd> 사격(누르고 있기)</div>
+        <div><kbd>SPACE</kbd> 대시 — 이동 중 무적</div>
+        <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 강화 선택 · <kbd>P</kbd>/<kbd>Esc</kbd> 일시정지 · <kbd>M</kbd> 음소거</div>
+        <div class="touch-hint">휴대폰: 왼쪽 스틱 이동 · 오른쪽 스틱 조준과 자동 사격 · 대시 버튼</div>
+      </div>
+      <div class="legend">
+        <span><i class="dot c-rusher"></i>돌진 드론 — 거리를 두고 사격</span>
+        <span><i class="dot c-sniper"></i>저격 드론 — 붉은 조준선을 보면 대시</span>
+        <span><i class="dot c-splitter"></i>분열 드론 — 몰리기 전에 처치</span>
+      </div>
+      <button id="btnStart" class="btn">출격</button>
+      <div class="best" id="bestTitle"></div>
+    </div>
+  </div>
+
+  <!-- 강화 선택 -->
+  <div id="upgrade" class="screen hidden">
+    <div class="up-head">
+      <div class="kicker" id="upKicker">웨이브 1 정리 완료</div>
+      <h2>강화 모듈 선택</h2>
+    </div>
+    <div id="cards"></div>
+    <div class="up-foot">숫자 키 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 또는 클릭으로 선택</div>
+  </div>
+
+  <!-- 일시정지 -->
+  <div id="pause" class="screen hidden">
+    <div class="panel small">
+      <h2>일시정지</h2>
+      <button id="btnResume" class="btn">계속하기</button>
+      <button id="btnRestartP" class="btn ghost">처음부터 다시</button>
+      <div class="hint"><kbd>P</kbd> 또는 <kbd>Esc</kbd>로 계속</div>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div id="result" class="screen hidden">
+    <div class="panel">
+      <div class="kicker" id="resKicker">작전 결과</div>
+      <h1 id="resTitle">승리</h1>
+      <p class="lead" id="resLead"></p>
+      <div class="stats">
+        <div><span>생존 시간</span><b id="sTime">0:00</b></div>
+        <div><span>처치 수</span><b id="sKills">0</b></div>
+        <div><span>명중률</span><b id="sAcc">0%</b></div>
+        <div><span>도달 웨이브</span><b id="sWave">1</b></div>
+        <div class="big"><span>점수</span><b id="sScore">0</b></div>
+      </div>
+      <div class="best" id="bestRes"></div>
+      <button id="btnRestart" class="btn">다시 시작</button>
+      <div class="hint"><kbd>R</kbd> 또는 <kbd>Enter</kbd>로 다시 시작</div>
+    </div>
+  </div>
+
+  <div id="loading" class="screen"><div class="panel small"><h2>정거장 시스템 부팅 중…</h2></div></div>
+  <div id="fatal" class="screen hidden"><div class="panel small"><h2>불러오기 실패</h2><p class="lead">three.js를 CDN에서 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</p></div></div>
+</div>
+<script type="module" src="./js/main.js"></script>
+<script>
+  // CDN 로드 실패 감지용 (모듈이 5초 안에 부팅 신호를 주지 않으면 안내)
+  setTimeout(function () {
+    if (!window.__gameBooted) {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('fatal').classList.remove('hidden');
+    }
+  }, 12000);
+</script>
+</body>
+</html>

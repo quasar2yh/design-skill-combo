@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>반응로 지킴이 — 궤도 정거장 방어전</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <canvas id="overlay"></canvas>
+  <div id="vignette"></div>
+  <div id="lowhp"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hpBox" class="panel">
+      <div class="lbl">기체 내구도</div>
+      <div id="hpCells"></div>
+    </div>
+    <div id="waveBox" class="panel">
+      <div id="waveLabel">웨이브 1 / 5</div>
+      <div id="enemyLeft">남은 적 0</div>
+    </div>
+    <div id="scoreBox" class="panel">
+      <div class="lbl">점수</div>
+      <div id="score">0</div>
+      <div id="combo"></div>
+    </div>
+    <div id="bossBar" class="hidden">
+      <div class="name">관제 코어 <span id="bossPhase"></span></div>
+      <div class="bar"><div class="trail"></div><div class="fill"></div><div class="half"></div></div>
+    </div>
+    <div id="dashGauge">
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="27" class="bg"/>
+        <circle cx="32" cy="32" r="27" class="fg" id="dashArc"/>
+      </svg>
+      <div class="txt"><b>대시</b><span>SPACE</span></div>
+    </div>
+    <div id="upgList"></div>
+    <div id="muteTag" class="hidden">음소거 (M)</div>
+    <div id="banner"><div class="big"></div><div class="sub"></div></div>
+    <div id="hint"></div>
+  </div>
+
+  <!-- 터치 조작 -->
+  <div id="touch" class="hidden">
+    <div class="stick" id="stickL"><div class="knob"></div><span>이동</span></div>
+    <div class="stick" id="stickR"><div class="knob"></div><span>조준 · 자동 사격</span></div>
+    <div id="dashBtn"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" class="bg"/><circle cx="32" cy="32" r="28" class="fg" id="dashArcT"/></svg><b>대시</b></div>
+    <div id="pauseBtn">II</div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div id="scrTitle" class="screen">
+    <div class="card-panel title-panel">
+      <div class="kicker">궤도 정거장 K-7 · 비상 경보</div>
+      <h1>반응로 지킴이</h1>
+      <p class="tag">해킹당한 드론 떼가 몰려온다. 정비 로봇 한 대로 <b>3분</b>을 버텨 반응로를 지켜라.</p>
+      <div class="controls">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>이동</span></div>
+        <div><kbd>마우스</kbd><span>조준</span></div>
+        <div><kbd>왼쪽 클릭</kbd><span>누르고 있으면 연사</span></div>
+        <div><kbd>SPACE</kbd><span>대시 (순간 무적)</span></div>
+        <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>강화 선택</span></div>
+        <div><kbd>P</kbd><kbd>Esc</kbd><span>일시정지</span> <kbd>M</kbd><span>음소거</span></div>
+      </div>
+      <div class="legend">
+        <span><i class="dot cy"></i>내 탄</span>
+        <span><i class="dot or"></i>적 탄</span>
+        <span><i class="line rd"></i>붉은 조준선 = 저격 예고 → 비켜서거나 대시</span>
+      </div>
+      <button id="btnStart" class="btn primary" disabled>불러오는 중…</button>
+      <div class="best" id="bestTitle"></div>
+      <div class="foot">휴대폰: 왼쪽 스틱 이동 · 오른쪽 스틱 조준과 자동 사격 · 대시 버튼</div>
+    </div>
+  </div>
+
+  <!-- 강화 선택 -->
+  <div id="scrUpgrade" class="screen hidden">
+    <div class="upg-head"><div class="kicker" id="upgKicker">웨이브 1 정리 완료</div><h2>강화 모듈 선택</h2><p>숫자 키 1 · 2 · 3 또는 카드를 눌러 고르세요</p></div>
+    <div id="cards"></div>
+  </div>
+
+  <!-- 일시정지 -->
+  <div id="scrPause" class="screen hidden">
+    <div class="card-panel small">
+      <h2>일시정지</h2>
+      <button id="btnResume" class="btn primary">계속하기 (P)</button>
+      <button id="btnRestartP" class="btn">처음부터 다시</button>
+      <div class="foot">M: 음소거 전환</div>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div id="scrResult" class="screen hidden">
+    <div class="card-panel">
+      <div class="kicker" id="resKicker"></div>
+      <h1 id="resTitle"></h1>
+      <p class="tag" id="resSub"></p>
+      <div class="stats">
+        <div><span>생존 시간</span><b id="rTime">0:00</b></div>
+        <div><span>처치 수</span><b id="rKills">0</b></div>
+        <div><span>명중률</span><b id="rAcc">0%</b></div>
+        <div><span>도달</span><b id="rWave">-</b></div>
+      </div>
+      <div class="score-row"><span>점수</span><b id="rScore">0</b></div>
+      <div class="best" id="rBest"></div>
+      <button id="btnRestart" class="btn primary">다시 시작 (Enter)</button>
+    </div>
+  </div>
+
+  <div id="bootError" class="hidden"></div>
+  <noscript><div class="noscript">이 게임은 JavaScript가 필요합니다.</div></noscript>
+</div>
+<script>
+  // CDN 모듈을 못 불러오는 경우를 대비한 안내
+  window.addEventListener('error', function (e) {
+    if (e && e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK')) return;
+  }, true);
+  setTimeout(function () {
+    if (!window.__bootOk) {
+      var b = document.getElementById('bootError');
+      b.textContent = '게임을 불러오지 못했습니다. 인터넷 연결(three.js CDN)을 확인한 뒤 새로고침해 주세요.';
+      b.classList.remove('hidden');
+    }
+  }, 15000);
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

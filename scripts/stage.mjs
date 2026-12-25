@@ -4,8 +4,9 @@
 //
 // The page's Date, performance.now, timers, requestAnimationFrame, CSS animations and Math.random are replaced before
 // any of its scripts run. Its time stands still until the walk moves it on, one 60 fps frame after another, and it
-// waits while a file is still loading, so a slow computer or a busy one captures the same moment. A page that keeps
-// time some other way (Web Audio's currentTime, a clock in a worker) is not covered.
+// waits while a file is still loading or a WebGL shader program is compiling, so a slow computer or a busy one captures
+// the same moment. A page that keeps time some other way (Web Audio's currentTime, a clock in a worker) is not covered,
+// nor is WebGPU's asynchronous compiling.
 
 const GAME_VIEWPORT = { width: 1440, height: 900 };
 const SCENE_VIEWPORT = { width: 1440, height: 810 };
@@ -79,6 +80,22 @@ function installClock() {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+
+  // A page that asks whether its shaders have compiled yet (three.js compileAsync) shows a loading screen until they
+  // have, which took 14 s or under 1 s on one computer, depending on its shader cache. Asking for the link status waits
+  // for the compiler, so by the page's clock they are ready at once. A page that did not turn the extension on still
+  // gets null, as in a browser.
+  const COMPLETION_STATUS = 0x91b1; // KHR_parallel_shader_compile
+  for (const GL of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+    if (!GL) continue;
+    const realParameter = GL.prototype.getProgramParameter;
+    GL.prototype.getProgramParameter = function (program, name) {
+      const answer = realParameter.call(this, program, name);
+      if (name !== COMPLETION_STATUS || answer !== false) return answer;
+      realParameter.call(this, program, this.LINK_STATUS);
+      return true;
+    };
+  }
 
   // CSS animations and transitions, and element.animate(): held still and moved with the clock.
   // One that started since the last look has run on real time so far; it goes back to its beginning.
