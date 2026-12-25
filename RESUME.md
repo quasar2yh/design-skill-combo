@@ -263,7 +263,7 @@ three.js로 만든 게임과 애니메이션 장면을 스킬끼리 비교합니
 | 단계 | 조합 | 회수 | 예상 비용 |
 |---|---|---|---|
 | 1. 파일럿 | 게임: 변형 5개 × `game-runner-brief` · `game-shooter-full`<br>장면: 변형 4개 × `scene-dragon-brief` · `scene-temple-full`<br>Opus `high` | 18 | $56–140 |
-| 2. 상위 스킬 (잠정) | 게임: 기준선 + 파일럿 상위 스킬 2개 × 나머지 4개(`game-runner-full` · `game-shooter-brief` · `game-siege-brief` · `game-siege-full`)<br>장면: 기준선 + 파일럿 상위 스킬 2개 × 나머지 4개(`scene-dragon-full` · `scene-chilseok-brief` · `scene-chilseok-full` · `scene-temple-brief`)<br>Opus `high` | 24 | $72–180 |
+| 2. 상위 스킬 | 게임: 기준선 · `threejs-graphics` · `awesome-gamedev` × 나머지 4개(`game-runner-full` · `game-shooter-brief` · `game-siege-brief` · `game-siege-full`)<br>장면: 기준선 · `threejs-graphics` · `threejs-cinematic` × 나머지 4개(`scene-dragon-full` · `scene-chilseok-brief` · `scene-chilseok-full` · `scene-temple-brief`)<br>Opus `high` | 24 | $72–180 |
 | 2. 장르 폭 | 장면 변형 4개 모두 × 장르 폭 간단 요청 4개 × Opus `high` | 16 | $32–80 |
 | 3. 모델 · effort | 2단계 결과를 보고 정합니다. 슬라이드처럼 Sonnet · Haiku · Opus `low` · `medium`을 봅니다 | – | – |
 | 평가 | 1–2단계 58회를 3번씩 채점 | 58 | 약 $12 |
@@ -271,7 +271,7 @@ three.js로 만든 게임과 애니메이션 장면을 스킬끼리 비교합니
 - 장르 폭은 상위 2개로 줄이지 않고 장면 변형 4개를 모두 돌립니다. 판타지 위주인 파일럿에서 밀린 스킬이 다른 장르에서 강한지 보기 위해서입니다. 장르 해석은 간단 요청에서 드러나고, 사양 따르기는 기존 구체적 요청 3개가 보므로, 장르 폭의 구체적 요청 4개는 이 16회 결과를 보고 돌릴지 정합니다.
 - 2단계는 모두 40회입니다. 위 표의 비용은 파일럿 전의 어림이고, 파일럿 비용으로 다시 셈하면 약 $340입니다(아래 "파일럿 결과").
 
-- 실행 한 번의 시간 상한은 60분, 비용 상한은 $50입니다. 프리셋은 `game-pilot`, `scene-pilot`입니다.
+- 실행 한 번의 시간 상한은 60분, 비용 상한은 $50입니다. 프리셋은 파일럿이 `game-pilot` · `scene-pilot`, 2단계가 `games`(12회) · `scenes`(12회) · `scenes-genres`(16회)입니다.
 - 파일럿에서 게임은 한 번에 $2.84–8.88, 장면은 $7.42–12.36이 들었습니다. 채점은 한 번에 평균 $0.20입니다. 구독 한도 안에서 도는 실행이라 실제로 결제되는 돈은 아닙니다.
 - 반복 실행은 하지 않습니다. 하게 되면 조건당 2개 상한을 따릅니다.
 
@@ -322,7 +322,7 @@ Opus `high`, 실행마다 3번 채점한 기준별 중앙값입니다. 비용은
 - 한 실행의 세 번 채점이 최대 5.5점(사원 · 기준선 88.5 · 88.5 · 83)까지 갈립니다. 게임은 다섯 변형이 2.25점 안에 있고 장면은 프롬프트마다 순위가 뒤집혀, 어느 쪽도 순위가 확실하지 않습니다.
 - 게임의 두 번째 자리는 awesome-gamedev와 threejs-game-skills가 87.5로 같습니다. awesome-gamedev가 더 싸고 빠릅니다.
 - 사원 · threejs-graphics는 첫 실행이 60분 상한에 걸려, 같은 상한으로 다시 돌려 56.2분에 끝났습니다. 2단계에서도 상한에 걸릴 수 있습니다.
-- 2단계 40회를 파일럿 평균 비용으로 다시 셈하면 약 $340입니다. 게임의 두 번째 스킬을 awesome-gamedev로, 장면의 두 스킬을 threejs-graphics · threejs-cinematic으로 셈했고, threejs-game-skills로 바꾸면 약 $8 늘어납니다. 두 개씩 돌려 약 13시간이고 5시간 한도에 대여섯 번 걸립니다. 파일럿 동안 주간 한도가 29%에서 58%로 올랐으니, 2단계는 주간 한도의 3분의 2쯤을 씁니다.
+- 2단계 40회를 파일럿 평균 비용으로 다시 셈하면 약 $340입니다. 게임의 두 번째 스킬을 awesome-gamedev로, 장면의 두 스킬을 threejs-graphics · threejs-cinematic으로 셈했고, threejs-game-skills로 바꾸면 약 $8 늘어납니다. 두 개씩 돌려 약 13시간이고 5시간 한도에 대여섯 번 걸립니다. 파일럿 동안 주간 한도가 29%에서 58%로 올랐으니, 2단계는 주간 한도의 4분의 3쯤을 씁니다(환산 1달러에 주간 약 0.22%포인트, 5시간 약 1.75%포인트).
 - 사원 콘티의 돌리 줌은 함께 지킬 수 없는 조건입니다. 네 변형이 똑같이 처리해 비교에는 영향이 없으므로 그대로 둡니다. 고쳐 쓰려면 새 ID를 만듭니다.
 - 게임의 입력 순서를 바꾸면 게임을 모두 다시 찍고 채점해야 합니다. 그대로 두는 쪽을 권합니다.
 
@@ -334,7 +334,7 @@ Opus `high`, 실행마다 3번 채점한 기준별 중앙값입니다. 비용은
    - 시간별 화면: `scripts/sheet.mjs`의 `sheet(…, { ...TIMED_SHEET, path })`가 8장을 4×2 한 장(2560px)으로 합칩니다.
    - 매체: 새 기준표에 `medium`(`video`)을 적고([ADR 0008](docs/adr/0008-new-rubrics-name-their-medium.md)), `docs/media.js`의 `MEDIA`에 한 줄, `docs/<매체>/index.html`을 더합니다. 매체 띠는 다섯 개까지 320px에도 들어갑니다.
 3. ~~파일럿 18회 → `npm run update` → 측정과 평가 확인~~ (2026-12-26 완료, 위 "파일럿 결과")
-4. 2단계에 남길 스킬 승인 → 2단계 40회(상위 스킬 24 · 장르 폭 16) → 장르 폭 구체적 요청과 3단계 정하기
+4. ~~2단계에 남길 스킬 승인~~ (2026-12-26 승인: 게임 `threejs-graphics` · `awesome-gamedev`, 장면 `threejs-graphics` · `threejs-cinematic`) → 2단계 40회를 한도가 되는 만큼 나눠 차례대로(`games` → `scenes` → `scenes-genres`) → 장르 폭 구체적 요청과 3단계 정하기
 5. 기준 예시, `notes/`, RESULTS의 관찰, README(네 언어)의 결과 요약
 
 ## 영상 벤치마크 계획 (2026-12-25 승인)

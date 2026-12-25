@@ -200,7 +200,7 @@ npm run serve          # http://localhost:4173 에서 갤러리 보기
 
 | 옵션 | 기본값 | 설명 |
 |---|---|---|
-| `--preset` | – | `bench.config.json`의 `presets` 이름. 쉼표로 여러 개 (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, 프롬프트 이름별 프리셋) |
+| `--preset` | – | `bench.config.json`의 `presets` 이름. 쉼표로 여러 개 (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, `games`, `scenes`, `scenes-genres`, 프롬프트 이름별 프리셋) |
 | `--prompt` | 모든 프롬프트 | `prompts/`의 파일 이름(확장자 제외) |
 | `--variants` | `baseline` | `bench.config.json`의 `variants` 키 |
 | `--models` | 프리셋 값 또는 `opus` | `bench.config.json`의 모델 ID나 `gpt` 그룹. 지정하면 프리셋의 모델을 덮어씁니다. |

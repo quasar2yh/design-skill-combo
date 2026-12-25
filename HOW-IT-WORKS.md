@@ -48,7 +48,7 @@
 | Claude Code | 실행 시점에 설치된 버전입니다. `meta.json`의 `claudeVersion`에 남습니다 |
 | 시스템 프롬프트 | Claude Code 기본 시스템 프롬프트에 공통 지시 하나를 덧붙입니다(`--append-system-prompt`). 공통 지시는 묻지 말고 끝까지 할 것, 요청한 언어로 답할 것, 파일은 작업 폴더에 저장할 것, 브라우저를 열거나 서버를 띄우거나 게시하지 말 것입니다 |
 | 도구 | `run.allowedTools`(Bash, Read, Write, Edit, Skill, Task, WebSearch 등)는 묻지 않고 허용합니다. `run.disallowedTools`(Artifact, 예약 실행, 원격 실행 등)는 뺍니다. 권한 모드는 `acceptEdits`이고 권한 질문은 띄우지 않습니다 |
-| 상한 | 실행당 40분, $25입니다. 오래 걸리는 매체는 프리셋 항목에 `timeoutMinutes` · `maxBudgetUsd`를 적어 상한을 따로 둡니다. 게임과 애니메이션 장면(`game-pilot` · `scene-pilot`)은 60분, $50입니다. `--timeout`, `--budget`은 둘 다 덮어씁니다. 같은 프롬프트의 실행은 상한이 모두 같아야 하므로, 한 프롬프트에 상한이 다른 프리셋을 함께 돌리면 멈추고 알립니다. 실행에 쓴 상한은 `meta.json`의 `caps`에 남고, `--dry-run`에도 실행마다 보입니다. 프리셋 없이 `--prompt`로 돌리면 기본 상한을 쓰므로, 상한이 다른 프리셋의 실행과 견주려면 `--timeout`, `--budget`을 맞춰 적습니다 |
+| 상한 | 실행당 40분, $25입니다. 오래 걸리는 매체는 프리셋 항목에 `timeoutMinutes` · `maxBudgetUsd`를 적어 상한을 따로 둡니다. 게임과 애니메이션 장면(`game-pilot` · `scene-pilot` · `games` · `scenes` · `scenes-genres`)은 60분, $50입니다. `--timeout`, `--budget`은 둘 다 덮어씁니다. 같은 프롬프트의 실행은 상한이 모두 같아야 하므로, 한 프롬프트에 상한이 다른 프리셋을 함께 돌리면 멈추고 알립니다. 실행에 쓴 상한은 `meta.json`의 `caps`에 남고, `--dry-run`에도 실행마다 보입니다. 프리셋 없이 `--prompt`로 돌리면 기본 상한을 쓰므로, 상한이 다른 프리셋의 실행과 견주려면 `--timeout`, `--budget`을 맞춰 적습니다 |
 | 환경 변수 | 하네스를 띄운 셸의 것을 물려받습니다. 다만 외부 생성 서비스의 API 키(`run.withoutEnv`의 `TRIPO_API_KEY` · `GEMINI_API_KEY` · `ELEVENLABS_API_KEY`)는 뺍니다. 키가 있는 컴퓨터에서만 스킬이 유료 기능을 쓰는 일을 막습니다 |
 | Claude Code 내장 구성 | Claude Code 자체의 내장 플러그인(`cc-plugin-*@builtin`)과 서브에이전트(Explore, Plan, general-purpose 등)는 변형과 상관없이 같습니다 |
 

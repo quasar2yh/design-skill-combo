@@ -201,7 +201,7 @@ npm run serve          # http://localhost:4173 でギャラリーを表示
 
 | オプション | 既定値 | 説明 |
 |---|---|---|
-| `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、プロンプト名ごとのプリセット） |
+| `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、`games`、`scenes`、`scenes-genres`、プロンプト名ごとのプリセット） |
 | `--prompt` | すべてのプロンプト | `prompts/` のファイル名（拡張子なし） |
 | `--variants` | `baseline` | `bench.config.json` の `variants` のキー |
 | `--models` | プリセットの値、または `opus` | `bench.config.json` のモデル ID または `gpt` グループ。指定するとプリセットのモデルを上書きします。 |

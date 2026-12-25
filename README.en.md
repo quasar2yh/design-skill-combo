@@ -201,7 +201,7 @@ npm run serve          # open the gallery at http://localhost:4173
 
 | Option | Default | Description |
 |---|---|---|
-| `--preset` | – | A `presets` name from `bench.config.json`; several separated by commas (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, one preset per prompt) |
+| `--preset` | – | A `presets` name from `bench.config.json`; several separated by commas (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, `games`, `scenes`, `scenes-genres`, one preset per prompt) |
 | `--prompt` | every prompt | A file name in `prompts/`, without the extension |
 | `--variants` | `baseline` | Keys of `variants` in `bench.config.json` |
 | `--models` | Preset values or `opus` | Model IDs or the `gpt` group in `bench.config.json`. Overrides the preset’s model list when supplied. |
