@@ -1,4 +1,4 @@
-// Data, state and views of the gallery. index.html builds the shell (sidebar, filters, tray) and mounts the views from here;
+// Data, state and views of the gallery. shell.js builds a medium page's shell (sidebar, filters, tray) and mounts the views from here;
 // the 평가 view lives in eval-view.js and the 토너먼트 view in tournament.js.
 import { rubricOf, runScores } from "./eval.js";
 export const $ = (s, el = document) => el.querySelector(s);
@@ -58,8 +58,10 @@ export const PRESETS = {
 export const MAX_SEL = 4;
 
 // ---------- data ----------
+// DATA and RUNS hold the prompts and runs of this page's medium; ALL is the whole index (every medium), for the strip.
 export let DATA = null;
 export let RUNS = [];
+export let ALL = null;
 let ROOT = "";
 let renderFn = () => {};
 // scope and lens belong to the 평가 view: one prompt or its whole category, and which ranking. champ is a champion
@@ -69,15 +71,28 @@ export const S = { prompt: null, view: "gallery", f: { variant: new Set(), model
 export function onRender(fn) { renderFn = fn; }
 export function render() { writeHash(); renderFn(); }
 
-export async function load(root = "") {
+// Called with the prompt an address names; it sends the reader to that prompt's own medium page when that is not this
+// one and answers whether it did (docs/media.js pageFor).
+let leave = () => false;
+
+/**
+ * Loads results/index.json. `root` leads from the page to docs/. A medium page (`medium` "web" or "slides") keeps
+ * only that medium's prompts and runs. `away(prompt)` is called on load and on every hash change; when it sends the
+ * reader elsewhere, load resolves to false and nothing is drawn.
+ */
+export async function load(root = "", medium = null, away = null) {
   ROOT = root;
-  DATA = await fetch(root + "results/index.json").then((r) => r.json());
-  RUNS = DATA.runs;
+  if (away) leave = away;
+  ALL = await fetch(root + "results/index.json").then((r) => r.json());
   const named = readHash();
+  if (leave(S.prompt)) return false;
+  const prompts = ALL.prompts.filter((p) => !medium || p.medium === medium);
+  RUNS = ALL.runs.filter((r) => prompts.some((p) => p.id === r.prompt));
+  DATA = { ...ALL, prompts, runs: RUNS };
   if (!DATA.prompts.some((p) => p.id === S.prompt)) S.prompt = categories()[0]?.prompts[0]?.id ?? DATA.prompts[0]?.id;
   if (!VIEWS.some((v) => v.id === S.view)) S.view = "gallery";
   if (!named && needsGate(S.prompt)) S.view = "tournament";
-  return DATA;
+  return true;
 }
 
 export const promptName = (id) => PROMPT_NAMES[id] || id;
@@ -197,6 +212,7 @@ addEventListener("hashchange", () => {
   S.view = "gallery"; S.sel = []; S.focus = null; S.scope = "prompt"; S.lens = "overall";
   for (const d of DIMS) S.f[d.key] = new Set();
   const named = readHash();
+  if (leave(S.prompt)) return;
   if (!DATA.prompts.some((p) => p.id === S.prompt)) S.prompt = before;
   if (!VIEWS.some((v) => v.id === S.view)) S.view = "gallery";
   if (!named && needsGate(S.prompt)) S.view = "tournament";
@@ -403,13 +419,14 @@ export function openDetail(id) {
     (w.document.activeElement ?? w.document.body).dispatchEvent(new w.KeyboardEvent("keydown", { key: e.key, code: e.code, bubbles: true, cancelable: true }));
   };
   const tabs = h("div", { class: "detail-tabs" });
-  const drawTabs = () => tabs.replaceChildren(
+  // replaceChildren writes a null as the text "null": leave the missing parts out.
+  const drawTabs = () => tabs.replaceChildren(...[
     ...files.map((f) => h("button", { "aria-pressed": f.path === file, onclick: () => { file = f.path; frame.src = pageUrl(r, file); drawTabs(); } }, f.original)),
     deck ? h("span", { class: "fine" }, "← → 키로 넘기기") : null,
     h("span", { class: "push" }),
     file ? h("a", { class: "btn btn-sm", href: pageUrl(r, file), target: "_blank", rel: "noopener" }, "새 탭에서 열기") : null,
     h("button", { class: "btn btn-sm" + (isSel(r.id) ? " is-on" : ""), "aria-pressed": isSel(r.id), onclick: () => { toggleSel(r.id); drawTabs(); } }, isSel(r.id) ? "✓ 비교에 담김" : "비교 담기"),
-    h("button", { class: "btn btn-sm", onclick: () => dlg.close() }, "닫기"));
+    h("button", { class: "btn btn-sm", onclick: () => dlg.close() }, "닫기")].filter(Boolean));
   drawTabs();
   const resp = h("div", { class: "pre" }, "불러오는 중…");
   const cmd = h("div", { class: "pre" }, "불러오는 중…");

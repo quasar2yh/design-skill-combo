@@ -3,7 +3,7 @@
 // evaluation (eval.json) and the rubrics. An evaluation whose rubric, primary page or evaluation model no longer
 // matches is marked `stale`: the gallery shows the run as waiting for an evaluation.
 // It also writes docs/share/<run id>.html for each successful run: a page with a preview card (og tags) that a
-// tournament champion's link points to, which then opens the gallery.
+// tournament champion's link points to, which then opens the prompt's medium page (docs/web/, docs/slides/).
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PROMPT_HASH } from "./judge-prompt.mjs";
@@ -61,6 +61,10 @@ const walk = (v) => {
 };
 for (const name of Object.keys(config.presets ?? {})) walk(name);
 const rank = (p) => (presetOrder.includes(p) ? presetOrder.indexOf(p) : presetOrder.length);
+// The gallery page a prompt lives on (docs/media.js, docs/adr/0004): a prompt whose rubric steps through a deck is a
+// slide prompt, every other one a web page. It is worked out here, not written into evals/rubrics.json, because
+// a change to a rubric marks its evaluations stale.
+const mediumOf = (id) => (evals.rubrics.find((r) => r.prompts.includes(id))?.deck ? "slides" : "web");
 const prompts = listPrompts()
   .filter((p) => used.has(p))
   .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
@@ -68,7 +72,7 @@ const prompts = listPrompts()
     const text = loadPrompt(id);
     const notesFile = join(ROOT, "notes", `${id}.md`);
     const notes = existsSync(notesFile) ? readFileSync(notesFile, "utf8").replace(/\r\n/g, "\n").trim() : null;
-    return { id, title: text.split("\n")[0], text, notes };
+    return { id, title: text.split("\n")[0], text, notes, medium: mediumOf(id) };
   });
 
 let repoUrl = config.site?.repoUrl ?? null;
@@ -111,7 +115,7 @@ function sharePage(r) {
   const task = prompts.find((p) => p.id === r.prompt)?.title ?? r.prompt;
   const desc = `“${task.length > 70 ? task.slice(0, 70) + "…" : task}” 같은 프롬프트로 만든 결과를 토너먼트로 겨뤄 고른 우승작입니다. 직접 골라 보세요.`;
   const self = `${pagesUrl}share/${encodeURIComponent(r.id)}.html`;
-  const target = `../index.html#${new URLSearchParams({ p: r.prompt, view: "tournament", champ: r.id })}`;
+  const target = `../${mediumOf(r.prompt)}/#${new URLSearchParams({ p: r.prompt, view: "tournament", champ: r.id })}`;
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>

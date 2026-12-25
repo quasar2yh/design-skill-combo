@@ -18,6 +18,7 @@
 - **需求项检查**：把提示词要求的项目写成正则表达式，工具会在渲染后的页面上找出缺失项、被截断的文字和 JS 错误。
 - **自动评估**：按类别的评分标准（设计图 · 说明 · 数据 · UX/UI）为每次运行逐项打分并给出理由，合计为满分 100 的综合分。评估模型只看截图和测量值，不知道结果是哪个模型或技能做的。
 - **对比画廊**，发布在 GitHub Pages 上：
+  - 在起始页选择媒介（网页或幻灯片），每页顶部的横条可直接切换到其他媒介
   - 缩略图画廊，以及最多 4 个结果并排的实时对比
   - 评估页：按综合、最佳结果、Token 效率和核心标准排名，并附质量–Token 散点图
   - 锦标赛：在隐藏条件的结果中一轮一轮地挑选，直到只剩一个冠军。点赞和冠军可以匿名收集，无需登录。
@@ -248,7 +249,8 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 
 ```
 docs/
-  index.html                         画廊（GitHub Pages）
+  index.html                         画廊起始页：选择媒介（GitHub Pages）
+  web/, slides/                      各媒介的画廊（网页、幻灯片）
   compare/<prompt>.jpg               README 对比图（npm run compare）
   share/<run-id>.html                锦标赛冠军的分享页（npm run site）
   results/index.json                 所有运行的摘要（npm run site）

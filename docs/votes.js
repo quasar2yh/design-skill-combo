@@ -2,7 +2,7 @@
 // When the site has a votes endpoint, it also sends each change to the Apps Script web app under an anonymous device
 // ID, and reads everyone's totals from votes.json, which the votes workflow refreshes every five minutes. A change made
 // here after that file's asOf is added on top, so it shows at once and is not counted twice once the file catches up.
-import { DATA, tourRecord } from "./gallery.js";
+import { ALL, DATA, tourRecord } from "./gallery.js";
 
 const LIKES = "dsb-likes";
 const CHAMPS = "dsb-champions";
@@ -116,7 +116,8 @@ export function crowd(prompt) {
 export async function loadVotes() {
   if (!sharing()) return false;
   const champs = read(CHAMPS, {});
-  for (const p of DATA.prompts) { const c = tourRecord(p.id).champion; if (c && !champs[p.id]) setChampion(p.id, c, { now: false }); }
+  // Every medium's prompts, not only this page's: a champion picked on the other medium page is sent as well.
+  for (const p of ALL.prompts) { const c = tourRecord(p.id).champion; if (c && !champs[p.id]) setChampion(p.id, c, { now: false }); }
   for (const [id, r] of Object.entries(likeBook())) if (!r.sent) push(LIKES, id, likeEvent(id, r));
   for (const [prompt, r] of Object.entries(read(CHAMPS, {}))) if (!r.sent) push(CHAMPS, prompt, { type: "champion", prompt, run: r.run });
   if (!DATA.votes.feed) return false;

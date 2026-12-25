@@ -18,6 +18,7 @@ The prompts, the gallery and the result notes are written in Korean. This page t
 - **Requirement checks**: write the items a prompt asks for as regular expressions, and the harness finds missing items, clipped text and JS errors on the rendered page.
 - **Automatic evaluation**: each run gets a score and a reason per criterion from its category's rubric (blueprint · explanation · data · UX/UI), adding up to an overall score out of 100. The evaluation model sees screenshots and measurements without knowing which model or skill made the result.
 - **Comparison gallery**, published on GitHub Pages:
+  - a start page to pick a medium (web pages or slides), and a strip on top of every page to jump to another medium
   - a thumbnail gallery and live side-by-side comparison of up to four results
   - an evaluation tab: rankings by overall score, best result, token efficiency and the key criterion, with a quality–token scatter plot
   - a tournament: pick between results with their conditions hidden, one game at a time, until one champion is left. Likes and champions can be gathered anonymously, without sign-in.
@@ -248,7 +249,8 @@ Prompts that need input files can keep them in [`fixtures/<prompt>/`](fixtures/)
 
 ```
 docs/
-  index.html                         the gallery (GitHub Pages)
+  index.html                         the gallery's start page: pick a medium (GitHub Pages)
+  web/, slides/                      a gallery per medium (web pages, slides)
   compare/<prompt>.jpg               README comparison images (npm run compare)
   share/<run-id>.html                share pages for tournament champions (npm run site)
   results/index.json                 summary of every run (npm run site)

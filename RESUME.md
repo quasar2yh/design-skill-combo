@@ -2,10 +2,10 @@
 
 이 파일에는 현재 상태와 할 일만 둡니다. 끝난 일은 [notes/history.md](notes/history.md)로 옮깁니다. 프롬프트별 관찰은 `notes/<프롬프트>.md`, 용어는 [GLOSSARY.md](GLOSSARY.md), 되돌리기 어려운 결정은 [docs/adr/](docs/adr/)에 있습니다.
 
-## 현재 상태 (2026-12-24)
+## 현재 상태 (2026-12-25)
 
 - 갤러리에 프롬프트 16개, 실행 169회(Claude 168 · GPT 1)가 있습니다. 169회 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드 84회는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시 없이 매겼습니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)).
-- 갤러리 탭은 갤러리 · 나란히 비교 · 평가 · 토너먼트입니다. 좋아요와 우승작은 `bench.config.json`의 `site.votesEndpoint`가 비어 있어 아직 각 브라우저에만 남습니다.
+- 갤러리는 시작 페이지(`docs/index.html`)와 매체 페이지(웹 페이지 `docs/web/`, 슬라이드 `docs/slides/`)로 나뉩니다([ADR 0004](docs/adr/0004-gallery-medium-pages.md)). 매체 페이지의 탭은 갤러리 · 나란히 비교 · 평가 · 토너먼트입니다. 좋아요와 우승작은 `bench.config.json`의 `site.votesEndpoint`가 비어 있어 아직 각 브라우저에만 남습니다.
 - 반복 실행은 앞으로 조건당 2개(#1, #2)까지입니다. 이미 있는 다이어그램의 `#3`은 그대로 둡니다.
 - 같은 Claude Code 버전(2.1.351)으로 시간 · 비용을 비교할 수 있는 스킬은 diagram-design 하나입니다.
 
