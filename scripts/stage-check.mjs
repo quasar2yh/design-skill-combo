@@ -14,19 +14,22 @@ const TEXT_PER_FRAME = 400;
 // The canvas alone, without the HUD and captions over it.
 const CANVAS_ONLY = "*, *::before, *::after { transition: none !important; } body *:not(canvas) { visibility: hidden !important; } canvas { visibility: visible !important; }";
 
-/** A picture as 64×40 RGB values, shrunk in the blank page `tool`. */
-async function small(tool, png) {
-  return tool.evaluate(async (b64) => {
+/** A picture (PNG or JPEG) as 64×40 RGB values, shrunk in the blank page `tool`. */
+async function small(tool, picture) {
+  const type = picture[0] === 0x89 ? "png" : "jpeg";
+  return tool.evaluate(async (src) => {
     const img = new Image();
-    img.src = `data:image/png;base64,${b64}`;
+    img.src = src;
     await img.decode();
     const c = Object.assign(document.createElement("canvas"), { width: 64, height: 40 }).getContext("2d", { willReadFrequently: true });
     c.drawImage(img, 0, 0, 64, 40);
     return [...c.getImageData(0, 0, 64, 40).data].filter((_, i) => i % 4 < 3);
-  }, png.toString("base64"));
+  }, `data:image/${type};base64,${picture.toString("base64")}`);
 }
 const difference = (a, b) => a.reduce((s, x, i) => s + Math.abs(x - b[i]), 0) / a.length;
 const flat = (p) => [0, 1, 2].every((channel) => { const xs = p.filter((_, i) => i % 3 === channel); return Math.max(...xs) - Math.min(...xs) < FLAT; });
+/** Whether a picture shows nothing, as in the dark moment between two shots. `blank` below asks it of the canvas alone. */
+export const isBlank = async (tool, picture) => flat(await small(tool, picture));
 const median = (xs) => [...xs].sort((a, b) => a - b)[xs.length >> 1];
 const round = (x) => Math.round(x * 10) / 10;
 

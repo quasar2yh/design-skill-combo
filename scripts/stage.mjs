@@ -20,11 +20,12 @@ const LOOP_TIMES = [22, 27];
  *   viewport   the browser window
  *   walk       (stage, onFrame) => what it did; onFrame({ i, label }) runs at each frame
  *   onSheet    how many of the frames go on the sheet the evaluation model reads
- *   cover      the frame the gallery shows on its card
+ *   cover      the frame the gallery shows on its card: the first of these that is not blank. A scene may be in the dark
+ *              between two shots; a blank game is a defect, and the card shows it
  */
 export const stageOf = (medium) => ({
-  games: { viewport: GAME_VIEWPORT, walk: walkGame, onSheet: GAME_FRAMES.length, cover: 2 },
-  scenes: { viewport: SCENE_VIEWPORT, walk: walkScene, onSheet: SCENE_TIMES.length, cover: 4 },
+  games: { viewport: GAME_VIEWPORT, walk: walkGame, onSheet: GAME_FRAMES.length, cover: [2] },
+  scenes: { viewport: SCENE_VIEWPORT, walk: walkScene, onSheet: SCENE_TIMES.length, cover: [4, 5, 6, 7] },
 })[medium] ?? null;
 
 const FRAME = 1000 / 60;

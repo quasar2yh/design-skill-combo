@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배고픈 꼬마 펭귄</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5.2.5/index.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1626; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage {
+    position: relative; overflow: hidden; --u: 10px;
+    font-family: 'Jua', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: #cfe9fb;
+  }
+  #stage canvas { display: block; }
+  .ov { position: absolute; inset: 0; pointer-events: none; }
+  #fade { background: #fff; opacity: 1; }
+  #title { display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--u) * 4.2); opacity: 0; }
+  #title h1, #ending h2 {
+    margin: 0; font-weight: 400; color: #fff; letter-spacing: 0.02em;
+    -webkit-text-stroke: calc(var(--u) * 0.7) #2c3a63; paint-order: stroke fill;
+    text-shadow: 0 calc(var(--u) * 0.45) 0 #2c3a63;
+  }
+  #title h1 { font-size: calc(var(--u) * 7.2); }
+  #title p {
+    margin: calc(var(--u) * 0.8) 0 0; font-size: calc(var(--u) * 2.6); color: #ff8a3d;
+    -webkit-text-stroke: calc(var(--u) * 0.45) #fff; paint-order: stroke fill;
+  }
+  #ending { display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--u) * 5); opacity: 0; }
+  #ending h2 { font-size: calc(var(--u) * 4.6); }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="title" class="ov"><h1>배고픈 꼬마 펭귄</h1><p>~ 생선 한 마리 대작전 ~</p></div>
+  <div id="ending" class="ov"><h2>오늘 저녁은… 다음 기회에!</h2></div>
+  <div id="fade" class="ov"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+// =====================================================================
+//  설정 / 유틸
+// =====================================================================
+const DUR = 20;
+const query = new URLSearchParams(location.search);
+const FIXED_T = query.has('t') ? parseFloat(query.get('t')) : null; // 디버그: ?t=9.5 로 특정 순간 고정
+
+const PI = Math.PI, TAU = PI * 2;
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const seg = (t, a, b) => clamp01((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+const smooth = (u) => u * u * (3 - 2 * u);
+const easeOut = (u) => 1 - (1 - u) ** 3;
+const easeIn = (u) => u * u * u;
+const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - ((-2 * u + 2) ** 3) / 2);
+const backOut = (u) => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; };
+const arc = (u, h) => 4 * h * u * (1 - u);
+const wobble = (dt, freq = 20, decay = 6) => (dt < 0 ? 0 : Math.sin(dt * freq) * Math.exp(-dt * decay));
+const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+// =====================================================================
+//  렌더러 / 16:9 스테이지
+// =====================================================================
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+stage.prepend(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 400);
+
+function resize() {
+  let w = window.innerWidth, h = w * 9 / 16;
+  if (h > window.innerHeight) { h = window.innerHeight; w = h * 16 / 9; }
+  w = Math.floor(w); h = Math.floor(h);
+  stage.style.width = w + 'px';
+  stage.style.height = h + 'px';
+  stage.style.setProperty('--u', (w / 100) + 'px');
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// =====================================================================
+//  씬, 조명, 만화풍 재질
+// =====================================================================
+const scene = new THREE.Scene();
+const HORIZON = 0xfbe3ee;
+scene.fog = new THREE.Fog(HORIZON, 28, 95);
+
+const hemi = new THREE.HemisphereLight(0xe8f6ff, 0x9cc3e6, 1.5);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff3df, 2.4);
+sun.position.set(-5, 11, 8);
+sun.target.position.set(1, 0, 0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 40 });
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+// 3단계 툰 그라디언트
+const gradTex = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+gradTex.minFilter = gradTex.magFilter = THREE.NearestFilter;
+gradTex.needsUpdate = true;
+const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: gradTex, ...extra });
+
+// 외곽선 (inverted hull, 안개 지원)
+const outlineCache = new Map();
+function outlineMat(thickness) {
+  if (outlineCache.has(thickness)) return outlineCache.get(thickness);
+  const m = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+      thickness: { value: thickness },
+      color: { value: new THREE.Color(0x1d2240) },
+    }]),
+    vertexShader: /* glsl */`
+      #include <common>
+      #include <fog_pars_vertex>
+      uniform float thickness;
+      void main() {
+        vec3 transformed = position + normal * thickness;
+        vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 color;
+      #include <common>
+      #include <fog_pars_fragment>
+      void main() {
+        gl_FragColor = vec4(color, 1.0);
+        #include <fog_fragment>
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.BackSide,
+    fog: true,
+  });
+  outlineCache.set(thickness, m);
+  return m;
+}
+
+function part(geo, mat, outline = 0.02, shadow = true) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = shadow;
+  m.receiveShadow = true;
+  if (outline > 0) m.add(new THREE.Mesh(geo, outlineMat(outline)));
+  return m;
+}
+const ellipsoid = (rx, ry, rz, ws = 32, hs = 20) => new THREE.SphereGeometry(1, ws, hs).scale(rx, ry, rz);
+
+// =====================================================================
+//  배경: 하늘, 바다, 빙하, 얼음판
+// =====================================================================
+{
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(200, 32, 16),
+    new THREE.ShaderMaterial({
+      uniforms: { top: { value: new THREE.Color(0x6fbdf0) }, mid: { value: new THREE.Color(0xb9e0fb) }, bottom: { value: new THREE.Color(HORIZON) } },
+      vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP;
+        void main(){ float h = vP.y;
+          vec3 c = mix(bottom, mid, smoothstep(0.0, 0.12, h));
+          c = mix(c, top, smoothstep(0.12, 0.6, h));
+          gl_FragColor = vec4(c, 1.0);
+          #include <colorspace_fragment>
+        }`,
+      side: THREE.BackSide, depthWrite: false, fog: false,
+    }),
+  );
+  scene.add(sky);
+
+  const ocean = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), toon(0x4cb0e6));
+  ocean.rotation.x = -PI / 2;
+  ocean.position.y = -0.38;
+  ocean.receiveShadow = true;
+  scene.add(ocean);
+
+  // 얼음판 (울퉁불퉁한 원기둥)
+  const floeGeo = new THREE.CylinderGeometry(7.6, 7.0, 1.0, 56, 1);
+  const pos = floeGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    if (r < 0.01) continue;
+    const a = Math.atan2(z, x);
+    const k = 1 + 0.05 * Math.sin(3 * a + 0.5) + 0.035 * Math.sin(7 * a + 1.3) + 0.02 * Math.sin(13 * a);
+    pos.setX(i, x * k); pos.setZ(i, z * k);
+  }
+  floeGeo.computeVertexNormals();
+  const floe = new THREE.Mesh(floeGeo, [toon(0x9fd6f2), toon(0xf4faff), toon(0x9fd6f2)]);
+  floe.position.y = -0.5;
+  floe.receiveShadow = true;
+  floe.add(new THREE.Mesh(floeGeo, outlineMat(0.05)));
+  scene.add(floe);
+
+  // 물거품 링
+  const foam = new THREE.Mesh(new THREE.RingGeometry(7.3, 8.6, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }));
+  foam.rotation.x = -PI / 2; foam.position.y = -0.37;
+  scene.add(foam);
+
+  // 눈 둔덕
+  const moundMat = toon(0xffffff);
+  [[-5.2, -3.2, 1.3], [-2.4, -4.6, 0.9], [4.8, -3.6, 1.5], [6.0, 1.8, 0.8], [-6.0, 2.2, 0.7], [0.8, -5.2, 1.1], [-4.0, -1.4, 0.45], [5.2, -1.0, 0.5]]
+    .forEach(([x, z, s]) => {
+      const m = part(ellipsoid(1.2 * s, 0.55 * s, 1.0 * s), moundMat, 0.035);
+      m.position.set(x, -0.05, z);
+      scene.add(m);
+    });
+
+  // 먼 빙산
+  const bergMatA = toon(0xf5fbff, { flatShading: true });
+  const bergMatB = toon(0xcdeaf8, { flatShading: true });
+  [[-30, -45, 9, 0], [-12, -60, 13, 1], [14, -52, 10, 0], [34, -40, 7, 1], [48, -20, 6, 0], [-46, -18, 6, 1], [2, -75, 15, 0]]
+    .forEach(([x, z, s, v], i) => {
+      const g = new THREE.IcosahedronGeometry(1, 0).scale(s * 0.9, s * 0.75, s * 0.6);
+      const m = part(g, v ? bergMatB : bergMatA, 0, false);
+      m.position.set(x, s * 0.2 - 0.4, z);
+      m.rotation.y = i * 1.3;
+      scene.add(m);
+    });
+
+  // 작은 떠다니는 얼음 조각
+  const chunkMat = toon(0xeef8ff);
+  window.__chunks = [];
+  [[-10, -6], [-8.5, 7], [10.5, -4], [9.5, 6.5], [-12.5, 1], [13, 1.5], [0, -12], [4, 10.5]].forEach(([x, z], i) => {
+    const m = part(new THREE.CylinderGeometry(0.7 + hash(i) * 0.6, 0.6 + hash(i) * 0.5, 0.35, 7), chunkMat, 0.03);
+    m.position.set(x, -0.3, z);
+    m.rotation.y = i;
+    scene.add(m);
+    window.__chunks.push(m);
+  });
+
+  // 구름
+  const cloudMat = toon(0xffffff);
+  [[-28, 16, -60], [18, 19, -70], [44, 13, -55], [-55, 11, -40]].forEach(([x, y, z], i) => {
+    const g = new THREE.Group();
+    for (let k = 0; k < 5; k++) {
+      const r = 2.4 + hash(i * 10 + k) * 2;
+      const s = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), cloudMat);
+      s.position.set((k - 2) * 2.6, hash(i * 7 + k) * 1.4, hash(k) * 1.5);
+      g.add(s);
+    }
+    g.position.set(x, y, z);
+    g.scale.y = 0.7;
+    scene.add(g);
+  });
+}
+
+// =====================================================================
+//  얼음 구멍
+// =====================================================================
+const HOLE = new THREE.Vector3(2.1, 0, 0);
+const HOLE_R = 0.72;
+const holeUniforms = {
+  uTime: { value: 0 },
+  deep: { value: new THREE.Color(0x0b3a6e) },
+  edge: { value: new THREE.Color(0x3c9fd8) },
+};
+{
+  const water = new THREE.Mesh(
+    new THREE.CircleGeometry(HOLE_R, 48),
+    new THREE.ShaderMaterial({
+      uniforms: holeUniforms,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform float uTime; uniform vec3 deep; uniform vec3 edge; varying vec2 vUv;
+        void main(){
+          vec2 p = vUv - 0.5; float r = length(p) * 2.0;
+          vec3 c = mix(deep, edge, smoothstep(0.15, 1.0, r));
+          float ring = sin(r * 16.0 - uTime * 2.5) * 0.5 + 0.5;
+          c += vec3(0.10, 0.16, 0.2) * smoothstep(0.82, 1.0, ring) * (1.0 - r);
+          float hl = smoothstep(0.16, 0.05, length(p - vec2(-0.14, 0.16)));
+          c = mix(c, vec3(0.85, 0.95, 1.0), hl * 0.55);
+          gl_FragColor = vec4(c, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+  water.rotation.x = -PI / 2;
+  water.position.copy(HOLE).setY(0.012);
+  scene.add(water);
+
+  const rim = part(new THREE.TorusGeometry(HOLE_R + 0.03, 0.09, 12, 48).scale(1, 1, 0.55), toon(0xdff2fd), 0.02);
+  rim.rotation.x = -PI / 2;
+  rim.position.copy(HOLE).setY(0.02);
+  scene.add(rim);
+
+  const cubeMat = toon(0xc8ecff);
+  [[0.95, 0.55, 0.13], [-0.5, -0.9, 0.1], [0.3, -0.98, 0.08], [1.0, -0.35, 0.09]].forEach(([dx, dz, s], i) => {
+    const c = part(new THREE.BoxGeometry(s * 2, s * 1.4, s * 2), cubeMat, 0.012);
+    c.position.set(HOLE.x + dx, s * 0.7, HOLE.z + dz);
+    c.rotation.y = i * 0.8;
+    scene.add(c);
+  });
+}
+
+// 표지판 "얼음 낚시터"
+const signCanvas = document.createElement('canvas');
+signCanvas.width = 512; signCanvas.height = 256;
+const signTex = new THREE.CanvasTexture(signCanvas);
+signTex.colorSpace = THREE.SRGBColorSpace;
+function drawSign() {
+  const g = signCanvas.getContext('2d');
+  g.fillStyle = '#c98a4b'; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = '#b57638';
+  for (let i = 0; i < 5; i++) g.fillRect(0, 20 + i * 50, 512, 6);
+  g.fillStyle = '#4a2a12';
+  g.font = '110px Jua, "Malgun Gothic", sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('얼음 낚시터', 256, 138);
+  signTex.needsUpdate = true;
+}
+drawSign();
+{
+  const wood = toon(0xb97a3f);
+  const sign = new THREE.Group();
+  const post = part(new THREE.BoxGeometry(0.14, 1.5, 0.14), wood, 0.015);
+  post.position.set(0, 0.75, -0.1);
+  const board = part(new THREE.BoxGeometry(1.5, 0.75, 0.08), [wood, wood, wood, wood, new THREE.MeshToonMaterial({ map: signTex, gradientMap: gradTex }), wood], 0.02);
+  board.position.y = 1.45;
+  board.rotation.z = 0.06;
+  sign.add(post, board);
+  sign.position.set(-4.4, 0, -2.3);
+  sign.rotation.y = 0.25;
+  scene.add(sign);
+}
+
+// =====================================================================
+//  꼬마 펭귄
+// =====================================================================
+const CENTER = 0.78;
+function makePenguin() {
+  const P = {};
+  const navy = toon(0x2c3a63), white = toon(0xfffdf7), orange = toon(0xffa733);
+  const black = new THREE.MeshBasicMaterial({ color: 0x14141f });
+  const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const pink = new THREE.MeshBasicMaterial({ color: 0xff8fb3, transparent: true, opacity: 0.85 });
+
+  P.root = new THREE.Group();
+  P.roll = new THREE.Group(); P.root.add(P.roll);
+  P.lift = new THREE.Group(); P.roll.add(P.lift);
+  P.tilt = new THREE.Group(); P.lift.add(P.tilt);
+  P.anchor = new THREE.Group(); P.anchor.position.y = -CENTER; P.tilt.add(P.anchor);
+  P.squash = new THREE.Group(); P.anchor.add(P.squash);
+
+  const body = part(ellipsoid(0.56, 0.66, 0.52, 40, 28), navy, 0.028);
+  body.position.y = 0.72;
+  const belly = part(ellipsoid(0.44, 0.52, 0.36), white, 0.012);
+  belly.position.set(0, 0.66, 0.2);
+  const tail = part(new THREE.ConeGeometry(0.16, 0.3, 12).rotateX(-PI / 2 - 0.6).scale(1, 0.5, 1), navy, 0.015);
+  tail.position.set(0, 0.2, -0.47);
+  P.squash.add(body, belly, tail);
+
+  // 머리
+  P.head = new THREE.Group();
+  P.head.position.y = 1.5;
+  P.head.rotation.order = 'YXZ';
+  P.squash.add(P.head);
+  P.head.add(part(new THREE.SphereGeometry(0.46, 40, 28), navy, 0.028));
+  [[0.14, 0, 0.3, 0.24, 0.24, 0.18], [-0.14, 0, 0.3, 0.24, 0.24, 0.18], [0, -0.1, 0.28, 0.26, 0.2, 0.2]].forEach(([x, y, z, a, b, c]) => {
+    const m = part(ellipsoid(a, b, c), white, 0);
+    m.position.set(x, y, z);
+    P.head.add(m);
+  });
+  P.eyes = [];
+  [1, -1].forEach((s) => {
+    const e = new THREE.Group();
+    e.position.set(0.15 * s, 0.06, 0.445);
+    e.rotation.y = 0.32 * s;
+    const ball = new THREE.Mesh(ellipsoid(0.085, 0.1, 0.05), black);
+    const h1 = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 8), shine);
+    h1.position.set(0.025, 0.04, 0.045);
+    const h2 = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 6), shine);
+    h2.position.set(-0.025, -0.03, 0.046);
+    e.add(ball, h1, h2);
+    P.head.add(e);
+    P.eyes.push(e);
+    const cheek = new THREE.Mesh(ellipsoid(0.06, 0.042, 0.022), pink);
+    cheek.position.set(0.25 * s, -0.09, 0.44);
+    cheek.rotation.y = 0.5 * s;
+    P.head.add(cheek);
+  });
+  const beakU = part(new THREE.ConeGeometry(0.085, 0.2, 20).rotateX(PI / 2).scale(1, 0.6, 1), orange, 0.012);
+  beakU.position.set(0, -0.05, 0.53);
+  P.head.add(beakU);
+  P.jaw = new THREE.Group();
+  P.jaw.position.set(0, -0.085, 0.475);
+  const beakL = part(new THREE.ConeGeometry(0.065, 0.15, 16).rotateX(PI / 2).scale(1, 0.5, 1), orange, 0);
+  beakL.position.z = 0.075;
+  P.jaw.add(beakL);
+  P.head.add(P.jaw);
+  [-0.45, 0, 0.45].forEach((rz, i) => {
+    const tuft = part(new THREE.ConeGeometry(0.045, 0.2, 10), navy, 0.012);
+    tuft.position.set(Math.sin(rz) * 0.08, 0.5 - Math.abs(rz) * 0.05, -0.03);
+    tuft.rotation.z = -rz;
+    tuft.rotation.x = -0.25;
+    P.head.add(tuft);
+  });
+
+  // 날개
+  P.wings = [1, -1].map((s) => {
+    const w = new THREE.Group();
+    w.position.set(0.5 * s, 1.06, 0);
+    const m = part(ellipsoid(0.09, 0.34, 0.19).translate(0, -0.3, 0), navy, 0.02);
+    w.add(m);
+    P.squash.add(w);
+    return w;
+  });
+
+  // 발
+  P.feet = [1, -1].map((s) => {
+    const f = new THREE.Group();
+    f.position.set(0.21 * s, 0.06, 0.02);
+    const m = part(ellipsoid(0.16, 0.06, 0.25), orange, 0.015);
+    m.position.z = 0.12;
+    m.rotation.y = 0.15 * s;
+    f.add(m);
+    P.anchor.add(f);
+    return f;
+  });
+  return P;
+}
+const peng = makePenguin();
+scene.add(peng.root);
+
+function defaultPose() {
+  return {
+    x: 0, z: 0, yaw: PI / 2, roll: 0, pitch: 0, lift: 0, cy: null,
+    sx: 1, sy: 1, sz: 1,
+    headYaw: 0, headPitch: 0, headRoll: 0,
+    wingL: 0.2, wingR: 0.2, wingFwdL: 0, wingFwdR: 0,
+    footL: 0, footR: 0, footLz: 0, footRz: 0, footLp: 0, footRp: 0,
+    eyeY: 1, eyeS: 1, beak: 0, visible: true,
+  };
+}
+
+function applyPenguin(P, p) {
+  P.root.visible = p.visible;
+  P.root.position.set(p.x, 0, p.z);
+  P.root.rotation.y = p.yaw;
+  P.roll.rotation.z = p.roll;
+  const s = Math.abs(Math.sin(p.pitch));
+  P.lift.position.y = p.cy !== null ? p.cy : CENTER - 0.22 * s + p.lift;
+  P.tilt.rotation.x = p.pitch;
+  P.squash.scale.set(p.sx, p.sy, p.sz);
+  P.head.rotation.set(p.headPitch, p.headYaw, p.headRoll);
+  P.wings[0].rotation.set(-p.wingFwdL, 0, p.wingL);
+  P.wings[1].rotation.set(-p.wingFwdR, 0, -p.wingR);
+  P.feet[0].position.y = 0.06 + p.footL; P.feet[0].position.z = 0.02 + p.footLz; P.feet[0].rotation.x = p.footLp;
+  P.feet[1].position.y = 0.06 + p.footR; P.feet[1].position.z = 0.02 + p.footRz; P.feet[1].rotation.x = p.footRp;
+  const ey = Math.max(0.08, p.eyeY);
+  P.eyes.forEach((e) => e.scale.set(p.eyeS, p.eyeS * ey, p.eyeS));
+  P.jaw.rotation.x = p.beak;
+}
+
+const blinkAt = (t, tb) => { const d = Math.abs(t - tb); return d < 0.09 ? 0.1 + 0.9 * (d / 0.09) : 1; };
+
+// ---------------- 펭귄 타임라인 ----------------
+function penguinPose(t) {
+  const p = defaultPose();
+
+  if (t < 3.0) {
+    // 1. 신나게 뒤뚱뒤뚱 등장
+    const v = 2.0;
+    p.x = t < 2.5 ? -8.2 + v * t : -8.2 + v * 2.5 + v * (t - 2.5) - v * (t - 2.5) ** 2;
+    const amp = 1 - smooth(seg(t, 2.55, 3.0));
+    const ph = t * TAU * 2.3;
+    const sn = Math.sin(ph);
+    p.roll = sn * 0.17 * amp;
+    p.lift = Math.abs(sn) * 0.07 * amp;
+    p.footL = Math.max(0, sn) * 0.14 * amp;
+    p.footR = Math.max(0, -sn) * 0.14 * amp;
+    p.footLz = Math.cos(ph) * 0.12 * amp;
+    p.footRz = -Math.cos(ph) * 0.12 * amp;
+    p.wingL = 0.28 + Math.max(0, sn) * 0.35 * amp;
+    p.wingR = 0.28 + Math.max(0, -sn) * 0.35 * amp;
+    p.headRoll = -p.roll * 0.7;
+    p.headYaw = Math.sin(t * 1.8) * 0.28 * amp;
+    p.pitch = 0.08 * amp;
+    p.eyeY = blinkAt(t, 1.55);
+  } else if (t < 5.0) {
+    // 2. 생선 발견! + 꼬르륵
+    p.x = -2.8;
+    p.yaw = lerp(PI / 2, 1.15, easeOut(seg(t, 3.0, 3.35)));
+    const hu = seg(t, 3.08, 3.42);
+    if (hu > 0 && hu < 1) { p.lift = arc(hu, 0.38); p.sy = 1.16; p.sx = p.sz = 0.93; }
+    const dl = t - 3.42;
+    if (dl > 0) { const w = wobble(dl, 22, 5) * 0.2; p.sy = 1 - w; p.sx = p.sz = 1 + w * 0.6; }
+    const wu = seg(t, 3.08, 3.18) * (1 - seg(t, 3.5, 3.8));
+    p.wingL = p.wingR = 0.2 + 1.25 * wu;
+    p.beak = 0.38 * wu;
+    p.eyeS = 1 + 0.45 * easeOut(seg(t, 3.08, 3.18)) * (1 - 0.6 * seg(t, 3.6, 4.0));
+    // 배 문지르기
+    const g = t - 3.95;
+    if (g > 0) {
+      p.sx += wobble(g, 34, 3.5) * 0.08;
+      const rub = seg(t, 3.85, 4.0) * (1 - seg(t, 4.55, 4.75));
+      p.wingFwdL = p.wingFwdR = 0.95 * rub;
+      p.wingL = lerp(p.wingL, -0.02 + Math.sin(g * 14) * 0.1, rub);
+      p.wingR = lerp(p.wingR, -0.02 - Math.sin(g * 14) * 0.1, rub);
+      p.headPitch = 0.42 * seg(t, 3.95, 4.1) * (1 - seg(t, 4.3, 4.45));
+    }
+    if (t > 4.35) {
+      p.headYaw = 0.38 * easeOut(seg(t, 4.35, 4.5));
+      p.eyeS = 1.28;
+      p.beak = 0.25 * Math.max(0, Math.sin((t - 4.5) * 18)) * (t > 4.5 ? 1 : 0);
+      p.headRoll = Math.sin((t - 4.35) * 6) * 0.08;
+    }
+  } else if (t < 7.2) {
+    // 3. 살금살금
+    const st = (t - 5.0) / 0.55;
+    const k = Math.min(4, Math.floor(st));
+    const s = k < 4 ? st - k : 0;
+    p.x = lerp(-2.8, -1.25, (k + (k < 4 ? smooth(s) : 0)) / 4);
+    p.yaw = lerp(1.15, PI / 2, easeOut(seg(t, 5.0, 5.3)));
+    const lifted = Math.sin(PI * s) * (k < 4 ? 1 : 0);
+    if (k % 2 === 0) { p.footL = lifted * 0.22; p.footLz = lerp(-0.12, 0.12, s); p.roll = 0.08 * lifted; }
+    else { p.footR = lifted * 0.22; p.footRz = lerp(-0.12, 0.12, s); p.roll = -0.08 * lifted; }
+    p.lift = 0.05 + lifted * 0.05;
+    p.pitch = 0.22;
+    p.sy = 0.94;
+    p.wingL = p.wingR = 0.45;
+    p.wingFwdL = p.wingFwdR = -0.55;
+    p.eyeY = 0.55;
+    p.headYaw = Math.sin((t - 5) * 3.2) * 0.22;
+    p.headPitch = -0.08;
+  } else if (t < 8.2) {
+    // 4. 웅크리고 엉덩이 흔들기 (준비 동작)
+    p.x = -1.25;
+    const cu = easeOut(seg(t, 7.2, 7.5));
+    const extra = smooth(seg(t, 8.0, 8.18));
+    p.sy = lerp(1, 0.75, cu) - 0.07 * extra;
+    p.sx = p.sz = 1 / Math.sqrt(p.sy);
+    p.pitch = lerp(0.22, 0.3, cu);
+    const wg = seg(t, 7.5, 7.6) * (1 - seg(t, 7.95, 8.05));
+    p.roll = Math.sin((t - 7.5) * 26) * 0.13 * wg;
+    p.yaw = PI / 2 + Math.sin((t - 7.5) * 26) * 0.12 * wg;
+    p.wingL = p.wingR = 0.5;
+    p.wingFwdL = p.wingFwdR = -0.75;
+    p.eyeY = 0.42; p.eyeS = 1.1;
+    p.headPitch = -0.15;
+  } else if (t < 9.6) {
+    // 5. 슝! 다이빙 → 배 미끄럼 → 구멍으로 풍덩
+    if (t < 8.85) {
+      const u = seg(t, 8.2, 8.85);
+      p.x = lerp(-1.25, 0.1, u);
+      p.pitch = lerp(0.3, PI / 2, easeOut(seg(t, 8.2, 8.55)));
+      p.lift = arc(u, 0.6);
+      p.sy = lerp(1.3, 1.08, u); p.sx = p.sz = 0.88;
+      p.wingL = p.wingR = lerp(0.5, 1.25, seg(t, 8.2, 8.45));
+      p.wingFwdL = p.wingFwdR = 0;
+      p.footLp = p.footRp = 0.7;
+      p.eyeS = 1.25; p.beak = 0.45;
+      p.headPitch = -1.0 * seg(t, 8.25, 8.5);
+    } else if (t < 9.15) {
+      const d = t - 8.85;
+      p.x = 0.1 + 2.17 * d * (1 - d * 0.6);
+      p.pitch = PI / 2 + wobble(d, 20, 5) * 0.1;
+      p.sy = 1 - wobble(d, 25, 6) * 0.15; p.sx = p.sz = 1 + wobble(d, 25, 6) * 0.12;
+      p.footLp = 0.5 + Math.sin(t * 30) * 0.4; p.footRp = 0.5 - Math.sin(t * 30) * 0.4;
+      p.wingL = p.wingR = 1.3; p.wingFwdL = p.wingFwdR = 0;
+      p.headPitch = -1.0;
+      p.eyeS = t > 9.0 ? 1.45 : 1.15; p.beak = t > 9.0 ? 0.5 : 0.1;
+    } else {
+      const u = seg(t, 9.15, 9.6);
+      p.x = lerp(0.63, 2.1, easeOut(u) * 0.7 + u * 0.3);
+      p.pitch = PI / 2 + 1.35 * easeIn(u);
+      p.cy = 0.56 - 2.4 * easeIn(u);
+      p.wingL = 1.5 + Math.sin(t * 40) * 0.3; p.wingR = 1.5 + Math.sin(t * 40 + 1) * 0.3;
+      p.footLp = Math.sin(t * 36) * 0.6; p.footRp = -Math.sin(t * 36) * 0.6;
+      p.headPitch = -0.9; p.eyeS = 1.45; p.beak = 0.55;
+      if (t > 9.55) p.visible = false;
+    }
+  } else if (t < 11.45) {
+    // 6. 물속...
+    p.visible = false;
+    p.x = HOLE.x;
+  } else if (t < 12.38) {
+    // 7. 뿅! 튀어나오기
+    const u = seg(t, 11.45, 12.38);
+    p.x = lerp(2.1, 3.3, u);
+    p.cy = lerp(-1.1, 0.6, u) + arc(u, 3.0);
+    p.yaw = -0.7 + (1 - easeOut(u)) * 3 * TAU;
+    p.pitch = Math.sin(u * PI) * 0.25;
+    p.sy = lerp(1.35, 1.0, easeOut(u)); p.sx = p.sz = 1 / Math.sqrt(p.sy);
+    p.wingL = 1.1 + Math.sin(t * 35) * 0.5; p.wingR = 1.1 + Math.sin(t * 35 + 1) * 0.5;
+    p.footLp = Math.sin(t * 28) * 0.5; p.footRp = -Math.sin(t * 28) * 0.5;
+    p.eyeS = 1.3; p.beak = 0.5;
+  } else {
+    // 8. 엉덩방아 이후 (앉은 자세)
+    p.x = 3.3; p.yaw = -0.7; p.pitch = -0.28; p.lift = -0.12;
+    const dl = t - 12.38;
+    const sq = wobble(dl, 20, 4.5) * 0.28;
+    p.sy = 1 - sq; p.sx = p.sz = 1 + sq * 0.5;
+    p.footLp = p.footRp = -0.7;
+    p.wingL = p.wingR = 0.3;
+
+    if (t < 13.0) {
+      // 덜덜덜
+      const sh = seg(t, 12.6, 12.7);
+      p.x += Math.sin(t * 75) * 0.03 * sh;
+      p.headRoll = Math.sin(t * 60) * 0.05 * sh;
+      p.beak = sh * (Math.sin(t * 45) > 0 ? 0.24 : 0.02);
+      p.wingL = p.wingR = lerp(0.3, 0.04, sh); p.wingFwdL = p.wingFwdR = 0.5 * sh;
+      p.eyeY = t < 12.62 ? 0.15 : 0.55;
+      p.headPitch = 0.15 * sh;
+    } else if (t < 13.55) {
+      // 에… 에…
+      const u = seg(t, 13.0, 13.55);
+      p.x += Math.sin(t * 75) * 0.015;
+      p.headPitch = lerp(0.15, -0.45, easeInOut(u)) + Math.sin(t * 30) * 0.03;
+      p.beak = 0.1 + 0.35 * u;
+      p.eyeY = lerp(0.6, 0.15, u);
+      p.sy = 1 + 0.1 * u; p.sx = p.sz = 1 - 0.04 * u;
+      p.wingL = p.wingR = 0.04 + 0.3 * u; p.wingFwdL = p.wingFwdR = 0.5 * (1 - u);
+    } else if (t < 14.0) {
+      // 에취!
+      const d = t - 13.55;
+      p.headPitch = lerp(-0.45, 0.55, easeOut(seg(d, 0, 0.07))) - 0.45 * smooth(seg(d, 0.15, 0.45));
+      p.beak = 0.5 * (1 - seg(d, 0.1, 0.3));
+      const w = wobble(d, 25, 6) * 0.15;
+      p.sy = 1 - w; p.sx = p.sz = 1 + w * 0.6;
+      p.pitch = -0.28 + 0.35 * seg(d, 0, 0.05) * (1 - seg(d, 0.05, 0.35));
+      p.wingL = p.wingR = 0.3 + 0.9 * (1 - seg(d, 0.1, 0.4));
+      p.eyeY = d < 0.25 ? 0.1 : 1;
+    } else if (t < 14.55) {
+      // 생선이 날아간다?!
+      p.headYaw = lerp(0, -0.85, easeOut(seg(t, 14.0, 14.15)));
+      p.headPitch = -0.25 * Math.sin(seg(t, 14.0, 14.5) * PI);
+      p.eyeS = 1.3; p.beak = 0.15;
+    } else if (t < 16.25) {
+      // 충격 → 떼쓰기
+      p.headYaw = -0.78;
+      if (t < 15.4) {
+        p.beak = 0.65 * easeOut(seg(t, 14.55, 14.65));
+        p.eyeS = 1.5; p.eyeY = 1.1;
+        p.wingL = p.wingR = lerp(0.3, 1.45, backOut(seg(t, 14.55, 14.75)));
+        p.sy *= 1.08;
+      } else {
+        const tt = t - 15.4;
+        p.wingL = 0.9 + Math.sin(tt * 30) * 0.6; p.wingR = 0.9 + Math.sin(tt * 30 + PI) * 0.6;
+        p.footLp = -0.7 + Math.sin(tt * 26) * 0.5; p.footRp = -0.7 - Math.sin(tt * 26) * 0.5;
+        p.lift = -0.12 + Math.abs(Math.sin(tt * 13)) * 0.08;
+        p.beak = 0.3 + Math.sin(tt * 20) * 0.15;
+        p.eyeY = 0.6; p.eyeS = 1.15;
+        p.headRoll = Math.sin(tt * 13) * 0.12;
+      }
+    } else if (t < 17.4) {
+      // 축 처짐 + 한숨 + 꼬르륵
+      const u = smooth(seg(t, 16.25, 16.7));
+      p.yaw = lerp(-0.7, -1.2, u);
+      p.headYaw = lerp(-0.78, -0.2, u);
+      p.headPitch = 0.45 * u;
+      p.wingL = p.wingR = lerp(0.9, 0.06, u);
+      p.eyeY = lerp(1, 0.5, u); p.eyeS = 0.95;
+      p.sy = 0.93 + 0.08 * Math.sin(PI * seg(t, 16.8, 17.3));
+      p.sx = p.sz = 1 + wobble(t - 16.6, 34, 3.5) * 0.06;
+    } else {
+      // 털썩 (뒤로 쓰러짐)
+      const u = seg(t, 17.4, 17.82);
+      const d = t - 17.82;
+      p.pitch = d > 0 ? -PI / 2 + wobble(d, 18, 5) * 0.14 : lerp(-0.28, -PI / 2, easeIn(u));
+      p.lift = -0.12 * (1 - u);
+      p.yaw = -1.2;
+      p.headYaw = -0.2 * (1 - u);
+      p.headPitch = lerp(0.45, -0.2, u);
+      p.wingL = p.wingR = lerp(0.06, 1.3, easeOut(u));
+      const tw = t > 18.4 ? Math.sin(t * 20) * 0.35 * (Math.sin(t * 2.4) > 0 ? 1 : 0.2) : 0;
+      p.footLp = -0.3 + tw; p.footRp = -0.3 - tw;
+      p.eyeY = lerp(0.5, 0.12, seg(t, 17.55, 17.8));
+      p.sy = 1 + Math.sin(t * 3) * 0.03;
+    }
+  }
+  return p;
+}
+
+// =====================================================================
+//  생선
+// =====================================================================
+function makeFish() {
+  const F = {};
+  F.root = new THREE.Group();
+  F.spin = new THREE.Group(); F.root.add(F.spin);
+  F.orient = new THREE.Group(); F.spin.add(F.orient);
+  const bodyMat = toon(0xff7f50), finMat = toon(0xffb347), bellyMat = toon(0xffe2c6);
+  F.orient.add(part(ellipsoid(0.36, 0.19, 0.11), bodyMat, 0.015));
+  const belly = part(ellipsoid(0.27, 0.09, 0.085), bellyMat, 0);
+  belly.position.set(0.03, -0.08, 0);
+  F.orient.add(belly);
+  [-0.05, 0.08].forEach((x) => {
+    const stripe = part(ellipsoid(0.03, 0.16, 0.105), toon(0xffd08a), 0);
+    stripe.position.x = x;
+    F.orient.add(stripe);
+  });
+  F.tail = new THREE.Group();
+  F.tail.position.x = -0.3;
+  [1, -1].forEach((s) => {
+    const fin = part(ellipsoid(0.15, 0.06, 0.03), finMat, 0.012);
+    fin.position.set(-0.1, 0.06 * s, 0);
+    fin.rotation.z = 0.6 * s;
+    F.tail.add(fin);
+  });
+  F.orient.add(F.tail);
+  const dorsal = part(ellipsoid(0.13, 0.07, 0.025), finMat, 0.012);
+  dorsal.position.set(-0.02, 0.17, 0); dorsal.rotation.z = -0.35;
+  F.orient.add(dorsal);
+  const black = new THREE.MeshBasicMaterial({ color: 0x14141f });
+  const whiteM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  [1, -1].forEach((s) => {
+    const ew = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 10), whiteM);
+    ew.position.set(0.2, 0.04, 0.085 * s);
+    const ep = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 8), black);
+    ep.position.set(0.215, 0.045, 0.125 * s);
+    const sideFin = part(ellipsoid(0.07, 0.035, 0.02), finMat, 0.008);
+    sideFin.position.set(0.06, -0.07, 0.1 * s); sideFin.rotation.z = -0.5;
+    F.orient.add(ew, ep, sideFin);
+  });
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), black);
+  mouth.position.set(0.355, -0.03, 0);
+  F.tongue = new THREE.Mesh(ellipsoid(0.075, 0.03, 0.05), new THREE.MeshBasicMaterial({ color: 0xff3f78 }));
+  F.tongue.geometry.translate(0.05, 0, 0);
+  F.tongue.position.set(0.34, -0.045, 0);
+  F.orient.add(mouth, F.tongue);
+  return F;
+}
+const fish = makeFish();
+scene.add(fish.root);
+
+function fishPose(t) {
+  const f = { wag: t * 25, x: 0.9, y: 0.1, z: 0.35, yaw: -2.5, spin: 0, orientX: -PI / 2, tail: Math.sin(t * 7) * 0.25, visible: true, tongue: 0 };
+  // 가벼운 퍼덕임
+  for (const [h0, hh] of [[1.1, 0.3], [2.3, 0.22], [4.7, 0.3], [6.4, 0.25], [7.6, 0.2], [11.6, 0.35], [12.5, 0.2]]) {
+    const u = seg(t, h0, h0 + 0.34);
+    if (u > 0 && u < 1) { f.y += arc(u, hh); f.tail = Math.sin(t * 40) * 0.7; f.spin = Math.sin(u * PI) * 0.35; }
+  }
+  if (t >= 8.05 && t < 9.75) {
+    // 펭귄 다이빙 직전 높이 뛰어올라 회피
+    const u = seg(t, 8.05, 9.75);
+    f.y = 0.1 + 2.5 * Math.sin(PI * u);
+    f.spin = easeInOut(u) * TAU * 2;
+    f.x = 0.9 - 0.15 * Math.sin(PI * u);
+    f.tail = Math.sin(t * 45) * 0.8;
+  } else if (t >= 9.75 && t < 10.0) {
+    f.y = 0.1 + arc(seg(t, 9.75, 10.0), 0.15);
+    f.tail = Math.sin(t * 40) * 0.6;
+  }
+  if (t >= 10.25) {
+    const u = seg(t, 10.25, 10.6);
+    f.yaw = lerp(-2.5, 0.28, easeInOut(u));
+    if (u > 0 && u < 1) { f.y += arc(u, 0.3); f.tail = Math.sin(t * 40) * 0.6; }
+  }
+  if (t >= 13.72 && t < 15.15) {
+    // 재채기에 놀라 구멍으로 탈출
+    const u = seg(t, 13.72, 14.5);
+    f.x = lerp(0.9, HOLE.x, u); f.z = lerp(0.35, 0, u);
+    f.y = lerp(0.1, -0.5, u) + arc(u, 1.6);
+    f.spin = -easeInOut(u) * TAU;
+    f.tail = Math.sin(t * 45) * 0.8;
+    f.visible = f.y > -0.42;
+  } else if (t >= 15.15 && t < 16.3) {
+    // 구멍에서 얼굴 내밀고 메롱~
+    const up = easeOut(seg(t, 15.15, 15.4));
+    const down = easeIn(seg(t, 16.0, 16.25));
+    f.x = HOLE.x; f.z = 0.05;
+    f.orientX = 0; f.spin = 1.0 + Math.sin(t * 7) * 0.12;
+    f.yaw = -0.53 + Math.sin(t * 9) * 0.3;
+    f.y = lerp(-0.7, 0.12, up) - 0.9 * down + Math.sin(t * 6) * 0.03;
+    f.tongue = seg(t, 15.35, 15.45) * (1 - seg(t, 15.95, 16.05));
+    f.tail = Math.sin(t * 12) * 0.4;
+    f.visible = f.y > -0.68;
+  } else if (t >= 16.3 && t < 18.55) {
+    f.visible = false;
+  } else if (t >= 18.55) {
+    // 돌고래처럼 점프하며 약 올리기
+    const u = seg(t, 18.55, 19.3);
+    f.x = lerp(1.75, 2.45, u); f.z = 0;
+    f.y = -0.6 + arc(u, 1.35);
+    f.orientX = 0; f.yaw = 0;
+    f.spin = lerp(1.25, -1.25, u);
+    f.tail = Math.sin(t * 30) * 0.5;
+    f.visible = f.y > -0.5 && t < 19.3;
+  }
+  return f;
+}
+function applyFish(F, f) {
+  F.root.visible = f.visible;
+  F.root.position.set(f.x, f.y, f.z);
+  F.root.rotation.y = f.yaw;
+  F.spin.rotation.z = f.spin;
+  F.orient.rotation.x = f.orientX;
+  F.tail.rotation.y = f.tail;
+  F.tongue.visible = f.tongue > 0.01;
+  F.tongue.scale.set(0.3 + 0.9 * f.tongue, 1, 1);
+  F.tongue.rotation.z = -0.5 + Math.sin(f.wag) * 0.25;
+}
+
+// =====================================================================
+//  파티클 (물방울, 눈가루, 거품, 물결) — 전부 시간 t 의 함수
+// =====================================================================
+class Burst {
+  constructor(color, capacity, gravity, floorY) {
+    this.mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), toon(color), capacity);
+    this.mesh.frustumCulled = false;
+    this.mesh.castShadow = false;
+    this.capacity = capacity; this.g = gravity; this.floorY = floorY;
+    this.events = [];
+    this.m = new THREE.Matrix4();
+    scene.add(this.mesh);
+  }
+  add(e) { this.events.push({ n: 20, speed: 2, up: 1.4, size: 0.06, life: 1.1, dir: [0, 0], spread: 1, ...e }); return this; }
+  update(t) {
+    let idx = 0;
+    const m = this.m;
+    this.events.forEach((e, ei) => {
+      const dt = t - e.t0;
+      if (dt < 0 || dt > e.life) return;
+      for (let k = 0; k < e.n && idx < this.capacity; k++) {
+        const h1 = hash(ei * 131 + k * 7.1), h2 = hash(ei * 17 + k * 3.3 + 1), h3 = hash(ei * 53 + k * 1.7 + 2), h4 = hash(ei * 29 + k * 5.9 + 3);
+        const a = TAU * h1;
+        const hs = e.speed * (0.3 + 0.7 * h2) * e.spread;
+        const vx = Math.cos(a) * hs + e.dir[0] * e.speed;
+        const vz = Math.sin(a) * hs + e.dir[1] * e.speed;
+        const vy = e.speed * e.up * (0.5 + 0.7 * h3);
+        const y = e.p[1] + vy * dt - 0.5 * this.g * dt * dt;
+        if (y < this.floorY && dt > 0.05) continue;
+        const s = e.size * (0.6 + 0.8 * h4) * (1 - smooth(dt / e.life));
+        m.makeScale(s, s, s);
+        m.setPosition(e.p[0] + vx * dt, y, e.p[2] + vz * dt);
+        this.mesh.setMatrixAt(idx++, m);
+      }
+    });
+    this.mesh.count = idx;
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+const hp = [HOLE.x, 0.05, HOLE.z];
+const drops = new Burst(0x9fdcff, 260, 9, -0.05)
+  .add({ t0: 9.45, p: hp, n: 46, speed: 3.0, up: 1.7, size: 0.075, life: 1.3, spread: 0.8 })
+  .add({ t0: 11.45, p: hp, n: 36, speed: 2.4, up: 2.0, size: 0.065, life: 1.2, spread: 0.6 })
+  .add({ t0: 13.57, p: [3.3 - 0.64 * 0.5, 1.4, 0.76 * 0.5], n: 18, speed: 2.4, up: 0.35, size: 0.035, life: 0.7, dir: [-0.64, 0.76], spread: 0.35 })
+  .add({ t0: 14.47, p: hp, n: 24, speed: 2.0, up: 1.5, size: 0.05, life: 1.0, spread: 0.6 })
+  .add({ t0: 15.17, p: hp, n: 10, speed: 1.2, up: 1.4, size: 0.04, life: 0.7, spread: 0.5 })
+  .add({ t0: 16.17, p: hp, n: 12, speed: 1.4, up: 1.4, size: 0.045, life: 0.8, spread: 0.5 })
+  .add({ t0: 18.6, p: [1.9, 0.05, 0], n: 14, speed: 1.5, up: 1.5, size: 0.045, life: 0.8, spread: 0.5 })
+  .add({ t0: 19.22, p: [2.4, 0.05, 0], n: 14, speed: 1.5, up: 1.5, size: 0.045, life: 0.7, spread: 0.5 });
+const puffs = new Burst(0xffffff, 120, 3, -0.2)
+  .add({ t0: 8.85, p: [0.1, 0.05, 0], n: 18, speed: 1.6, up: 0.5, size: 0.11, life: 0.9, spread: 1 })
+  .add({ t0: 12.38, p: [3.3, 0.05, 0], n: 18, speed: 1.6, up: 0.5, size: 0.11, life: 0.9, spread: 1 })
+  .add({ t0: 17.82, p: [3.85, 0.05, -0.22], n: 26, speed: 1.9, up: 0.55, size: 0.13, life: 1.1, spread: 1 });
+
+// 공기방울
+const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xe8f8ff, transparent: true, opacity: 0.9 });
+const bubbles = [];
+for (let k = 0; k < 8; k++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), bubbleMat);
+  const r = Math.sqrt(hash(k + 40)) * 0.42, a = hash(k + 80) * TAU;
+  b.userData = { t0: 9.95 + k * 0.17 + hash(k) * 0.08, x: HOLE.x + Math.cos(a) * r, z: HOLE.z + Math.sin(a) * r, s: 0.04 + hash(k + 9) * 0.04 };
+  scene.add(b);
+  bubbles.push(b);
+}
+function updateBubbles(t) {
+  bubbles.forEach((b) => {
+    const d = t - b.userData.t0;
+    b.visible = d > 0 && d < 0.55;
+    if (!b.visible) return;
+    const grow = easeOut(seg(d, 0, 0.25));
+    const pop = d > 0.45 ? 1 + (d - 0.45) * 6 : 1;
+    const s = b.userData.s * grow * pop;
+    b.scale.set(s, s * 0.8, s);
+    b.position.set(b.userData.x, 0.02 + s * 0.4, b.userData.z);
+  });
+}
+
+// 물결 링
+const rippleEvents = [9.45, 9.75, 11.45, 14.47, 15.17, 16.17, 18.6, 19.22];
+const ripples = [0, 1, 2].map(() => {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+  m.rotation.x = -PI / 2;
+  m.position.copy(HOLE).setY(0.018);
+  scene.add(m);
+  return m;
+});
+function updateRipples(t) {
+  ripples.forEach((r, j) => {
+    let best = null;
+    for (const e of rippleEvents) { const d = t - e - j * 0.22; if (d >= 0 && d <= 1.0) best = d; }
+    r.visible = best !== null;
+    if (!r.visible) return;
+    const s = (0.15 + 0.75 * easeOut(best)) * HOLE_R * 0.95;
+    r.scale.set(s, s, s);
+    r.material.opacity = 0.75 * (1 - best);
+  });
+}
+
+// 눈송이
+const SNOW_N = 520;
+const snowGeo = new THREE.BufferGeometry();
+const snowPos = new Float32Array(SNOW_N * 3);
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snowSeed = [];
+for (let i = 0; i < SNOW_N; i++) snowSeed.push([(hash(i) - 0.5) * 34, hash(i + 1000) * 12, (hash(i + 2000) - 0.6) * 26, 0.35 + hash(i + 3000) * 0.5, hash(i + 4000) * TAU]);
+const flakeCanvas = document.createElement('canvas');
+flakeCanvas.width = flakeCanvas.height = 64;
+{
+  const g = flakeCanvas.getContext('2d');
+  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.55, 'rgba(255,255,255,0.9)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+}
+const flakeTex = new THREE.CanvasTexture(flakeCanvas);
+flakeTex.colorSpace = THREE.SRGBColorSpace;
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: 0.15, map: flakeTex, transparent: true, depthWrite: false, color: 0xffffff }));
+snow.frustumCulled = false;
+scene.add(snow);
+function updateSnow(t) {
+  for (let i = 0; i < SNOW_N; i++) {
+    const [x, y, z, sp, ph] = snowSeed[i];
+    let yy = (y - t * sp) % 12; if (yy < 0) yy += 12;
+    snowPos[i * 3] = x + Math.sin(t * 0.9 + ph) * 0.35;
+    snowPos[i * 3 + 1] = yy - 0.3;
+    snowPos[i * 3 + 2] = z + Math.cos(t * 0.7 + ph) * 0.25;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+}
+
+// =====================================================================
+//  의성어 말풍선 (한국어 캔버스 스프라이트, 화면 기준 크기)
+// =====================================================================
+const FONT = 'Jua, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+function makeLabel(text, fill) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024; canvas.height = 320;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false });
+  const spr = new THREE.Sprite(mat);
+  spr.renderOrder = 100;
+  spr.visible = false;
+  const draw = () => {
+    const g = canvas.getContext('2d');
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    let fs = 200;
+    g.font = `${fs}px ${FONT}`;
+    const w = g.measureText(text).width;
+    if (w > 860) { fs = Math.floor(fs * 860 / w); g.font = `${fs}px ${FONT}`; }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round';
+    const cx = 512, cy = 165;
+    g.lineWidth = fs * 0.34; g.strokeStyle = '#ffffff'; g.strokeText(text, cx, cy + fs * 0.06);
+    g.lineWidth = fs * 0.15; g.strokeStyle = '#1d2240'; g.strokeText(text, cx, cy);
+    g.fillStyle = fill; g.fillText(text, cx, cy);
+    g.globalAlpha = 0.35; g.fillStyle = '#ffffff'; g.fillText(text, cx - fs * 0.02, cy - fs * 0.04); g.globalAlpha = 1;
+    g.save(); g.globalCompositeOperation = 'source-atop'; g.restore();
+    tex.needsUpdate = true;
+  };
+  draw();
+  scene.add(spr);
+  return { spr, draw, aspect: canvas.width / canvas.height };
+}
+
+const v3 = new THREE.Vector3();
+const headTop = (dy = 0.7, dx = 0, dz = 0) => () => { peng.head.getWorldPosition(v3); return v3.set(v3.x + dx, v3.y + dy, v3.z + dz); };
+const fixed = (x, y, z) => () => v3.set(x, y, z);
+
+const fxList = [
+  { text: '!', t0: 3.08, t1: 4.0, color: '#ff4d4d', size: 0.2, at: headTop(0.75, 0.1), tilt: 0.1 },
+  { text: '꼬르륵~', t0: 3.95, t1: 5.0, color: '#ffb340', size: 0.085, at: headTop(-0.45, 0.8, 0.6), tilt: -0.08 },
+  { text: '살금살금…', t0: 5.25, t1: 7.1, color: '#9b8cff', size: 0.085, at: headTop(0.85), tilt: 0.05 },
+  { text: '슝!', t0: 8.2, t1: 8.95, color: '#ff7a2f', size: 0.14, at: fixed(-1.4, 2.1, 0.3), tilt: -0.15 },
+  { text: '풍덩!', t0: 9.45, t1: 10.45, color: '#2fa8ff', size: 0.16, at: fixed(HOLE.x, 1.7, 0), tilt: 0.1 },
+  { text: '……', t0: 10.5, t1: 11.38, color: '#7d8db0', size: 0.09, at: fixed(HOLE.x, 0.8, 0), tilt: 0 },
+  { text: '뿅!', t0: 11.45, t1: 12.25, color: '#ff5fa2', size: 0.15, at: fixed(HOLE.x - 0.9, 1.6, 0), tilt: -0.12 },
+  { text: '덜덜덜', t0: 12.6, t1: 13.0, color: '#5bc8ff', size: 0.08, at: headTop(0.7, 0.6), tilt: 0.08 },
+  { text: '에… 에…', t0: 13.0, t1: 13.55, color: '#ffb340', size: 0.08, at: headTop(0.75, 0.4), tilt: -0.05 },
+  { text: '에취!!', t0: 13.55, t1: 14.3, color: '#ff4d4d', size: 0.15, at: headTop(0.55, -0.9, 0.5), tilt: 0.12 },
+  { text: '퐁당!', t0: 14.47, t1: 15.1, color: '#2fa8ff', size: 0.11, at: fixed(HOLE.x, 1.0, 0), tilt: -0.1 },
+  { text: '메롱~', t0: 15.35, t1: 16.15, color: '#ff5fa2', size: 0.11, at: fixed(HOLE.x - 0.45, 1.05, 0.4), tilt: -0.1 },
+  { text: '내 생선~!!', t0: 15.5, t1: 16.25, color: '#ff7a2f', size: 0.09, at: headTop(0.62, 0.2), tilt: 0.08 },
+  { text: '꼬르륵…', t0: 16.55, t1: 17.35, color: '#ffb340', size: 0.08, at: headTop(-0.7, 0.8, 0.4), tilt: 0.06 },
+  { text: '털썩', t0: 17.82, t1: 18.7, color: '#9b8cff', size: 0.12, at: fixed(4.0, 1.35, 0), tilt: -0.08 },
+];
+fxList.forEach((f) => Object.assign(f, makeLabel(f.text, f.color)));
+
+function updateLabels(t) {
+  for (const f of fxList) {
+    const on = t >= f.t0 && t < f.t1;
+    f.spr.visible = on;
+    if (!on) continue;
+    const a = t - f.t0;
+    const pop = backOut(seg(a, 0, 0.22));
+    const s = f.size * pop * (1 + 0.04 * Math.sin(a * 12));
+    f.spr.scale.set(s * f.aspect, s, 1);
+    f.spr.material.opacity = 1 - seg(t, f.t1 - 0.18, f.t1);
+    f.spr.material.rotation = f.tilt + Math.sin(a * 8) * 0.06;
+    f.spr.position.copy(f.at());
+  }
+}
+
+// =====================================================================
+//  카메라 연출 (컷 + 무빙)
+// =====================================================================
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+function cameraAt(t, pengCY) {
+  let P, L;
+  if (t < 3.0) {
+    const u = easeInOut(seg(t, 0, 3.0));
+    P = [lerp(-3.2, -2.9, u), lerp(2.3, 1.85, u), lerp(8.8, 7.2, u)];
+    L = [lerp(-2.6, -1.8, u), 0.85, 0];
+  } else if (t < 5.0) {
+    const u = easeInOut(seg(t, 3.0, 5.0));
+    P = [lerp(-0.95, -1.3, u), lerp(1.7, 1.55, u), lerp(3.5, 2.9, u)];
+    L = [lerp(-2.75, -2.8, u), lerp(1.38, 1.3, u), 0];
+  } else if (t < 8.2) {
+    const u = easeInOut(seg(t, 5.0, 8.2));
+    P = [lerp(-0.9, -0.55, u), lerp(0.75, 0.68, u), lerp(4.8, 4.1, u)];
+    L = [lerp(-0.6, -0.5, u), 0.62, 0];
+  } else if (t < 9.85) {
+    const u = easeInOut(seg(t, 8.2, 9.85));
+    P = [lerp(0.4, 0.9, u), 1.7, lerp(6.6, 6.2, u)];
+    L = [lerp(0.5, 1.4, u), 0.8, 0];
+  } else if (t < 11.45) {
+    const u = easeInOut(seg(t, 9.85, 11.45));
+    P = [lerp(3.5, 3.1, u), lerp(1.45, 1.25, u), lerp(3.1, 2.6, u)];
+    L = [1.7, 0.15, 0.15];
+  } else if (t < 14.55) {
+    const u = easeInOut(seg(t, 12.4, 13.2));
+    const follow = t < 12.4 ? pengCY : 0.6;
+    P = [lerp(2.8, 2.6, u), lerp(2.0, 1.45, u), lerp(7.0, 4.6, u)];
+    L = [lerp(2.7, 2.5, u), lerp(0.6 + 0.45 * Math.max(0, follow), 0.85, u), 0];
+  } else if (t < 16.3) {
+    const u = easeInOut(seg(t, 14.55, 16.3));
+    P = [lerp(-0.4, -0.1, u), lerp(1.25, 1.15, u), lerp(4.2, 3.8, u)];
+    L = [lerp(2.6, 2.5, u), 0.75, 0];
+  } else {
+    const u = easeInOut(seg(t, 16.3, 17.9));
+    const c = easeInOut(seg(t, 17.9, 20.0));
+    P = [lerp(lerp(3.0, 3.2, u), 2.0, c), lerp(lerp(1.35, 1.25, u), 5.8, c), lerp(lerp(4.6, 4.2, u), 11.5, c)];
+    L = [lerp(3.1, 2.0, c), lerp(0.75, 0.3, c), 0];
+  }
+  camPos.set(...P);
+  camLook.set(...L);
+  // 충격 흔들림
+  let shake = 0;
+  for (const [te, amp] of [[9.45, 0.09], [12.38, 0.07], [13.57, 0.04], [17.82, 0.08]]) shake += wobble(t - te, 45, 7) * amp;
+  camPos.y += shake;
+  camPos.x += shake * 0.5;
+}
+
+// =====================================================================
+//  오버레이 (타이틀 / 엔딩 / 페이드)
+// =====================================================================
+const titleEl = document.getElementById('title');
+const endEl = document.getElementById('ending');
+const fadeEl = document.getElementById('fade');
+function updateOverlay(t) {
+  const ti = seg(t, 0.35, 0.75), to = seg(t, 2.4, 2.8);
+  titleEl.style.opacity = String(ti * (1 - to));
+  titleEl.style.transform = `scale(${0.6 + 0.4 * backOut(ti)}) translateY(${-to * 20}px)`;
+  const ei = seg(t, 18.55, 18.9);
+  endEl.style.opacity = String(ei);
+  endEl.style.transform = `scale(${0.6 + 0.4 * backOut(ei)}) rotate(${Math.sin(t * 4) * 1.2}deg)`;
+  const fade = t < 0.5 ? 1 - smooth(seg(t, 0, 0.5)) : smooth(seg(t, 19.45, 20));
+  fadeEl.style.opacity = String(fade);
+}
+
+// =====================================================================
+//  메인 루프
+// =====================================================================
+function update(t) {
+  const pp = penguinPose(t);
+  applyPenguin(peng, pp);
+  applyFish(fish, fishPose(t));
+  holeUniforms.uTime.value = t;
+  (window.__chunks || []).forEach((c, i) => { c.position.y = -0.3 + Math.sin(t * 1.3 + i) * 0.05; c.rotation.z = Math.sin(t * 0.9 + i) * 0.04; });
+  drops.update(t); puffs.update(t);
+  updateBubbles(t); updateRipples(t); updateSnow(t);
+  scene.updateMatrixWorld();
+  updateLabels(t);
+  cameraAt(t, peng.lift.position.y);
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+  updateOverlay(t);
+}
+
+const timer = new THREE.Timer();
+timer.connect(document);
+renderer.setAnimationLoop(() => {
+  timer.update();
+  const t = FIXED_T !== null ? FIXED_T : timer.getElapsed() % DUR;
+  update(t);
+  renderer.render(scene, camera);
+});
+
+// 웹폰트(주아체)가 로드되면 글자 다시 그리기
+if (document.fonts && document.fonts.load) {
+  const allText = fxList.map((f) => f.text).join('') + '얼음 낚시터';
+  document.fonts.load(`100px Jua`, allText).then(() => { fxList.forEach((f) => f.draw()); drawSign(); }).catch(() => {});
+}
+</script>
+</body>
+</html>

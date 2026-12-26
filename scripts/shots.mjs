@@ -16,7 +16,7 @@ import { AUX_HTML, RESULTS_DIR, isolatedPage, loadRubrics, mediumOf, parseArgs, 
 import { DECK_VIEWPORT, STEPS_ON_SHEET, walkDeck } from "./deck.mjs";
 import { TIMED_SHEET, sheet } from "./sheet.mjs";
 import { openStage, stageOf } from "./stage.mjs";
-import { loadedFiles, runPrefix } from "./stage-check.mjs";
+import { isBlank, loadedFiles, runPrefix } from "./stage-check.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const MAX_HTML_PER_RUN = 8;
@@ -132,6 +132,17 @@ async function deckShots(dir, m, f, i) {
   }
 }
 
+/** The frame for the card: the first of `choices` that shows something, or the first of all. */
+async function coverOf(frames, choices) {
+  const tool = await openDesk();
+  try {
+    for (const i of choices) if (!(await isBlank(tool, frames[i].buf))) return i;
+    return choices[0];
+  } finally {
+    await tool.close();
+  }
+}
+
 /** The primary page of a game or scene run, walked as `stage` says. Notes the files it loaded in `m.loaded`. */
 async function stageShots(dir, m, stage) {
   const page = await isolatedPage(browser, { viewport: stage.viewport, deviceScaleFactor: 1 });
@@ -141,11 +152,12 @@ async function stageShots(dir, m, stage) {
     const did = await stage.walk(opened, async ({ i, label }) => { if (i < stage.onSheet) frames.push({ label, buf: await page.screenshot({ type: "jpeg", quality: 88 }) }); });
     const thumb = "shots/0.jpg";
     const full = "shots/0.full.jpg";
-    writeFileSync(join(dir, thumb), frames[stage.cover].buf);
+    const cover = await coverOf(frames, stage.cover);
+    writeFileSync(join(dir, thumb), frames[cover].buf);
     const height = await sheet(openDesk, frames, { ...TIMED_SHEET, aspect: stage.viewport.width / stage.viewport.height, path: join(dir, full) });
     m.loaded = loadedFiles(opened.requests, runPrefix(dir));
     console.log(`  ✔ ${m.id} · ${m.primary} (${frames.length} frames${opened.errors.length ? `, ${opened.errors.length} errors` : ""})`);
-    return { file: m.primary, thumb, full, height, errors: [...new Set(opened.errors)].slice(0, 10), stage: { ...stage.viewport, frames: frames.map((x) => x.label), cover: stage.cover, ...did } };
+    return { file: m.primary, thumb, full, height, errors: [...new Set(opened.errors)].slice(0, 10), stage: { ...stage.viewport, frames: frames.map((x) => x.label), cover, ...did } };
   } catch (e) {
     console.log(`  ✘ ${m.id} · ${m.primary}: ${String(e.message).split("\n")[0]}`);
     return { file: m.primary, error: String(e.message).split("\n")[0] };

@@ -13,7 +13,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 214회 · 성공 214회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
+실행 226회 · 성공 226회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -374,6 +374,33 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [threejs-graphics](docs/results/scene-neon-brief/scene-neon-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-precipitation-surfaces` ↳ `threejs-graphics:threejs-lighting-and-gi` | 40.5 | – | 23.1분 | $5.40 | 62 | 130.9k | 1 |
 | [threejs-cinematic](docs/results/scene-neon-brief/scene-neon-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 84.0 | – | 23.1분 | $5.14 | 47 | 130.8k | 1 |
 
+### scene-earbuds-brief — 새로 나오는 무선 이어폰 "결 버즈 2"의 20초짜리 제품 광고 장면을 만들어줘. 어두운 스튜디오에서 제품이 빛을 받으며 돌고, 고급스럽고 세련된 느낌이었으면 해. 제품 이름과 짧은 광고 문구도 화면에 넣어줘. 카메라와 연출은 알아서 정해줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-earbuds-brief/scene-earbuds-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | – | 13.1분 | $2.67 | 51 | 64.5k | 1 |
+| [threejs-skills](docs/results/scene-earbuds-brief/scene-earbuds-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | 85.5 | – | 11.0분 | $2.48 | 66 | 55.4k | 1 |
+| [threejs-graphics](docs/results/scene-earbuds-brief/scene-earbuds-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-geometry` | 85.5 | – | 21.4분 | $4.47 | 55 | 111.1k | 1 |
+| [threejs-cinematic](docs/results/scene-earbuds-brief/scene-earbuds-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 88.5 | – | 12.8분 | $2.79 | 40 | 72.6k | 1 |
+
+### scene-penguin-brief — 배고픈 꼬마 펭귄이 얼음 구멍 옆의 생선 한 마리를 잡으려다 엉뚱하게 실패하는 20초짜리 코미디 애니메이션 장면을 만들어줘. 귀엽고 통통 튀는 만화 같은 느낌이었으면 해. 카메라와 연출은 알아서 정해줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-penguin-brief/scene-penguin-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 88.5 | – | 23.3분 | $3.80 | 45 | 102.3k | 1 |
+| [threejs-skills](docs/results/scene-penguin-brief/scene-penguin-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-materials` | 85.5 | – | 15.7분 | $3.25 | 36 | 89.8k | 1 |
+| [threejs-graphics](docs/results/scene-penguin-brief/scene-penguin-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 88.5 | – | 23.1분 | $5.37 | 76 | 138.4k | 1 |
+| [threejs-cinematic](docs/results/scene-penguin-brief/scene-penguin-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 91.5 | – | 22.2분 | $4.52 | 61 | 114.5k | 1 |
+
+### scene-abstract-brief — 글자나 인물 없이 도형과 빛과 색만으로 이루어진 20초짜리 추상 모션 그래픽 장면을 만들어줘. 들리지 않는 음악에 맞춰 움직이는 것처럼 리듬감이 있으면 좋겠어. 카메라와 연출은 알아서 정해줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-abstract-brief/scene-abstract-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 88.5 | – | 13.6분 | $2.53 | 39 | 69.7k | 1 |
+| [threejs-skills](docs/results/scene-abstract-brief/scene-abstract-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | 88.5 | – | 9.9분 | $2.13 | 40 | 50.1k | 1 |
+| [threejs-graphics](docs/results/scene-abstract-brief/scene-abstract-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-bloom` | 88.5 | – | 12.3분 | $2.80 | 61 | 63.9k | 1 |
+| [threejs-cinematic](docs/results/scene-abstract-brief/scene-abstract-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 88.5 | – | 8.6분 | $1.78 | 21 | 49.3k | 1 |
+
 <!-- RESULTS:END -->
 
 ## 현재까지 관찰
@@ -410,7 +437,13 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
   - **칠석 · 구체적의 점수는 실제보다 낮을 수 있습니다.** 콘티는 카메라가 14–18초에 두 사람을 한 바퀴 돌게 하는데, 정해 둔 시점인 15초와 17초가 한 사람의 등 뒤에 옵니다. judge는 세 실행 모두 손을 맞잡는 모습이 보이지 않는다고 적었지만, 실시간으로 열어 보면 셋 다 16초에 또렷이 보입니다. 조건은 셋이 같지만, 점수(74.5–80)를 다른 장면과 견주면 안 됩니다.
   - **스킬을 쓴 장면은 무거워지기도 했습니다.** 사원 · 간단은 threejs-graphics 35.2fps, threejs-cinematic 44.6fps로 50fps보다 낮아 1.5점씩 깎였습니다. 깎이지 않았다면 기준선과 같은 85.5점입니다.
 
-- **장르 폭, 네온 골목 (2026-12-26, Opus 5.5 `high`, 4회)**: threejs-graphics(40.5)는 2초 뒤부터 커다란 검은 면이 화면을 거의 다 가립니다. 캡처 도구 없이 실시간으로 열어도, 내장 GPU 대신 RTX 5090으로 열어도 똑같아서 결과물의 결함으로 봅니다. 나머지 셋은 80–85.5점이고 기준선이 가장 높습니다.
+- **장르 폭 (2026-12-27, Opus 5.5 `high`, 16회)**: 장면 변형 네 개를 SF 누아르(네온 골목) · 제품 광고(이어폰) · 카툰 코미디(꼬마 펭귄) · 추상 모션 그래픽의 간단한 요청에 한 번씩 돌렸습니다.
+  - **스킬 없이도 네 장르를 모두 소화합니다.** 기준선은 네 장르에서 85.5–88.5점입니다.
+  - **threejs-cinematic이 평균 88.13점으로 기준선(87점)보다 조금 높습니다.** 이어폰과 펭귄에서 3점씩 앞서고, 네온에서는 41.2fps로 1.5점이 깎여 그만큼 뒤집니다. 앞선 두 실행은 세 번의 채점이 85.5–91.5점, 88.5–94점으로 갈려 3점 차이보다 폭이 넓습니다. 앞의 장면까지 합쳐 셋이 모두 끝낸 아홉 프롬프트로는 기준선 85.28, threejs-cinematic 84.56, threejs-graphics 79.78입니다.
+  - **threejs-graphics의 네온 골목(40.5점)은 결과물의 결함입니다.** 2초 뒤부터 커다란 검은 면이 화면을 거의 다 가립니다. 캡처 도구 없이 실시간으로 열어도, 내장 GPU 대신 RTX 5090으로 열어도 똑같습니다. 이것을 뺀 세 장르 평균은 87.5점으로 기준선과 같습니다.
+  - **threejs-skills는 어느 장르에서도 기준선을 넘지 못했습니다.** 파일럿에서 밀린 스킬이 다른 장르에서는 강한지 보려고 넣었는데, 네온과 펭귄에서 3–5.5점 낮고 나머지는 같습니다. 시간과 비용은 넷 가운데 가장 적습니다(12.9분 · $2.73).
+  - **추상 모션 그래픽은 변형을 가르지 못합니다.** 네 실행을 세 번씩 채점한 열두 번이 모두 88.5점입니다.
+  - **이어폰의 threejs-graphics는 실제보다 낮을 수 있습니다.** 세 실행에서 정해 둔 시점이 숏 사이의 암전에 걸려 한 장씩 검게 찍혔습니다(threejs-cinematic 13초, threejs-graphics 15초, threejs-skills 9초). check는 캔버스만 보고 빈 화면을 세어서, 페이지 덮개로 어두워지는 뒤의 두 실행을 0장으로 judge에 알렸습니다. judge는 threejs-graphics에서만 세 번 모두 흐름이 끊긴다고 적었고, 나머지 둘은 암전으로 보아 깎지 않았습니다. 한 단계 차이가 3점이라 threejs-cinematic과의 3점 차이가 여기서 왔을 수 있습니다.
 
 - **게임 · 애니메이션 장면 점수표 (Opus 5.5 `high`)**: 실행마다 3번 채점한 중앙값입니다. "–"는 돌리지 않았거나 끝내지 못한 조합입니다.
 
@@ -431,10 +464,10 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
   | 장르 폭 | 네온 · 간단 | 이어폰 · 간단 | 펭귄 · 간단 | 추상 · 간단 | 평균 | 실행 평균 |
   |---|---|---|---|---|---|---|
-  | threejs-graphics | 40.5 | – | – | – | – | 23.1분 · $5.40 (1회) |
-  | threejs-cinematic | 84 | – | – | – | – | 23.1분 · $5.14 (1회) |
-  | 기준선 | 85.5 | – | – | – | – | 19.6분 · $4.36 (1회) |
-  | threejs-skills | 80 | – | – | – | – | 14.9분 · $3.07 (1회) |
+  | threejs-graphics | 40.5 | 85.5 | 88.5 | 88.5 | 75.75 | 20.0분 · $4.51 (4회) |
+  | threejs-cinematic | 84 | 88.5 | 91.5 | 88.5 | 88.13 | 16.7분 · $3.56 (4회) |
+  | 기준선 | 85.5 | 85.5 | 88.5 | 88.5 | 87 | 17.4분 · $3.34 (4회) |
+  | threejs-skills | 80 | 85.5 | 85.5 | 88.5 | 84.88 | 12.9분 · $2.73 (4회) |
 
 - **다이어그램, 같은 버전끼리 비교**: 다섯 조건을 Claude Code 2.1.351로 2회씩 다시 돌린 평균은 Opus `low` 3.7분 · $0.93, `medium` 4.5분 · $1.02, `high` 7.8분 · $1.99, Sonnet `high` 3.3분 · $0.60, diagram-design 5.6분 · $1.73입니다. `low`와 `medium`은 거의 차이가 없고, `high`에서 시간 1.7배 · 비용 2배로 뜁니다. "모델만" 결과 여덟 장은 모두 토픽마다 가로줄을 긋는 배치, 번호 붙은 실패 경로 두 갈래, 경로별 보기 버튼을 갖췄고 1440px 안에 들어왔습니다. 첫 실행에서 라벨이 겹치고 화면 밖으로 넘쳤던 `low`도, 화면을 캡처해 확인한 반복 실행에서는 그림만 보고 `medium` · `high`와 구분하기 어려웠습니다. Sonnet은 세 번 모두 10/10이지만 그림 글자가 Opus보다 작습니다. 조건마다 2회라 작은 차이에는 의미를 두지 않습니다.
 - **나머지 여섯 프롬프트, 모델·effort 비교 (2026-12-18, 같은 버전)**: 프로토타입 · 랜딩 · 설명 페이지 · Mermaid · 저장소 다이어그램 · 데이터 차트를 모델만 쓴 Sonnet · Haiku `high`와 Opus `low` · `medium`으로 한 번씩, 모두 24회 돌렸습니다 (Claude Code 2.1.351, 합계 $12.35). 24회 모두 요구한 동작 · 숫자 · 연결을 지켰습니다 (프로토타입은 직접 눌러 보고, 점수와 금액은 다시 계산하고, Mermaid와 저장소 다이어그램은 정답과 대조). 여섯 프롬프트 평균은 Opus `low` 1.5분 · $0.41, `medium` 4.4분 · $1.03, Sonnet `high` 3.1분 · $0.54, Haiku `high` 3.9분 · $0.08입니다. 차이는 정확도가 아니라 마무리에서 났습니다. Opus `low`는 Mermaid 원본을 그대로 붙여 Mermaid 라이브러리로 그리게 하고 0.6분에 끝내거나, 저장소 다이어그램을 틀보다 넓은 채로 두는 등 손을 덜 댔습니다. `medium`은 SVG를 직접 그리고, 상자를 누르면 근거 코드를 보여 주거나, 선 교차에 건너뛰기 표시를 넣는 등 장치를 더했습니다. 프로토타입의 대여일 수는 프롬프트가 셈법을 정하지 않아 갈렸습니다. Opus `low` · `medium`만 박 수로 세어 5–7일을 2일로 계산했고 (다른 결과는 3일), 이 셈법을 답변에 밝혔습니다. 절반 넘는 실행이 답변에서 브라우저로 직접 확인하지 않았다고 밝혔지만, 열어 보니 JS 오류는 없었습니다. 같은 프롬프트의 Opus `high`는 2.1.334 · 2.1.337에서 돌린 첫 실행뿐이라, 시간과 비용은 대략으로만 비교하세요.

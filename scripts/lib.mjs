@@ -115,6 +115,24 @@ export function parseArgs(argv) {
   return out;
 }
 
+/**
+ * What the result events of one Claude Code run add up to, for its meta.json, and its answer. A background task that
+ * ends after the answer starts another turn, which ends with a result event of its own. Time, turns and tokens are
+ * counted per event; cost, API time and `modelUsage` run on, so the last event has the total. The reader saw every answer.
+ */
+export function sumResults(results) {
+  const last = results.at(-1);
+  const sum = (f) => results.reduce((n, r) => n + (f(r) ?? 0), 0);
+  return {
+    response: results.map((r) => String(r.result ?? "").trim()).filter(Boolean).join("\n\n"),
+    totals: {
+      durationMs: sum((r) => r.duration_ms), durationApiMs: last.duration_api_ms, numTurns: sum((r) => r.num_turns), costUsd: last.total_cost_usd,
+      usage: { input: sum((r) => r.usage?.input_tokens), output: sum((r) => r.usage?.output_tokens), cacheRead: sum((r) => r.usage?.cache_read_input_tokens), cacheWrite: sum((r) => r.usage?.cache_creation_input_tokens) },
+      modelUsage: last.modelUsage ?? null, resultSubtype: last.subtype,
+    },
+  };
+}
+
 export const list = (v) => (v === undefined || v === true ? undefined : String(v).split(",").map((s) => s.trim()).filter(Boolean));
 
 export function runId({ prompt, variant, model, effort, rep }) {

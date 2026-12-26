@@ -23,7 +23,7 @@ import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
   PLUGIN_DIR, RESULTS_DIR, ROOT, WORK_DIR, claudeSignedIn, claudeVersion, pickPrimary, findClaude, list, listPrompts, loadConfig, loadPrompt, loadRubrics,
-  mediumOf, parseArgs, runId,
+  mediumOf, parseArgs, runId, sumResults,
 } from "./lib.mjs";
 import { stageOf } from "./stage.mjs";
 import { buildCodexArgs, cleanCodexEvent, codexEvents, codexIsolation, codexShellEnv, codexSkills, findCodex, stageCodexSkills } from "./codex.mjs";
@@ -366,7 +366,7 @@ async function runCell(cell) {
   const codex = isCodex ? codexEvents(m) : null;
   const started = Date.now();
   let buf = "";
-  let result = null;
+  const results = [];
   let stderr = "";
 
   const handle = (line) => {
@@ -395,7 +395,7 @@ async function runCell(cell) {
         m.limit = { type: info.rateLimitType, resetsAt: info.resetsAt ? new Date(info.resetsAt * 1000).toISOString() : null };
       }
     }
-    if (ev.type === "result") result = ev;
+    if (ev.type === "result") results.push(ev);
   };
 
   // Keys of paid services a skill would use when it finds them: what one computer has must not change the runs.
@@ -429,18 +429,14 @@ async function runCell(cell) {
   m.finishedAt = new Date().toISOString();
   m.wallMs = Date.now() - started;
   m.exitCode = code;
-  let response = String(result?.result ?? "");
+  const result = results.at(-1);
+  let response = "";
   let ok = result && !result.is_error && result.subtype === "success" && code === 0;
   let error = result?.subtype ? `result: ${result.subtype}. ` : "";
   if (result) {
-    m.durationMs = result.duration_ms;
-    m.durationApiMs = result.duration_api_ms;
-    m.numTurns = result.num_turns;
-    m.costUsd = result.total_cost_usd;
-    const u = result.usage ?? {};
-    m.usage = { input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0 };
-    m.modelUsage = result.modelUsage ?? null;
-    m.resultSubtype = result.subtype;
+    const all = sumResults(results);
+    response = all.response;
+    Object.assign(m, all.totals);
   }
   if (codex) {
     const report = codex.finish(code, stderr);

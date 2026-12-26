@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>펄스 — 20초 추상 모션</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; aspect-ratio: 16 / 9; width: min(100vw, calc(100vh * 16 / 9)); background: #000; }
+  #stage canvas { display: block; width: 100% !important; height: 100% !important; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+// ---------------------------------------------------------------------------
+// Silent score: 120 BPM, 4/4, 10 bars = 20 s. Every visual is a pure function
+// of loop time T, driven by these event lists.
+// ---------------------------------------------------------------------------
+const LOOP = 20, SPB = 0.5;
+const KICK = [], SNARE = [], HAT = [];
+{
+  const k = (b, a = 1) => KICK.push([b * SPB, a]);
+  const s = (b, a = 1) => SNARE.push([b * SPB, a]);
+  const h = (b, a = 1) => HAT.push([b * SPB, a]);
+  // intro (bars 0-1): syncopated kicks, hats enter in bar 1
+  [0, 2, 3.5, 4, 6, 7.5].forEach(b => k(b, b === 0 ? 1.2 : 0.9));
+  for (let b = 4; b < 8; b++) h(b + 0.5, 0.6);
+  // groove (bars 2-6): four on the floor, backbeat, offbeat hats
+  for (let b = 8; b < 28; b++) { k(b); if (b % 2) s(b); h(b + 0.5); }
+  // build (bar 7): kicks drop out, snare roll accelerates 8ths → 16ths → 32nds
+  for (let b = 28; b < 30; b += 0.5) s(b, 0.55 + (b - 28) * 0.1);
+  for (let b = 30; b < 31; b += 0.25) s(b, 0.75);
+  for (let b = 31; b < 32; b += 0.125) s(b, 0.85);
+  // drop (bar 8)
+  k(32, 1.8); k(33); k(34); k(35);
+  s(33); s(35);
+  for (let b = 32; b < 36; b++) h(b + 0.5);
+  // outro (bar 9): one last hit, then afterglow
+  k(36, 0.8); k(38, 0.35);
+}
+const DROP = 16;
+
+function env(list, T, decay) {
+  let v = 0;
+  for (const [t, a] of list) {
+    if (t > T) break;
+    const x = a * Math.exp(-(T - t) * decay);
+    if (x > v) v = x;
+  }
+  return v;
+}
+function countBefore(list, T) { let n = 0, last = -1; for (const [t] of list) { if (t > T) break; n++; last = t; } return [n, last]; }
+
+// ---------------------------------------------------------------------------
+// helpers
+// ---------------------------------------------------------------------------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// Palette (linear). One core/accent pair per bar.
+const C = {
+  CY: [0.02, 0.50, 1.00], MG: [1.00, 0.04, 0.30], AM: [1.00, 0.34, 0.03],
+  VI: [0.36, 0.08, 1.00], WH: [1.00, 0.86, 0.72], TE: [0.00, 0.95, 0.62],
+};
+const BARS = [
+  ['CY', 'VI'], ['CY', 'VI'], ['AM', 'MG'], ['MG', 'AM'], ['CY', 'MG'],
+  ['TE', 'VI'], ['MG', 'CY'], ['AM', 'MG'], ['WH', 'CY'], ['CY', 'VI'],
+];
+function paletteAt(T) {
+  const bar = Math.min(9, Math.floor(T / 2));
+  const prev = (bar + 9) % 10;
+  const f = bar === 0 ? 1 : smooth(0, 0.09, T - bar * 2);
+  const mix = (a, b) => a.map((v, i) => lerp(v, b[i], f));
+  return { core: mix(C[BARS[prev][0]], C[BARS[bar][0]]), acc: mix(C[BARS[prev][1]], C[BARS[bar][1]]) };
+}
+
+// ---------------------------------------------------------------------------
+// renderer / stage (16:9)
+// ---------------------------------------------------------------------------
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setClearColor(0x000000, 1);
+renderer.toneMapping = THREE.NoToneMapping;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 500);
+
+const U = {
+  uTime: { value: 0 },
+  uCorePos: { value: new THREE.Vector3(0, 2.2, 0) },
+  uCoreCol: { value: new THREE.Vector3() },
+  uCoreInt: { value: 1 },
+  uAcc: { value: new THREE.Vector3() },
+  uFogCol: { value: new THREE.Vector3() },
+  uFogDen: { value: 0.022 },
+  uKicks: { value: Array.from({ length: 6 }, () => new THREE.Vector2(99, 0)) },
+};
+const CORE = U.uCorePos.value;
+
+const FOG = /* glsl */`
+uniform vec3 uFogCol; uniform float uFogDen;
+vec3 fogit(vec3 c, float d){ float f = 1.0 - exp(-d*d*uFogDen*uFogDen); return mix(c, uFogCol, f); }
+`;
+const LIGHT = /* glsl */`
+uniform vec3 uCorePos; uniform vec3 uCoreCol; uniform float uCoreInt; uniform vec3 uAcc; uniform float uTime;
+vec3 coreLight(vec3 p, vec3 n){
+  vec3 L = uCorePos - p; float d = length(L); L /= d;
+  float ndl = max(dot(n, L), 0.0);
+  return uCoreCol * uCoreInt * (ndl*0.9 + 0.06) / (1.0 + d*d*0.045);
+}
+`;
+
+// ---------------------------------------------------------------------------
+// backdrop dome
+// ---------------------------------------------------------------------------
+{
+  const m = new THREE.ShaderMaterial({
+    uniforms: U, side: THREE.BackSide, depthWrite: false,
+    vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }`,
+    fragmentShader: FOG + LIGHT + `varying vec3 vD;
+      void main(){
+        float h = vD.y;
+        vec3 c = mix(uFogCol, uFogCol*0.25, smoothstep(0.0, 0.5, h));
+        c += uAcc * 0.012 * exp(-abs(h)*9.0);
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), m);
+  dome.frustumCulled = false; dome.renderOrder = -1;
+  scene.add(dome);
+}
+
+// ---------------------------------------------------------------------------
+// floor: dark lacquer, fine grid, kick ripples, light pool under the core
+// ---------------------------------------------------------------------------
+{
+  const m = new THREE.ShaderMaterial({
+    uniforms: U,
+    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: FOG + LIGHT + `
+      uniform vec2 uKicks[6];
+      varying vec3 vW;
+      float gridLine(vec2 p, float s){ vec2 g = abs(fract(p/s - 0.5) - 0.5) / fwidth(p/s); return 1.0 - min(min(g.x, g.y), 1.0); }
+      void main(){
+        vec3 base = vec3(0.006, 0.007, 0.010);
+        vec3 c = base + coreLight(vW, vec3(0,1,0)) * 0.55;
+        float r = length(vW.xz - uCorePos.xz);
+        // core reflection streak (fake glossy floor)
+        vec3 V = normalize(cameraPosition - vW);
+        vec3 R = reflect(-V, vec3(0,1,0));
+        vec3 toC = normalize(uCorePos - vW);
+        float spec = pow(max(dot(R, toC), 0.0), 60.0);
+        c += uCoreCol * uCoreInt * spec * 0.9 / (1.0 + r*r*0.01);
+        // grid, fading with distance
+        float g = gridLine(vW.xz + 0.625, 1.25) * exp(-r*0.035);
+        c += uAcc * g * 0.05;
+        // ripples
+        for (int i = 0; i < 6; i++){
+          float age = uKicks[i].x; float amp = uKicks[i].y;
+          float rr = age * 9.0;
+          float ring = exp(-pow((r - rr)*1.4, 2.0)) * exp(-age*1.1) * amp;
+          c += mix(uAcc, uCoreCol, 0.3) * ring * 0.55;
+        }
+        float d = length(cameraPosition - vW);
+        gl_FragColor = vec4(fogit(c, d), 1.0);
+      }`,
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), m);
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+}
+
+// ---------------------------------------------------------------------------
+// pillar field (equaliser landscape)
+// ---------------------------------------------------------------------------
+const pillars = (() => {
+  const SP = 1.25, N = 38, pos = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = (i - (N - 1) / 2) * SP, z = (j - (N - 1) / 2) * SP;
+    const d = Math.hypot(x, z);
+    if (d < 3.4 || d > 24) continue;
+    if (Math.abs(x) < 2.7 && z < -2) continue; // channel for the tunnel
+    pos.push([x, z, d, Math.atan2(z, x)]);
+  }
+  const n = pos.length;
+  const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
+  const glow = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+  geo.setAttribute('aGlow', glow);
+  const m = new THREE.ShaderMaterial({
+    uniforms: U,
+    vertexShader: `
+      attribute float aGlow;
+      varying vec3 vN; varying vec3 vW; varying float vY; varying float vGlow; varying vec3 vCol; varying float vH;
+      void main(){
+        mat4 M = modelMatrix * instanceMatrix;
+        vec4 w = M * vec4(position, 1.0);
+        vN = normalize(mat3(M) * normal);
+        vW = w.xyz; vY = position.y; vGlow = aGlow; vCol = instanceColor; vH = instanceMatrix[1][1];
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: FOG + LIGHT + `
+      varying vec3 vN; varying vec3 vW; varying float vY; varying float vGlow; varying vec3 vCol; varying float vH;
+      void main(){
+        vec3 n = normalize(vN);
+        vec3 V = normalize(cameraPosition - vW);
+        vec3 c = vec3(0.008, 0.009, 0.013) + coreLight(vW, n) * 0.55;
+        // glossy edge from the core
+        vec3 L = normalize(uCorePos - vW); vec3 Hh = normalize(L + V);
+        c += uCoreCol * uCoreInt * pow(max(dot(n, Hh), 0.0), 40.0) * 0.6 / (1.0 + dot(uCorePos-vW,uCorePos-vW)*0.03);
+        float fres = pow(1.0 - max(dot(n, V), 0.0), 4.0);
+        c += uAcc * fres * 0.05;
+        // emissive cap + thin band just under it (constant world thickness)
+        float band = step(1.0 - 0.07 / max(vH, 0.07), vY);
+        float cap = step(0.999, vY) * step(0.5, n.y);
+        c += vCol * vGlow * (band * 1.3 + cap * 0.45);
+        float d = length(cameraPosition - vW);
+        gl_FragColor = vec4(fogit(c, d), 1.0);
+      }`,
+  });
+  const mesh = new THREE.InstancedMesh(geo, m, n);
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+  const arr = mesh.instanceMatrix.array;
+  pos.forEach(([x, z], i) => {
+    const o = i * 16; arr.fill(0, o, o + 16);
+    arr[o] = 0.92; arr[o + 5] = 0.2; arr[o + 10] = 0.92; arr[o + 12] = x; arr[o + 14] = z; arr[o + 15] = 1;
+  });
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  const rnd = pos.map((_, i) => hash(i + 0.37));
+  return { mesh, pos, rnd, glow, n };
+})();
+
+// ---------------------------------------------------------------------------
+// generic emissive instanced material (tunnel frames, orbiters, shards)
+// ---------------------------------------------------------------------------
+function emissiveMat(facet = 0.0) {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...U, uFacet: { value: facet } },
+    vertexShader: `
+      varying vec3 vW; varying vec3 vN; varying vec3 vCol;
+      void main(){
+        mat4 M = modelMatrix * instanceMatrix;
+        vec4 w = M * vec4(position, 1.0);
+        vW = w.xyz; vN = normalize(mat3(M) * normal); vCol = instanceColor;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: FOG + LIGHT + `
+      uniform float uFacet;
+      varying vec3 vW; varying vec3 vN; varying vec3 vCol;
+      void main(){
+        vec3 n = normalize(vN); vec3 V = normalize(cameraPosition - vW);
+        float f = pow(1.0 - abs(dot(n, V)), 2.0);
+        vec3 c = vCol * mix(1.0, 0.25 + 1.6*f, uFacet) + coreLight(vW, n) * uFacet * 0.6;
+        gl_FragColor = vec4(fogit(c, length(cameraPosition - vW)), 1.0);
+      }`,
+  });
+}
+
+// tunnel of square frames along -z, converging on the core
+const tunnel = (() => {
+  const n = 48, z0 = -8, dz = 2.5;
+  const mesh = new THREE.InstancedMesh(new THREE.TorusGeometry(2.05, 0.05, 6, 4), emissiveMat(0), n);
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  // four rails
+  const railGeo = new THREE.BoxGeometry(0.03, 0.03, n * dz);
+  const railMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 0.2, 0.3) });
+  const rails = new THREE.Group();
+  for (let k = 0; k < 4; k++) {
+    const r = new THREE.Mesh(railGeo, railMat);
+    const a = k * Math.PI / 2 + Math.PI / 4;
+    r.position.set(Math.cos(a) * 2.05, CORE.y + Math.sin(a) * 2.05, z0 - n * dz / 2);
+    rails.add(r);
+  }
+  scene.add(rails);
+  return { mesh, n, z0, dz, rails, railMat };
+})();
+
+// orbiters: 4 tilted rings of beads that contract during the build
+const orbit = (() => {
+  const per = 56, rings = 4, n = per * rings;
+  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.075, 1), emissiveMat(0.2), n);
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  const tilts = [[0.3, 0], [1.1, 0.9], [-0.7, 2.1], [1.45, -1.2]].map(([a, b]) => new THREE.Euler(a, b, 0));
+  return { mesh, per, rings, n, tilts };
+})();
+
+// shards: burst out of the core on the drop
+const shards = (() => {
+  const n = 420, r = rng(7);
+  const mesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.2, 0), emissiveMat(1.0), n);
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  const data = [];
+  for (let i = 0; i < n; i++) {
+    const u = r() * 2 - 1, th = r() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    const dir = new THREE.Vector3(s * Math.cos(th), u * 0.7 + 0.15, s * Math.sin(th)).normalize();
+    const axis = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize();
+    data.push({ dir, speed: 5 + Math.pow(r(), 1.6) * 22, axis, spin: 2 + r() * 8, len: 0.6 + r() * 2.4, w: 0.3 + r() * 0.7, pick: r() });
+  }
+  return { mesh, n, data };
+})();
+
+// core: faceted icosahedron, wire shell, hot centre, three halo rings
+const core = (() => {
+  const g = new THREE.Group(); g.position.copy(CORE); scene.add(g);
+  const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 0), new THREE.ShaderMaterial({
+    uniforms: U,
+    vertexShader: `varying vec3 vN; varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW=w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: LIGHT + `varying vec3 vN; varying vec3 vW;
+      void main(){
+        vec3 n = normalize(vN); vec3 V = normalize(cameraPosition - vW);
+        float f = pow(1.0 - max(dot(n, V), 0.0), 2.5);
+        float facet = 0.5 + 0.5*sin(dot(n, vec3(3.1, 5.7, 2.3)) * 3.0 + uTime*0.5);
+        vec3 c = uCoreCol * uCoreInt * (0.10 + 0.12*facet + 1.6*f) + uAcc * f * 0.4;
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  }));
+  const wireMat = new THREE.LineBasicMaterial({ color: 0xffffff, toneMapped: false });
+  const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.25, 1)), wireMat);
+  const heart = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 2), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+  g.add(shell, wire, heart);
+  const rings = [1.9, 2.5, 3.2].map((r, i) => {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.018 + i * 0.004, 8, 200), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+    g.add(m); return m;
+  });
+  return { g, shell, wire, wireMat, heart, rings };
+})();
+
+// floating dust that twinkles on the hats
+const dust = (() => {
+  const n = 2600, r = rng(3);
+  const p = new Float32Array(n * 3), a = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    p[i * 3] = (r() - 0.5) * 70; p[i * 3 + 1] = 0.3 + Math.pow(r(), 1.5) * 16; p[i * 3 + 2] = -130 + r() * 165;
+    a[i] = r();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  geo.setAttribute('aR', new THREE.BufferAttribute(a, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { ...U, uHat: { value: 0 }, uHatN: { value: 0 }, uPx: { value: 1 }, uGain: { value: 1 } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `
+      uniform float uTime, uHat, uHatN, uPx; attribute float aR; varying float vB; varying float vR;
+      void main(){
+        vec3 p = position;
+        p.y += sin(uTime*0.4 + aR*40.0) * 0.4;
+        p.x += sin(uTime*0.25 + aR*17.0) * 0.6;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float pick = step(0.78, fract(aR*91.7 + uHatN*0.618));
+        vB = 0.25 + pick * uHat * 3.0; vR = aR;
+        gl_PointSize = clamp((0.05 + pick*uHat*0.06) * uPx / -mv.z, 1.0, 24.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: FOG + LIGHT + `uniform float uGain; varying float vB; varying float vR;
+      void main(){
+        vec2 q = gl_PointCoord - 0.5; float d = dot(q,q);
+        float a = exp(-d*18.0);
+        vec3 c = mix(uAcc, vec3(1.0), 0.35 + 0.4*fract(vR*13.0)) * vB * a * uGain;
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  });
+  const pts = new THREE.Points(geo, m); pts.frustumCulled = false; scene.add(pts);
+  return { pts, m };
+})();
+
+// ---------------------------------------------------------------------------
+// post: MSAA HDR → bloom → lens / grade / grain
+// ---------------------------------------------------------------------------
+const rt = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 4 });
+const composer = new EffectComposer(renderer, rt);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(16, 9), 0.6, 0.5, 1.1);
+composer.addPass(bloom);
+const finalPass = new ShaderPass({
+  uniforms: {
+    tDiffuse: { value: null }, uTime: { value: 0 }, uCA: { value: 0.003 }, uFlash: { value: 0 },
+    uFade: { value: 0 }, uExpo: { value: 1 }, uRes: { value: new THREE.Vector2(16, 9) }, uTint: { value: new THREE.Vector3() },
+  },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float uTime, uCA, uFlash, uFade, uExpo; uniform vec2 uRes; uniform vec3 uTint;
+    varying vec2 vUv;
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+    float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+    vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
+    void main(){
+      vec2 cc = vUv - 0.5;
+      float r2 = dot(cc * vec2(1.777, 1.0), cc * vec2(1.777, 1.0));
+      vec2 uv = 0.5 + cc * (1.0 - 0.025 * r2);
+      vec2 off = cc * uCA * (0.4 + r2);
+      vec3 col = vec3(texture2D(tDiffuse, uv + off).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - off).b);
+      // halation: warm the red fringe of hot areas
+      col += vec3(0.05, 0.01, 0.0) * max(col.g - 1.0, 0.0);
+      col = col * uExpo + uFlash * (vec3(1.0, 0.95, 0.9) + uTint * 0.5);
+      col = aces(col);
+      float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      col *= mix(vec3(0.97, 1.0, 1.04), vec3(1.04, 1.0, 0.93), smoothstep(0.15, 0.75, l));
+      col = mix(col, col * vec3(0.86, 0.97, 1.14), (1.0 - smoothstep(0.0, 0.35, l)) * 0.6);
+      col = col * 0.99 + vec3(0.006, 0.007, 0.010);
+      col = mix(col, col*col*(3.0 - 2.0*col), 0.35);
+      col = mix(vec3(l), col, 1.12);
+      float vig = smoothstep(1.15, 0.25, length(cc * vec2(1.25, 1.0)) * 1.25);
+      col *= mix(0.45, 1.0, vig);
+      float g = h12(floor(gl_FragCoord.xy / 1.35) + fract(uTime * 23.17) * 517.0) - 0.5;
+      col += g * 0.03 * (0.35 + l * 0.65);
+      col *= 1.0 - uFade;
+      gl_FragColor = vec4(toSRGB(clamp(col, 0.0, 1.0)), 1.0);
+    }`,
+});
+composer.addPass(finalPass);
+
+function resize() {
+  const w = stage.clientWidth, h = Math.round(w * 9 / 16);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let pw = w * dpr, ph = h * dpr;
+  const maxPx = 1920 * 1080;
+  if (pw * ph > maxPx) { const s = Math.sqrt(maxPx / (pw * ph)); pw *= s; ph *= s; }
+  pw = Math.round(pw); ph = Math.round(ph);
+  renderer.setPixelRatio(1);
+  renderer.setSize(pw, ph, false);
+  composer.setPixelRatio(1);
+  composer.setSize(pw, ph);
+  finalPass.uniforms.uRes.value.set(pw, ph);
+  dust.m.uniforms.uPx.value = ph / (2 * Math.tan(THREE.MathUtils.degToRad(30) / 2));
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------------------------------------------------------------------------
+// camera: shot table, cut on bar lines (2 s)
+// ---------------------------------------------------------------------------
+const tunnelZ = T => -118 + (T - 8) * 26; // constant speed across both tunnel shots
+const SHOTS = [
+  { t0: 0, t1: 4, shake: 0.6, cam: (u, T) => { // PULSE: low push-in on the core
+      const a = lerp(-0.35, 0.06, u), r = lerp(14, 9.2, u);
+      return { p: [Math.sin(a) * r, lerp(1.0, 1.65, u), Math.cos(a) * r], t: [0, 2.35, 0], fov: lerp(30, 27, u), roll: 0, hand: 0.7 }; } },
+  { t0: 4, t1: 6, shake: 0.35, cam: (u) => { // FIELD: crane over the equaliser landscape
+      const a = lerp(0.65, 1.2, u), r = lerp(21, 17.5, u);
+      return { p: [Math.sin(a) * r, lerp(15.5, 12.5, u), Math.cos(a) * r], t: [0, 0.5, 0], fov: 40, roll: 0, hand: 0.4 }; } },
+  { t0: 6, t1: 8, shake: 0.8, cam: (u) => { // SKIM: through the pillars toward the light
+      return { p: [lerp(-17, -9.5, u), lerp(4.2, 3.4, u), lerp(8.0, 4.0, u)], t: [0, 1.6, -0.5], fov: 28, roll: lerp(0.05, -0.03, u), hand: 0.8 }; } },
+  { t0: 8, t1: 10, shake: 0.5, cam: (u, T) => { // TUNNEL: dead centre, core as vanishing point
+      return { p: [0, CORE.y, tunnelZ(T)], t: [0, CORE.y, tunnelZ(T) + 30], fov: 46, roll: 0, hand: 0.25 }; } },
+  { t0: 10, t1: 12, shake: 0.6, cam: (u, T) => { // TUNNEL: off-axis, dutch roll
+      const z = tunnelZ(T);
+      return { p: [0.95, CORE.y + 0.75, z], t: [-0.2, CORE.y - 0.1, z + 30], fov: 54, roll: 0.22 + u * 0.18, hand: 0.3 }; } },
+  { t0: 12, t1: 14, shake: 0.5, cam: (u, T) => { // ORBIT: circling the atom
+      const a = 0.5 + (T - 12) * 0.55, r = lerp(9.5, 7.4, u);
+      return { p: [Math.sin(a) * r, lerp(5.2, 3.8, u), Math.cos(a) * r], t: [0, CORE.y, 0], fov: 34, roll: 0, hand: 0.4 }; } },
+  { t0: 14, t1: 16, shake: 0.7, cam: (u, T) => { // BUILD: tightening spiral, lens widens
+      const a = 1.8 + (T - 14) * 1.0 + u * u * 1.6, r = lerp(6.2, 3.3, u * u * 0.4 + u * 0.6);
+      return { p: [Math.sin(a) * r, lerp(3.4, 2.9, u), Math.cos(a) * r], t: [0, CORE.y, 0], fov: lerp(38, 56, u), roll: u * u * 0.4, hand: 0.5 }; } },
+  { t0: 16, t1: 18, shake: 1.6, cam: (u, T) => { // DROP: blown back as the core bursts
+      const e = 1 - Math.exp(-(T - DROP) * 2.6);
+      const p0 = [5.5, 3.2, 9.5], p1 = [13.5, 8.0, 23.0];
+      return { p: p0.map((v, i) => lerp(v, p1[i], e) + (i === 0 ? (T - 16) * 0.6 : 0)), t: [0, lerp(2.4, 3.4, e), 0], fov: lerp(52, 44, e), roll: lerp(-0.12, 0.0, e), hand: 0.6 }; } },
+  { t0: 18, t1: 20, shake: 0.4, cam: (u) => { // AFTERGLOW: drift back to the opening frame
+      const p0 = [-7.5, 2.6, 18.5], p1 = [-5.0, 1.05, 13.6];
+      return { p: p0.map((v, i) => lerp(v, p1[i], u)), t: [0, lerp(2.0, 2.35, u), 0], fov: lerp(34, 30, u), roll: 0, hand: 0.3 }; } },
+];
+
+const _q = new THREE.Vector3();
+function placeCamera(T, kick, snare) {
+  const s = SHOTS.find(s => T >= s.t0 && T < s.t1) || SHOTS[SHOTS.length - 1];
+  const u = (T - s.t0) / (s.t1 - s.t0);
+  const c = s.cam(u, T);
+  const h = c.hand;
+  // operator's hand: slow unrelated sines
+  const hx = (Math.sin(T * 1.13) * 0.6 + Math.sin(T * 2.71 + 1.3) * 0.4) * 0.05 * h;
+  const hy = (Math.sin(T * 0.93 + 2.0) * 0.6 + Math.sin(T * 2.17) * 0.4) * 0.05 * h;
+  // impact shake from kicks (deterministic)
+  const sk = kick * kick * 0.07 * s.shake;
+  const kx = Math.sin(T * 93.1) * sk, ky = Math.sin(T * 71.7 + 2.0) * sk;
+  camera.position.set(c.p[0] + hx + kx, c.p[1] + hy + ky, c.p[2]);
+  _q.set(c.t[0] + hx * 0.5, c.t[1] + hy * 0.5, c.t[2]);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(_q);
+  camera.rotateZ(c.roll + Math.sin(T * 0.71) * 0.0035 * h + Math.sin(T * 57.0) * sk * 0.15);
+  camera.fov = c.fov * (1 - 0.035 * kick - 0.012 * snare);
+  camera.updateProjectionMatrix();
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// the frame, as a function of T
+// ---------------------------------------------------------------------------
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpV = new THREE.Vector3();
+const tmpC = new THREE.Color();
+
+function frame(T) {
+  const kick = env(KICK, T, 7.0);
+  const kickSlow = env(KICK, T, 2.2);
+  const snare = env(SNARE, T, 11.0);
+  const hat = env(HAT, T, 16.0);
+  const [hatN] = countBefore(HAT, T);
+  const [snN, snLast] = countBefore(SNARE, T);
+  const riser = smooth(14, 16, T) * (T < DROP ? 1 : 0);
+  const sinceDrop = T - DROP;
+  const dropHit = sinceDrop >= 0 ? Math.exp(-sinceDrop * 3.0) : 0;
+  const outro = smooth(18, 19.9, T);
+
+  const pal = paletteAt(T);
+  const coreCol = pal.core.map((v, i) => lerp(v, C.WH[i], riser * 0.55));
+  const acc = pal.acc;
+
+  U.uTime.value = T;
+  U.uCoreCol.value.set(...coreCol);
+  U.uAcc.value.set(...acc);
+  const coreInt = (0.75 + 1.5 * kick + 0.4 * snare + riser * 1.6 + dropHit * 2.5) * (1 - outro * 0.75) * (T < 0.05 ? T / 0.05 : 1);
+  U.uCoreInt.value = coreInt;
+  U.uFogCol.value.set(0.0045 + acc[0] * 0.006, 0.005 + acc[1] * 0.006, 0.009 + acc[2] * 0.008);
+  const inTunnel = T >= 8 && T < 12;
+  U.uFogDen.value = inTunnel ? 0.011 : 0.024;
+
+  // kick ages for floor ripples (most recent first)
+  const ks = U.uKicks.value; let ki = 0;
+  for (let i = KICK.length - 1; i >= 0 && ki < 6; i--) {
+    const [t, a] = KICK[i]; if (t > T) continue;
+    ks[ki++].set(T - t, a);
+  }
+  for (; ki < 6; ki++) ks[ki].set(99, 0);
+
+  // ---- core
+  const cs = (0.85 + 0.28 * kick + 0.08 * snare + riser * 0.25 - riser * Math.max(0, T - 15.5) * 1.2) * (sinceDrop >= 0 ? lerp(0.35, 1.0, smooth(16.2, 19, T)) : 1);
+  core.g.scale.setScalar(Math.max(0.05, cs));
+  core.shell.rotation.set(T * 0.31, T * 0.47 + kickSlow * 0.4, 0);
+  core.wire.rotation.set(-T * 0.2, -T * 0.35 - kickSlow * 0.6, T * 0.1);
+  core.wire.scale.setScalar(1 + kick * 0.35 + riser * 0.4);
+  core.wireMat.color.setRGB(...acc.map(v => v * (0.6 + 2.5 * kick + 2 * riser)));
+  core.heart.material.color.setRGB(...coreCol.map(v => (v * 0.6 + 0.4) * (3 + 3 * kick + 4 * riser + 8 * dropHit) * (1 - outro * 0.7)));
+  const [snBeat] = [Math.floor(T / SPB)];
+  core.rings.forEach((r, i) => {
+    const sp = [0.45, -0.32, 0.27][i];
+    r.rotation.set(Math.PI / 2 + Math.sin(T * 0.3 + i) * 0.5 + i * 0.7, T * sp + i, T * sp * 0.6);
+    r.scale.setScalar(1 + kickSlow * 0.12 * (i + 1) + riser * (0.6 - i * 0.25));
+    const on = (snBeat + i) % 3 === 0 ? 1 : 0.35;
+    const g = (0.3 + 2.2 * kick * on + 1.2 * snare + riser * 1.2) * (1 - outro * 0.8);
+    const col = i === 1 ? coreCol : acc;
+    r.material.color.setRGB(col[0] * g, col[1] * g, col[2] * g);
+  });
+
+  // ---- pillars
+  {
+    const { mesh, pos, rnd, glow, n } = pillars;
+    const arr = mesh.instanceMatrix.array, colA = mesh.instanceColor.array, gl = glow.array;
+    // section amplitudes keyed by time of each kick
+    const waveAmpAt = t => t < 4 ? 0.9 : t < 6 ? 3.0 : t < 8 ? 1.8 : t < 12 ? 1.2 : t < 16 ? 1.0 : t < 18 ? 4.0 : 1.2;
+    const recent = [];
+    for (const [t, a] of KICK) { if (t <= T && T - t < 3.2) recent.push([T - t, a * waveAmpAt(t)]); }
+    const baseAmp = T < 4 ? 0.25 : T < 8 ? 0.6 : T < 16 ? 0.4 + riser * 1.2 : lerp(1.4, 0.25, smooth(16, 19.5, T));
+    const popOn = snare;
+    const snareSeed = snN * 13.17;
+    for (let i = 0; i < n; i++) {
+      const [x, z, d, ang] = pos[i];
+      let w = 0;
+      for (const [age, a] of recent) {
+        const rr = age * 9.0 - d;
+        w += a * Math.exp(-rr * rr * 0.35) * Math.exp(-age * 0.9);
+      }
+      const base = 0.12 + baseAmp * (0.5 + 0.5 * Math.sin(x * 0.33 + T * 0.7) * Math.sin(z * 0.29 - T * 0.45)) * (0.6 + rnd[i] * 0.8);
+      // equaliser spokes during the orbit section
+      let eq = 0;
+      if (T >= 12 && T < 16) eq = Math.pow(0.5 + 0.5 * Math.sin(ang * 6 + T * 2.2 + d * 0.15), 6) * (0.6 + kick * 0.9) * Math.exp(-Math.max(0, d - 6) * 0.12) * smooth(12, 12.6, T);
+      const pick = hash(i * 0.731 + snareSeed) > 0.86 ? 1 : 0;
+      const pop = popOn * pick * (T >= 4 ? 1.4 : 0);
+      const dropLift = sinceDrop >= 0 && sinceDrop < 2.5 ? Math.exp(-Math.pow((d - sinceDrop * 14) * 0.3, 2)) * 4 * Math.exp(-sinceDrop * 0.8) : 0;
+      const h = base + w + eq + pop + dropLift;
+      arr[i * 16 + 5] = h;
+      const twinkle = hash(i * 1.91 + hatN * 0.618) > 0.92 ? hat * 2.5 : 0;
+      gl[i] = (0.04 + w * 0.3 + eq * 0.3 + pop * 0.7 + twinkle + dropLift * 0.35) * (1 - outro * 0.7);
+      const c = rnd[i] < 0.62 ? acc : coreCol;
+      colA[i * 3] = c[0]; colA[i * 3 + 1] = c[1]; colA[i * 3 + 2] = c[2];
+    }
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; glow.needsUpdate = true;
+  }
+
+  // ---- tunnel (visible 8–12)
+  {
+    const { mesh, n, z0, dz, rails, railMat } = tunnel;
+    mesh.visible = rails.visible = inTunnel;
+    if (inTunnel) {
+      const beat = Math.floor(T / SPB);
+      const stepT = snLast >= 0 ? clamp((T - snLast) / 0.12) : 1;
+      const rotBase = (snN - 1 + easeOut(stepT)) * Math.PI / 4;
+      const camZ = tunnelZ(T);
+      for (let i = 0; i < n; i++) {
+        const z = z0 - i * dz;
+        const twist = rotBase + i * 0.06 + Math.PI / 4;
+        tmpP.set(0, CORE.y, z);
+        tmpQ.setFromAxisAngle(tmpV.set(0, 0, 1), twist);
+        const sc = 1 + 0.18 * kick * ((i + beat) % 4 === 0 ? 1 : 0);
+        tmpS.set(sc, sc, sc);
+        tmpM.compose(tmpP, tmpQ, tmpS);
+        mesh.setMatrixAt(i, tmpM);
+        const chase = (i + beat) % 4 === 0 ? kick * 5.0 : 0;
+        const near = Math.exp(-Math.abs(z - camZ - 6) * 0.08);
+        const g = 0.25 + chase * 0.6 + snare * 1.2 + hat * 0.4 * (i % 2) + near * 0.4;
+        const col = (i + beat) % 4 === 0 ? coreCol : acc;
+        mesh.setColorAt(i, tmpC.setRGB(col[0] * g, col[1] * g, col[2] * g));
+      }
+      mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+      railMat.color.setRGB(acc[0] * (0.08 + hat * 0.3), acc[1] * (0.08 + hat * 0.3), acc[2] * (0.08 + hat * 0.3));
+    }
+  }
+
+  // ---- orbiters (12–16)
+  {
+    const { mesh, per, rings, tilts } = orbit;
+    const vis = T >= 12 && T < 16;
+    mesh.visible = vis;
+    if (vis) {
+      const u = (T - 12) / 4;
+      const R = lerp(6.2, 1.7, u * u * 0.6 + u * 0.4);
+      const phase = 1.4 * (T - 12) + 9.0 * u * u * u;
+      const appear = smooth(12, 12.5, T);
+      for (let k = 0; k < rings; k++) {
+        tmpQ.setFromEuler(tilts[k]);
+        for (let j = 0; j < per; j++) {
+          const i = k * per + j;
+          const a = (j / per) * Math.PI * 2 + phase * (k % 2 ? -1 : 1) * (1 + k * 0.15);
+          const rr = R * (1 + k * 0.12) * (1 + 0.05 * Math.sin(j * 1.7 + T * 6) * snare);
+          tmpP.set(Math.cos(a) * rr, 0, Math.sin(a) * rr).applyQuaternion(tmpQ).add(CORE);
+          const sc = appear * (0.8 + 0.6 * hat + (j % 7 === snN % 7 ? snare * 1.5 : 0));
+          tmpS.set(sc, sc, sc);
+          tmpM.compose(tmpP, tmpQ, tmpS);
+          mesh.setMatrixAt(i, tmpM);
+          const col = k % 2 ? acc : coreCol;
+          const g = 0.9 + 1.6 * kick + 2 * snare * (j % 4 === 0 ? 1 : 0.3) + riser * 0.7;
+          mesh.setColorAt(i, tmpC.setRGB(col[0] * g, col[1] * g, col[2] * g));
+        }
+      }
+      mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+    }
+  }
+
+  // ---- shards (16–20)
+  {
+    const { mesh, n, data } = shards;
+    const vis = T >= DROP;
+    mesh.visible = vis;
+    if (vis) {
+      const t = T - DROP, kd = 1.5;
+      const travel = (1 - Math.exp(-kd * t)) / kd;
+      for (let i = 0; i < n; i++) {
+        const s = data[i];
+        tmpP.copy(s.dir).multiplyScalar(s.speed * travel + 0.6).add(CORE);
+        tmpP.y = Math.max(0.15, tmpP.y + Math.sin(t * 0.8 + i) * 0.1 * t);
+        tmpQ.setFromAxisAngle(s.axis, s.spin * travel * 2 + i);
+        const fade = 1 - smooth(18.6, 19.8, T);
+        const sc = fade * (0.6 + 0.4 * Math.exp(-t * 2));
+        tmpS.set(s.w * sc, s.len * sc, s.w * sc);
+        tmpM.compose(tmpP, tmpQ, tmpS);
+        mesh.setMatrixAt(i, tmpM);
+        const col = s.pick < 0.5 ? acc : coreCol;
+        const g = (0.2 + 4 * Math.exp(-t * 2.2) + 1.2 * kick * (s.pick > 0.7 ? 1 : 0.3)) * fade;
+        mesh.setColorAt(i, tmpC.setRGB(col[0] * g, col[1] * g, col[2] * g));
+      }
+      mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+    }
+  }
+
+  // ---- dust
+  dust.m.uniforms.uHat.value = hat + snare * 0.4;
+  dust.m.uniforms.uHatN.value = hatN + snN;
+  dust.m.uniforms.uGain.value = (0.5 + kick * 0.5 + riser) * (1 - outro * 0.6);
+
+  // ---- camera + post
+  const shot = placeCamera(T, kick + dropHit * 1.5, snare);
+  bloom.strength = 0.5 + 0.25 * kick + riser * 0.2 + dropHit * 0.15;
+  bloom.radius = 0.5 + riser * 0.15;
+  const fu = finalPass.uniforms;
+  fu.uTime.value = T;
+  fu.uCA.value = 0.0015 + 0.006 * kick + 0.012 * dropHit + riser * 0.004;
+  fu.uFlash.value = (sinceDrop >= 0 ? Math.exp(-sinceDrop * 10.0) * 1.2 * (1 - smooth(0.1, 0.28, sinceDrop)) : 0) + riser * riser * riser * 0.05;
+  fu.uTint.value.set(...acc);
+  fu.uExpo.value = inTunnel ? 0.8 : 0.85;
+  fu.uFade.value = smooth(19.35, 19.97, T) + (T < 0.06 ? 1 - T / 0.06 : 0);
+  return shot;
+}
+
+// ---------------------------------------------------------------------------
+// clock: autoplay, seamless 20 s loop. ?t=12.3 freezes on a time (for checks).
+// ---------------------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const freeze = params.has('t') ? parseFloat(params.get('t')) : null;
+let t0 = null;
+function tick(now) {
+  if (t0 === null) t0 = now;
+  const T = freeze !== null ? freeze : ((now - t0) / 1000) % LOOP;
+  frame(T);
+  composer.render();
+  if (freeze !== null) document.title = 'ready';
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
