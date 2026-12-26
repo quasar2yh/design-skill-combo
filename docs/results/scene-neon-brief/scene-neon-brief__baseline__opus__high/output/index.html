@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비 내리는 밤 — 제7구역 뒷골목</title>
+<!-- 한글 웹폰트 (SIL OFL 1.1), 버전 고정 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/black-han-sans@5.2.8/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon@5.2.8/index.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    background: #000; overflow: hidden;
+    --u: 7.2px; /* 1% of stage height, updated by script */
+  }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+  #card {
+    position: absolute; left: 6%; bottom: 10%;
+    color: #ece8f4; opacity: 0; pointer-events: none;
+    font-family: "Do Hyeon", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    text-shadow: 0 0 calc(var(--u) * 1.2) rgba(255, 70, 190, 0.45);
+    letter-spacing: 0.04em;
+  }
+  #card .l1 { font-size: calc(var(--u) * 4.6); line-height: 1.1; }
+  #card .bar { width: calc(var(--u) * 9); height: calc(var(--u) * 0.25); margin: calc(var(--u) * 1.2) 0;
+               background: linear-gradient(90deg, #ff3fb4, rgba(60, 230, 255, 0.0)); }
+  #card .l2 { font-size: calc(var(--u) * 2.3); color: #a9b4cc; letter-spacing: 0.12em; }
+  #loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #6f7690; font: 14px "Malgun Gothic", sans-serif; letter-spacing: 0.2em;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="stage">
+    <div id="loading">불러오는 중…</div>
+    <div id="card">
+      <div class="l1">제7구역, 뒷골목</div>
+      <div class="bar"></div>
+      <div class="l2">새벽 2시 47분 · 비</div>
+    </div>
+  </div>
+  <script>
+    // 오류가 나면 화면에 알려 줌 (빈 화면 방지)
+    function showErr(msg) { var el = document.getElementById('loading'); if (el) el.textContent = '오류: ' + msg; }
+    window.addEventListener('error', function (e) { showErr(e.message || e); });
+    window.addEventListener('unhandledrejection', function (e) { showErr((e.reason && e.reason.message) || e.reason); });
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
