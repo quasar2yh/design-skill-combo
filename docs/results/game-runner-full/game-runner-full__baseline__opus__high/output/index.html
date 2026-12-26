@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>달빛 여우 — 반딧불 숲길</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23ffd86b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="hud-label">점수</div>
+      <div id="hud-score" class="hud-score">0</div>
+      <div class="hud-best">최고 <span id="hud-best">0</span></div>
+    </div>
+    <div class="hud-center">
+      <div id="hud-combo" class="hud-combo">
+        <span id="hud-combo-mult">×2</span>
+        <span id="hud-combo-count" class="hud-combo-count">콤보 4</span>
+      </div>
+      <div id="hud-power" class="hud-power">
+        <div class="hud-power-label">달의 가호 <span id="hud-power-time">5.0</span>초</div>
+        <div class="hud-power-bar"><div id="hud-power-fill"></div></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-label">목숨</div>
+      <div id="hud-lives" class="hud-lives"></div>
+      <button id="btn-pause" class="icon-btn" aria-label="일시정지">II</button>
+    </div>
+    <div id="hud-hint" class="hud-hint">P · Esc 일시정지 &nbsp;·&nbsp; M 소리 <span id="hud-mute">켜짐</span></div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div id="screen-title" class="screen">
+    <div class="panel title-panel">
+      <div class="kicker">달빛 숲의 수호 정령</div>
+      <h1>달빛 여우</h1>
+      <p class="sub">꺼져 가는 반딧불을 모으며 끝없는 숲길을 달려요.</p>
+      <table class="controls">
+        <tr><td><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></td><td>차선 이동</td></tr>
+        <tr><td><kbd>Space</kbd> / <kbd>↑</kbd> / <kbd>W</kbd></td><td>점프 — 통나무 넘기</td></tr>
+        <tr><td><kbd>↓</kbd> / <kbd>S</kbd></td><td>슬라이드 — 낮은 가지 아래로</td></tr>
+        <tr><td><kbd>P</kbd> / <kbd>Esc</kbd></td><td>일시정지</td></tr>
+        <tr><td><kbd>M</kbd></td><td>소리 켜기 · 끄기</td></tr>
+        <tr><td>휴대폰</td><td>좌우 · 위 · 아래로 밀기</td></tr>
+      </table>
+      <p class="tips">이끼 바위는 차선을 바꿔 피하고, 빛나는 <b class="moon">달의 가호</b>를 먹으면 5초 동안 무적이에요.<br />반딧불을 1초 안에 연달아 모으면 콤보 배수가 올라가요.</p>
+      <div class="cta blink">스페이스 또는 클릭으로 시작</div>
+      <div class="best-line">최고 점수 <span id="title-best">0</span></div>
+    </div>
+  </div>
+
+  <!-- 일시정지 -->
+  <div id="screen-pause" class="screen hidden">
+    <div class="panel small">
+      <h2>일시정지</h2>
+      <p class="sub">P 또는 Esc를 누르면 계속 달려요.</p>
+      <div class="btn-row">
+        <button id="btn-resume" class="btn">계속하기</button>
+        <button id="btn-quit" class="btn ghost">처음 화면으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 게임 오버 -->
+  <div id="screen-over" class="screen hidden">
+    <div class="panel">
+      <div class="kicker">숲길이 잠시 어두워졌어요</div>
+      <h2>게임 오버</h2>
+      <div id="over-record" class="record hidden">새 기록!</div>
+      <div class="result">
+        <div class="result-item big"><span>점수</span><b id="over-score">0</b></div>
+        <div class="result-item"><span>최고 점수</span><b id="over-best">0</b></div>
+      </div>
+      <div class="stats">
+        <div><span>달린 거리</span><b id="over-dist">0m</b></div>
+        <div><span>모은 반딧불</span><b id="over-flies">0</b></div>
+        <div><span>달린 시간</span><b id="over-time">0초</b></div>
+        <div><span>최대 콤보</span><b id="over-combo">0</b></div>
+      </div>
+      <button id="btn-restart" class="btn">다시 시작</button>
+      <div class="hint">R 또는 스페이스로 다시 시작</div>
+    </div>
+  </div>
+
+  <div id="error" class="screen hidden"><div class="panel small"><h2>실행할 수 없어요</h2><p id="error-msg" class="sub"></p></div></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>성탑 함락 — 투석기 공성전</title>
+<style>
+  :root { --ink: #f4ead6; --gold: #e2b65a; --panel: rgba(28, 22, 16, 0.72); --line: rgba(226, 182, 90, 0.45); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1712; color: var(--ink);
+    font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif; user-select: none; }
+  canvas { display: block; }
+  .hidden { display: none !important; }
+  .panel { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 14px; backdrop-filter: blur(4px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); font-size: 14px; line-height: 1.55; }
+  .tl { top: 14px; left: 14px; min-width: 220px; }
+  .tr { top: 14px; right: 14px; text-align: right; min-width: 200px; }
+  .bl { bottom: 14px; left: 14px; min-width: 260px; }
+  .br { bottom: 14px; right: 14px; font-size: 12px; opacity: 0.88; max-width: 400px; }
+  .stage-name { color: var(--gold); font-weight: 700; font-size: 15px; }
+  .score { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; }
+  .small { font-size: 12px; opacity: 0.8; }
+  .row { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .stones span { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-left: 3px;
+    background: radial-gradient(circle at 35% 30%, #d8d2c6, #77726a 60%, #4a4640); vertical-align: -2px; }
+  .stones span.used { opacity: 0.18; }
+  .flags b { display: inline-block; margin-left: 4px; width: 16px; height: 12px; border-radius: 2px; vertical-align: -1px;
+    clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%); }
+  .flags b.down { opacity: 0.22; }
+  .lives { color: #e0574f; letter-spacing: 2px; }
+  .gauge { position: relative; height: 12px; background: rgba(255,255,255,0.12); border-radius: 6px; overflow: hidden; margin: 6px 0 4px; }
+  .gauge > div { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #6fae5a, #e2b65a, #d4553f); border-radius: 6px; }
+  #windArrow { display: inline-block; transition: transform 0.3s; color: #9fd0ff; font-weight: 700; }
+  kbd { display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid rgba(255,255,255,0.35); border-bottom-width: 2px;
+    border-radius: 4px; font-family: inherit; font-size: 11px; text-align: center; background: rgba(255,255,255,0.06); }
+  #fireBtn { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); padding: 12px 34px; font-size: 18px; font-weight: 800;
+    color: #2b1d0e; background: linear-gradient(#f2cf7c, #c9973d); border: 2px solid #7d5a22; border-radius: 30px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4); font-family: inherit; }
+  #fireBtn:disabled { filter: grayscale(0.9) brightness(0.7); cursor: default; }
+  #toast { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none;
+    font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,0.7); opacity: 0; transition: opacity 0.35s; white-space: nowrap; }
+  #toast small { display: block; font-size: 16px; font-weight: 500; opacity: 0.9; margin-top: 4px; }
+  #overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(20,15,10,0.35), rgba(10,8,5,0.78)); }
+  .card { width: min(620px, 92vw); background: rgba(30, 23, 16, 0.9); border: 1px solid var(--line); border-radius: 16px; padding: 28px 34px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55); text-align: center; }
+  .card h1 { margin: 0 0 4px; font-size: 40px; color: var(--gold); letter-spacing: 2px; text-shadow: 0 3px 0 #5a3d14; }
+  .card h2 { margin: 0 0 10px; font-size: 30px; color: var(--gold); }
+  .card .sub { opacity: 0.85; margin-bottom: 16px; }
+  .card ul { text-align: left; margin: 10px 0 18px; padding-left: 20px; line-height: 1.75; font-size: 14px; }
+  .card table { margin: 6px auto 16px; border-collapse: collapse; font-size: 15px; min-width: 300px; }
+  .card td { padding: 3px 10px; text-align: left; }
+  .card td:last-child { text-align: right; font-weight: 700; }
+  .card tr.total td { border-top: 1px solid var(--line); font-size: 18px; color: var(--gold); padding-top: 8px; }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { padding: 11px 26px; font-size: 17px; font-weight: 700; border-radius: 26px; cursor: pointer; font-family: inherit;
+    color: #2b1d0e; background: linear-gradient(#f2cf7c, #c9973d); border: 2px solid #7d5a22; }
+  .btn.secondary { background: rgba(255,255,255,0.08); color: var(--ink); border-color: rgba(255,255,255,0.3); }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; text-align: left; font-size: 13px; margin: 0 auto 18px; max-width: 470px; }
+  #debug { position: absolute; top: 120px; left: 14px; font: 12px/1.5 Consolas, monospace; background: rgba(0,0,0,0.6); padding: 8px 10px; border-radius: 6px; white-space: pre; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; background: #1b1712; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="loading">성을 쌓는 중…</div>
+
+<div id="hud" class="hidden">
+  <div class="panel tl">
+    <div class="stage-name" id="stageName">스테이지 1</div>
+    <div class="row"><span>점수</span><span class="score" id="score">0</span></div>
+    <div class="row small"><span>최고 기록</span><span id="best">0</span></div>
+  </div>
+  <div class="panel tr">
+    <div class="row"><span>남은 돌</span><span class="stones" id="stones"></span></div>
+    <div class="row"><span>깃발</span><span class="flags" id="flags"></span></div>
+    <div class="row"><span>재도전 기회</span><span class="lives" id="lives"></span></div>
+  </div>
+  <div class="panel bl">
+    <div class="row"><span>방향 <b id="yawVal">0°</b></span><span>발사각 <b id="pitchVal">45°</b></span></div>
+    <div class="gauge"><div id="powerBar"></div></div>
+    <div class="row"><span>힘 <b id="powerVal">50%</b></span><span id="windBox">바람 <span id="windArrow">➜</span> <b id="windVal">없음</b></span></div>
+  </div>
+  <div class="panel br" id="help">
+    <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> 방향 · <kbd>W</kbd><kbd>S</kbd>/<kbd>↑</kbd><kbd>↓</kbd> 각도 · <kbd>Q</kbd><kbd>E</kbd>/휠 힘<br>
+    좌클릭 드래그 조준 · 우클릭 드래그 시점 · <kbd>Shift</kbd> 미세 조정<br>
+    <kbd>Space</kbd> 발사/건너뛰기 · <kbd>C</kbd> 성 보기 · <kbd>R</kbd> 재도전 · <kbd>P</kbd> 일시정지 · <kbd>M</kbd> 소리 · <kbd>G</kbd> 품질
+  </div>
+  <button id="fireBtn">발사! (Space)</button>
+  <div id="toast"></div>
+  <div id="debug" class="hidden"></div>
+</div>
+
+<div id="overlay" class="hidden"><div class="card" id="card"></div></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>황혼의 공성 — 투석기 물리 퍼즐</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffb35c'/%3E%3Cpath d='M9 24 L16 8 L23 24' stroke='%234b3a6b' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- 아이콘 정의 (재질/돌은 색 + 모양으로 구분) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ico-normal" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="15" fill="#8a8690" stroke="#2c2733" stroke-width="2.5"/>
+      <circle cx="14" cy="15" r="2.4" fill="#5d5964"/><circle cx="24" cy="25" r="3" fill="#5d5964"/><circle cx="25" cy="13" r="1.6" fill="#b3afb8"/>
+    </symbol>
+    <symbol id="ico-explosive" viewBox="0 0 40 40">
+      <circle cx="20" cy="22" r="14" fill="#2b2426" stroke="#ff8a2a" stroke-width="2.5"/>
+      <path d="M20 12 L22.5 19 L29 18 L24 23 L28 29 L20.5 26 L15 31 L16.5 24 L10.5 21 L17.5 19 Z" fill="#ff9d3b"/>
+      <path d="M26 9 q4 -5 8 -3" stroke="#e9c48a" stroke-width="2.2" fill="none"/>
+      <circle cx="34" cy="6" r="2.2" fill="#ffd36b"/>
+    </symbol>
+    <symbol id="ico-split" viewBox="0 0 40 40">
+      <circle cx="20" cy="12" r="8" fill="#c8aa6e" stroke="#4a3518" stroke-width="2.2"/>
+      <circle cx="11" cy="27" r="8" fill="#c8aa6e" stroke="#4a3518" stroke-width="2.2"/>
+      <circle cx="29" cy="27" r="8" fill="#c8aa6e" stroke="#4a3518" stroke-width="2.2"/>
+    </symbol>
+    <symbol id="ico-flag" viewBox="0 0 32 32">
+      <rect x="6" y="3" width="2.6" height="27" rx="1" fill="#3a2a22"/>
+      <path d="M8.6 4 H27 L22 10 L27 16 H8.6 Z" fill="currentColor"/>
+      <rect x="8.6" y="9" width="16" height="2" fill="#f4ead8"/>
+    </symbol>
+    <symbol id="ico-star" viewBox="0 0 32 32">
+      <path d="M16 2.5 L20.2 11.2 L29.7 12.4 L22.7 19 L24.5 28.4 L16 23.8 L7.5 28.4 L9.3 19 L2.3 12.4 L11.8 11.2 Z" fill="currentColor" stroke="#3b2c5e" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 로딩 -->
+<div id="loading" class="screen show">
+  <div class="loading-box"><div class="spinner"></div><p>물리 엔진을 불러오는 중…</p></div>
+</div>
+
+<!-- 시작 화면 -->
+<div id="title" class="screen">
+  <div class="title-wrap">
+    <p class="kicker">투석기 물리 퍼즐</p>
+    <h1>황혼의 공성</h1>
+    <p class="tagline">해 질 녘 평원, 투석기 한 대로 세 개의 요새를 무너뜨려라.</p>
+    <button id="btn-start" class="btn primary big">시작하기</button>
+    <div class="howto">
+      <div><b>투석기 끌었다 놓기</b> 조준 · 발사 (끈 거리 = 힘, 좌우 = 방향)</div>
+      <div><b>1 · 2 · 3</b> 돌 종류</div>
+      <div><b>W/S 또는 ↑/↓</b> 발사각</div>
+      <div><b>비행 중 클릭</b> 폭발 · 분열</div>
+      <div><b>오른쪽 드래그 · 휠</b> 카메라 회전 · 확대</div>
+      <div><b>스페이스</b> 따라가기 건너뛰기 &nbsp; <b>R</b> 다시 하기 &nbsp; <b>Esc</b> 메뉴</div>
+    </div>
+  </div>
+</div>
+
+<!-- 스테이지 선택 -->
+<div id="select" class="screen">
+  <div class="panel">
+    <h2>스테이지 선택</h2>
+    <div id="stage-cards" class="cards"></div>
+    <div class="row">
+      <button id="btn-back-title" class="btn">처음 화면</button>
+      <button id="btn-reset" class="btn ghost">기록 지우기</button>
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-stage"><div id="hud-stage-name"></div><div id="hud-stage-desc"></div></div>
+    <div class="hud-score"><span class="lbl">점수</span><span id="hud-score">0</span></div>
+    <div class="hud-flags"><span class="lbl">남은 깃발</span><div id="hud-flags"></div></div>
+  </div>
+  <div id="hud-aim" class="hud-aim"></div>
+  <div id="hud-status" class="hud-status"></div>
+  <div class="hud-bottom">
+    <div id="hud-stones" class="stones"></div>
+  </div>
+  <div class="hud-help">드래그: 조준·발사 · 1/2/3: 돌 · W/S: 발사각 · 우클릭 드래그/휠: 카메라 · Space: 건너뛰기 · R: 다시 하기 · Esc: 메뉴</div>
+  <div id="toasts"></div>
+  <div id="popups"></div>
+</div>
+
+<!-- 일시정지 -->
+<div id="pause" class="screen dim">
+  <div class="panel small">
+    <h2>일시정지</h2>
+    <button id="btn-resume" class="btn primary">계속하기</button>
+    <button id="btn-pause-retry" class="btn">다시 하기 (R)</button>
+    <button id="btn-pause-select" class="btn">스테이지 선택</button>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div id="result" class="screen dim">
+  <div class="panel small">
+    <h2 id="res-title">요새 함락!</h2>
+    <div id="res-stars" class="stars"></div>
+    <table class="res-table">
+      <tr><td>부서진 블록</td><td id="res-blocks">0</td></tr>
+      <tr><td>남은 돌 보너스</td><td id="res-bonus">0</td></tr>
+      <tr class="total"><td>총점</td><td id="res-total">0</td></tr>
+    </table>
+    <p id="res-note" class="note"></p>
+    <div class="col">
+      <button id="btn-next" class="btn primary">다음 스테이지</button>
+      <button id="btn-retry" class="btn">다시 하기 (R)</button>
+      <button id="btn-res-select" class="btn">스테이지 선택</button>
+    </div>
+  </div>
+</div>
+
+<noscript>이 게임은 JavaScript가 필요합니다.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

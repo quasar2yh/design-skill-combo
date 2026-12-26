@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공성 투석기 — 깃발을 떨어뜨려라</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="loading" class="panel show"><div class="box"><h2>성을 짓는 중…</h2><p>물리 엔진을 불러오고 있습니다.</p></div></div>
+
+<div id="hud" class="hidden">
+  <div id="tl">
+    <div class="stage">스테이지 <b id="stageNum">1</b> / <span id="stageTotal">5</span> · <span id="stageName"></span></div>
+    <div class="score">점수 <b id="score">0</b></div>
+    <div class="best">최고 기록 <span id="best">0</span></div>
+  </div>
+  <div id="tr">
+    <div id="flags"></div>
+    <div id="lives"></div>
+    <div id="wind"></div>
+  </div>
+  <div id="bottom">
+    <div id="ammo"></div>
+    <div id="gauges">
+      <div class="g"><span>방향</span><b id="gYaw">0°</b></div>
+      <div class="g"><span>각도</span><b id="gPitch">45°</b></div>
+      <div class="g power"><span>힘</span><div class="bar"><i id="gPowerBar"></i></div><b id="gPower">60%</b></div>
+    </div>
+    <button id="fireBtn">발사 <small>Space</small></button>
+  </div>
+  <div id="help">
+    <div><kbd>A</kbd><kbd>D</kbd> 방향 · <kbd>W</kbd><kbd>S</kbd> 각도</div>
+    <div><kbd>Q</kbd><kbd>E</kbd>·휠 힘 · <kbd>Shift</kbd> 미세</div>
+    <div>드래그 조준 · <kbd>Space</kbd> 발사</div>
+    <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 탄 · <kbd>V</kbd> 성 보기</div>
+    <div><kbd>R</kbd> 다시 · <kbd>Esc</kbd> 정지 · <kbd>M</kbd> 소리</div>
+  </div>
+  <div id="toasts"></div>
+  <div id="phaseTip"></div>
+</div>
+
+<div id="title" class="panel">
+  <div class="box wide">
+    <div class="crest">⚑</div>
+    <h1>공성 투석기</h1>
+    <p class="sub">돌은 정해져 있다. 탑을 무너뜨리고 깃발을 땅에 떨어뜨려라.</p>
+    <ul class="rules">
+      <li>스테이지마다 정해진 개수의 탄을 던질 수 있습니다.</li>
+      <li>탑 위의 <b>깃발이 모두 땅에 떨어지면</b> 스테이지 클리어.</li>
+      <li>탄을 다 쓰고도 깃발이 남으면 실패 — 재도전 기회는 <b>3번</b>.</li>
+      <li>남은 탄, 무너뜨린 블록, 떨어뜨린 깃발이 점수가 됩니다.</li>
+    </ul>
+    <div class="controls">
+      <div><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> 방향</div>
+      <div><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd> 발사 각도</div>
+      <div><kbd>Q</kbd><kbd>E</kbd> / 마우스 휠 힘</div>
+      <div>마우스 왼쪽 드래그 조준</div>
+      <div><kbd>Space</kbd> 발사 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 탄 선택</div>
+      <div><kbd>V</kbd> 성 보기 · <kbd>Esc</kbd> 일시정지</div>
+    </div>
+    <button class="primary" id="startBtn">공성 시작 <small>Enter</small></button>
+    <p class="bestline">최고 기록 <b id="titleBest">0</b></p>
+  </div>
+</div>
+
+<div id="intro" class="banner"><div class="small" id="introNum"></div><div class="big" id="introName"></div><div class="hint" id="introHint"></div></div>
+
+<div id="clear" class="panel">
+  <div class="box">
+    <h2>성 함락!</h2>
+    <div class="stars" id="stars"></div>
+    <table id="breakdown"></table>
+    <p class="total">총점 <b id="clearTotal">0</b></p>
+    <button class="primary" id="nextBtn">다음 스테이지 <small>Enter</small></button>
+  </div>
+</div>
+
+<div id="fail" class="panel">
+  <div class="box">
+    <h2 id="failTitle">공성 실패</h2>
+    <p id="failMsg"></p>
+    <p class="total">총점 <b id="failScore">0</b></p>
+    <button class="primary" id="retryBtn">다시 도전 <small>Enter</small></button>
+    <button id="restartBtn">처음부터 다시 시작</button>
+  </div>
+</div>
+
+<div id="victory" class="panel">
+  <div class="box">
+    <div class="crest">♛</div>
+    <h2>모든 성을 함락했습니다!</h2>
+    <p class="total">최종 점수 <b id="vicScore">0</b></p>
+    <p id="vicBest"></p>
+    <p id="vicStats"></p>
+    <button class="primary" id="againBtn">다시 시작 <small>Enter</small></button>
+  </div>
+</div>
+
+<div id="pause" class="panel">
+  <div class="box">
+    <h2>일시정지</h2>
+    <button class="primary" id="resumeBtn">계속하기 <small>Esc</small></button>
+    <button id="pRestartStage">스테이지 다시 시작</button>
+    <button id="pTitle">타이틀로</button>
+    <p class="muted" id="muteState"></p>
+  </div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

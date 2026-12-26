@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노을 공성전 — 3D 물리 퍼즐</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- 시작 화면 -->
+<section id="screen-title" class="screen">
+  <div class="title-card">
+    <div class="kicker">해 질 녘 평원의 공성전 퍼즐</div>
+    <h1>노을 공성전</h1>
+    <p class="lead">투석기 한 대로 세 개의 요새를 무너뜨리세요.<br>쏘기 전에 구조의 약점을 읽고, 무너지는 연쇄 반응을 지켜보세요.</p>
+    <button id="btn-start" class="btn primary">시작하기</button>
+    <div class="controls-grid">
+      <div><b>투석기 팔 끌었다 놓기</b><span>조준 · 발사 (끈 거리 = 힘, 좌우 = 방향)</span></div>
+      <div><b>W / S</b><span>발사 각도 올리기 · 내리기</span></div>
+      <div><b>1 · 2 · 3</b><span>돌 종류 고르기</span></div>
+      <div><b>비행 중 클릭</b><span>폭발 돌 · 분열 돌 능력</span></div>
+      <div><b>오른쪽 드래그 · 휠</b><span>카메라 회전 · 확대</span></div>
+      <div><b>스페이스</b><span>돌 따라가기 건너뛰기</span></div>
+      <div><b>F (누르고 있기)</b><span>붕괴 빨리 감기</span></div>
+      <div><b>R / Esc</b><span>다시 하기 / 스테이지 선택</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 스테이지 선택 -->
+<section id="screen-select" class="screen hidden">
+  <div class="select-wrap">
+    <h2>스테이지 선택</h2>
+    <div id="stage-cards" class="cards"></div>
+    <div class="select-foot">
+      <button id="btn-back-title" class="btn ghost">처음 화면</button>
+      <button id="btn-reset-save" class="btn ghost small">기록 지우기</button>
+    </div>
+  </div>
+</section>
+
+<!-- HUD -->
+<section id="hud" class="hidden">
+  <div class="hud-tl panel">
+    <div id="hud-stage" class="hud-stage"></div>
+    <div class="hud-score"><span>점수</span><b id="hud-score">0</b></div>
+  </div>
+  <div class="hud-tr panel">
+    <div class="hud-label">남은 깃발</div>
+    <div id="hud-flags" class="flags"></div>
+  </div>
+  <div id="hud-status" class="hud-status"></div>
+  <div class="hud-bl panel">
+    <div class="aim-row"><span>각도</span><b id="aim-elev">40°</b><small>W/S</small></div>
+    <div class="aim-row"><span>방향</span><b id="aim-yaw">0°</b></div>
+    <div class="aim-row"><span>힘</span><b id="aim-pull">0.0 m</b><small>최대 3 m</small></div>
+    <div class="powerbar"><i id="aim-bar"></i></div>
+  </div>
+  <div id="tray" class="tray"></div>
+  <div class="hud-br">
+    <button id="btn-menu" class="btn ghost small">스테이지 선택 (Esc)</button>
+    <button id="btn-retry" class="btn ghost small">다시 하기 (R)</button>
+  </div>
+</section>
+
+<div id="banner" class="banner"></div>
+
+<!-- 결과 -->
+<section id="screen-result" class="screen hidden">
+  <div class="result-card">
+    <div id="result-kicker" class="kicker"></div>
+    <h2 id="result-title"></h2>
+    <div id="result-stars" class="stars"><i></i><i></i><i></i></div>
+    <div class="breakdown">
+      <div><span>부서진 블록</span><b id="r-blocks">0</b></div>
+      <div><span>남은 돌 보너스</span><b id="r-bonus">0</b></div>
+      <div class="total"><span>총점</span><b id="r-total">0</b></div>
+      <div class="sub"><span>별 기준</span><b id="r-thresh"></b></div>
+    </div>
+    <div class="result-buttons">
+      <button id="btn-r-retry" class="btn">다시 하기</button>
+      <button id="btn-r-next" class="btn primary">다음 스테이지</button>
+      <button id="btn-r-select" class="btn ghost">스테이지 선택</button>
+    </div>
+  </div>
+</section>
+
+<div id="debug" class="debug hidden"></div>
+<noscript>이 게임은 자바스크립트가 필요합니다.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

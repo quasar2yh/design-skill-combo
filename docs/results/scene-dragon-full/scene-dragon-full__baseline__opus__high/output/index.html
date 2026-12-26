@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>새벽의 비상 — 천 년의 잠에서 깨어난 용</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #stage canvas { display: block; }
+    #hud { display: none; position: fixed; left: 12px; bottom: 10px; color: #ddd; font: 12px/1.4 system-ui, sans-serif;
+      background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
+    #err { display: none; position: fixed; inset: 0; color: #eee; font: 14px/1.6 system-ui, sans-serif;
+      align-items: center; justify-content: center; text-align: center; padding: 2em; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="hud"></div>
+  <div id="err">이 장면을 재생하려면 WebGL 2를 지원하는 브라우저가 필요합니다.</div>
+  <script>
+    window.addEventListener('error', function () {
+      var c = document.createElement('canvas');
+      if (!c.getContext('webgl2')) document.getElementById('err').style.display = 'flex';
+    });
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

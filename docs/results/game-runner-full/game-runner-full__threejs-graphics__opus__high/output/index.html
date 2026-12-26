@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>달빛 여우 — 반딧불 숲길</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%23ffd86b%22/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="score"><span class="label">점수</span><span id="hud-score">0</span></div>
+      <div class="best"><span class="label">최고</span><span id="hud-best">0</span><span id="hud-new" class="badge hidden">신기록!</span></div>
+    </div>
+    <div class="hud-center">
+      <div id="hud-combo" class="combo hidden">콤보 <b>×2</b></div>
+      <div id="hud-power" class="power hidden">
+        <div class="power-label">달의 가호 <span id="hud-power-t">5.0</span>초</div>
+        <div class="power-bar"><div id="hud-power-fill"></div></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div id="hud-lives" class="lives" aria-label="목숨"></div>
+      <div class="hud-buttons">
+        <button id="btn-mute" class="icon-btn" title="소리 (M)">♪</button>
+        <button id="btn-pause" class="icon-btn" title="일시정지 (P)">❚❚</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div id="screen-title" class="screen">
+    <div class="panel">
+      <p class="eyebrow">달빛 숲의 수호 정령</p>
+      <h1>달빛 여우</h1>
+      <p class="tagline">꺼져 가는 반딧불을 모으며 끝없는 숲길을 달려요.</p>
+      <div class="controls">
+        <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd><span>차선 이동</span></div>
+        <div><kbd>스페이스</kbd><kbd>↑</kbd><kbd>W</kbd><span>점프 — 쓰러진 통나무</span></div>
+        <div><kbd>↓</kbd><kbd>S</kbd><span>슬라이드 — 낮은 가지 (공중이면 급강하)</span></div>
+        <div><kbd>P</kbd><kbd>Esc</kbd><span>일시정지</span><kbd>M</kbd><span>소리</span></div>
+        <div class="mobile-hint">휴대폰: 좌우 스와이프 차선 · 위 점프 · 아래 슬라이드</div>
+      </div>
+      <ul class="rules">
+        <li>이끼 바위는 넘을 수 없어요. 옆 차선으로 피하세요.</li>
+        <li>반딧불 10점 — 1초 안에 연달아 모으면 콤보 <b>×2</b>, <b>×3</b></li>
+        <li><span class="moon-dot"></span> <b>달의 가호</b>를 먹으면 5초 동안 무적</li>
+        <li>목숨 3개 · 30초마다 숲길이 빨라져요</li>
+      </ul>
+      <p class="title-best">최고 점수 <b id="title-best">0</b></p>
+      <button id="btn-start" class="cta">스페이스 또는 클릭으로 시작</button>
+    </div>
+  </div>
+
+  <!-- 일시정지 -->
+  <div id="screen-pause" class="screen hidden">
+    <div class="panel small">
+      <h2>일시정지</h2>
+      <p>P 또는 Esc를 누르면 이어서 달려요.</p>
+      <button id="btn-resume" class="cta">계속하기</button>
+    </div>
+  </div>
+
+  <!-- 게임 오버 -->
+  <div id="screen-over" class="screen hidden">
+    <div class="panel">
+      <p class="eyebrow">숲길이 어두워졌어요</p>
+      <h2>게임 오버</h2>
+      <div id="over-new" class="new-record hidden">새 기록!</div>
+      <div class="result">
+        <div><span>점수</span><b id="over-score">0</b></div>
+        <div><span>최고 점수</span><b id="over-best">0</b></div>
+      </div>
+      <div class="result sub">
+        <div><span>달린 거리</span><b id="over-dist">0m</b></div>
+        <div><span>모은 반딧불</span><b id="over-ff">0</b></div>
+        <div><span>달린 시간</span><b id="over-time">0초</b></div>
+      </div>
+      <button id="btn-restart" class="cta">다시 시작 (R · 스페이스)</button>
+    </div>
+  </div>
+
+  <div id="loading" class="screen"><div class="panel small"><p>숲을 불러오는 중…</p></div></div>
+  <div id="error" class="screen hidden"><div class="panel small"><h2>앗!</h2><p id="error-msg">WebGL을 사용할 수 없어요.</p></div></div>
+  <div id="debug" class="hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

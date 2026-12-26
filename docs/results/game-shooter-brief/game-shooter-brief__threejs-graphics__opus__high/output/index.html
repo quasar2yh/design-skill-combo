@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>폭주 드론 방어전 — 궤도 정거장 C 갑판</title>
+<style>
+  :root { --cy: #5fd4ff; --cy2: #1c8fd6; --warn: #ffb42a; --red: #ff4b3a; --panel: rgba(8, 14, 22, 0.72); --line: rgba(95, 212, 255, 0.28); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #e6eef5;
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; user-select: none; }
+  #app canvas { display: block; }
+  body.playing #app canvas { cursor: none; }
+  .hidden { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* HUD */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(4px); }
+  .hud-tl { position: absolute; left: 18px; top: 16px; width: 280px; padding: 12px 14px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 13px; color: #a9bccb; margin: 2px 0 4px; letter-spacing: .02em; }
+  .bar-label b { color: #fff; font-weight: 700; }
+  .bar { height: 10px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+  .fill { height: 100%; width: 100%; border-radius: 5px; transition: width .12s linear; }
+  .fill.hp { background: linear-gradient(90deg, #39d98a, #a5f56a); }
+  .fill.core { background: linear-gradient(90deg, #1c8fd6, #6fe2ff); }
+  .fill.emp { background: linear-gradient(90deg, #3a6dff, #8fd8ff); }
+  .fill.danger { background: linear-gradient(90deg, #ff3b2f, #ff9a4a) !important; animation: blink .5s infinite alternate; }
+  @keyframes blink { from { opacity: 1; } to { opacity: .55; } }
+  .hud-tc { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); text-align: center; padding: 8px 26px 10px; min-width: 240px; }
+  #timer { font-size: 40px; font-weight: 800; letter-spacing: .04em; line-height: 1.05; text-shadow: 0 0 18px rgba(95,212,255,.45); }
+  #timer.urgent { color: #ff6a4a; text-shadow: 0 0 18px rgba(255,80,60,.7); animation: blink .4s infinite alternate; }
+  #phase { font-size: 13px; color: var(--warn); margin-top: 2px; letter-spacing: .04em; }
+  .tbar { height: 4px; margin-top: 7px; background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden; }
+  #timeBar { height: 100%; width: 0; background: linear-gradient(90deg, var(--cy2), var(--warn), var(--red)); }
+  .hud-tr { position: absolute; right: 18px; top: 16px; text-align: right; padding: 10px 16px; min-width: 200px; }
+  .score-label { font-size: 12px; color: #a9bccb; }
+  #score { font-size: 30px; font-weight: 800; }
+  #combo { font-size: 14px; color: var(--warn); min-height: 18px; }
+  #kills { font-size: 13px; color: #a9bccb; }
+  .hud-bl { position: absolute; left: 18px; bottom: 18px; display: flex; gap: 10px; align-items: stretch; }
+  .chip { padding: 10px 14px; font-size: 13px; color: #a9bccb; display: flex; flex-direction: column; justify-content: center; min-width: 92px; }
+  .chip b { color: #fff; font-size: 17px; margin-top: 2px; }
+  #dashChip.ready b { color: #7ff0ff; }
+  #empBox { width: 240px; padding: 10px 14px 4px; }
+  #empBox.ready { border-color: #8fd8ff; box-shadow: 0 0 18px rgba(120,200,255,.45); }
+  #empBox.ready .bar-label b { color: #9fe4ff; }
+  .hud-br { position: absolute; right: 18px; bottom: 18px; padding: 9px 14px; font-size: 12.5px; color: #9fb2c2; line-height: 1.6; }
+  .hud-br kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; color: #fff; font-family: inherit; font-size: 11.5px; text-align: center; }
+  #banner { position: absolute; left: 50%; top: 23%; transform: translate(-50%, -10px); text-align: center; opacity: 0; transition: opacity .25s, transform .25s; }
+  #banner.show { opacity: 1; transform: translate(-50%, 0); }
+  #banner .b-title { font-size: 38px; font-weight: 800; color: #ffd27a; text-shadow: 0 0 22px rgba(255,160,40,.6), 0 2px 0 #000; letter-spacing: .03em; }
+  #banner .b-sub { font-size: 17px; color: #e6eef5; margin-top: 6px; text-shadow: 0 1px 4px #000; }
+  #toast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); padding: 7px 16px; border-radius: 18px; background: rgba(0,0,0,.6); border: 1px solid var(--line); font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  #toast.show { opacity: 1; }
+  #coreAlert { position: absolute; left: 50%; top: 118px; transform: translateX(-50%); color: #ff8a6a; font-weight: 700; font-size: 14px; opacity: 0; text-shadow: 0 0 10px rgba(255,60,40,.8); }
+  #vignette { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(255,0,0,0) 45%, rgba(255,20,10,.55) 100%); }
+  #floaters { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .floater { position: absolute; transform: translate(-50%, -50%); font-weight: 800; font-size: 15px; color: #ffe2a0; text-shadow: 0 1px 3px #000; animation: rise .9s ease-out forwards; white-space: nowrap; }
+  .floater.big { font-size: 22px; color: #ffcf5a; }
+  .floater.pick { font-size: 17px; color: #9dffc8; }
+  @keyframes rise { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -42px; } }
+  #crosshair { position: fixed; left: -21px; top: -21px; width: 42px; height: 42px; pointer-events: none; display: none; z-index: 30; }
+  body.playing #crosshair { display: block; }
+  #crosshair::before, #crosshair::after { content: ""; position: absolute; inset: 0; border: 2px solid rgba(255,120,90,.9); border-radius: 50%; clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
+  #crosshair::after { inset: 18px; border: none; background: #ffd2c4; border-radius: 50%; clip-path: none; box-shadow: 0 0 6px #ff6a4a; }
+
+  /* 오버레이 화면 */
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(2,8,16,.55), rgba(0,0,0,.85)); z-index: 40; }
+  .card { width: min(880px, 94vw); max-height: 94vh; overflow: auto; padding: 30px 36px; background: rgba(6, 12, 20, 0.86); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 80px rgba(0,0,0,.6), 0 0 40px rgba(60,160,255,.12) inset; }
+  .kicker { font-size: 13px; letter-spacing: .2em; color: var(--cy); }
+  h1 { margin: 6px 0 8px; font-size: 46px; letter-spacing: .02em; background: linear-gradient(90deg, #fff, #9fe4ff 60%, #ffb42a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 16px; line-height: 1.65; color: #c6d4df; margin: 0 0 18px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .box { border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 12px 16px; background: rgba(255,255,255,.025); }
+  .box h3 { margin: 0 0 8px; font-size: 14px; color: var(--warn); letter-spacing: .05em; }
+  .ctl { display: grid; grid-template-columns: 128px 1fr; row-gap: 6px; font-size: 14px; }
+  .ctl span:nth-child(odd) { color: #fff; font-weight: 700; }
+  .ctl span:nth-child(even) { color: #b3c3d0; }
+  ul.rules { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; color: #c6d4df; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .actions { display: flex; align-items: center; gap: 16px; margin-top: 22px; flex-wrap: wrap; }
+  button { pointer-events: auto; font-family: inherit; font-size: 18px; font-weight: 800; padding: 13px 30px; border-radius: 10px; border: 1px solid #7fdcff; color: #001018; background: linear-gradient(180deg, #8fe6ff, #3ab4ee); cursor: pointer; box-shadow: 0 0 24px rgba(80,190,255,.35); }
+  button:hover { filter: brightness(1.12); }
+  button.ghost { background: transparent; color: #cfe9f7; border-color: rgba(255,255,255,.3); box-shadow: none; font-size: 15px; padding: 11px 20px; }
+  .hint { color: #8fa3b3; font-size: 13px; }
+  .best { margin-left: auto; color: #a9bccb; font-size: 14px; }
+  .best b { color: #ffd27a; font-size: 18px; }
+  #overTitle { font-size: 44px; margin: 4px 0 6px; }
+  #overTitle.win { color: #8ff0b8; text-shadow: 0 0 24px rgba(80,255,160,.4); }
+  #overTitle.lose { color: #ff7a5c; text-shadow: 0 0 24px rgba(255,80,50,.4); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 4px; }
+  .stat { border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 12px 14px; background: rgba(255,255,255,.03); }
+  .stat .k { font-size: 12.5px; color: #9fb2c2; }
+  .stat .v { font-size: 26px; font-weight: 800; margin-top: 2px; }
+  .stat.main .v { color: #ffd27a; font-size: 32px; }
+  #newBest { display: inline-block; margin-left: 10px; padding: 3px 10px; border-radius: 12px; background: #ffb42a; color: #1a0f00; font-size: 13px; font-weight: 800; vertical-align: middle; }
+  #debug { position: fixed; left: 18px; top: 150px; padding: 8px 12px; font: 12px/1.6 ui-monospace, Consolas, monospace; background: rgba(0,0,0,.65); border: 1px solid rgba(0,255,140,.3); color: #9fffc8; border-radius: 6px; z-index: 50; pointer-events: none; }
+  #debug .dim { color: #6fbf96; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #9fe4ff; background: #000; z-index: 60; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } h1 { font-size: 34px; } .stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="floaters"></div>
+<div id="vignette"></div>
+<div id="crosshair"></div>
+
+<div id="hud" class="hidden">
+  <div class="hud-tl panel">
+    <div class="bar-label"><span>방어 요원 체력</span><b id="hpText" class="num">100</b></div>
+    <div class="bar"><div id="hpBar" class="fill hp"></div></div>
+    <div class="bar-label"><span>반응로 코어</span><b id="coreText" class="num">100%</b></div>
+    <div class="bar"><div id="coreBar" class="fill core"></div></div>
+  </div>
+  <div class="hud-tc panel">
+    <div id="timer" class="num">3:00</div>
+    <div id="phase">1단계 · 정찰 떼</div>
+    <div class="tbar"><div id="timeBar"></div></div>
+  </div>
+  <div id="coreAlert">⚠ 코어 피격</div>
+  <div class="hud-tr panel">
+    <div class="score-label">점수</div>
+    <div id="score" class="num">0</div>
+    <div id="combo"></div>
+    <div id="kills">처치 0</div>
+  </div>
+  <div class="hud-bl">
+    <div class="chip panel">무기<b id="wpn">Lv.1</b></div>
+    <div class="chip panel" id="dashChip">대시<b id="dash">준비</b></div>
+    <div class="panel" id="empBox">
+      <div class="bar-label"><span>EMP 충격파</span><b id="empText">0%</b></div>
+      <div class="bar"><div id="empBar" class="fill emp" style="width:0"></div></div>
+    </div>
+  </div>
+  <div class="hud-br panel">
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 · 마우스 조준 · <kbd>좌클릭</kbd> 사격<br>
+    <kbd>Space</kbd> 대시 · <kbd>우클릭</kbd>/<kbd>E</kbd> EMP · <kbd>P</kbd> 일시정지
+  </div>
+  <div id="banner"></div>
+</div>
+<div id="toast"></div>
+
+<div id="title" class="overlay">
+  <div class="card">
+    <div class="kicker">궤도 정거장 아르케-7 · C 갑판 · 비상 상황</div>
+    <h1>폭주 드론 방어전</h1>
+    <p class="lead">정거장 제어 AI가 고장 나 정비 드론들이 폭주하기 시작했습니다. 부서진 갑판 틈과 외벽 균열로 드론 떼가 몰려옵니다.
+      구조선이 도착할 때까지 <b>3분 동안</b> 반응로 코어를 지켜 내세요. 시간이 지날수록 드론은 더 많아지고 더 단단해집니다.</p>
+    <div class="cols">
+      <div class="box">
+        <h3>조작</h3>
+        <div class="ctl">
+          <span>WASD / 방향키</span><span>이동</span>
+          <span>마우스</span><span>조준</span>
+          <span>왼쪽 버튼 (누르기)</span><span>연사</span>
+          <span>Space / Shift</span><span>대시 (짧은 무적, 재사용 1.7초)</span>
+          <span>우클릭 / E</span><span>EMP 충격파 (게이지 100%)</span>
+          <span>P / Esc</span><span>일시정지 · M 소리 끄기</span>
+        </div>
+      </div>
+      <div class="box">
+        <h3>규칙</h3>
+        <ul class="rules">
+          <li>요원 체력이나 <b>코어</b>가 0이 되면 패배, 3분을 버티면 승리</li>
+          <li><span class="dot" style="background:#d22b1a"></span>정찰 · <span class="dot" style="background:#ec7a14"></span>사격 · <span class="dot" style="background:#f2c719"></span>자폭 · <span class="dot" style="background:#4a5866"></span>중장갑 · <span class="dot" style="background:#8a2ad9"></span>엘리트</li>
+          <li>연속 처치로 점수 배율 최대 ×4, 피격 시 연속 기록 초기화</li>
+          <li>보급품: <span style="color:#ffb340">주황</span> 무기 강화 · <span style="color:#6ff08f">초록</span> 체력 · <span style="color:#6fd8ff">청록</span> 코어 수리</li>
+          <li>처치할수록 EMP가 충전 — 주변 드론을 마비시키고 적탄을 지웁니다</li>
+          <li>코어 방어 장치는 가까이 온 드론을 약하게 감전시킬 뿐, 막는 건 당신입니다</li>
+        </ul>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="startBtn">출격하기</button>
+      <span class="hint">Enter 키로도 시작 · B 블룸 · Q 그래픽 품질</span>
+      <span class="best">최고 점수 <b id="bestTitle" class="num">0</b></span>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="card" style="width:min(460px,92vw);text-align:center">
+    <div class="kicker">일시정지</div>
+    <h1 style="font-size:38px">잠시 멈춤</h1>
+    <div class="actions" style="justify-content:center">
+      <button id="resumeBtn">계속하기</button>
+      <button id="pauseRestartBtn" class="ghost">처음부터 (R)</button>
+    </div>
+  </div>
+</div>
+
+<div id="over" class="overlay hidden">
+  <div class="card" style="width:min(720px,94vw)">
+    <div class="kicker">작전 결과</div>
+    <div id="overTitle">방어 성공!</div>
+    <p class="lead" id="overReason"></p>
+    <div class="stats">
+      <div class="stat main"><div class="k">최종 점수 <span id="newBest" class="hidden">최고 기록!</span></div><div class="v num" id="stScore">0</div></div>
+      <div class="stat"><div class="k">처치한 드론</div><div class="v num" id="stKills">0</div></div>
+      <div class="stat"><div class="k">버틴 시간</div><div class="v num" id="stTime">0:00</div></div>
+      <div class="stat"><div class="k">최대 연속 처치</div><div class="v num" id="stCombo">0</div></div>
+      <div class="stat"><div class="k">생존 보너스</div><div class="v num" id="stBonus">—</div></div>
+      <div class="stat"><div class="k">최고 점수</div><div class="v num" id="stBest">0</div></div>
+    </div>
+    <div class="actions">
+      <button id="restartBtn">다시 시작 (R)</button>
+      <button id="titleBtn" class="ghost">타이틀로</button>
+    </div>
+  </div>
+</div>
+
+<div id="debug" class="hidden"></div>
+<div id="loading">갑판 시스템 불러오는 중…</div>
+<noscript>이 게임은 JavaScript와 WebGL이 필요합니다.</noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

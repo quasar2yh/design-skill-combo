@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>달빛 여우 — 반딧불 숲길</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    --navy: #1b2a4a; --shadow: #0f1d1a; --moon: #cfe3ff; --fire: #ffd86b;
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1222; color: var(--moon);
+    user-select: none; -webkit-user-select: none; touch-action: none; }
+  #app, #app canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: fixed; inset: 0; pointer-events: none; transition: opacity .3s; }
+  .hud.hidden { opacity: 0; }
+  .tl { position: absolute; left: 22px; top: 16px; }
+  .tr { position: absolute; right: 22px; top: 18px; text-align: right; }
+  .tc { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); text-align: center; }
+  .bl { position: absolute; left: 22px; bottom: 16px; font-size: 13px; opacity: .7; }
+  .br { position: absolute; right: 22px; bottom: 16px; font-size: 13px; opacity: .7; }
+  .label { font-size: 12px; letter-spacing: .12em; opacity: .7; }
+  #score { font-size: 40px; font-weight: 800; line-height: 1.05; color: #fff;
+    text-shadow: 0 0 14px rgba(207,227,255,.45), 0 2px 0 rgba(0,0,0,.4); font-variant-numeric: tabular-nums; }
+  #best { font-size: 14px; margin-top: 2px; opacity: .85; font-variant-numeric: tabular-nums; }
+  #best.beating { color: var(--fire); opacity: 1; }
+  #lives { display: flex; gap: 6px; justify-content: flex-end; }
+  #lives svg { width: 30px; height: 30px; filter: drop-shadow(0 0 6px rgba(207,227,255,.5)); transition: transform .2s, opacity .3s; }
+  #lives svg.lost { opacity: .18; transform: scale(.8); filter: none; }
+  #power { margin-top: 10px; width: 170px; margin-left: auto; opacity: 0; transition: opacity .2s; }
+  #power.on { opacity: 1; }
+  #power .bar { height: 8px; border-radius: 4px; background: rgba(207,227,255,.18); overflow: hidden; margin-top: 4px; }
+  #power .fill { height: 100%; width: 100%; background: linear-gradient(90deg, #9ec2ff, #ffffff); box-shadow: 0 0 10px #cfe3ff; }
+  #power.ending .fill { animation: blink .18s steps(2) infinite; }
+  #combo { opacity: 0; transition: opacity .15s; }
+  #combo.on { opacity: 1; }
+  #comboMul { font-size: 34px; font-weight: 900; color: var(--fire); text-shadow: 0 0 16px rgba(255,216,107,.8); }
+  #comboMul.pop { animation: pop .22s ease-out; }
+  #comboCount { font-size: 13px; opacity: .85; }
+  #comboBar { width: 110px; height: 4px; margin: 4px auto 0; background: rgba(255,216,107,.2); border-radius: 2px; overflow: hidden; }
+  #comboFill { height: 100%; background: var(--fire); width: 0; }
+  #hint { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); padding: 10px 20px; border-radius: 999px;
+    background: rgba(15,29,26,.72); border: 1px solid rgba(207,227,255,.35); font-size: 20px; font-weight: 700;
+    opacity: 0; transition: opacity .2s; white-space: nowrap; }
+  #hint.on { opacity: 1; }
+  #toast { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); font-size: 26px; font-weight: 800;
+    color: #fff; text-shadow: 0 0 18px rgba(207,227,255,.9); opacity: 0; transition: opacity .25s; white-space: nowrap; }
+  #toast.on { opacity: 1; }
+  #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(255,40,40,0) 40%, rgba(255,40,40,.55) 100%); }
+  #powerTint { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(ellipse at center, rgba(207,227,255,0) 55%, rgba(207,227,255,.22) 100%); }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(10,18,34,.35), rgba(5,10,20,.8)); transition: opacity .35s; }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .panel { text-align: center; padding: 28px 40px 30px; max-width: 640px; }
+  h1 { margin: 0; font-size: clamp(40px, 7vw, 76px); font-weight: 900; letter-spacing: .04em; color: #fff;
+    text-shadow: 0 0 28px rgba(207,227,255,.7), 0 0 60px rgba(255,216,107,.25); }
+  .sub { margin: 8px 0 22px; font-size: 17px; opacity: .85; }
+  .controls { display: grid; grid-template-columns: auto auto; gap: 7px 18px; justify-content: center; text-align: left;
+    font-size: 15px; margin: 0 auto 18px; background: rgba(15,29,26,.55); border: 1px solid rgba(207,227,255,.18);
+    padding: 14px 22px; border-radius: 14px; }
+  .controls b { color: var(--fire); font-weight: 700; }
+  kbd { display: inline-block; min-width: 24px; padding: 1px 7px; border-radius: 6px; border: 1px solid rgba(207,227,255,.45);
+    background: rgba(207,227,255,.08); font-family: inherit; font-size: 13px; text-align: center; }
+  .rules { font-size: 13.5px; opacity: .8; line-height: 1.6; margin-bottom: 18px; }
+  .rules .ff { color: var(--fire); }
+  .cta { font-size: 21px; font-weight: 800; color: #fff; animation: breathe 1.6s ease-in-out infinite; }
+  .bestline { margin-top: 12px; font-size: 14px; opacity: .75; }
+  button { pointer-events: auto; font: inherit; font-size: 18px; font-weight: 800; color: #0b1428; background: var(--moon);
+    border: 0; border-radius: 999px; padding: 12px 30px; cursor: pointer; box-shadow: 0 0 24px rgba(207,227,255,.45); }
+  button:hover { background: #fff; }
+  button:focus-visible { outline: 3px solid var(--fire); outline-offset: 3px; }
+  .big { font-size: 64px; font-weight: 900; color: #fff; line-height: 1; margin: 8px 0 4px;
+    text-shadow: 0 0 22px rgba(207,227,255,.6); font-variant-numeric: tabular-nums; }
+  #newRecord { display: none; color: var(--fire); font-size: 22px; font-weight: 900; margin: 6px 0;
+    text-shadow: 0 0 16px rgba(255,216,107,.8); animation: pop .5s ease-out; }
+  #newRecord.on { display: block; }
+  .stats { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 22px; justify-content: center;
+    margin: 16px 0 20px; font-size: 14px; }
+  .stats div span { display: block; font-size: 20px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  .muted { font-size: 13px; opacity: .6; margin-top: 12px; }
+  #restartHint { transition: opacity .3s; }
+  @keyframes blink { 50% { opacity: .15; } }
+  @keyframes pop { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
+  @keyframes breathe { 50% { opacity: .45; } }
+  @media (max-width: 700px) {
+    #score { font-size: 30px; } .controls { font-size: 13px; } .stats { grid-template-columns: repeat(2, auto); }
+  }
+  @media (max-height: 560px) {
+    .panel { padding: 8px 20px; } h1 { font-size: 40px; } .sub { margin: 2px 0 10px; font-size: 14px; }
+    .controls { padding: 8px 16px; margin-bottom: 8px; gap: 4px 14px; font-size: 13px; } .rules { margin-bottom: 8px; font-size: 12px; }
+    .big { font-size: 44px; } .stats { margin: 8px 0 10px; } .bestline { margin-top: 6px; }
+    #score { font-size: 28px; } #hint { top: 20%; font-size: 16px; }
+  }
+  @media (hover: hover) { .touchOnly { display: none !important; } }
+  @media (hover: none) { .desk { display: none !important; } .br { display: none; } }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="flash"></div>
+<div id="powerTint"></div>
+
+<div class="hud hidden" id="hud">
+  <div class="tl">
+    <div class="label">점수</div>
+    <div id="score">0</div>
+    <div id="best">최고 0</div>
+  </div>
+  <div class="tc">
+    <div id="combo"><div id="comboMul">×2</div><div id="comboCount">콤보</div><div id="comboBar"><div id="comboFill"></div></div></div>
+  </div>
+  <div class="tr">
+    <div id="lives"></div>
+    <div id="power"><div class="label">달의 가호 <span id="powerTime">5.0</span>초</div><div class="bar"><div class="fill" id="powerFill"></div></div></div>
+  </div>
+  <div id="hint"></div>
+  <div id="toast"></div>
+  <div class="bl"><span id="speed">12.0 m/s</span> · <span id="time">0:00</span></div>
+  <div class="br"><span id="sound">소리 켬</span> <kbd>M</kbd> · 일시정지 <kbd>P</kbd></div>
+</div>
+
+<div class="overlay" id="title">
+  <div class="panel">
+    <h1>달빛 여우</h1>
+    <div class="sub">꺼져 가는 반딧불을 모으며 끝없는 숲길을 달려요</div>
+    <div class="controls">
+      <div class="desk"><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd></div><div class="desk">차선 이동 — <b>바위</b> 피하기</div>
+      <div class="desk"><kbd>스페이스</kbd> <kbd>↑</kbd> <kbd>W</kbd></div><div class="desk">점프 — <b>통나무</b> 넘기</div>
+      <div class="desk"><kbd>↓</kbd> <kbd>S</kbd></div><div class="desk">슬라이드 — <b>낮은 가지</b> 아래로</div>
+      <div class="desk"><kbd>P</kbd> <kbd>Esc</kbd> · <kbd>M</kbd></div><div class="desk">일시정지 · 소리 끄기</div>
+      <div class="touchOnly">좌우 스와이프</div><div class="touchOnly">차선 이동 — <b>바위</b> 피하기</div>
+      <div class="touchOnly">위로 스와이프</div><div class="touchOnly">점프 — <b>통나무</b> 넘기</div>
+      <div class="touchOnly">아래로 스와이프</div><div class="touchOnly">슬라이드 — <b>낮은 가지</b> 아래로</div>
+    </div>
+    <div class="rules">
+      <span class="ff">반딧불</span> 10점 · 1초 안에 이어 모으면 ×2, ×3 · 달빛 구슬 <b style="color:#fff">달의 가호</b>는 5초 무적<br>
+      목숨은 3개, 30초마다 숲길이 빨라져요
+    </div>
+    <div class="cta"><span class="desk">스페이스 또는 클릭으로 시작</span><span class="touchOnly">화면을 터치해 시작</span></div>
+    <div class="bestline">최고 점수 <span id="titleBest">0</span></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pause">
+  <div class="panel">
+    <h1 style="font-size:52px">일시정지</h1>
+    <div class="sub">P 또는 Esc로 계속</div>
+    <button id="resumeBtn">계속 달리기</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="gameover">
+  <div class="panel">
+    <div class="label" style="font-size:15px">숲길이 어두워졌어요</div>
+    <div class="big" id="finalScore">0</div>
+    <div id="newRecord">새 기록!</div>
+    <div>최고 점수 <b id="finalBest">0</b></div>
+    <div class="stats">
+      <div>거리<span id="stDist">0m</span></div>
+      <div>반딧불<span id="stFire">0</span></div>
+      <div>최고 콤보<span id="stCombo">0</span></div>
+      <div>시간<span id="stTime">0:00</span></div>
+    </div>
+    <button id="restartBtn">다시 달리기</button>
+    <div class="muted" id="restartHint">R 또는 스페이스로 다시 시작</div>
+  </div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
