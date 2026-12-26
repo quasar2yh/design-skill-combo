@@ -13,7 +13,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 201회 · 성공 201회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
+실행 208회 · 성공 208회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -341,6 +341,28 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [baseline](docs/results/scene-dragon-full/scene-dragon-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 83.0 | – | 47.3분 | $11.51 | 91 | 272.4k | 1 |
 | [threejs-graphics](docs/results/scene-dragon-full/scene-dragon-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 86.0 | – | 50.5분 | $11.32 | 140 | 248.3k | 1 |
 
+### scene-chilseok-brief — 칠석 밤, 까치와 까마귀가 은하수 위에 다리를 놓고 견우와 직녀가 그 다리 위에서 일 년 만에 만나는 장면을 만들어줘. 우리 옛이야기다운 분위기면 좋겠어. 카메라와 연출은 알아서 정해줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-chilseok-brief/scene-chilseok-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | – | 19.6분 | $3.80 | 71 | 104.0k | 1 |
+| [threejs-graphics](docs/results/scene-chilseok-brief/scene-chilseok-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-camera-direction` ↳ `threejs-graphics:threejs-bloom` | 82.5 | – | 20.4분 | $4.23 | 41 | 114.7k | 1 |
+| [threejs-cinematic](docs/results/scene-chilseok-brief/scene-chilseok-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 80.0 | – | 18.5분 | $4.10 | 46 | 106.3k | 1 |
+
+### scene-chilseok-full — 아래 연출 콘티대로 20초짜리 실시간 3D 장면을 만들어줘. 나는 이 장면의 연출자이고, 이 문서는 아트와 촬영 팀에 넘기는 숏 리스트야. 시간과 렌즈 값은 지켜 주고, 화면이 더 좋아지는 작은 조정은 해도 되지만 바꿨다면 마지막 답변에 적어줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-chilseok-full/scene-chilseok-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 80.0 | – | 37.5분 | $8.95 | 84 | 217.1k | 1 |
+| [threejs-graphics](docs/results/scene-chilseok-full/scene-chilseok-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 77.0 | – | 39.9분 | $9.72 | 151 | 219.9k | 1 |
+| [threejs-cinematic](docs/results/scene-chilseok-full/scene-chilseok-full__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 74.5 | – | 53.3분 | $11.78 | 97 | 249.8k | 1 |
+
+### scene-temple-brief — 밀림 속 고대 신전 입구에서 안쪽 보물실까지 카메라가 한 번도 끊기지 않고 들어가는 원테이크 장면을 만들어줘. 긴장감 있게 들어가다가 보물을 비추며 끝나. 카메라와 연출은 알아서 정해줘.
+
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-temple-brief/scene-temple-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | – | 22.8분 | $4.17 | 32 | 124.1k | 1 |
+
 <!-- RESULTS:END -->
 
 ## 현재까지 관찰
@@ -380,12 +402,12 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
   | threejs-game-skills | 87.5 | – | – | 87.5 | – | – | – | – | 38.6분 · $7.21 (2회) |
   | threejs-skills | 85.5 | – | – | 87.5 | – | – | – | – | 28.1분 · $4.45 (2회) |
 
-  | 장면 | 용 · 간단 | 용 · 구체적 | 사원 · 구체적 | 실행 평균 |
-  |---|---|---|---|---|
-  | threejs-graphics | 88.5 | 86 | 83 | 49.9분 · $11.56 (3회) |
-  | threejs-cinematic | 87 | – | 83 | 46.9분 · $11.18 (2회) |
-  | 기준선 | 80 | 83 | 88.5 | 40.9분 · $8.99 (3회) |
-  | threejs-skills | 80 | – | 83 | 39.1분 · $9.43 (2회) |
+  | 장면 | 용 · 간단 | 용 · 구체적 | 칠석 · 간단 | 칠석 · 구체적 | 사원 · 간단 | 사원 · 구체적 | 평균 | 실행 평균 |
+  |---|---|---|---|---|---|---|---|---|
+  | threejs-graphics | 88.5 | 86 | 82.5 | 77 | – | 83 | – | 42.0분 · $9.72 (5회) |
+  | threejs-cinematic | 87 | – | 80 | 74.5 | – | 83 | – | 41.4분 · $9.56 (4회) |
+  | 기준선 | 80 | 83 | 85.5 | 80 | 85.5 | 88.5 | 83.75 | 33.8분 · $7.31 (6회) |
+  | threejs-skills | 80 | – | – | – | – | 83 | – | 39.1분 · $9.43 (2회) |
 
 - **다이어그램, 같은 버전끼리 비교**: 다섯 조건을 Claude Code 2.1.351로 2회씩 다시 돌린 평균은 Opus `low` 3.7분 · $0.93, `medium` 4.5분 · $1.02, `high` 7.8분 · $1.99, Sonnet `high` 3.3분 · $0.60, diagram-design 5.6분 · $1.73입니다. `low`와 `medium`은 거의 차이가 없고, `high`에서 시간 1.7배 · 비용 2배로 뜁니다. "모델만" 결과 여덟 장은 모두 토픽마다 가로줄을 긋는 배치, 번호 붙은 실패 경로 두 갈래, 경로별 보기 버튼을 갖췄고 1440px 안에 들어왔습니다. 첫 실행에서 라벨이 겹치고 화면 밖으로 넘쳤던 `low`도, 화면을 캡처해 확인한 반복 실행에서는 그림만 보고 `medium` · `high`와 구분하기 어려웠습니다. Sonnet은 세 번 모두 10/10이지만 그림 글자가 Opus보다 작습니다. 조건마다 2회라 작은 차이에는 의미를 두지 않습니다.
 - **나머지 여섯 프롬프트, 모델·effort 비교 (2026-12-18, 같은 버전)**: 프로토타입 · 랜딩 · 설명 페이지 · Mermaid · 저장소 다이어그램 · 데이터 차트를 모델만 쓴 Sonnet · Haiku `high`와 Opus `low` · `medium`으로 한 번씩, 모두 24회 돌렸습니다 (Claude Code 2.1.351, 합계 $12.35). 24회 모두 요구한 동작 · 숫자 · 연결을 지켰습니다 (프로토타입은 직접 눌러 보고, 점수와 금액은 다시 계산하고, Mermaid와 저장소 다이어그램은 정답과 대조). 여섯 프롬프트 평균은 Opus `low` 1.5분 · $0.41, `medium` 4.4분 · $1.03, Sonnet `high` 3.1분 · $0.54, Haiku `high` 3.9분 · $0.08입니다. 차이는 정확도가 아니라 마무리에서 났습니다. Opus `low`는 Mermaid 원본을 그대로 붙여 Mermaid 라이브러리로 그리게 하고 0.6분에 끝내거나, 저장소 다이어그램을 틀보다 넓은 채로 두는 등 손을 덜 댔습니다. `medium`은 SVG를 직접 그리고, 상자를 누르면 근거 코드를 보여 주거나, 선 교차에 건너뛰기 표시를 넣는 등 장치를 더했습니다. 프로토타입의 대여일 수는 프롬프트가 셈법을 정하지 않아 갈렸습니다. Opus `low` · `medium`만 박 수로 세어 5–7일을 2일로 계산했고 (다른 결과는 3일), 이 셈법을 답변에 밝혔습니다. 절반 넘는 실행이 답변에서 브라우저로 직접 확인하지 않았다고 밝혔지만, 열어 보니 JS 오류는 없었습니다. 같은 프롬프트의 Opus `high`는 2.1.334 · 2.1.337에서 돌린 첫 실행뿐이라, 시간과 비용은 대략으로만 비교하세요.

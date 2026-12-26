@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>칠석 — 오작교에서 만나다</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5.2.5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5.2.5/700.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage {
+    position: relative; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh;
+    overflow: hidden; background: #02030a; container-type: size;
+    font-family: 'Gowun Batang', 'Nanum Myeongjo', 'Batang', 'AppleMyungjo', serif;
+    color: #f3e6c4;
+  }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .txt { position: absolute; opacity: 0; will-change: opacity, transform; pointer-events: none;
+         text-shadow: 0 0 1.2cqw rgba(255, 200, 120, .35), 0 0 .25cqw rgba(0, 0, 0, .8); }
+  .vert { writing-mode: vertical-rl; text-orientation: upright; }
+  #title { left: 9cqw; top: 13cqh; display: flex; gap: 1.6cqw; align-items: flex-start; }
+  #title .main { font-size: 5.4cqw; font-weight: 700; letter-spacing: 1.2cqw; }
+  #title .sub { font-size: 1.8cqw; letter-spacing: .7cqw; margin-top: 3cqw; color: #e7d2a2; }
+  .cap { right: 6.5cqw; top: 11cqh; font-size: 2.05cqw; letter-spacing: .45cqw; line-height: 1.85; }
+  .cap.two { right: 5.5cqw; }
+  #seal { left: 7.4cqw; bottom: 9cqh; width: 3.6cqw; height: 3.6cqw; border-radius: .35cqw;
+          background: #a8231f; color: #f6e7cf; display: flex; align-items: center; justify-content: center;
+          font-size: 1.25cqw; font-weight: 700; line-height: 1.05; text-shadow: none;
+          box-shadow: 0 0 1cqw rgba(160, 30, 20, .45); writing-mode: vertical-rl; letter-spacing: .1cqw; }
+  #fade { position: absolute; inset: 0; background: #000; pointer-events: none; opacity: 1; }
+  #err { position: absolute; left: 1cqw; bottom: 1cqw; color: #f88; font: 12px monospace; white-space: pre; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+
+  <div id="title" class="txt" data-in="0.7" data-out="3.7">
+    <div class="main vert">오작교</div>
+    <div class="sub vert">음력 칠월 칠석 밤</div>
+  </div>
+
+  <div class="txt cap vert" data-in="3.9" data-out="7.6">까치와 까마귀 날아들어<br>은하수에 다리를 놓으니</div>
+  <div class="txt cap vert" data-in="8.4" data-out="12.6">소 치던 견우와 베 짜던 직녀<br>오작교 위로 걸음을 재촉하네</div>
+  <div class="txt cap vert" data-in="13.4" data-out="16.7">일 년을 기다려<br>비로소 마주 잡은 두 손</div>
+  <div class="txt cap vert" data-in="17.0" data-out="19.5">기쁨의 눈물은<br>칠석 비 되어 내리네</div>
+
+  <div id="seal" class="txt">칠석</div>
+  <div id="fade"></div>
+  <div id="err"></div>
+</div>
+<script>
+  window.addEventListener('error', e => { document.getElementById('err').textContent += (e.message || e) + '\n'; });
+</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
