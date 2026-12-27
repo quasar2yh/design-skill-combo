@@ -4,10 +4,10 @@
 
 ## 현재 상태 (2026-12-27)
 
-- 갤러리에 프롬프트 32개, 실행 226회(Claude 225 · GPT 1)가 있습니다. 웹 페이지 85회와 슬라이드 84회에는 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시 없이 매겼습니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)). 게임과 애니메이션 장면 57회는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)).
-- 갤러리는 시작 페이지(`docs/index.html`)와 매체 페이지(웹 페이지 `docs/web/`, 슬라이드 `docs/slides/`, 게임 `docs/games/`, 애니메이션 장면 `docs/scenes/`)로 나뉩니다([ADR 0004](docs/adr/0004-gallery-medium-pages.md)). 게임 22회는 2단계까지 끝났고, 애니메이션 장면 35회는 파일럿 8회와 2단계 27회입니다. 매체 페이지의 탭은 갤러리 · 나란히 비교 · 평가 · 토너먼트이고, 게임과 장면에는 평가 탭이 없습니다. 좋아요와 우승작은 `bench.config.json`의 `site.votesEndpoint`가 비어 있어 아직 각 브라우저에만 남습니다.
+- 갤러리에 프롬프트 32개, 실행 228회(Claude 227 · GPT 1)가 있습니다. 웹 페이지 85회와 슬라이드 84회에는 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시 없이 매겼습니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)). 게임과 애니메이션 장면 59회는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)).
+- 갤러리는 시작 페이지(`docs/index.html`)와 매체 페이지(웹 페이지 `docs/web/`, 슬라이드 `docs/slides/`, 게임 `docs/games/`, 애니메이션 장면 `docs/scenes/`)로 나뉩니다([ADR 0004](docs/adr/0004-gallery-medium-pages.md)). 게임 24회는 2단계까지의 22회와 러너 · 구체의 threejs-game-skills 2회(기본 · FSS)이고, 애니메이션 장면 35회는 파일럿 8회와 2단계 27회입니다. 매체 페이지의 탭은 갤러리 · 나란히 비교 · 평가 · 토너먼트이고, 게임과 장면에는 평가 탭이 없습니다. 좋아요와 우승작은 `bench.config.json`의 `site.votesEndpoint`가 비어 있어 아직 각 브라우저에만 남습니다.
 - 반복 실행은 앞으로 조건당 2개(#1, #2)까지입니다. 이미 있는 다이어그램의 `#3`은 그대로 둡니다. 영상은 토큰과 저장 용량이 많이 들어 반복 실행을 하지 않습니다.
-- three.js 스킬 묶음 다섯 개를 FSS 방식([GLOSSARY.md](GLOSSARY.md))으로 돌릴 준비가 끝났습니다. 첫 FSS 실행이 돌고 있고, 끝난 FSS 실행은 아직 없습니다(할 일 13번).
+- three.js 스킬 묶음 다섯 개를 FSS 방식([GLOSSARY.md](GLOSSARY.md))으로 돌릴 수 있습니다. 첫 FSS 1회와 견줄 기본 실행이 끝나 갤러리에 있고, 나머지 시험 5회는 사용자가 정합니다(할 일 13번).
 - 사용 한도로 멈춘 실행은 같은 명령으로 이어서 끝냅니다([ADR 0011](docs/adr/0011-keep-runs-stopped-by-a-limit.md)). 진짜 한도에 걸려 이어 간 적은 아직 없으므로, 처음 걸렸을 때 `meta.json`의 `pauses`와 합친 시간 · 비용을 확인합니다(특히 비용이 두 번 더해지지 않았는지).
 - 같은 Claude Code 버전(2.1.351)으로 시간 · 비용을 비교할 수 있는 스킬은 diagram-design 하나입니다.
 
@@ -46,9 +46,9 @@
 12. **5.6 모델 · effort `max`로 결과 만들기** (2026-12-27 사용자 요청, 준비 완료, 아직 돌리지 않음): 게임과 애니메이션 장면을 Opus 5.6 · effort `max`로 돌려 갤러리에 더합니다. 순서 4의 3단계입니다.
    - **범위** (2026-12-27 사용자가 정함): 아래 "실행 매트릭스"의 3단계 54회입니다. 게임의 기준선은 사용자가 고른 목록에 없어 넣지 않았습니다.
    - **상한**: effort `max`에는 시간 상한도 비용 상한도 두지 않습니다(2026-12-27 사용자 결정). 멈춘 실행을 하네스가 끝내 주지 않으므로, 실행 기록이 계속 늘어나는지 사람이 봅니다.
-   - **비용 어림**: 54개 조합 가운데 49개는 Opus 5.5 `high`로 $317.48 · 24.6시간이 들었고, 빠진 5개를 어림해 더하면 약 $360 · 27시간입니다. Opus 5.5의 `max`는 `high`보다 비용이 3.1–4.3배였습니다(와이어프레임과 다이어그램 한 번씩). 그대로면 54회에 약 $1,100–1,500(API 환산)이고, 주간 한도의 약 2.5–3.4배입니다. 여러 주에 나눠 돌려야 합니다.
+   - **비용 어림**: 54개 조합 가운데 50개는 Opus 5.5 `high`로 $326.50 · 25.5시간이 들었고, 빠진 4개를 어림해 더하면 약 $360 · 27시간입니다. Opus 5.5의 `max`는 `high`보다 비용이 3.1–4.3배였습니다(와이어프레임과 다이어그램 한 번씩). 그대로면 54회에 약 $1,100–1,500(API 환산)이고, 주간 한도의 약 2.5–3.4배입니다. 여러 주에 나눠 돌려야 합니다.
    - **한도**: 한 번에 하나씩, 5시간 한도가 막 풀린 때에 시작합니다. 한도에 걸리면 멈춘 곳까지 남고, 한도가 풀린 뒤 같은 명령으로 이어 갑니다. 같은 어림으로 장면 하나는 평균 $20–28(5시간 한도의 35–49%), 가장 비싼 장면은 $38–53입니다. 약 $57을 넘는 실행은 한 구간 안에 끝나지 못하고, 이어서 끝내야 합니다.
-   - **순서 제안**: 13번의 시험 6회를 먼저 돌립니다. FSS가 나으면 `max` 54회의 범위를 다시 정하는 편이 낫기 때문입니다. 아직 사용자가 정하지 않았습니다.
+   - **순서 제안**: 13번에서 고른 시험을 먼저 돌립니다. FSS가 나으면 `max` 54회의 범위를 다시 정하는 편이 낫기 때문입니다. 아직 사용자가 정하지 않았습니다.
    - **정하지 않은 것**: Sonnet 5.6도 돌릴지입니다. 돌리면 `sonnet-5.6`을 씁니다. 웹 페이지나 슬라이드를 5.6으로 돌리게 되면, 평가 탭의 모델 색(`docs/eval-view.js`)이 `opus` · `sonnet` · `haiku`만 알아보므로 함께 고칩니다.
    - `models`의 `opus` 값을 5.6으로 바꾸면 안 됩니다. judge도 `opus`를 써서 웹 페이지와 슬라이드 평가 159개가 낡고, 실행 ID가 5.5와 같아집니다.
 
@@ -59,15 +59,18 @@
    npm run bench -- --prompt game-runner-brief --variants threejs-graphics --models opus-5.6 --efforts max --concurrency 1
    ```
 
-13. **FSS 시험 6회** (2026-12-27 첫 1회 시작, 나머지 5회는 사용자 승인 뒤): 스킬 묶음의 하위 스킬을 차례로 부르는 방식이 결과를 바꾸는지 봅니다.
-   - **범위**: Opus 5.5 `high`, 구체적 요청만 씁니다. 러너 · 구체에 threejs-game-skills(첫 1회) · threejs-skills · threejs-graphics · awesome-gamedev의 FSS와 기준선의 단계 프롬프트(threejs-graphics의 문구), 신전 · 구체에 threejs-cinematic의 FSS입니다. 견줄 threejs-game-skills의 기본 실행도 2026-12-27에 시작했습니다(사용자 요청). threejs-skills는 러너 · 구체의 기본 실행이 없으므로, FSS를 돌리면 기본 실행도 1회 돌려야 견줄 수 있습니다.
-   - **비용**: 러너 · 구체의 기본 실행은 기준선 $3.38, threejs-graphics $4.93, awesome-gamedev $5.61이었습니다. FSS는 메시지가 7–14개라 이보다 더 듭니다. 상한은 실행마다 240분 · $60입니다. 첫 1회의 비용을 보고 나머지를 정합니다. 첫 단계는 기본 실행과 같은 요청이므로, `meta.json`의 `steps`에서 첫 단계와 전체를 견주면 얼마나 더 드는지 알 수 있습니다.
+13. **FSS 시험 6회** (2026-12-27 첫 1회 끝남, 나머지 5회는 사용자 승인 뒤): 스킬 묶음의 하위 스킬을 차례로 부르는 방식이 결과를 바꾸는지 봅니다.
+   - **범위**: Opus 5.5 `high`, 구체적 요청만 씁니다. 러너 · 구체에 threejs-game-skills(첫 1회) · threejs-skills · threejs-graphics · awesome-gamedev의 FSS와 기준선의 단계 프롬프트(threejs-graphics의 문구), 신전 · 구체에 threejs-cinematic의 FSS입니다. threejs-skills는 러너 · 구체의 기본 실행이 없으므로, FSS를 돌리면 기본 실행도 1회 돌려야 견줄 수 있습니다.
+   - **첫 1회의 관찰**: [notes/game-runner-full.md](notes/game-runner-full.md)에 있습니다.
+   - **남은 5회의 어림**: 뒤쪽 단계 하나가 평균 30.9분 · $5.72(첫 단계의 0.78배 · 0.58배)였습니다. 이대로면 5회에 약 $190–340 · 21–31시간이고, 주간 한도의 약 40–75%입니다. 메시지가 8–14개라 지금 상한(240분 · $60)으로는 3–5회가 시간 상한에, 많으면 4회가 비용 상한에 걸릴 수 있습니다. 상한에 걸린 실행은 이어 가지 못합니다. 돌린다면 `--timeout 480 --budget 100`을 붙입니다.
+   - **순서 제안**: threejs-graphics의 FSS와 기준선의 단계 프롬프트, 두 개를 먼저 돌립니다(약 $70–160). 문구가 같아서, 나아진 것이 스킬 때문인지 메시지를 더 보냈기 때문인지 가릴 수 있는 유일한 짝입니다.
    - **볼 것**: 같은 조합의 기본 실행보다 나은지, 단계 프롬프트보다 나은지, 뒤쪽 단계가 앞에서 만든 것을 망가뜨리지 않는지입니다.
    - **그다음**: 결과를 보고 다른 프롬프트와 GPT 모델로 넓힐지 정합니다. Codex에서도 다섯 묶음 모두 돌릴 수 있습니다(`--preset fss-pilot --models gpt-6.1-terra`).
 
    ```sh
    npm run bench -- --preset fss-pilot --dry-run
-   npm run bench -- --preset fss-pilot --concurrency 1
+   npm run bench -- --prompt game-runner-full --variants threejs-graphics --modes fss --timeout 480 --budget 100 --concurrency 1
+   npm run bench -- --prompt game-runner-full --variants baseline --modes steps --steps-of threejs-graphics --timeout 480 --budget 100 --concurrency 1
    ```
 
 웹 페이지의 Opus `max`와 taste-skill 웹사이트 실행은 한 번에 1시간 안팎이 걸립니다. 5시간 한도가 막 풀린 시점에 단독으로 돌립니다.

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#1b2a4a" />
+    <link rel="icon" href="data:," />
+    <title>달빛 여우 — 숲길 러너</title>
+    <script type="module" crossorigin src="./assets/index-H8wuRIpw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-2_Y8lZuT.css">
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="달빛 여우 게임 화면"></canvas>
+      <div id="vignette" aria-hidden="true"></div>
+      <div id="flash" aria-hidden="true"></div>
+
+      <svg class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M15.5 2.5a9.5 9.5 0 1 0 6 16.8A8 8 0 0 1 15.5 2.5z" /></symbol>
+        <symbol id="i-firefly" viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.8 6-11z" /></symbol>
+        <symbol id="i-path" viewBox="0 0 24 24"><path d="M9 3 5 21M15 3l4 18M12 5v2M12 10v3M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 9v4l3 2M9 2.5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+        <symbol id="i-combo" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></symbol>
+        <symbol id="i-rock" viewBox="0 0 48 32"><path d="M5 29 11 13l9-7 11 3 8 9 4 11z" /><path d="M20 6l2 9 9-6M22 15l-11-2M22 15l8 14" fill="none" stroke="rgba(9,15,28,.55)" stroke-width="1.6" /></symbol>
+        <symbol id="i-log" viewBox="0 0 48 32"><rect x="4" y="12" width="36" height="15" rx="7.5" /><ellipse cx="40" cy="19.5" rx="5" ry="7.5" fill="#e9c98f" /><ellipse cx="40" cy="19.5" rx="2.2" ry="3.4" fill="none" stroke="#8a6436" stroke-width="1.2" /></symbol>
+        <symbol id="i-branch" viewBox="0 0 48 32"><path d="M3 9c12 3 28 3 42-2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" /><path d="M12 10v9M22 11v13M32 10v8M40 8v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7" /></symbol>
+      </svg>
+
+      <section id="hud" class="hidden" aria-live="polite">
+        <div class="hud-left">
+          <div class="score-block">
+            <span class="label">점수</span>
+            <strong id="score-value">0</strong>
+          </div>
+          <div class="best-line"><svg class="ico" aria-hidden="true"><use href="#i-moon" /></svg><span class="label">최고</span><span id="best-value">0</span><span id="hud-record" class="record-tag hidden">신기록</span></div>
+          <div id="combo" class="combo hidden">
+            <span id="combo-value">×2</span>
+            <span class="combo-side"><span class="combo-label">콤보</span><span id="combo-chain" class="combo-chain"></span></span>
+            <span class="combo-timer"><span id="combo-fill"></span></span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="status">
+            <div id="lives" class="lives" aria-label="목숨">
+              <span class="life"></span><span class="life"></span><span class="life"></span>
+            </div>
+            <div id="power" class="power hidden" aria-label="달의 가호 남은 시간">
+              <svg class="power-ring" viewBox="0 0 40 40" aria-hidden="true">
+                <circle class="ring-bg" cx="20" cy="20" r="17" />
+                <circle id="power-ring-fill" class="ring-fill" cx="20" cy="20" r="17" pathLength="100" />
+                <use href="#i-moon" x="11" y="11" width="18" height="18" class="ring-moon" />
+              </svg>
+              <div class="power-text"><span class="power-name">달의 가호</span><span id="power-time">5.0초</span></div>
+              <div class="power-bar"><div id="power-fill"></div></div>
+            </div>
+          </div>
+          <div class="hud-buttons">
+            <button id="mute-button" class="icon-button" type="button" aria-label="소리 끄기 (M)" title="소리 (M)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z" /><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" /><path class="cross" d="M16 9l5 6M21 9l-5 6" /></svg>
+            </button>
+            <button id="pause-button" class="icon-button" type="button" aria-label="일시정지 (P)" title="일시정지 (P · Esc)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" aria-live="assertive"></div>
+      <div id="popups" aria-hidden="true"></div>
+
+      <section id="title-screen" class="screen" data-ui>
+        <div class="panel title-panel">
+          <div class="emblem" aria-hidden="true"><svg><use href="#i-moon" /></svg></div>
+          <p class="eyebrow">달빛 숲의 수호 정령</p>
+          <h1>달빛 여우</h1>
+          <p class="tagline">꺼져 가는 반딧불을 모으며 끝없는 숲길을 달려라</p>
+          <ul class="moves">
+            <li>
+              <svg class="hazard rock" aria-hidden="true"><use href="#i-rock" /></svg>
+              <span class="move-name">옆 차선으로</span>
+              <span class="move-keys k-desk"><kbd>←</kbd><kbd>→</kbd><i>·</i><kbd>A</kbd><kbd>D</kbd></span>
+              <span class="move-keys k-touch"><b class="swipe">⇆</b>좌우로 밀기</span>
+              <span class="move-what">바위</span>
+            </li>
+            <li>
+              <svg class="hazard log" aria-hidden="true"><use href="#i-log" /></svg>
+              <span class="move-name">점프</span>
+              <span class="move-keys k-desk"><kbd class="wide">스페이스</kbd><kbd>↑</kbd><kbd>W</kbd></span>
+              <span class="move-keys k-touch"><b class="swipe">↑</b>위로 밀기</span>
+              <span class="move-what">통나무</span>
+            </li>
+            <li>
+              <svg class="hazard branch" aria-hidden="true"><use href="#i-branch" /></svg>
+              <span class="move-name">슬라이드</span>
+              <span class="move-keys k-desk"><kbd>↓</kbd><kbd>S</kbd></span>
+              <span class="move-keys k-touch"><b class="swipe">↓</b>아래로 밀기</span>
+              <span class="move-what">낮은 가지</span>
+            </li>
+          </ul>
+          <ul class="rules">
+            <li><svg class="ico gold" aria-hidden="true"><use href="#i-firefly" /></svg><span>반딧불 <b>10점</b> · 1초 안에 이어 모으면 <b>×2 · ×3</b></span></li>
+            <li><svg class="ico moon" aria-hidden="true"><use href="#i-moon" /></svg><span>초승달 <b>달의 가호</b> · 5초 동안 무적</span></li>
+          </ul>
+          <div class="actions">
+            <button id="start-button" class="primary pulse" type="button">스페이스 또는 클릭으로 시작</button>
+          </div>
+          <div class="title-foot">
+            <p class="best-title"><svg class="ico moon" aria-hidden="true"><use href="#i-moon" /></svg>최고 점수 <strong id="title-best">0</strong></p>
+            <p class="key-hint k-desk"><kbd>P</kbd> 일시정지 · <kbd>M</kbd> 소리</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="screen hidden" data-ui>
+        <div class="panel small-panel">
+          <div class="emblem" aria-hidden="true"><svg><use href="#i-moon" /></svg></div>
+          <h2>일시정지</h2>
+          <p class="pause-score">지금 점수 <strong id="pause-score">0</strong></p>
+          <div class="actions">
+            <button id="resume-button" class="primary" type="button">계속하기</button>
+            <button id="pause-restart-button" class="secondary" type="button">처음부터</button>
+          </div>
+          <p class="key-hint k-desk"><kbd>P</kbd><kbd>Esc</kbd> 계속 · <kbd>R</kbd> 처음부터 · <kbd>M</kbd> 소리</p>
+        </div>
+      </section>
+
+      <section id="gameover-screen" class="screen hidden" data-ui>
+        <div class="panel small-panel over-panel">
+          <div class="emblem dim" aria-hidden="true"><svg><use href="#i-moon" /></svg></div>
+          <p class="eyebrow">반딧불이 잠들었다</p>
+          <h2>게임 오버</h2>
+          <div class="final">
+            <span class="final-label">점수</span>
+            <strong id="final-score">0</strong>
+            <div id="new-record" class="new-record hidden">새 기록!</div>
+          </div>
+          <p class="final-best"><svg class="ico moon" aria-hidden="true"><use href="#i-moon" /></svg>최고 점수 <strong id="final-best">0</strong></p>
+          <dl class="results">
+            <div><dt><svg class="ico" aria-hidden="true"><use href="#i-path" /></svg>달린 거리</dt><dd id="final-distance">0m</dd></div>
+            <div><dt><svg class="ico gold" aria-hidden="true"><use href="#i-firefly" /></svg>반딧불</dt><dd id="final-fireflies">0</dd></div>
+            <div><dt><svg class="ico gold" aria-hidden="true"><use href="#i-combo" /></svg>최고 콤보</dt><dd id="final-combo">×1</dd></div>
+            <div><dt><svg class="ico" aria-hidden="true"><use href="#i-clock" /></svg>달린 시간</dt><dd id="final-time">0:00</dd></div>
+          </dl>
+          <div class="actions">
+            <button id="restart-button" class="primary" type="button">다시 달리기</button>
+          </div>
+          <p class="key-hint k-desk"><kbd>R</kbd> 또는 <kbd class="wide">스페이스</kbd>로 다시 시작</p>
+          <p class="key-hint k-touch">버튼을 눌러 다시 시작</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>달빛 여우 — 반딧불 숲길</title>
+    <meta name="description" content="달빛 숲의 수호 정령 여우가 꺼져 가는 반딧불을 모으며 끝없는 숲길을 달리는 3D 러너" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27%23cfe3ff%27/%3E%3Ccircle cx=%2721%27 cy=%2712%27 r=%2711%27 fill=%27%231b2a4a%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5.2.5/korean-700.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="게임 화면"></canvas>
+      <div id="flash" aria-hidden="true"></div>
+
+      <!-- HUD -->
+      <div id="hud" class="hud is-hidden" aria-live="polite">
+        <div class="hud-tl">
+          <div class="score-block">
+            <span class="label">점수</span>
+            <span id="score" class="score">0</span>
+          </div>
+          <div class="best-line">최고 <span id="best-hud">0</span><span id="hud-record" class="record-chip is-hidden">새 기록</span></div>
+        </div>
+
+        <div class="hud-tc">
+          <div id="combo" class="combo">
+            <span class="combo-mult">×<b id="combo-mult">1</b></span>
+            <span class="combo-label">반딧불 콤보 <b id="combo-count">0</b></span>
+            <span class="combo-bar"><i id="combo-fill"></i></span>
+          </div>
+        </div>
+
+        <div class="hud-tr">
+          <div class="lives" id="lives" aria-label="목숨"></div>
+          <div id="power" class="power is-off">
+            <span class="power-moon" aria-hidden="true"></span>
+            <span class="power-text">
+              <span class="power-label">달의 가호</span>
+              <span class="power-bar"><i id="power-fill"></i></span>
+            </span>
+            <span id="power-time" class="power-time">5.0초</span>
+          </div>
+        </div>
+
+        <div class="hud-bl">
+          <span class="meter"><b id="speed">12.0</b> m/s</span>
+          <span class="meter"><b id="distance">0</b> m</span>
+        </div>
+        <div class="hud-br">
+          <button id="btn-mute" class="icon-btn" type="button" aria-label="소리 켜기/끄기 (M)">
+            <span class="ico-sound"></span><span class="btn-cap">M</span>
+          </button>
+          <button id="btn-pause" class="icon-btn" type="button" aria-label="일시정지 (P)">
+            <span class="ico-pause"></span><span class="btn-cap">P</span>
+          </button>
+        </div>
+        <div id="toast" class="toast"></div>
+      </div>
+
+      <!-- 시작 화면 -->
+      <section id="screen-title" class="overlay" aria-label="시작 화면">
+        <div class="panel title-panel">
+          <p class="kicker">달빛 숲의 수호 정령</p>
+          <h1 class="logo">달빛 여우</h1>
+          <p class="tagline">꺼져 가는 반딧불을 모으며 끝없는 숲길을 달려요</p>
+
+          <div class="guide">
+            <div class="guide-col">
+              <h2>조작</h2>
+              <ul class="keys">
+                <li><span class="kbd-group"><kbd>←</kbd><kbd>→</kbd><kbd>A</kbd><kbd>D</kbd></span><span>차선 이동</span></li>
+                <li><span class="kbd-group"><kbd class="wide">스페이스</kbd><kbd>↑</kbd><kbd>W</kbd></span><span>점프</span></li>
+                <li><span class="kbd-group"><kbd>↓</kbd><kbd>S</kbd></span><span>슬라이드 <small>(공중이면 급강하)</small></span></li>
+                <li><span class="kbd-group"><kbd>P</kbd><kbd>Esc</kbd></span><span>일시정지</span></li>
+                <li><span class="kbd-group"><kbd>M</kbd></span><span>소리 끄기/켜기</span></li>
+              </ul>
+              <p class="touch-note">휴대폰: 좌우 스와이프 차선 · 위 점프 · 아래 슬라이드</p>
+            </div>
+            <div class="guide-col">
+              <h2>숲길의 장애물</h2>
+              <ul class="obstacles">
+                <li><span class="ob ob-log" aria-hidden="true"></span><span><b>쓰러진 통나무</b> 점프로 넘기</span></li>
+                <li><span class="ob ob-branch" aria-hidden="true"></span><span><b>낮게 드리운 가지</b> 슬라이드</span></li>
+                <li><span class="ob ob-rock" aria-hidden="true"></span><span><b>이끼 바위</b> 차선을 바꿔 피하기</span></li>
+              </ul>
+              <p class="rule-note">반딧불 <b>+10</b> · 1초 안에 연달아 모으면 <b>×2 → ×3</b><br />달 구슬을 먹으면 <b>5초 무적</b></p>
+            </div>
+          </div>
+
+          <button id="btn-start" class="cta" type="button">스페이스 또는 클릭으로 시작</button>
+          <p class="best-title">최고 점수 <b id="best-title">0</b></p>
+        </div>
+      </section>
+
+      <!-- 일시정지 -->
+      <section id="screen-pause" class="overlay is-hidden" aria-label="일시정지">
+        <div class="panel small-panel">
+          <h2 class="modal-title">일시정지</h2>
+          <p class="modal-sub">숲이 잠시 숨을 고르고 있어요</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="cta" type="button">계속하기 <small>P · Esc</small></button>
+            <button id="btn-restart-pause" class="ghost" type="button">처음부터 <small>R</small></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 게임 오버 -->
+      <section id="screen-over" class="overlay is-hidden" aria-label="게임 오버">
+        <div class="panel small-panel">
+          <p class="kicker">여우의 빛이 잠시 흐려졌어요</p>
+          <h2 class="modal-title">게임 오버</h2>
+          <div id="new-record" class="new-record is-hidden">✦ 새 기록 ✦</div>
+          <div class="final-score"><span class="label">점수</span><b id="final-score">0</b></div>
+          <div class="final-best">최고 점수 <b id="final-best">0</b></div>
+          <dl class="stats">
+            <div><dt>달린 거리</dt><dd id="st-distance">0 m</dd></div>
+            <div><dt>반딧불</dt><dd id="st-fireflies">0</dd></div>
+            <div><dt>최대 배수</dt><dd id="st-combo">×1</dd></div>
+            <div><dt>달린 시간</dt><dd id="st-time">0초</dd></div>
+          </dl>
+          <button id="btn-retry" class="cta" type="button">다시 달리기 <small>R · 스페이스</small></button>
+        </div>
+      </section>
+
+      <noscript><p class="noscript">이 게임은 JavaScript가 필요해요.</p></noscript>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
