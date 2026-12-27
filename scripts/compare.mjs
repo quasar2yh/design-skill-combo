@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { ROOT, RESULTS_DIR } from "./lib.mjs";
-import { picksSkill } from "../docs/eval.js";
+import { modeName, picksSkill } from "../docs/eval.js";
 
 const OUT = join(ROOT, "docs", "compare");
 const idx = JSON.parse(readFileSync(join(RESULTS_DIR, "index.json"), "utf8"));
@@ -17,22 +17,22 @@ const NAMES = { opus: "Opus", sonnet: "Sonnet", haiku: "Haiku", fable: "Fable" }
 const model = (r) => { const m = /claude-(\w+)-(\d+)-(\d+)/.exec(r.modelId || ""); return m ? `${NAMES[m[1]] ?? m[1]} ${m[2]}.${m[3]}` : r.model; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+const byVariant = (a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant) || a.mode.localeCompare(b.mode);
+const label = (r) => [r.variant, modeName(r)].filter(Boolean).join(" · ");
 const usable = (r) => r.status === "ok" && r.rep === 1 && r.shots?.length && existsSync(join(RESULTS_DIR, "..", r.base, r.shots[0].thumb));
 const sheets = [];
 for (const p of idx.prompts) {
   const runs = idx.runs.filter((r) => r.prompt === p.id && usable(r));
   for (const [id, effort, name] of [["opus", "high", p.id], ["opus-5.6", "max", `${p.id}-opus-5.6-max`]]) {
-    const skills = runs.filter((r) => r.model === id && r.effort === effort)
-      .sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
-    if (skills.length > 1) sheets.push({ medium: p.medium, name, title: `${p.id} — 스킬별 (${model(skills[0])} · ${effort})`, runs: skills, label: (r) => r.variant });
+    const skills = runs.filter((r) => r.model === id && r.effort === effort).sort(byVariant);
+    if (skills.length > 1) sheets.push({ medium: p.medium, name, title: `${p.id} — 스킬별 (${model(skills[0])} · ${effort})`, runs: skills, label });
   }
   const codexModels = new Set(runs.filter((r) => r.runner === "codex").map((r) => r.model));
   for (const id of codexModels) {
-    const high = runs.filter((r) => r.model === id && r.effort === "high")
-      .sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
-    if (high.length > 1) sheets.push({ medium: p.medium, name: `${p.id}-${id}`, title: `${p.id} — 스킬별 (${id} · high)`, runs: high, label: (r) => r.variant });
+    const high = runs.filter((r) => r.model === id && r.effort === "high").sort(byVariant);
+    if (high.length > 1) sheets.push({ medium: p.medium, name: `${p.id}-${id}`, title: `${p.id} — 스킬별 (${id} · high)`, runs: high, label });
   }
-  const models = runs.filter((r) => r.variant === "baseline")
+  const models = runs.filter((r) => r.variant === "baseline" && r.mode === "basic")
     .sort((a, b) => mOrder.indexOf(a.model) - mOrder.indexOf(b.model) || idx.efforts.indexOf(a.effort) - idx.efforts.indexOf(b.effort));
   if (models.length > 2) sheets.push({ medium: p.medium, name: `${p.id}-models`, title: `${p.id} — 모델·effort별 (스킬 없음)`, runs: models, label: (r) => `${model(r)} · ${r.effort}` });
 }

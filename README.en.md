@@ -13,6 +13,7 @@ The prompts, the gallery and the result notes are written in Korean. This page t
 ## Features
 
 - **Three kinds of variants**: `baseline` uses the model alone, `auto` installs every skill and lets the model pick, and each skill variant forces one skill with `/plugin:skill`. All run under the same conditions.
+- **FSS (full skill stack)**: after the prompt has produced a result, the same conversation calls the sub-skills of a skill pack one by one to improve it. Five three.js skill packs come with a prompt per step, and the gallery shows them all.
 - **Isolated runs**: every run starts in an empty temporary folder. The runner's own skills, plugins, MCP servers and CLAUDE.md are left out; only the plugins the variant names are loaded. Skills are pinned to a commit SHA.
 - **Automatic capture**: each run records time, cost (converted at API prices), turns and tokens, the skills the model actually called, the files it wrote and the full transcript in `meta.json`, and screenshots the resulting HTML in a browser.
 - **Requirement checks**: write the items a prompt asks for as regular expressions, and the harness finds missing items, clipped text and JS errors on the rendered page.
@@ -23,7 +24,7 @@ The prompts, the gallery and the result notes are written in Korean. This page t
   - a thumbnail gallery and live side-by-side comparison of up to four results
   - an evaluation tab (web pages and slides): rankings by overall score, best result, token efficiency and the key criterion, with a quality–token scatter plot
   - a tournament: pick between results with their conditions hidden, one game at a time, until one champion is left. Likes and champions can be gathered anonymously, without sign-in.
-- **Resumable**: runs that already succeeded are skipped; runs stopped by a usage limit are recorded and rerun by the same command.
+- **Resumable**: runs that already succeeded are skipped; runs stopped by a usage limit keep their conversation and files, and the same command continues them where they stopped.
 
 ## Comparison images
 
@@ -95,7 +96,9 @@ Variants differ in only two things: **the plugins they load and the skill call p
 | `threejs-skills` | that one plugin | as written; it has no entry skill to call first, so the model picks from its skills |
 | any other skill variant | the one plugin that holds the skill | prefixed with `/plugin:skill` |
 
-- **Installed skills do not reach baseline.** Each run starts a fresh `claude -p` in an empty temporary folder outside the repository.
+The table describes the basic mode. The FSS mode (`--modes fss`) sends one more message per sub-skill after the prompt, and the step-prompt mode (`--modes steps`) sends the same messages without any skill. Both are used only with the detailed requests (`-full` prompts), and the gallery lists them under those.
+
+- **Installed skills do not reach baseline.** Each run starts a fresh `claude -p` conversation in an empty temporary folder outside the repository. The conversation is kept only to continue a run that a usage limit stopped, and is deleted when the run is finished.
   - `--setting-sources project` keeps your user settings (`~/.claude`) out.
   - The folder is outside the repository, so this repository's `.claude/settings.json` is not read either.
   - `--plugin-dir` adds only the plugins the variant names.
@@ -175,7 +178,13 @@ npm run bench -- --id coffee-landing --text "Build an HTML landing page for a ma
 npm run bench -- --prompt wireframe --variants baseline --repeat 3
 ```
 
-If it stops halfway, run the same command again: successful runs are skipped and the rest continue.
+If it stops halfway, run the same command again: successful runs are skipped and the rest continue. A run stopped by a usage limit continues where it stopped; a run that stopped for any other reason starts over.
+
+Add `--modes fss` to have a skill pack's sub-skills used one after another. It sends many messages, so it takes more time and money.
+
+```bash
+npm run bench -- --prompt game-runner-full --variants threejs-graphics --modes fss --timeout 240 --budget 60
+```
 
 The GPT pilot compares baseline and named-skill runs on `diagram`, `wireframe`, and `data-chart` at high effort across GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, and GPT-6.3 Astra. That makes 30 pilot runs. The full matrix has 190 runs across all eight prompts and their skill variants.
 
@@ -201,16 +210,19 @@ npm run serve          # open the gallery at http://localhost:4173
 
 | Option | Default | Description |
 |---|---|---|
-| `--preset` | – | A `presets` name from `bench.config.json`; several separated by commas (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, `games`, `scenes`, `scenes-genres`, `games-max`, `scenes-max`, one preset per prompt) |
+| `--preset` | – | A `presets` name from `bench.config.json`; several separated by commas (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, `games`, `scenes`, `scenes-genres`, `games-max`, `scenes-max`, `fss-pilot`, one preset per prompt) |
 | `--prompt` | every prompt | A file name in `prompts/`, without the extension |
 | `--variants` | `baseline` | Keys of `variants` in `bench.config.json` |
 | `--models` | Preset values or `opus` | Model IDs or the `gpt` group in `bench.config.json`. Overrides the preset’s model list when supplied. |
 | `--efforts` | `high` | `low`, `medium`, `high`, `xhigh`, `max` |
+| `--modes` | `basic` | `basic`, `fss` (the sub-skills one by one), `steps` (the same messages without skills). Modes other than `basic` work only with `-full` prompts, and `fss` only for variants with a file in `prompts/fss/` |
+| `--steps-of` | – | The skill pack whose messages `--modes steps` sends (for example `threejs-graphics`) |
 | `--repeat` | 1 | Runs per condition |
 | `--concurrency` | 3 | Runs at the same time |
 | `--timeout` | from the preset, or 40; none at effort `max` | Time limit per run, in minutes |
 | `--budget` | from the preset, or 25; none at effort `max` | Claude Code cost cap per run in USD (`--max-budget-usd`) |
 | `--force` | – | Rerun results that already succeeded |
+| `--restart` | – | Start runs stopped by a usage limit over instead of continuing them |
 
 ### Add a skill
 

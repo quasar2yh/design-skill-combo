@@ -1,6 +1,7 @@
 // The shell of a medium page (docs/web/, docs/slides/): the strip, the prompt sidebar, filters, the info panel and the
 // compare tray around the views of gallery.js, eval-view.js and tournament.js. Each page calls start() with its medium.
 import * as G from "./gallery.js";
+import { MODE_NAMES } from "./eval.js";
 import { renderEval } from "./eval-view.js";
 import { renderTournament, inGame, redrawSafe } from "./tournament.js";
 import { loadVotes, refreshLikes } from "./votes.js";
@@ -20,12 +21,20 @@ export function start(medium) {
   const say = (m) => { lastMsg = m; };
   // Phones show the sidebar as a drawer under the strip; it closes on a prompt, its 닫기 button or Escape.
   const openSide = (o) => { $("#side").classList.toggle("open", o); $("#menuBtn").setAttribute("aria-expanded", o); };
+  // FSS and step-prompt runs belong to a detailed prompt: they get entries of their own under it.
+  const modeItems = (p) => {
+    const modes = G.promptModes(p.id);
+    return modes.length ? h("ul", { class: "nav-sub", "aria-label": `${p.name} 방식` }, modes.map((m) => h("li", {},
+      h("button", { class: "nav-item", "aria-pressed": m.on, onclick: () => { lastMsg = ""; openSide(false); G.setPrompt(p.id, m.v); } },
+        m.name, h("span", { class: "n", "aria-label": `${m.count}개 결과` }, m.count))))) : null;
+  };
   function navigation() {
     $("#nav").replaceChildren(...G.categories().map((c) => h("div", { class: "nav-group" },
       h("h2", { id: "g-" + c.id }, shortLabel(c.label, medium)),
       h("ul", { "aria-labelledby": "g-" + c.id }, c.prompts.map((p) => h("li", {},
         h("button", { class: "nav-item", "aria-current": p.id === S.prompt ? "page" : null, onclick: () => { lastMsg = ""; openSide(false); G.setPrompt(p.id); } },
-          p.name, h("span", { class: "n", "aria-label": `${p.count}개 결과` }, p.count))))))));
+          p.name, h("span", { class: "n", "aria-label": `${p.count}개 결과` }, p.count)),
+        modeItems(p)))))));
     const cat = G.categoryOf();
     $("#crumbs").replaceChildren(h("span", { class: "cat" }, cat && shortLabel(cat.label, medium)), h("span", { class: "sep", "aria-hidden": "true" }, "›"), h("strong", {}, G.promptName(S.prompt)));
     document.title = `${G.promptName(S.prompt)} · ${G.views().find((v) => v.id === S.view).label} — ${M.label} · Design Skill Combo`;
@@ -68,7 +77,7 @@ export function start(medium) {
     $("#infoBtn").textContent = open ? "프롬프트·노트 닫기" : "프롬프트·노트 보기";
     $("#infoBtn").classList.toggle("is-on", open);
     // replaceChildren writes a null as the text "null": leave the missing parts out.
-    $("#infoIn").replaceChildren(...[h("h2", {}, "프롬프트"), h("p", { class: "prompt" }, p?.text ?? ""),
+    $("#infoIn").replaceChildren(...[h("h2", {}, "프롬프트"), h("p", { class: "prompt" }, p?.text ?? ""), ...G.fssPanel(p),
       p?.notes ? h("h2", {}, "관찰 노트") : null, p?.notes ? h("div", { class: "md", html: G.miniMarkdown(p.notes) }) : null].filter(Boolean));
   }
 
@@ -77,12 +86,13 @@ export function start(medium) {
     const selNo = S.sel.indexOf(r.id) + 1;
     return h("article", { class: "card" + (selNo ? " is-sel" : "") },
       h("button", { class: "thumb", style: thumb ? `background-image:url("${thumb}")` : null, "aria-label": `${G.runLabel(r)} 자세히 보기`, onclick: () => G.openDetail(r.id) },
+        r.mode === "basic" ? null : h("span", { class: `mode-no is-${r.mode}`, "aria-hidden": "true" }, MODE_NAMES[r.mode]),
         selNo ? h("span", { class: "sel-no", "aria-hidden": "true" }, selNo) : null,
         r.status !== "ok" ? h("span", { class: "st" }, G.statusLabel(r)) : null),
       h("div", { class: "card-body" },
-        h("h3", {}, G.runLabel(r)),
+        h("h3", {}, G.skillLabel(r)),
         h("p", { class: "sub" }, G.runMeta(r)),
-        h("div", { class: "pills" }, G.skillTags(r, "pill"), G.scoreTag(r, "pill"), G.checkTag(r, "pill")),
+        h("div", { class: "pills" }, G.modeTag(r, "pill"), G.skillTags(r, "pill"), G.scoreTag(r, "pill"), G.checkTag(r, "pill")),
         h("div", { class: "nums" },
           h("span", {}, h("b", {}, G.fmtTime(r.durationMs ?? r.wallMs)), "시간"),
           h("span", {}, h("b", {}, G.fmtCost(r.costUsd)), "비용"),

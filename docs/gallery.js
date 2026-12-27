@@ -1,6 +1,6 @@
 // Data, state and views of the gallery. shell.js builds a medium page's shell (sidebar, filters, tray) and mounts the views from here;
 // the 평가 view lives in eval-view.js and the 토너먼트 view in tournament.js.
-import { picksSkill, rubricOf, runScores } from "./eval.js";
+import { MODE_NAMES, modeName, picksSkill, rubricOf, runScores, setupName } from "./eval.js";
 export const $ = (s, el = document) => el.querySelector(s);
 export const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -58,6 +58,7 @@ const VIEWS = [
 const OLD_VIEWS = { table: "eval", blind: "tournament" };
 const DIMS = [
   { key: "variant", label: "스킬 구성" },
+  { key: "mode", label: "방식" },
   { key: "model", label: "모델" },
   { key: "effort", label: "effort" },
 ];
@@ -65,8 +66,8 @@ export const PRESETS = {
   all: { label: "전체", f: {} },
   skills: { label: "스킬 비교", hint: "Opus 5.5 · high", f: { model: ["opus"], effort: ["high"] } },
   skills56: { label: "스킬 비교", hint: "Opus 5.6 · max", f: { model: ["opus-5.6"], effort: ["max"] } },
-  models: { label: "모델 비교", hint: "스킬 없음 · high", f: { variant: ["baseline"], effort: ["high"] } },
-  effort: { label: "effort 비교", hint: "Opus 5.5 · 스킬 없음", f: { variant: ["baseline"], model: ["opus"] } },
+  models: { label: "모델 비교", hint: "스킬 없음 · high", f: { variant: ["baseline"], mode: ["basic"], effort: ["high"] } },
+  effort: { label: "effort 비교", hint: "Opus 5.5 · 스킬 없음", f: { variant: ["baseline"], mode: ["basic"], model: ["opus"] } },
 };
 export const presetName = (k) => PRESETS[k].label + (PRESETS[k].hint ? ` (${PRESETS[k].hint})` : "");
 export const MAX_SEL = 4;
@@ -80,7 +81,7 @@ let ROOT = "";
 let renderFn = () => {};
 // scope and lens belong to the 평가 view: one prompt or its whole category, and which ranking. champ is a champion
 // someone shared in a link (#champ=<run id>), read once by the tournament view.
-export const S = { prompt: null, view: "gallery", f: { variant: new Set(), model: new Set(), effort: new Set() }, sel: [], cmpMode: "live", focus: null, scope: "prompt", lens: "overall", champ: null };
+export const S = { prompt: null, view: "gallery", f: { variant: new Set(), mode: new Set(), model: new Set(), effort: new Set() }, sel: [], cmpMode: "live", focus: null, scope: "prompt", lens: "overall", champ: null };
 
 export function onRender(fn) { renderFn = fn; }
 export function render() { writeHash(); renderFn(); }
@@ -127,7 +128,9 @@ export function categories() {
 const MODEL_NAMES = { opus: "Opus", sonnet: "Sonnet", haiku: "Haiku", fable: "Fable" };
 export const modelName = (r) => { const m = /claude-(\w+)-(\d+)-(\d+)/.exec(r.modelId || ""); return m ? `${MODEL_NAMES[m[1]] || m[1]} ${m[2]}.${m[3]}` : r.model; };
 export const variantLabel = (v) => DATA.variants[v]?.label || v;
-export const runLabel = (r) => variantLabel(r.variant) + (r.rep > 1 ? ` #${r.rep}` : "");
+/** A run's skill setup; runLabel adds how it was asked, for the places without a badge. */
+export const skillLabel = (r) => setupName(DATA.variants, r) + (r.rep > 1 ? ` #${r.rep}` : "");
+export const runLabel = (r) => [skillLabel(r), modeName(r)].filter(Boolean).join(" · ");
 export const fmtTime = (ms) => ms == null ? "–" : ms < 60000 ? `${Math.round(ms / 1000)}초` : `${(ms / 60000).toFixed(1)}분`;
 export const fmtCost = (c) => c == null ? "–" : `$${c.toFixed(c < 0.1 ? 3 : 2)}`;
 export const fmtK = (n) => n == null ? "–" : n >= 1000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : String(n);
@@ -186,6 +189,15 @@ export function checkTag(r, cls = "tag") {
   const miss = c.items.filter((i) => !i.ok).map((i) => i.label).join(", ");
   return h("span", { class: `${cls} ${all ? "is-pass" : "is-miss"}`, title: all ? "프롬프트 요구 항목이 모두 결과물에 있음" : "빠진 항목: " + miss }, `요구 ${c.passed}/${c.total}`);
 }
+/** How many messages a run was sent. Only an FSS run has 단계 (GLOSSARY.md). */
+const stepCount = (r) => `${r.steps}${r.mode === "fss" ? "단계" : "개"}`;
+/** The FSS or step-prompt badge of a run, null for a basic one. */
+export function modeTag(r, cls = "tag") {
+  if (r.mode === "basic") return null;
+  const fss = r.mode === "fss";
+  return h("span", { class: `${cls} ${fss ? "is-fss" : "is-steps"}`, title: fss ? "Full skill stack: 프롬프트 뒤에 하위 스킬을 하나씩 차례로 불러 고친 결과" : `${r.stepsOf}의 단계 프롬프트를 스킬 없이 보낸 결과` },
+    h("b", {}, MODE_NAMES[r.mode]), ["", r.stepsOf, r.steps && stepCount(r)].filter((x) => x != null).join(" "));
+}
 export function skillTags(r, cls = "tag") {
   const out = [];
   if (r.runner === "codex") {
@@ -241,11 +253,15 @@ addEventListener("hashchange", () => {
 });
 
 // ---------- navigation ----------
-export function setPrompt(id) {
-  if (id === S.prompt) return;
-  S.prompt = id; S.sel = []; S.focus = null;
-  for (const d of DIMS) S.f[d.key] = new Set();
-  if (needsGate(id)) S.view = "tournament";
+/** Shows a prompt, or with `mode` only its runs of that mode. */
+export function setPrompt(id, mode) {
+  const same = id === S.prompt;
+  if (same && !mode && !S.f.mode.size) return;
+  if (!same) {
+    S.prompt = id; S.sel = []; S.focus = null;
+    if (needsGate(id)) S.view = "tournament";
+  }
+  for (const d of DIMS) S.f[d.key] = new Set(d.key === "mode" && mode ? [mode] : []);
   render();
 }
 export function setView(v) { S.view = v; render(); }
@@ -253,14 +269,20 @@ export function setView(v) { S.view = v; render(); }
 // ---------- filters ----------
 // An empty set means "every value". The UI always shows each value as on or off, so "all" never looks like "none".
 export const promptRuns = () => RUNS.filter((r) => r.prompt === S.prompt);
-const order = (key) => key === "variant" ? Object.keys(DATA.variants) : key === "model" ? Object.keys(DATA.models) : DATA.efforts;
-const valueName = (key, v) => key === "variant" ? variantLabel(v) : key === "model" ? modelName({ modelId: DATA.models[v], model: v }) : v;
+const order = (key) => key === "variant" ? Object.keys(DATA.variants) : key === "mode" ? Object.keys(MODE_NAMES) : key === "model" ? Object.keys(DATA.models) : DATA.efforts;
+const valueName = (key, v) => key === "variant" ? variantLabel(v) : key === "mode" ? MODE_NAMES[v] : key === "model" ? modelName({ modelId: DATA.models[v], model: v }) : v;
 const valuesOf = (key) => order(key).filter((v) => promptRuns().some((r) => r[key] === v));
 export const isOn = (key, v) => !S.f[key].size || S.f[key].has(v);
 export const visibleRuns = () => promptRuns().filter((r) => DIMS.every((d) => isOn(d.key, r[d.key])));
 export function sortRuns(rs) {
-  const vo = order("variant"), mo = order("model"), eo = order("effort");
-  return rs.slice().sort((a, b) => vo.indexOf(a.variant) - vo.indexOf(b.variant) || mo.indexOf(a.model) - mo.indexOf(b.model) || eo.indexOf(a.effort) - eo.indexOf(b.effort) || (a.rep || 1) - (b.rep || 1));
+  const vo = order("variant"), mo = order("model"), eo = order("effort"), wo = order("mode");
+  return rs.slice().sort((a, b) => vo.indexOf(a.variant) - vo.indexOf(b.variant) || mo.indexOf(a.model) - mo.indexOf(b.model) || eo.indexOf(a.effort) - eo.indexOf(b.effort) || wo.indexOf(a.mode) - wo.indexOf(b.mode) || (a.rep || 1) - (b.rep || 1));
+}
+/** The modes of a prompt's runs, for the sidebar entries under it. Empty when every run is basic. */
+export function promptModes(id) {
+  const rs = RUNS.filter((r) => r.prompt === id);
+  if (rs.every((r) => r.mode === "basic")) return [];
+  return Object.entries(MODE_NAMES).map(([v, name]) => ({ v, name, count: rs.filter((r) => r.mode === v).length, on: id === S.prompt && S.f.mode.size === 1 && S.f.mode.has(v) })).filter((m) => m.count);
 }
 export function filterRows() {
   return DIMS.map((d) => {
@@ -375,7 +397,7 @@ export function compareColumn(r, opts = {}) {
       h("h3", {}, opts.title ?? runTitle(r)),
       opts.close ? h("button", { class: "icon-btn", "aria-label": "비교에서 빼기", title: "비교에서 빼기", onclick: opts.close }, "×") : null),
     opts.hideMeta ? null : h("div", { class: "col-meta" },
-      h("span", {}, fmtTime(r.durationMs ?? r.wallMs)), h("span", {}, fmtCost(r.costUsd)), scoreTag(r, "pill"), checkTag(r, "pill"), skillTags(r, "pill")),
+      h("span", {}, fmtTime(r.durationMs ?? r.wallMs)), h("span", {}, fmtCost(r.costUsd)), scoreTag(r, "pill"), checkTag(r, "pill"), modeTag(r, "pill"), skillTags(r, "pill")),
     files.length > 1 ? h("select", { "aria-label": "파일", onchange: (e) => { file = e.target.value; fill(); } }, files.map((f) => h("option", { value: f.path, selected: f.path === file }, f.original))) : null);
   return h("div", { class: "col" }, head, vp);
 }
@@ -462,12 +484,13 @@ export function openDetail(id) {
   drawTabs();
   const resp = h("div", { class: "pre" }, "불러오는 중…");
   const cmd = h("div", { class: "pre" }, "불러오는 중…");
+  const steps = r.steps ? h("ol", { class: "steps" }, h("li", { class: "fine" }, "불러오는 중…")) : null;
   const tools = Object.entries(r.toolCounts || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ×${n}`).join(", ") || "–";
   const side = h("div", { class: "detail-side" },
     h("p", { class: "eyebrow" }, `${categoryOf(r.prompt)?.label ?? ""} › ${promptName(r.prompt)}`),
-    h("h2", {}, runLabel(r)),
+    h("h2", {}, skillLabel(r)),
     h("p", { class: "fine" }, runMeta(r)),
-    h("div", { class: "pills" }, skillTags(r, "pill"), scoreTag(r, "pill"), checkTag(r, "pill")),
+    h("div", { class: "pills" }, modeTag(r, "pill"), skillTags(r, "pill"), scoreTag(r, "pill"), checkTag(r, "pill")),
     evalBlock(r),
     h("dl", { class: "kv" },
       h("dt", {}, "시간"), h("dd", {}, fmtTime(r.durationMs ?? r.wallMs)),
@@ -488,13 +511,41 @@ export function openDetail(id) {
       h("a", { href: runUrl(r, s.img), target: "_blank", rel: "noopener", title: `${i + 1}장 · 단계 ${s.steps}개` },
         h("img", { src: runUrl(r, s.img), alt: `${i + 1}장`, loading: "lazy" }), h("span", {}, `${i + 1}장`)))) : null,
     deck?.stepsSheet ? h("p", { class: "fine" }, h("a", { href: runUrl(r, deck.stepsSheet), target: "_blank", rel: "noopener" }, `모든 단계 이미지 (${deck.steps}단계)`)) : null,
-    h("h3", {}, "모델의 마지막 응답"), resp,
+    r.steps ? h("h3", {}, `단계별 프롬프트 (${stepCount(r)})`) : null, steps,
+    h("h3", {}, r.steps ? "단계별 응답" : "모델의 마지막 응답"), resp,
     h("h3", {}, "실행 명령"), cmd,
     h("p", { class: "fine" }, h("a", { href: runUrl(r, "transcript.jsonl"), target: "_blank", rel: "noopener" }, "트랜스크립트"), " · ", h("a", { href: runUrl(r, "meta.json"), target: "_blank", rel: "noopener" }, "meta.json"), " · ", h("a", { href: runUrl(r, "command.txt"), target: "_blank", rel: "noopener" }, "실행 명령")));
   dlg.replaceChildren(h("div", { class: "detail-grid" }, h("div", { class: "detail-main" }, tabs, frame), side));
   dlg.showModal();
+  if (steps) fetch(runUrl(r, "meta.json")).then((x) => x.json()).then((m) => {
+    steps.replaceChildren(...m.steps.map((s, i) => stepItem({ ...s, text: i ? s.text : "기본 프롬프트를 그대로 보냄" }, [fmtTime(s.durationMs), s.costUsd == null ? null : fmtCost(s.costUsd)])));
+  }).catch(() => { steps.replaceChildren(h("li", { class: "fine" }, "(불러오지 못함)")); });
   fetch(runUrl(r, "response.md")).then((x) => x.ok ? x.text() : "(응답 없음)").then((t) => { resp.textContent = t || "(빈 응답)"; }).catch(() => { resp.textContent = "(불러오지 못함)"; });
   fetch(runUrl(r, "command.txt")).then((x) => x.ok ? x.text() : "–").then((t) => { cmd.textContent = t; }).catch(() => { cmd.textContent = "–"; });
+}
+
+// ---------- FSS steps ----------
+/** One message of an FSS run: the skill it calls, what it is about, `facts` such as its time, and its whole text. */
+function stepItem({ skill, ref, focus, text }, facts = []) {
+  const name = skill ? `/${skill.split(":").pop()}` : ref;
+  return h("li", {}, h("details", {},
+    h("summary", {}, name ? h("code", {}, name) : null, h("span", { class: "step-focus" }, focus ?? "프롬프트"), h("span", { class: "step-facts" }, facts.filter(Boolean).join(" · "))),
+    h("p", { class: "step-text" }, text)));
+}
+/** What each skill pack's FSS run sends for a prompt, every step's text included. Empty where no pack has steps. */
+export function fssPanel(prompt = promptOf()) {
+  const packs = Object.entries(prompt?.fss ?? {});
+  if (!packs.length) return [];
+  const pack = ([v, nos]) => {
+    const { first, steps } = DATA.fss[v];
+    const list = h("ol", { class: "steps" }, stepItem({ skill: first, focus: "구체 프롬프트", text: `/${first} 뒤에 위 프롬프트를 그대로 붙여 보냅니다.` }), nos.map((n) => stepItem(steps[prompt.medium][n])));
+    const all = () => [...list.querySelectorAll("details")];
+    const toggle = h("button", { class: "link-btn", onclick: () => { const open = all().some((d) => !d.open); for (const d of all()) d.open = open; } }, "모두 펼치기 · 접기");
+    return h("details", { class: "fss-pack" }, h("summary", {}, h("b", {}, v), h("span", { class: "step-facts" }, `${nos.length + 1}단계`)), toggle, list);
+  };
+  return [h("h2", {}, h("span", { class: "pill is-fss" }, h("b", {}, "FSS")), " 단계별 프롬프트"),
+    h("p", { class: "fss-lead" }, "FSS는 위 구체 프롬프트로 결과물을 만든 뒤, 같은 대화에서 아래 문구를 한 단계에 하나씩 차례로 보냅니다. 단계마다 그 묶음의 하위 스킬을 하나씩 부릅니다. ‘단계 프롬프트’ 방식은 스킬 없이 같은 문구만 보냅니다."),
+    h("div", { class: "fss-packs" }, packs.map(pack))];
 }
 
 /** A run's evaluation: overall score, each criterion with its score and the reason the evaluation model gave. */

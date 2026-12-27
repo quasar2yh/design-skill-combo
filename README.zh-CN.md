@@ -13,6 +13,7 @@
 ## 功能
 
 - **三类变体**：只用模型的 `baseline`；装好所有技能、让模型自己挑选的 `auto`；以及用 `/插件:技能` 强制调用某个技能的技能变体。全部在相同条件下运行。
+- **FSS（full skill stack）**：先用提示词做出成果，再在同一对话中依次调用技能包里的各个子技能加以改进。五个 three.js 技能包都备有逐步提示词，画廊中可以全部查看。
 - **隔离的运行环境**：每次运行都从一个空的临时文件夹开始，运行者自己的技能、插件、MCP 和 CLAUDE.md 都不会带入，只加载该变体指定的插件。技能固定到提交 SHA。
 - **自动采集**：每次运行把耗时、费用（按 API 单价换算）、轮次与 token、模型实际调用的技能、生成的文件和完整对话记录写入 `meta.json`，并用浏览器给结果 HTML 截图。
 - **需求项检查**：把提示词要求的项目写成正则表达式，工具会在渲染后的页面上找出缺失项、被截断的文字和 JS 错误。
@@ -23,7 +24,7 @@
   - 缩略图画廊，以及最多 4 个结果并排的实时对比
   - 评估页（网页和幻灯片）：按综合、最佳结果、Token 效率和核心标准排名，并附质量–Token 散点图
   - 锦标赛：在隐藏条件的结果中一轮一轮地挑选，直到只剩一个冠军。点赞和冠军可以匿名收集，无需登录。
-- **可续跑**：已成功的运行会被跳过；因用量上限而停止的运行会被记录下来，用同一条命令即可重跑。
+- **可续跑**：已成功的运行会被跳过；因用量上限而停止的运行会保留对话和文件，用同一条命令即可从中断处继续。
 
 ## 对比图
 
@@ -95,7 +96,9 @@
 | `threejs-skills` | 仅该插件 | 原文；它没有需要先调用的入口技能，由模型自己挑选 |
 | 其他技能变体 | 包含该技能的那一个插件 | 前面加上 `/插件:技能` |
 
-- **即使本机装了技能，也不会进入 baseline。** 每次运行都在仓库外的空临时文件夹中新启动一个 `claude -p`。
+上表是基本方式。FSS 方式（`--modes fss`）在提示词之后，为每个子技能再发送一条消息；步骤提示词方式（`--modes steps`）不加载技能，只发送同样的文字。这两种方式只用于详细需求（`-full` 提示词），画廊中也归在其下。
+
+- **即使本机装了技能，也不会进入 baseline。** 每次运行都在仓库外的空临时文件夹中，以新的对话启动 `claude -p`。对话只用于在触及用量上限后继续运行，运行结束后即删除。
   - `--setting-sources project` 让它不读取用户文件夹（`~/.claude`）的设置。
   - 工作文件夹在仓库外，所以本仓库的 `.claude/settings.json` 也不会被读取。
   - 插件只通过 `--plugin-dir` 加入变体指定的那些。
@@ -175,7 +178,13 @@ npm run bench -- --id coffee-landing --text "为一个虚构的咖啡订阅服�
 npm run bench -- --prompt wireframe --variants baseline --repeat 3
 ```
 
-中途停止后，再次运行同一条命令即可：已成功的运行会跳过，其余继续。
+中途停止后，再次运行同一条命令即可：已成功的运行会跳过，其余继续。因用量上限而停止的运行会从中断处继续，因其他原因停止的运行则从头开始。
+
+加上 `--modes fss`，即可依次使用技能包里的各个子技能。由于消息较多，耗时和费用也更高。
+
+```bash
+npm run bench -- --prompt game-runner-full --variants threejs-graphics --modes fss --timeout 240 --budget 60
+```
 
 GPT 试运行使用 GPT-6.1 Terra、GPT-6.1 Sol、GPT-6.2 Sol、GPT-6.2 Astra 和 GPT-6.3 Astra，以 `high` effort 比较 `diagram`、`wireframe` 和 `data-chart` 的基线和指定技能，共 30 次运行。完整矩阵覆盖已有的 8 个提示词及其技能变体，共 190 次运行。
 
@@ -201,16 +210,19 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 
 | 选项 | 默认值 | 说明 |
 |---|---|---|
-| `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、`games`、`scenes`、`scenes-genres`、`games-max`、`scenes-max`、按提示词命名的预设） |
+| `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、`games`、`scenes`、`scenes-genres`、`games-max`、`scenes-max`、`fss-pilot`、按提示词命名的预设） |
 | `--prompt` | 全部提示词 | `prompts/` 中的文件名（不含扩展名） |
 | `--variants` | `baseline` | `bench.config.json` 中 `variants` 的键 |
 | `--models` | 预设值或 `opus` | `bench.config.json` 中的模型 ID 或 `gpt` 分组。指定后会覆盖预设的模型列表。 |
 | `--efforts` | `high` | `low`、`medium`、`high`、`xhigh`、`max` |
+| `--modes` | `basic` | `basic`、`fss`（依次使用子技能）、`steps`（不用技能，只发送同样的文字）。`basic` 以外的方式只适用于 `-full` 提示词，`fss` 只适用于在 `prompts/fss/` 中有文件的变体 |
+| `--steps-of` | – | `--modes steps` 从哪个技能包取文字（例如 `threejs-graphics`） |
 | `--repeat` | 1 | 同一条件的重复次数 |
 | `--concurrency` | 3 | 同时运行的数量 |
 | `--timeout` | 预设值或 40，effort `max` 不设 | 每次运行的时间上限（分钟） |
 | `--budget` | 预设值或 25，effort `max` 不设 | Claude Code 每次运行的费用上限（美元，`--max-budget-usd`） |
 | `--force` | – | 已成功的结果也重新运行 |
+| `--restart` | – | 因用量上限而停止的运行不再继续，而是从头开始 |
 
 ### 添加技能
 

@@ -110,13 +110,13 @@ export function copyCodexSkills(skills, destination) {
   }
 }
 
-export function stageCodexSkills(variant, skills, work) {
-  copyCodexSkills(skills, join(work, ".agents", "skills"));
-  if (!variant.invoke) return { instruction: "", invocation: null };
+/** How a message (scripts/fss.mjs) names its skill to Codex, which has no slash commands. The skills are staged in `work`; a command file it names is copied there. */
+export function codexInstruction(message, skills, work) {
+  if (!message.skill) return { instruction: "", invocation: null };
 
-  const [plugin, name] = variant.invoke.split(":");
+  const [plugin, name] = message.skill.split(":");
   const selected = skills.find((s) => s.plugin === plugin && (s.name === name || basename(s.source) === name));
-  const args = variant.invokeArgs ? ` Arguments: ${variant.invokeArgs}.` : "";
+  const args = message.args ? ` Arguments: ${message.args}.` : "";
   if (selected) {
     const invocation = `$${selected.name}`;
     return {
@@ -127,48 +127,80 @@ export function stageCodexSkills(variant, skills, work) {
   // Claude slash commands can reference the plugin's skills with relative paths.
   const pluginId = skills.find((s) => s.plugin === plugin)?.id;
   const command = pluginId && join(PLUGIN_DIR, pluginId, "commands", `${name}.md`);
-  if (!command || !existsSync(command)) throw new Error(`No Codex skill or command source for ${variant.invoke}`);
+  if (!command || !existsSync(command)) throw new Error(`No Codex skill or command source for ${message.skill}`);
   const target = join(".agents", "commands", `${name}.md`);
   cpSync(command, join(work, target));
   return { instruction: `Read and follow ${slash(target)} for the task below.${args}`, invocation: name };
 }
 
-export function buildCodexArgs(cell, config, isolation) {
+/** A message as Codex gets it: how to use its skill in front. */
+export const codexText = (message, skills, work) => [codexInstruction(message, skills, work).instruction, message.text].filter(Boolean).join("\n\n");
+
+/** Where Codex saved a conversation, or null. It keeps them in one folder per day. */
+export function codexSession(id) {
+  const sessions = join(process.env.CODEX_HOME || join(homedir(), ".codex"), "sessions");
+  if (!existsSync(sessions)) return null;
+  const file = readdirSync(sessions, { recursive: true }).find((f) => f.includes(id));
+  return file ? join(sessions, file) : null;
+}
+
+/** The arguments of one `codex exec`, which reads its prompt from stdin. `thread` continues that conversation. */
+export function buildCodexArgs(cell, config, isolation, thread = null) {
   const instructions = [
     config.run.appendSystemPrompt,
     "For this benchmark, use only skills staged in .agents/skills in the current working directory. If it has no skills, complete the task from your own knowledge. Skills named by any other context are outside the experiment. Start with the task and the current workspace.",
     "Save text deliverables as UTF-8 and verify non-ASCII text survives writing. If using legacy Windows PowerShell, set its output encoding to UTF-8 before piping non-ASCII text to another program.",
   ].join("\n\n");
   return [
-    "exec", "--json", "--ephemeral", "--skip-git-repo-check", "--color", "never",
+    "exec", "--json", "--skip-git-repo-check", "--color", "never",
     ...isolation, "--model", config.models[cell.model],
     "-c", "approval_policy=\"never\"", "-c", `model_reasoning_effort=${JSON.stringify(cell.effort)}`,
     "-c", `developer_instructions=${JSON.stringify(instructions)}`,
+    ...(thread ? ["resume", thread] : []),
     "-",
   ];
 }
 
-export function codexEvents(meta) {
-  let response;
+/** Reads the events of a Codex run. Each message is a process of its own; run.mjs marks where each one starts and ends. */
+export function codexEvents(meta, count = 1) {
+  let at = 0;
+  let output = 0;
   let completed = false;
   let error = "";
+  let thread = null;
   const reads = new Set();
+  const answers = Array(count).fill("");
+  const steps = answers.map(() => ({ durationMs: 0, output: 0 }));
   return {
+    at: () => at,
+    session: () => thread,
+    answers: () => answers,
+    steps: () => steps,
     handle(ev) {
+      if (ev.type === "bench") {
+        if (ev.ms != null) { steps[at].durationMs += ev.ms; return; }
+        at = ev.at;
+        completed = false;
+        error = "";
+        return;
+      }
+      if (ev.type === "thread.started") thread = ev.thread_id ?? thread;
       if (ev.type === "error") error = ev.message ?? error;
       if (ev.type === "turn.failed") error = ev.error?.message ?? error;
       if (ev.type === "turn.completed") {
         completed = true;
-        const u = ev.usage;
+        const u = ev.usage; // counts the whole conversation, earlier processes included
         if (u) meta.usage = {
           input: u.input_tokens, output: u.output_tokens,
           cacheRead: u.cached_input_tokens, cacheWrite: u.cache_write_input_tokens,
           reasoningOutput: u.reasoning_output_tokens,
         };
+        steps[at].output += (u?.output_tokens ?? output) - output;
+        output = u?.output_tokens ?? output;
       }
       if (ev.type !== "item.completed") return;
       const item = ev.item;
-      if (item.type === "agent_message") response = item.text;
+      if (item.type === "agent_message") answers[at] = item.text;
       const tool = item.type === "tool_call" ? item.tool : item.type;
       if (item.type === "tool_call" || ["command_execution", "file_change", "mcp_tool_call", "web_search"].includes(item.type)) {
         if (tool) meta.toolCounts[tool] = (meta.toolCounts[tool] ?? 0) + 1;
@@ -187,7 +219,7 @@ export function codexEvents(meta) {
         meta.limit = { type: "usage", resetsAt: null };
       }
       meta.skillReads = [...reads];
-      return { ok: completed && code === 0, response, error };
+      return { ok: completed && code === 0, error };
     },
   };
 }

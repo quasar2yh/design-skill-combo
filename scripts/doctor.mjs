@@ -6,9 +6,10 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import {
-  CODEX_SKILLS_DIR, MARKETPLACE, PLUGIN_DIR, RESULTS_DIR, ROOT, SRC_DIR, claudeSignedIn, claudeVersion, findClaude, gitCache, loadConfig,
+  CODEX_SKILLS_DIR, MARKETPLACE, PLUGIN_DIR, RESULTS_DIR, ROOT, SRC_DIR, claudeSignedIn, claudeVersion, findClaude, gitCache, loadConfig, loadRubrics, mediaOf,
 } from "./lib.mjs";
 import { codexSkills, findCodex } from "./codex.mjs";
+import { fssFirst, fssSteps, fssVariants } from "./fss.mjs";
 
 const config = loadConfig();
 let failures = 0;
@@ -123,6 +124,18 @@ if (claude) {
   const userPlugins = installed.filter((p) => p.scope === "user" && ids.some((id) => p.id.startsWith(`${config.skills[id].pluginName}@`)));
   for (const p of userPlugins) warn("Also installed for all projects", p.id, `Remove it if you only use it here: claude plugin uninstall ${p.id} --scope user`);
 }
+// Every skill and file the FSS steps name must be in its pack.
+const fssMissing = fssVariants().flatMap((v) => {
+  const [id] = config.variants[v]?.plugins ?? [];
+  if (!id) return [`${v}: no such skill variant`];
+  const dir = join(PLUGIN_DIR, id, "skills");
+  if (!existsSync(dir)) return []; // setup reported above
+  const steps = mediaOf(loadRubrics().rubrics).flatMap((medium) => fssSteps(v, medium) ?? []);
+  return [...new Set([`${fssFirst(v)}/SKILL.md`, ...steps.map((s) => (s.ref ? `${fssFirst(v)}/${s.ref}` : `${s.skill}/SKILL.md`))])]
+    .filter((f) => !existsSync(join(dir, f))).map((f) => `${v}: ${f}`);
+});
+if (fssMissing.length) fail("FSS steps", fssMissing.join(", "), "Fix prompts/fss/ or run: npm run setup");
+else ok("FSS steps", `${fssVariants().length} skill packs in prompts/fss/`);
 let skillNames = [];
 try { skillNames = codexSkills({ plugins: ids.filter((id) => existsSync(join(PLUGIN_DIR, id))) }, config).map((s) => s.name); } catch { /* setup reported */ }
 const userDirs = [join(homedir(), ".claude", "skills"), join(homedir(), ".agents", "skills"), join(homedir(), ".codex", "skills")];

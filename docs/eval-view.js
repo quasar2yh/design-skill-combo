@@ -5,7 +5,7 @@ import {
   RUNS, S, h, render, setView, runLabel, modelName, variantLabel, promptName, thumbUrl, pageUrl, fmtK, fmtCost, fmtTime,
   visibleRuns, rubricFor, scoresOf, openDetail, tourRecord, toggleSel, isSel, DATA,
 } from "./gallery.js";
-import { keyCriterion } from "./eval.js";
+import { keyCriterion, modeName } from "./eval.js";
 import { crowd, likeCount } from "./votes.js";
 
 // ---------- items: a run, or a setting averaged over a category ----------
@@ -41,8 +41,8 @@ function categoryItems(rub) {
   for (const r of RUNS.filter((x) => rub.prompts.includes(x.prompt) && ok(x))) {
     const sc = scoresOf(r);
     if (!sc) { waiting.push(r); continue; }
-    const k = `${familyOf(r.variant)}|${r.model}|${r.effort}`;
-    if (!by.has(k)) by.set(k, { k, family: familyOf(r.variant), model: r.model, effort: r.effort, its: [] });
+    const k = [familyOf(r.variant), r.model, r.effort, modeName(r)].filter(Boolean).join("|");
+    if (!by.has(k)) by.set(k, { k, family: familyOf(r.variant), model: r.model, effort: r.effort, mode: modeName(r), its: [] });
     by.get(k).its.push(runItem(r, sc));
   }
   const items = [...by.values()].map((g) => {
@@ -52,7 +52,7 @@ function categoryItems(rub) {
     const round1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
     const best = g.its.slice().sort((a, b) => b.score - a.score)[0];
     return {
-      id: g.k, run: best.run, label: FAMILY_LABEL[g.family] || variantLabel(g.family), sub: `${modelName(best.run)} · ${g.effort}`,
+      id: g.k, run: best.run, label: [FAMILY_LABEL[g.family] || variantLabel(g.family), g.mode].filter(Boolean).join(" · "), sub: `${modelName(best.run)} · ${g.effort}`,
       group: groupOf(g.family), modelGroup: modelGroup(g.model), thumb: best.thumb,
       crit: Object.fromEntries(rub.criteria.map((c) => [c.id, round1(avg((i) => i.crit[c.id]))])), score: round1(avg((i) => i.score)),
       m: Object.fromEntries(["tokens", "cost", "time", "turns", "tools", "req"].map((k) => [k, avg((i) => i.m[k])])),

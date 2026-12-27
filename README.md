@@ -12,6 +12,7 @@
 
 - **조합 실행**: 프롬프트 하나를 변형(스킬) × 모델 × effort 조합으로 한 번에 돌립니다. 프리셋으로 자주 쓰는 조합을 묶어 두고, `--dry-run`으로 무엇이 돌지 미리 봅니다.
 - **세 가지 변형**: 스킬 없이 모델만 쓰는 `baseline`, 스킬을 모두 설치해 두고 모델이 고르게 하는 `auto`, 특정 스킬을 `/플러그인:스킬`로 강제 호출하는 스킬 변형을 같은 조건에서 비교합니다.
+- **FSS(full skill stack)**: 프롬프트로 결과물을 만든 뒤, 같은 대화에서 스킬 묶음의 하위 스킬을 하나씩 차례로 불러 고칩니다. three.js 스킬 묶음 다섯 개에 단계별 프롬프트가 있고, 갤러리에서 모두 볼 수 있습니다.
 - **격리된 실행 환경**: 매 실행은 빈 임시 폴더에서 돌고, 실행자 개인의 스킬·플러그인·MCP·CLAUDE.md는 빠지며 변형이 지정한 플러그인만 들어갑니다. 스킬은 커밋 SHA로 고정합니다.
 - **자동 수집**: 실행마다 시간, 비용(API 단가 환산), 턴·토큰, 모델이 실제로 호출한 스킬, 생성 파일, 전체 트랜스크립트를 `meta.json`에 남기고 결과 HTML을 브라우저로 스크린샷합니다.
 - **요구 항목 검사**: 프롬프트가 요구한 항목을 정규식으로 적어 두면, 렌더된 화면에서 빠진 항목·잘린 글자·JS 오류를 찾아 줍니다.
@@ -22,7 +23,7 @@
   - 썸네일 갤러리와, 최대 4개를 나란히 띄우는 실시간 비교
   - 평가 탭(웹 페이지 · 슬라이드): 종합 · 최고 결과 · 토큰 효율 · 핵심 기준별 순위와 품질 · 토큰 산점도
   - 토너먼트: 조건을 가린 결과를 한 판씩 골라 우승작을 정합니다. 좋아요와 우승작은 로그인 없이 익명으로 모을 수 있습니다.
-- **이어서 실행**: 이미 성공한 실행은 건너뛰고, 사용 한도로 멈춘 실행은 기록해 두었다가 같은 명령으로 다시 돌립니다.
+- **이어서 실행**: 이미 성공한 실행은 건너뛰고, 사용 한도로 멈춘 실행은 대화와 파일을 남겨 두었다가 같은 명령으로 멈춘 곳부터 이어 갑니다.
 
 ## 비교 화면
 
@@ -94,7 +95,9 @@
 | `threejs-skills` | 그 플러그인 하나 | 원문 그대로. 먼저 부를 진입 스킬이 없어서 모델이 골라 씁니다 |
 | 그 밖의 스킬 변형 | 그 스킬의 플러그인 하나 | 앞에 `/플러그인:스킬`을 붙입니다 |
 
-- **스킬이 설치돼 있어도 baseline에는 들어가지 않습니다.** 실행마다 저장소 밖 빈 임시 폴더에서 `claude -p`를 새로 띄웁니다.
+위 표는 기본 방식입니다. FSS 방식(`--modes fss`)은 프롬프트 뒤에 하위 스킬마다 메시지를 하나씩 더 보내고, 단계 프롬프트 방식(`--modes steps`)은 스킬 없이 그 문구만 보냅니다. 두 방식은 구체적 요청(`-full` 프롬프트)에만 쓰고, 갤러리에서도 구체 프롬프트의 하위로 나옵니다.
+
+- **스킬이 설치돼 있어도 baseline에는 들어가지 않습니다.** 실행마다 저장소 밖 빈 임시 폴더에서 `claude -p`를 새 대화로 띄웁니다. 대화는 한도로 멈췄을 때 이어 가는 데만 쓰고, 끝나면 지웁니다.
   - 사용자 폴더(`~/.claude`)의 설정은 `--setting-sources project`로 읽지 않습니다.
   - 작업 폴더가 저장소 밖이라 이 저장소의 `.claude/settings.json`도 읽히지 않습니다.
   - 플러그인은 변형이 지정한 것만 `--plugin-dir`로 넣습니다.
@@ -174,7 +177,13 @@ npm run bench -- --id coffee-landing --text "가상의 커피 구독 서비스 �
 npm run bench -- --prompt wireframe --variants baseline --repeat 3
 ```
 
-중간에 멈춰도 같은 명령을 다시 실행하면 성공한 실행은 건너뛰고 이어서 돕니다.
+중간에 멈춰도 같은 명령을 다시 실행하면 성공한 실행은 건너뛰고 이어서 돕니다. 사용 한도로 멈춘 실행은 멈춘 곳부터 이어 가고, 그 밖의 까닭으로 멈춘 실행은 처음부터 다시 합니다.
+
+스킬 묶음의 하위 스킬을 차례로 쓰게 하려면 `--modes fss`를 붙입니다. 메시지가 많아 시간과 비용이 더 듭니다.
+
+```bash
+npm run bench -- --prompt game-runner-full --variants threejs-graphics --modes fss --timeout 240 --budget 60
+```
 
 GPT 파일럿은 GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra에서 `diagram`, `wireframe`, `data-chart`의 기준선과 지정 스킬을 `high`로 비교하는 30회 실행입니다. 전체 프리셋은 기존 프롬프트 8개와 스킬 변형을 포함한 190회 실행입니다.
 
@@ -200,16 +209,19 @@ npm run serve          # http://localhost:4173 에서 갤러리 보기
 
 | 옵션 | 기본값 | 설명 |
 |---|---|---|
-| `--preset` | – | `bench.config.json`의 `presets` 이름. 쉼표로 여러 개 (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, `games`, `scenes`, `scenes-genres`, `games-max`, `scenes-max`, 프롬프트 이름별 프리셋) |
+| `--preset` | – | `bench.config.json`의 `presets` 이름. 쉼표로 여러 개 (`standard`, `prototype`, `features`, `features-models`, `game-pilot`, `scene-pilot`, `games`, `scenes`, `scenes-genres`, `games-max`, `scenes-max`, `fss-pilot`, 프롬프트 이름별 프리셋) |
 | `--prompt` | 모든 프롬프트 | `prompts/`의 파일 이름(확장자 제외) |
 | `--variants` | `baseline` | `bench.config.json`의 `variants` 키 |
 | `--models` | 프리셋 값 또는 `opus` | `bench.config.json`의 모델 ID나 `gpt` 그룹. 지정하면 프리셋의 모델을 덮어씁니다. |
 | `--efforts` | `high` | `low`, `medium`, `high`, `xhigh`, `max` |
+| `--modes` | `basic` | `basic`, `fss`(하위 스킬을 차례로), `steps`(스킬 없이 같은 문구만). `basic`이 아닌 방식은 `-full` 프롬프트에서만, `fss`는 `prompts/fss/`에 파일이 있는 변형에서만 |
+| `--steps-of` | – | `--modes steps`가 문구를 가져올 스킬 묶음 (예: `threejs-graphics`) |
 | `--repeat` | 1 | 같은 조건 반복 횟수 |
 | `--concurrency` | 3 | 동시 실행 수 |
 | `--timeout` | 프리셋 값 또는 40, effort `max`는 없음 | 실행당 제한 시간(분) |
 | `--budget` | 프리셋 값 또는 25, effort `max`는 없음 | Claude Code 실행당 비용 상한(USD, `--max-budget-usd`) |
 | `--force` | – | 이미 성공한 결과도 다시 실행 |
+| `--restart` | – | 사용 한도로 멈춘 실행을 이어 가지 않고 처음부터 |
 
 ### 스킬 추가하기
 

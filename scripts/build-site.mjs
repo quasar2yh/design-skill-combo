@@ -6,8 +6,10 @@
 // tournament champion's link points to, which then opens the prompt's medium page (docs/web/, docs/slides/, …).
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fssFirst, fssSteps, hasFssSteps, modesOf, stepsFor } from "./fss.mjs";
+import { modeName, setupName } from "../docs/eval.js";
 import { PROMPT_HASH } from "./judge-prompt.mjs";
-import { RESULTS_DIR, ROOT, listPrompts, loadConfig, loadPrompt, loadRubrics, mediumOf, pickPrimary, rubricHash, samePage } from "./lib.mjs";
+import { RESULTS_DIR, ROOT, listPrompts, loadConfig, loadPrompt, loadRubrics, mediaOf, mediumOf, pickPrimary, rubricHash, samePage } from "./lib.mjs";
 
 const config = loadConfig();
 const evals = loadRubrics();
@@ -46,10 +48,19 @@ for (const prompt of existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []) {
       writeFileSync(f, JSON.stringify(m, null, 2));
     }
     // What only the scripts need stays in meta.json.
-    const { loaded: _loaded, packages: _packages, public: pub, ...shown } = m;
-    runs.push({ ...shown, ...(pub && { public: { bytes: pub.bytes, movedBytes: pub.movedBytes } }), eval: m.status === "ok" ? readEval(join(pdir, id), m) : null, base: `results/${prompt}/${id}/` });
+    const { loaded: _loaded, packages: _packages, public: pub, steps, ...shown } = m;
+    // The text of a step stays in meta.json, where the detail view reads it: FSS runs would double the index.
+    runs.push({ ...shown, mode: m.mode ?? "basic", ...(steps && { steps: steps.length }), ...(pub && { public: { bytes: pub.bytes, movedBytes: pub.movedBytes } }), eval: m.status === "ok" ? readEval(join(pdir, id), m) : null, base: `results/${prompt}/${id}/` });
   }
 }
+
+// The FSS messages after the prompt: every step of a pack once per medium, and for each detailed prompt the numbers of its steps.
+const fss = Object.fromEntries(Object.keys(config.variants).filter(hasFssSteps).map((v) => [v, Object.fromEntries(mediaOf(evals.rubrics).map((medium) => [medium, fssSteps(v, medium)]).filter(([, steps]) => steps))]));
+const fssOf = (id, medium) => {
+  if (!modesOf(id).includes("fss")) return undefined;
+  const packs = Object.entries(fss).filter(([, byMedium]) => byMedium[medium]);
+  return packs.length ? Object.fromEntries(packs.map(([v, byMedium]) => [v, stepsFor(byMedium[medium], id).map((s) => byMedium[medium].indexOf(s))])) : undefined;
+};
 
 const used = new Set(runs.map((r) => r.prompt));
 // Order prompts as the presets first name them (standard → prototype → features), then the rest by name.
@@ -70,7 +81,8 @@ const prompts = listPrompts()
     const text = loadPrompt(id);
     const notesFile = join(ROOT, "notes", `${id}.md`);
     const notes = existsSync(notesFile) ? readFileSync(notesFile, "utf8").replace(/\r\n/g, "\n").trim() : null;
-    return { id, title: text.split("\n")[0], text, notes, medium: mediumOf(evals.rubrics, id) };
+    const medium = mediumOf(evals.rubrics, id);
+    return { id, title: text.split("\n")[0], text, notes, medium, fss: fssOf(id, medium) };
   });
 
 let repoUrl = config.site?.repoUrl ?? null;
@@ -92,6 +104,7 @@ const index = {
   sharePages: Boolean(pagesUrl),
   votes: votesEndpoint ? { endpoint: votesEndpoint, feed: votesFeed } : null,
   prompts,
+  fss: Object.fromEntries(Object.entries(fss).map(([v, byMedium]) => [v, { first: fssFirst(v), steps: Object.fromEntries(Object.entries(byMedium).map(([k, steps]) => [k, steps.map(({ skill, ref, focus, text }) => ({ skill, ref, focus, text }))])) }])),
   variants: Object.fromEntries(Object.entries(config.variants).map(([k, v]) => [k, { label: v.label, invoke: v.invoke ?? null, plugins: v.plugins }])),
   skills: Object.fromEntries(Object.entries(config.skills).map(([k, s]) => [k, { repo: s.repo, commit: s.commit, license: s.license }])),
   models: config.models,
@@ -109,7 +122,7 @@ const MODEL_NAMES = { opus: "Opus", sonnet: "Sonnet", haiku: "Haiku", fable: "Fa
 const modelName = (r) => { const m = /claude-(\w+)-(\d+)-(\d+)/.exec(r.modelId || ""); return m ? `${MODEL_NAMES[m[1]] ?? m[1]} ${m[2]}.${m[3]}` : r.modelId || r.model; };
 function sharePage(r) {
   const shot = (r.shots ?? []).find((x) => x.file === r.primary && x.thumb) ?? (r.shots ?? []).find((x) => x.thumb);
-  const title = `토너먼트 우승작 · ${index.variants[r.variant]?.label ?? r.variant} · ${modelName(r)} · effort ${r.effort}`;
+  const title = `토너먼트 우승작 · ${[setupName(index.variants, r), modeName(r)].filter(Boolean).join(" · ")} · ${modelName(r)} · effort ${r.effort}`;
   const task = prompts.find((p) => p.id === r.prompt)?.title ?? r.prompt;
   const desc = `“${task.length > 70 ? task.slice(0, 70) + "…" : task}” 같은 프롬프트로 만든 결과를 토너먼트로 겨뤄 고른 우승작입니다. 직접 골라 보세요.`;
   const self = `${pagesUrl}share/${encodeURIComponent(r.id)}.html`;

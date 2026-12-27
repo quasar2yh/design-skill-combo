@@ -34,6 +34,7 @@ export function loadRubrics() {
  * because adding the field to them would mark every one of their evaluations stale (docs/adr/0008).
  */
 export const rubricMedium = (rub) => rub?.medium ?? (rub?.deck ? "slides" : "web");
+export const mediaOf = (rubrics) => [...new Set(rubrics.map(rubricMedium))];
 export const mediumOf = (rubrics, prompt) => rubricMedium(rubrics.find((r) => r.prompts.includes(prompt)));
 
 // An evaluation records these hashes; when one no longer matches, the run waits for a new evaluation.
@@ -115,28 +116,50 @@ export function parseArgs(argv) {
   return out;
 }
 
+const USAGE = { input: "input_tokens", output: "output_tokens", cacheRead: "cache_read_input_tokens", cacheWrite: "cache_creation_input_tokens" };
 /**
- * What the result events of one Claude Code run add up to, for its meta.json, and its answer. A background task that
- * ends after the answer starts another turn, which ends with a result event of its own. Time, turns and tokens are
- * counted per event; cost, API time and `modelUsage` run on, so the last event has the total. The reader saw every answer.
+ * Whether a process that continues a conversation counts on from the cost of the process before it. Claude Code does
+ * after a process that ended by itself, and starts at 0 after one that was killed (checked with 2.1.351).
+ * `last` is the last result event before, `first` the first one after.
  */
-export function sumResults(results) {
-  const last = results.at(-1);
-  const sum = (f) => results.reduce((n, r) => n + (f(r) ?? 0), 0);
+export function carriesCost(last, first) {
+  if (!last || !first || !(first.total_cost_usd >= last.total_cost_usd)) return false;
+  return Object.entries(last.modelUsage ?? {}).every(([model, u]) =>
+    ["inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens"].every((k) => (first.modelUsage?.[model]?.[k] ?? 0) >= (u[k] ?? 0)));
+}
+
+/**
+ * What the result events of one Claude Code run add up to, for its meta.json. `segments` has a list of result events for
+ * each process of the run: one, and one more for each time it continued after a usage limit. A background task that ends
+ * after the answer starts another turn, which ends with a result event of its own. Time, turns and tokens are counted per
+ * event; cost, API time and `modelUsage` run on within a process, and into the next one (carriesCost), so the last event
+ * before they start again has the total.
+ */
+export function sumResults(segments) {
+  const all = segments.flat(), ended = segments.filter((r) => r.length);
+  const lasts = ended.filter((r, i) => !carriesCost(r.at(-1), ended[i + 1]?.[0])).map((r) => r.at(-1));
+  const sum = (events, f) => events.reduce((n, r) => n + (f(r) ?? 0), 0);
+  let modelUsage = lasts.at(-1).modelUsage ?? null;
+  if (lasts.length > 1) {
+    modelUsage = {};
+    for (const [model, u] of lasts.flatMap((r) => Object.entries(r.modelUsage ?? {}))) {
+      const m = modelUsage[model] ??= {};
+      // contextWindow and maxOutputTokens describe the model; everything else counts up.
+      for (const [k, v] of Object.entries(u)) m[k] = typeof v === "number" && !/^(contextWindow|maxOutputTokens)$/.test(k) ? (m[k] ?? 0) + v : v;
+    }
+  }
   return {
-    response: results.map((r) => String(r.result ?? "").trim()).filter(Boolean).join("\n\n"),
-    totals: {
-      durationMs: sum((r) => r.duration_ms), durationApiMs: last.duration_api_ms, numTurns: sum((r) => r.num_turns), costUsd: last.total_cost_usd,
-      usage: { input: sum((r) => r.usage?.input_tokens), output: sum((r) => r.usage?.output_tokens), cacheRead: sum((r) => r.usage?.cache_read_input_tokens), cacheWrite: sum((r) => r.usage?.cache_creation_input_tokens) },
-      modelUsage: last.modelUsage ?? null, resultSubtype: last.subtype,
-    },
+    durationMs: sum(all, (r) => r.duration_ms), durationApiMs: sum(lasts, (r) => r.duration_api_ms), numTurns: sum(all, (r) => r.num_turns), costUsd: sum(lasts, (r) => r.total_cost_usd),
+    usage: Object.fromEntries(Object.entries(USAGE).map(([k, f]) => [k, sum(all, (r) => r.usage?.[f])])),
+    modelUsage, resultSubtype: all.at(-1).subtype,
   };
 }
 
 export const list = (v) => (v === undefined || v === true ? undefined : String(v).split(",").map((s) => s.trim()).filter(Boolean));
 
-export function runId({ prompt, variant, model, effort, rep }) {
-  return [prompt, variant, model, effort].join("__") + (rep > 1 ? `__r${rep}` : "");
+export function runId({ prompt, variant, model, effort, rep, mode = "basic", stepsOf }) {
+  const how = mode === "basic" ? "" : mode === "steps" ? `__steps-${stepsOf}` : `__${mode}`;
+  return [prompt, variant, model, effort].join("__") + how + (rep > 1 ? `__r${rep}` : "");
 }
 
 /**

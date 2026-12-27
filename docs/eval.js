@@ -10,6 +10,12 @@ export const rubricOf = (rubrics, prompt) => scoredRubrics(rubrics).find((r) => 
 export const keyCriterion = (rubric) => rubric.criteria.find((c) => c.id === rubric.key);
 /** A run that had skills and was not told to use one: the model picks. */
 export const picksSkill = (variants, r) => !r.invoke && Boolean(variants[r.variant]?.plugins?.length);
+/** How a run was asked (scripts/fss.mjs): the prompt alone, then one message per sub-skill, or those messages without a skill. */
+export const MODE_NAMES = { basic: "기본", fss: "FSS", steps: "단계 프롬프트" };
+/** A run's mode for its label, with the pack a step-prompt run took its messages from. "" for a basic run. */
+export const modeName = (r) => (r.mode === "steps" ? `${MODE_NAMES.steps} (${r.stepsOf})` : r.mode === "fss" ? MODE_NAMES.fss : "");
+/** A run's skill setup by name. A variant's label says how a basic run calls the pack; an FSS run calls all of it. */
+export const setupName = (variants, r) => (r.mode === "fss" ? r.variant : variants[r.variant]?.label ?? r.variant);
 export const roundHalf = (x) => Math.round(x * 2) / 2;
 
 /**

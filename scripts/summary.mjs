@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { AUX_HTML, RESULTS_DIR, ROOT, parseArgs } from "./lib.mjs";
-import { picksSkill, rubricOf, runScores } from "../docs/eval.js";
+import { modeName, picksSkill, rubricOf, runScores } from "../docs/eval.js";
 
 const args = parseArgs(process.argv.slice(2));
 const idx = JSON.parse(readFileSync(join(RESULTS_DIR, "index.json"), "utf8"));
@@ -45,13 +45,13 @@ const versions = [["Claude Code", "claudeVersion"], ["Codex CLI", "codexVersion"
 let md = `## 실행 결과 표\n\n실행 ${idx.runs.length}회 · 성공 ${idx.runs.filter((r) => r.status === "ok").length}회${versions.length ? ` · ${versions.join(" · ")}` : ""}. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.\n`;
 for (const p of idx.prompts) {
   const rs = idx.runs.filter((r) => r.prompt === p.id).sort((a, b) =>
-    vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant) || mOrder.indexOf(a.model) - mOrder.indexOf(b.model) || idx.efforts.indexOf(a.effort) - idx.efforts.indexOf(b.effort) || a.rep - b.rep);
+    vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant) || mOrder.indexOf(a.model) - mOrder.indexOf(b.model) || idx.efforts.indexOf(a.effort) - idx.efforts.indexOf(b.effort) || a.mode.localeCompare(b.mode) || a.rep - b.rep);
   const rub = rubricOf(rubrics, p.id); // null: not scored, no 평가 column
   md += `\n### ${p.id} — ${p.title}\n\n| 변형 | 모델 | effort | 상태 | 사용 스킬 |${rub ? " 평가 |" : ""} 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |\n|---|---|---|---|---|${rub ? "---:|" : ""}---:|---:|---:|---:|---:|---:|\n`;
   for (const r of rs) {
     const html = (r.files ?? []).filter((f) => f.path && /\.html?$/i.test(f.path) && !/\.src\.html$/i.test(f.path) && !AUX_HTML.test(f.path)).length;
     const status = r.status === "ok" ? "성공" : r.rateLimited ? "사용 한도" : r.status;
-    md += `| [${r.variant}${r.rep > 1 ? ` #${r.rep}` : ""}](docs/${r.base}meta.json) | ${model(r)} | ${r.effort} | ${status} | ${skillCell(r)} |${rub ? ` ${score(r, rub)} |` : ""} ${r.checks?.total ? `${r.checks.passed}/${r.checks.total}` : "–"} | ${t(r.durationMs ?? r.wallMs)} | ${usd(r.costUsd)} | ${r.numTurns ?? "–"} | ${k(r.usage?.output)} | ${html} |\n`;
+    md += `| [${r.variant}${modeName(r) && ` · ${modeName(r)}`}${r.rep > 1 ? ` #${r.rep}` : ""}](docs/${r.base}meta.json) | ${model(r)} | ${r.effort} | ${status} | ${skillCell(r)} |${rub ? ` ${score(r, rub)} |` : ""} ${r.checks?.total ? `${r.checks.passed}/${r.checks.total}` : "–"} | ${t(r.durationMs ?? r.wallMs)} | ${usd(r.costUsd)} | ${r.numTurns ?? "–"} | ${k(r.usage?.output)} | ${html} |\n`;
   }
 }
 
