@@ -1,6 +1,6 @@
 # 벤치마크 이어서 진행하기
 
-이 파일에는 현재 상태와 할 일만 둡니다. 끝난 일은 [notes/history.md](notes/history.md)로 옮깁니다. 프롬프트별 관찰은 `notes/<프롬프트>.md`, 용어는 [GLOSSARY.md](GLOSSARY.md), 되돌리기 어려운 결정은 [docs/adr/](docs/adr/)에 있습니다.
+이 파일에는 현재 상태와 할 일만 둡니다. 끝난 일은 [notes/history.md](notes/history.md)로 옮깁니다. 프롬프트별 관찰은 `notes/<프롬프트>.md`, 용어는 [GLOSSARY.md](GLOSSARY.md), 되돌리기 어려운 결정은 [docs/adr/](docs/adr/), 조사한 내용은 [notes/research/](notes/research/README.md)에 있습니다.
 
 ## 현재 상태 (2026-12-27)
 
@@ -268,7 +268,7 @@ three.js로 만든 게임과 애니메이션 장면을 스킬끼리 비교합니
 
 ### 스킬 (2026-12-25 확정)
 
-별 수와 최근 푸시는 2026-12-24 GitHub API 기준입니다. 커밋은 `bench.config.json`에 고정했습니다. 다섯 스킬은 스킬이 모두 140개라, 이 저장소의 세션에는 등록하지 않고 벤치마크 실행에만 씁니다(`benchOnly`).
+별 수와 최근 푸시는 2026-12-24 GitHub API 기준입니다([조사 기록](notes/research/2026-12-24-threejs-game-scene-skills.md)). 커밋은 `bench.config.json`에 고정했습니다. 다섯 스킬은 스킬이 모두 140개라, 이 저장소의 세션에는 등록하지 않고 벤치마크 실행에만 씁니다(`benchOnly`).
 
 | 변형 | 스킬 | 별 | 최근 푸시 | 라이선스 | 부르는 방법 | 게임 | 장면 |
 |---|---|---|---|---|---|---|---|
@@ -365,7 +365,7 @@ three.js로 만든 게임과 애니메이션 장면을 스킬끼리 비교합니
 
 ### 스킬 (2026-12-25 확정)
 
-별 수는 2026-12-24 GitHub API 기준입니다(영상 · 이미지 스킬 조사 보고서). 커밋은 setup 때 고정합니다.
+별 수는 2026-12-24 GitHub API 기준입니다([조사 기록](notes/research/2026-12-24-video-image-skills.md)). 커밋은 setup 때 고정합니다.
 
 | 변형 | 스킬 | 별 | 라이선스 | 부르는 스킬 | 설치 |
 |---|---|---|---|---|---|
