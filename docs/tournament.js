@@ -4,7 +4,7 @@
 // the shared totals when the site has a votes endpoint (votes.js).
 import {
   S, DATA, RUNS, h, render, setView, runLabel, modelName, promptName, thumbUrl, pageUrl, runUrl, shotFor, fmtTime, fmtCost, fmtK,
-  scaledFrame, scrolls, syncScroll, visibleRuns, scoreOf, fmtScore, tourRecord, setTourRecord, TOUR_KEY,
+  scaledFrame, scrolls, syncScroll, visibleRuns, rubricFor, scoreOf, fmtScore, tourRecord, setTourRecord, TOUR_KEY,
 } from "./gallery.js";
 import { crowd, isLiked, likeCount, setChampion, setLike, sharing } from "./votes.js";
 
@@ -22,7 +22,8 @@ export function candidates() {
 const allRuns = (prompt) => RUNS.filter((r) => r.prompt === prompt && playable(r)).map((r) => r.id);
 export const condition = (r) => ({ skill: runLabel(r), model: modelName(r), effort: r.effort });
 export const conditionText = (r) => { const c = condition(r); return [c.skill, c.model, `effort ${c.effort}`].join(" · "); };
-const scoreText = (r) => fmtScore(scoreOf(r));
+/** A run's evaluation score, or null for a prompt that is not scored. */
+const scoreText = (r) => (rubricFor(r.prompt) ? fmtScore(scoreOf(r)) : null);
 
 // ---------- bracket ----------
 /**
@@ -114,7 +115,7 @@ function bracketBoard(g, { fresh = 0 } = {}) {
     if (!id) return h("span", { class: "av unknown" + cls, tabindex: "0", "data-tip": "아직 정해지지 않은 자리" }, "?");
     const r = runById(id);
     const o = out.get(id);
-    const tip = alive(id) ? "아직 남아 있는 결과 · 조건은 끝날 때 공개" : `${conditionText(r)} · ${scoreText(r)}${o ? ` · ${o.no}판에서 탈락` : " · 우승작"}`;
+    const tip = alive(id) ? "아직 남아 있는 결과 · 조건은 끝날 때 공개" : [conditionText(r), scoreText(r), o ? `${o.no}판에서 탈락` : "우승작"].filter(Boolean).join(" · ");
     return h("span", { class: "av" + cls, tabindex: "0", "data-id": id, "data-tip": tip }, h("img", { src: thumbUrl(r), alt: "" }));
   };
   const card = (m) => {
@@ -310,7 +311,7 @@ function likeButton(id) {
   b.addEventListener("click", (e) => { e.stopPropagation(); setLike(id, !isLiked(id)); });
   return b;
 }
-/** A knocked-out run: now its conditions and evaluation score are shown. */
+/** A knocked-out run: now its conditions are shown, and its evaluation score if it has one. */
 function revealCard(g, o) {
   const r = runById(o.id);
   if (!r) return null;
@@ -319,7 +320,7 @@ function revealCard(g, o) {
     h("a", { class: "out-thumb", href: pageUrl(r), target: "_blank", rel: "noopener", title: "새 창에서 열기" }, h("img", { src: thumbUrl(r), alt: "", loading: "lazy" })),
     h("div", { class: "out-body" },
       h("div", { class: "out-cond" }, h("b", {}, c.skill), h("span", {}, `${c.model} · ${c.effort}${r.rep > 1 ? ` · 반복 #${r.rep}` : ""}`)),
-      h("div", { class: "out-meta" }, h("span", {}, `${o.no}판 ${o.round}${o.size > 2 ? ` · ${o.size}개 중` : " · 1:1"}`), h("span", { class: "out-score" }, scoreText(r)), markGlyphs(g, o.id) ? h("span", { class: "glyphs", title: "● 이긴 판 · ○ 부전승" }, markGlyphs(g, o.id)) : null),
+      h("div", { class: "out-meta" }, h("span", {}, `${o.no}판 ${o.round}${o.size > 2 ? ` · ${o.size}개 중` : " · 1:1"}`), scoreText(r) ? h("span", { class: "out-score" }, scoreText(r)) : null, markGlyphs(g, o.id) ? h("span", { class: "glyphs", title: "● 이긴 판 · ○ 부전승" }, markGlyphs(g, o.id)) : null),
       likeButton(o.id)));
 }
 function outList(g) {
@@ -392,7 +393,7 @@ function crownSvg(size = 48) {
   s.innerHTML = '<path d="M4 30 2 8l12 10L24 2l10 16L46 8l-2 22z" fill="currentColor"/><rect x="4" y="31" width="40" height="4" rx="1.5" fill="currentColor"/><circle cx="24" cy="2.5" r="2.5" fill="currentColor"/><circle cx="2.5" cy="8" r="2.5" fill="currentColor"/><circle cx="45.5" cy="8" r="2.5" fill="currentColor"/>';
   return s;
 }
-const championFacts = (r) => [["평가 점수", scoreText(r)], ["시간", fmtTime(r.durationMs ?? r.wallMs)], ["비용", r.runner === "codex" ? "–" : fmtCost(r.costUsd)], ["출력 토큰", fmtK(r.usage?.output)]];
+const championFacts = (r) => [["평가 점수", scoreText(r)], ["시간", fmtTime(r.durationMs ?? r.wallMs)], ["비용", r.runner === "codex" ? "–" : fmtCost(r.costUsd)], ["출력 토큰", fmtK(r.usage?.output)]].filter(([, v]) => v != null);
 const pathOf = (g, id) => g.picks.filter((p) => p.winner === id).map((p) => `${p.no}판 ${p.round}${p.size > 2 ? `(${p.size}개)` : ""}`);
 
 // ---------- sharing ----------
@@ -515,7 +516,7 @@ function stage() {
 function fallen() {
   const recent = [...G.out].sort((a, b) => b.no - a.no);
   return h("section", { class: "fallen", "aria-label": "탈락한 결과" },
-    h("div", { class: "fallen-head" }, h("h2", {}, `탈락 ${G.out.length}`), h("p", { class: "fine" }, "진 결과는 바로 조건과 평가 점수를 공개합니다. 이긴 결과는 끝날 때까지 숨깁니다.")),
+    h("div", { class: "fallen-head" }, h("h2", {}, `탈락 ${G.out.length}`), h("p", { class: "fine" }, `진 결과는 바로 조건${rubricFor() ? "과 평가 점수를" : "을"} 공개합니다. 이긴 결과는 끝날 때까지 숨깁니다.`)),
     recent.length ? h("ol", { class: "strip" }, recent.map((o) => { const li = revealCard(G, o); if (li && o.no === lastPick) li.classList.add("new"); return li; }))
       : h("p", { class: "fine" }, "아직 탈락한 결과가 없습니다."));
 }
@@ -559,7 +560,7 @@ function champion() {
           h("button", { class: "btn", onclick: () => shareLink(G, toast) }, "링크 공유"),
           h("button", { class: "btn", onclick: () => shareImage(G, toast) }, "이미지 공유"),
           likeButton(G.champion),
-          h("button", { class: "btn btn-ghost", onclick: () => setView("eval") }, "평가에서 보기"),
+          rubricFor() ? h("button", { class: "btn btn-ghost", onclick: () => setView("eval") }, "평가에서 보기") : null,
           h("button", { class: "btn btn-ghost", onclick: start }, "다시 하기")))),
     h("section", { class: "after", "aria-label": "대진표" }, h("h2", {}, "우승까지 온 길"), ...bracket().filter(Boolean)),
     h("section", { class: "after", "aria-label": "탈락한 결과" }, h("h2", {}, `탈락한 결과 ${G.out.length}개`), outList(G)),
@@ -596,7 +597,7 @@ function gate() {
     h("p", { class: "gate-lead" }, lead),
     h("ul", { class: "gate-rules" },
       h("li", {}, "한 판에 최대 4개를 보여 줍니다. 넷이 남으면 1:1로 겨룹니다."),
-      h("li", {}, "누가 만들었는지와 평가 점수는 숨깁니다. 진 결과만 바로 공개합니다."),
+      h("li", {}, `누가 만들었는지${rubricFor() ? "와 평가 점수" : ""}는 숨깁니다. 진 결과만 바로 공개합니다.`),
       h("li", {}, "직전 선택은 되돌릴 수 있습니다. 무승부는 없습니다.")),
     h("div", { class: "gate-actions" }, actions, h("button", { class: "btn btn-ghost btn-lg", onclick: () => setView("gallery") }, "건너뛰고 결과 보기")),
     h("p", { class: "fine" }, sharing() ? "후보는 위 필터에 보이는 성공한 결과입니다. 진행은 이 브라우저에 남고, 우승작과 좋아요는 로그인 없이 익명으로 모아 다른 사람의 선택과 함께 보여 줍니다." : "후보는 위 필터에 보이는 성공한 결과입니다. 고른 결과와 좋아요는 이 브라우저에 남습니다."),

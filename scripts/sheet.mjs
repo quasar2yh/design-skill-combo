@@ -1,7 +1,7 @@
 // Lay captured frames out on one JPEG sheet, each with a label under it. shots.mjs uses it for slides and steps of a
 // deck and for the timed frames of a game or an animation scene; a video's frames go through the same code.
 
-/** Eight timed frames on one 4×2 image, at the widest the evaluation model reads at full resolution (2576px). */
+/** Eight timed frames on one 4×2 image, just under 2576px, the widest a Claude model reads at full resolution. */
 export const TIMED_SHEET = { cols: 4, width: 2560, gap: 12, font: 24, quality: 80 };
 
 /**

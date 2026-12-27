@@ -2,7 +2,7 @@
 // Leave only the public copy of each game and animation scene run in docs/results (docs/adr/0006): the files its page
 // loads and the source code the model wrote. The rest (raw assets, build caches, a skill's test screenshots, unused
 // parts of npm packages) moves to work/full/<prompt>/<run-id>/, which git ignores, and meta.json lists it in `public`.
-// Run it after shots, check and judge, which use everything the run left behind. A run already done is skipped; one that
+// Run it after shots and check, which use everything the run left behind. A run already done is skipped; one that
 // was stopped halfway (`public.pending` in its meta.json) gets its files back and starts again.
 //   node scripts/public.mjs                    every game and scene run that has been checked
 //   node scripts/public.mjs --only <run-id substring>

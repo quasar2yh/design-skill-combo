@@ -17,7 +17,7 @@ export const h = (tag, attrs = {}, ...kids) => {
 };
 
 // ---------- names ----------
-// The sidebar groups follow the evaluation rubrics (evals/rubrics.json); this list is only the fallback.
+// The sidebar groups follow the categories of evals/rubrics.json; this list is only the fallback.
 export const CATEGORIES = [
   { id: "blueprint", label: "설계도", prompts: ["diagram", "repo-diagram", "mermaid-redraw"] },
   { id: "explain", label: "설명", prompts: ["explainer"] },
@@ -49,7 +49,7 @@ export const PROMPT_NAMES = {
   "scene-penguin-brief": "펭귄 · 간단", "scene-penguin-full": "펭귄 · 구체",
   "scene-abstract-brief": "추상 · 간단", "scene-abstract-full": "추상 · 구체",
 };
-export const VIEWS = [
+const VIEWS = [
   { id: "gallery", label: "갤러리" },
   { id: "compare", label: "나란히 비교" },
   { id: "eval", label: "평가" },
@@ -102,7 +102,7 @@ export async function load(root = "", medium = null, away = null) {
   RUNS = ALL.runs.filter((r) => prompts.some((p) => p.id === r.prompt));
   DATA = { ...ALL, prompts, runs: RUNS };
   if (!DATA.prompts.some((p) => p.id === S.prompt)) S.prompt = categories()[0]?.prompts[0]?.id ?? DATA.prompts[0]?.id;
-  if (!VIEWS.some((v) => v.id === S.view)) S.view = "gallery";
+  if (!views().some((v) => v.id === S.view)) S.view = "gallery";
   if (!named && needsGate(S.prompt)) S.view = "tournament";
   return true;
 }
@@ -149,6 +149,8 @@ export const runMeta = (r) => `${modelName(r)} · effort ${r.effort}`;
 // ---------- evaluation ----------
 export const rubrics = () => DATA.evaluation?.rubrics ?? [];
 export const rubricFor = (prompt = S.prompt) => rubricOf(rubrics(), prompt);
+/** The tabs of this page: 평가 only where the medium's prompts are scored. */
+export const views = () => VIEWS.filter((v) => v.id !== "eval" || DATA.prompts.some((p) => rubricFor(p.id)));
 /** Criterion scores and the overall score of a run, or null while it waits for an evaluation (none yet, or out of date). */
 export function scoresOf(r) {
   if (!r?.eval || r.eval.stale) return null;
@@ -231,7 +233,7 @@ addEventListener("hashchange", () => {
   const named = readHash();
   if (leave(S.prompt)) return;
   if (!DATA.prompts.some((p) => p.id === S.prompt)) S.prompt = before;
-  if (!VIEWS.some((v) => v.id === S.view)) S.view = "gallery";
+  if (!views().some((v) => v.id === S.view)) S.view = "gallery";
   if (!named && needsGate(S.prompt)) S.view = "tournament";
   render();
 });
@@ -533,7 +535,6 @@ function stageLine(s) {
 }
 function autoNote(c, crit) {
   if (!c) return "자동 검사 결과가 없습니다.";
-  if (c.stage) return `자동 측정: ${stageLine(c.stage)}`;
   const parts = [];
   if (c.overflowX > 4) parts.push(`페이지 가로 넘침 ${c.overflowX}px`);
   if (c.clipped) parts.push(`잘린 글자 ${c.clipped}곳`);

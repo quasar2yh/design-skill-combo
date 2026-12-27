@@ -17,11 +17,11 @@ The prompts, the gallery and the result notes are written in Korean. This page t
 - **Automatic capture**: each run records time, cost (converted at API prices), turns and tokens, the skills the model actually called, the files it wrote and the full transcript in `meta.json`, and screenshots the resulting HTML in a browser.
 - **Requirement checks**: write the items a prompt asks for as regular expressions, and the harness finds missing items, clipped text and JS errors on the rendered page.
 - **Game and animation scene measurements**: the harness drives the page's clock, so every result is captured at the same moments, and every game gets the same input. It also measures frame rate, blank screens and console errors, and whether a scene plays by itself and loops.
-- **Automatic evaluation**: each run gets a score and a reason per criterion from its category's rubric (blueprint · explanation · data · UX/UI · slides · games · animation scenes), adding up to an overall score out of 100. The evaluation model sees screenshots and measurements without knowing which model or skill made the result.
+- **Automatic evaluation**: each run gets a score and a reason per criterion from its category's rubric (blueprint · explanation · data · UX/UI · slides), adding up to an overall score out of 100. The evaluation model sees screenshots and measurements without knowing which model or skill made the result. Games and animation scenes are not scored; people pick between them in the tournament.
 - **Comparison gallery**, published on GitHub Pages:
   - a start page to pick a medium (web pages, slides, games or animation scenes), and a strip on top of every page to jump to another medium
   - a thumbnail gallery and live side-by-side comparison of up to four results
-  - an evaluation tab: rankings by overall score, best result, token efficiency and the key criterion, with a quality–token scatter plot
+  - an evaluation tab (web pages and slides): rankings by overall score, best result, token efficiency and the key criterion, with a quality–token scatter plot
   - a tournament: pick between results with their conditions hidden, one game at a time, until one champion is left. Likes and champions can be gathered anonymously, without sign-in.
 - **Resumable**: runs that already succeeded are skipped; runs stopped by a usage limit are recorded and rerun by the same command.
 

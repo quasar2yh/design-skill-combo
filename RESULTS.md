@@ -13,7 +13,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 226회 · 성공 226회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다.
+실행 226회 · 성공 226회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -266,140 +266,140 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
 ### game-runner-brief — 달빛이 비치는 숲길을 여우 정령이 끝없이 달리는 3D 러너 게임을 만들어줘. 쓰러진 나무와 가시덤불을 피하고, 길 위에 떠 있는 반딧불을 모아 점수를 올리는 게임이야. 달릴수록 점점 빨라져. 조작과 세부 규칙은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/game-runner-brief/game-runner-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 87.5 | 5/5 | 14.3분 | $2.84 | 38 | 77.4k | 1 |
-| [threejs-skills](docs/results/game-runner-brief/game-runner-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | 85.5 | 5/5 | 17.7분 | $3.59 | 37 | 95.2k | 1 |
-| [threejs-graphics](docs/results/game-runner-brief/game-runner-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 87.5 | 5/5 | 19.9분 | $4.47 | 58 | 107.8k | 1 |
-| [threejs-game-skills](docs/results/game-runner-brief/game-runner-brief__threejs-game-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-game-skills:threejs-game-director` ↳ `threejs-game-skills:threejs-gameplay-systems` | 87.5 | 5/5 | 33.2분 | $5.53 | 76 | 125.9k | 3 |
-| [awesome-gamedev](docs/results/game-runner-brief/game-runner-brief__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 87.5 | 5/5 | 19.4분 | $4.04 | 47 | 98.9k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/game-runner-brief/game-runner-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 5/5 | 14.3분 | $2.84 | 38 | 77.4k | 1 |
+| [threejs-skills](docs/results/game-runner-brief/game-runner-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | 5/5 | 17.7분 | $3.59 | 37 | 95.2k | 1 |
+| [threejs-graphics](docs/results/game-runner-brief/game-runner-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 5/5 | 19.9분 | $4.47 | 58 | 107.8k | 1 |
+| [threejs-game-skills](docs/results/game-runner-brief/game-runner-brief__threejs-game-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-game-skills:threejs-game-director` ↳ `threejs-game-skills:threejs-gameplay-systems` | 5/5 | 33.2분 | $5.53 | 76 | 125.9k | 3 |
+| [awesome-gamedev](docs/results/game-runner-brief/game-runner-brief__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 5/5 | 19.4분 | $4.04 | 47 | 98.9k | 1 |
 
 ### game-shooter-full — 아래 기획서대로 3D 탑다운 슈터의 첫 플레이어블 빌드를 만들어줘. 나는 이 게임의 기획자이고, 이 문서는 개발에 넘기는 1차 사양이야. 수치는 출발점이니 손맛을 위해 조금 조정해도 되지만, 바꿨다면 마지막 답변에 무엇을 왜 바꿨는지 적어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/game-shooter-full/game-shooter-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | 14/14 | 29.8분 | $4.37 | 63 | 123.7k | 1 |
-| [threejs-skills](docs/results/game-shooter-full/game-shooter-full__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | 87.5 | 14/14 | 38.4분 | $5.31 | 69 | 123.4k | 1 |
-| [threejs-graphics](docs/results/game-shooter-full/game-shooter-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-vfx` | 90.0 | 14/14 | 43.1분 | $8.41 | 104 | 203.2k | 1 |
-| [threejs-game-skills](docs/results/game-shooter-full/game-shooter-full__threejs-game-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-game-skills:threejs-game-director` | 87.5 | 14/14 | 43.9분 | $8.88 | 90 | 190.2k | 2 |
-| [awesome-gamedev](docs/results/game-shooter-full/game-shooter-full__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 87.5 | 14/14 | 32.2분 | $6.42 | 64 | 153.8k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/game-shooter-full/game-shooter-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 14/14 | 29.8분 | $4.37 | 63 | 123.7k | 1 |
+| [threejs-skills](docs/results/game-shooter-full/game-shooter-full__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | 14/14 | 38.4분 | $5.31 | 69 | 123.4k | 1 |
+| [threejs-graphics](docs/results/game-shooter-full/game-shooter-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-vfx` | 14/14 | 43.1분 | $8.41 | 104 | 203.2k | 1 |
+| [threejs-game-skills](docs/results/game-shooter-full/game-shooter-full__threejs-game-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-game-skills:threejs-game-director` | 14/14 | 43.9분 | $8.88 | 90 | 190.2k | 2 |
+| [awesome-gamedev](docs/results/game-shooter-full/game-shooter-full__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 14/14 | 32.2분 | $6.42 | 64 | 153.8k | 1 |
 
 ### scene-dragon-brief — 구름 위로 솟은 산꼭대기에서 천 년 동안 잠들어 있던 용이 깨어나는 장면을 만들어줘. 해가 떠오르면 용이 눈을 뜨고, 날개를 펴고, 하늘로 날아올라. 장엄하고 영화 같은 분위기면 좋겠어. 카메라와 연출은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-dragon-brief/scene-dragon-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 80.0 | – | 36.0분 | $7.62 | 113 | 186.6k | 1 |
-| [threejs-skills](docs/results/scene-dragon-brief/scene-dragon-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | 80.0 | – | 31.7분 | $7.42 | 83 | 174.0k | 1 |
-| [threejs-graphics](docs/results/scene-dragon-brief/scene-dragon-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-volumetric-clouds` ↳ `threejs-graphics:threejs-terrain-and-landscapes` ↳ `threejs-graphics:threejs-camera-direction` | 88.5 | – | 42.8분 | $11.08 | 104 | 225.1k | 1 |
-| [threejs-cinematic](docs/results/scene-dragon-brief/scene-dragon-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 87.0 | – | 44.7분 | $12.36 | 118 | 224.1k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-dragon-brief/scene-dragon-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 36.0분 | $7.62 | 113 | 186.6k | 1 |
+| [threejs-skills](docs/results/scene-dragon-brief/scene-dragon-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | – | 31.7분 | $7.42 | 83 | 174.0k | 1 |
+| [threejs-graphics](docs/results/scene-dragon-brief/scene-dragon-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-volumetric-clouds` ↳ `threejs-graphics:threejs-terrain-and-landscapes` ↳ `threejs-graphics:threejs-camera-direction` | – | 42.8분 | $11.08 | 104 | 225.1k | 1 |
+| [threejs-cinematic](docs/results/scene-dragon-brief/scene-dragon-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | – | 44.7분 | $12.36 | 118 | 224.1k | 1 |
 
 ### scene-temple-full — 아래 연출 콘티대로 20초짜리 실시간 3D 원테이크 장면을 만들어줘. 나는 이 장면의 연출자이고, 이 문서는 촬영과 조명 팀에 넘기는 카메라 동선표야. 시간과 렌즈 값은 지켜 주고, 화면이 더 좋아지는 작은 조정은 해도 되지만 바꿨다면 마지막 답변에 적어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-temple-full/scene-temple-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 88.5 | – | 39.3분 | $7.83 | 54 | 229.6k | 1 |
-| [threejs-skills](docs/results/scene-temple-full/scene-temple-full__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | 83.0 | – | 46.4분 | $11.44 | 120 | 259.9k | 1 |
-| [threejs-graphics](docs/results/scene-temple-full/scene-temple-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-camera-direction` | 83.0 | – | 56.2분 | $12.27 | 105 | 300.7k | 1 |
-| [threejs-cinematic](docs/results/scene-temple-full/scene-temple-full__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 83.0 | – | 49.0분 | $10.00 | 76 | 231.1k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-temple-full/scene-temple-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 39.3분 | $7.83 | 54 | 229.6k | 1 |
+| [threejs-skills](docs/results/scene-temple-full/scene-temple-full__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | – | 46.4분 | $11.44 | 120 | 259.9k | 1 |
+| [threejs-graphics](docs/results/scene-temple-full/scene-temple-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-camera-direction` | – | 56.2분 | $12.27 | 105 | 300.7k | 1 |
+| [threejs-cinematic](docs/results/scene-temple-full/scene-temple-full__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | – | 49.0분 | $10.00 | 76 | 231.1k | 1 |
 
 ### game-runner-full — 아래 기획서대로 3D 러너 게임의 첫 플레이어블 빌드를 만들어줘. 나는 이 게임의 기획자이고, 이 문서는 개발에 넘기는 1차 사양이야. 수치는 출발점이니 손맛을 위해 조금 조정해도 되지만, 바꿨다면 마지막 답변에 무엇을 왜 바꿨는지 적어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/game-runner-full/game-runner-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 87.5 | 12/12 | 16.5분 | $3.38 | 56 | 96.1k | 1 |
-| [threejs-graphics](docs/results/game-runner-full/game-runner-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-bloom` | 87.5 | 12/12 | 23.6분 | $4.93 | 51 | 132.7k | 1 |
-| [awesome-gamedev](docs/results/game-runner-full/game-runner-full__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 87.5 | 12/12 | 34.9분 | $5.61 | 61 | 141.6k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/game-runner-full/game-runner-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 12/12 | 16.5분 | $3.38 | 56 | 96.1k | 1 |
+| [threejs-graphics](docs/results/game-runner-full/game-runner-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-bloom` | 12/12 | 23.6분 | $4.93 | 51 | 132.7k | 1 |
+| [awesome-gamedev](docs/results/game-runner-full/game-runner-full__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 12/12 | 34.9분 | $5.61 | 61 | 141.6k | 1 |
 
 ### game-shooter-brief — 고장 난 우주정거장 갑판에서 몰려드는 폭주 드론 떼를 3분 동안 막아 내는 3D 탑다운 슈터 게임을 만들어줘. 위에서 내려다보는 시점으로 움직이며 쏘고, 시간이 지날수록 드론이 더 많고 강해져. 조작과 세부 규칙은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/game-shooter-brief/game-shooter-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | 5/5 | 19.1분 | $4.32 | 39 | 126.3k | 1 |
-| [threejs-graphics](docs/results/game-shooter-brief/game-shooter-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-vfx` | 88.0 | 5/5 | 43.6분 | $6.72 | 70 | 153.1k | 1 |
-| [awesome-gamedev](docs/results/game-shooter-brief/game-shooter-brief__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 92.5 | 5/5 | 24.5분 | $5.03 | 46 | 130.0k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/game-shooter-brief/game-shooter-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 5/5 | 19.1분 | $4.32 | 39 | 126.3k | 1 |
+| [threejs-graphics](docs/results/game-shooter-brief/game-shooter-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-vfx` | 5/5 | 43.6분 | $6.72 | 70 | 153.1k | 1 |
+| [awesome-gamedev](docs/results/game-shooter-brief/game-shooter-brief__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 5/5 | 24.5분 | $5.03 | 46 | 130.0k | 1 |
 
 ### game-siege-brief — 중세 성을 투석기로 공격하는 3D 물리 퍼즐 게임을 만들어줘. 정해진 개수의 돌을 던져 성탑을 무너뜨리고, 탑 위의 깃발을 땅에 떨어뜨리면 스테이지를 깨. 스테이지는 몇 개 있으면 좋겠어. 조작과 세부 규칙은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/game-siege-brief/game-siege-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 83.5 | 5/5 | 13.8분 | $2.62 | 51 | 73.4k | 1 |
-| [threejs-graphics](docs/results/game-siege-brief/game-siege-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 82.0 | 5/5 | 47.3분 | $8.26 | 92 | 175.6k | 1 |
-| [awesome-gamedev](docs/results/game-siege-brief/game-siege-brief__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 83.5 | 5/5 | 32.2분 | $5.31 | 84 | 109.5k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/game-siege-brief/game-siege-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 5/5 | 13.8분 | $2.62 | 51 | 73.4k | 1 |
+| [threejs-graphics](docs/results/game-siege-brief/game-siege-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 5/5 | 47.3분 | $8.26 | 92 | 175.6k | 1 |
+| [awesome-gamedev](docs/results/game-siege-brief/game-siege-brief__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 5/5 | 32.2분 | $5.31 | 84 | 109.5k | 1 |
 
 ### game-siege-full — 아래 기획서대로 3D 물리 퍼즐 게임의 첫 플레이어블 빌드를 만들어줘. 나는 이 게임의 기획자이고, 이 문서는 개발에 넘기는 1차 사양이야. 수치는 출발점이니 손맛을 위해 조금 조정해도 되지만, 바꿨다면 마지막 답변에 무엇을 왜 바꿨는지 적어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/game-siege-full/game-siege-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 79.0 | 10/10 | 38.5분 | $9.32 | 101 | 208.7k | 1 |
-| [threejs-graphics](docs/results/game-siege-full/game-siege-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 81.5 | 10/10 | 39.5분 | $9.24 | 125 | 205.3k | 1 |
-| [awesome-gamedev](docs/results/game-siege-full/game-siege-full__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 75.5 | 10/10 | 35.0분 | $8.70 | 84 | 186.5k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/game-siege-full/game-siege-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 10/10 | 38.5분 | $9.32 | 101 | 208.7k | 1 |
+| [threejs-graphics](docs/results/game-siege-full/game-siege-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 10/10 | 39.5분 | $9.24 | 125 | 205.3k | 1 |
+| [awesome-gamedev](docs/results/game-siege-full/game-siege-full__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 10/10 | 35.0분 | $8.70 | 84 | 186.5k | 1 |
 
 ### scene-dragon-full — 아래 연출 콘티대로 20초짜리 실시간 3D 장면을 만들어줘. 나는 이 장면의 연출자이고, 이 문서는 촬영과 조명 팀에 넘기는 숏 리스트야. 시간과 렌즈 값은 지켜 주고, 화면이 더 좋아지는 작은 조정은 해도 되지만 바꿨다면 마지막 답변에 적어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-dragon-full/scene-dragon-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 83.0 | – | 47.3분 | $11.51 | 91 | 272.4k | 1 |
-| [threejs-graphics](docs/results/scene-dragon-full/scene-dragon-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 86.0 | – | 50.5분 | $11.32 | 140 | 248.3k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-dragon-full/scene-dragon-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 47.3분 | $11.51 | 91 | 272.4k | 1 |
+| [threejs-graphics](docs/results/scene-dragon-full/scene-dragon-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | – | 50.5분 | $11.32 | 140 | 248.3k | 1 |
 
 ### scene-chilseok-brief — 칠석 밤, 까치와 까마귀가 은하수 위에 다리를 놓고 견우와 직녀가 그 다리 위에서 일 년 만에 만나는 장면을 만들어줘. 우리 옛이야기다운 분위기면 좋겠어. 카메라와 연출은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-chilseok-brief/scene-chilseok-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | – | 19.6분 | $3.80 | 71 | 104.0k | 1 |
-| [threejs-graphics](docs/results/scene-chilseok-brief/scene-chilseok-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-camera-direction` ↳ `threejs-graphics:threejs-bloom` | 82.5 | – | 20.4분 | $4.23 | 41 | 114.7k | 1 |
-| [threejs-cinematic](docs/results/scene-chilseok-brief/scene-chilseok-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 80.0 | – | 18.5분 | $4.10 | 46 | 106.3k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-chilseok-brief/scene-chilseok-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 19.6분 | $3.80 | 71 | 104.0k | 1 |
+| [threejs-graphics](docs/results/scene-chilseok-brief/scene-chilseok-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-camera-direction` ↳ `threejs-graphics:threejs-bloom` | – | 20.4분 | $4.23 | 41 | 114.7k | 1 |
+| [threejs-cinematic](docs/results/scene-chilseok-brief/scene-chilseok-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | – | 18.5분 | $4.10 | 46 | 106.3k | 1 |
 
 ### scene-chilseok-full — 아래 연출 콘티대로 20초짜리 실시간 3D 장면을 만들어줘. 나는 이 장면의 연출자이고, 이 문서는 아트와 촬영 팀에 넘기는 숏 리스트야. 시간과 렌즈 값은 지켜 주고, 화면이 더 좋아지는 작은 조정은 해도 되지만 바꿨다면 마지막 답변에 적어줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-chilseok-full/scene-chilseok-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 80.0 | – | 37.5분 | $8.95 | 84 | 217.1k | 1 |
-| [threejs-graphics](docs/results/scene-chilseok-full/scene-chilseok-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 77.0 | – | 39.9분 | $9.72 | 151 | 219.9k | 1 |
-| [threejs-cinematic](docs/results/scene-chilseok-full/scene-chilseok-full__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 74.5 | – | 53.3분 | $11.78 | 97 | 249.8k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-chilseok-full/scene-chilseok-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 37.5분 | $8.95 | 84 | 217.1k | 1 |
+| [threejs-graphics](docs/results/scene-chilseok-full/scene-chilseok-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | – | 39.9분 | $9.72 | 151 | 219.9k | 1 |
+| [threejs-cinematic](docs/results/scene-chilseok-full/scene-chilseok-full__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | – | 53.3분 | $11.78 | 97 | 249.8k | 1 |
 
 ### scene-temple-brief — 밀림 속 고대 신전 입구에서 안쪽 보물실까지 카메라가 한 번도 끊기지 않고 들어가는 원테이크 장면을 만들어줘. 긴장감 있게 들어가다가 보물을 비추며 끝나. 카메라와 연출은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-temple-brief/scene-temple-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | – | 22.8분 | $4.17 | 32 | 124.1k | 1 |
-| [threejs-graphics](docs/results/scene-temple-brief/scene-temple-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-camera-direction` ↳ `threejs-graphics:threejs-procedural-architecture` ↳ `threejs-graphics:threejs-procedural-vegetation` ↳ `threejs-graphics:threejs-lighting-and-gi` | 84.0 | – | 39.3분 | $9.94 | 145 | 212.0k | 1 |
-| [threejs-cinematic](docs/results/scene-temple-brief/scene-temple-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 84.0 | – | 37.9분 | $9.86 | 94 | 210.4k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-temple-brief/scene-temple-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 22.8분 | $4.17 | 32 | 124.1k | 1 |
+| [threejs-graphics](docs/results/scene-temple-brief/scene-temple-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-camera-direction` ↳ `threejs-graphics:threejs-procedural-architecture` ↳ `threejs-graphics:threejs-procedural-vegetation` ↳ `threejs-graphics:threejs-lighting-and-gi` | – | 39.3분 | $9.94 | 145 | 212.0k | 1 |
+| [threejs-cinematic](docs/results/scene-temple-brief/scene-temple-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | – | 37.9분 | $9.86 | 94 | 210.4k | 1 |
 
 ### scene-neon-brief — 비가 내리는 밤, 네온 간판이 빽빽한 미래 도시의 뒷골목 장면을 만들어줘. 젖은 바닥에 네온이 비치고, 머리 위로 비행 차량이 지나가. 쓸쓸하고 어두운 SF 누아르 분위기면 좋겠어. 카메라와 연출은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-neon-brief/scene-neon-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | – | 19.6분 | $4.36 | 54 | 113.5k | 1 |
-| [threejs-skills](docs/results/scene-neon-brief/scene-neon-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | 80.0 | – | 14.9분 | $3.07 | 30 | 85.7k | 1 |
-| [threejs-graphics](docs/results/scene-neon-brief/scene-neon-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-precipitation-surfaces` ↳ `threejs-graphics:threejs-lighting-and-gi` | 40.5 | – | 23.1분 | $5.40 | 62 | 130.9k | 1 |
-| [threejs-cinematic](docs/results/scene-neon-brief/scene-neon-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 84.0 | – | 23.1분 | $5.14 | 47 | 130.8k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-neon-brief/scene-neon-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 19.6분 | $4.36 | 54 | 113.5k | 1 |
+| [threejs-skills](docs/results/scene-neon-brief/scene-neon-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | – | 14.9분 | $3.07 | 30 | 85.7k | 1 |
+| [threejs-graphics](docs/results/scene-neon-brief/scene-neon-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-precipitation-surfaces` ↳ `threejs-graphics:threejs-lighting-and-gi` | – | 23.1분 | $5.40 | 62 | 130.9k | 1 |
+| [threejs-cinematic](docs/results/scene-neon-brief/scene-neon-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | – | 23.1분 | $5.14 | 47 | 130.8k | 1 |
 
 ### scene-earbuds-brief — 새로 나오는 무선 이어폰 "결 버즈 2"의 20초짜리 제품 광고 장면을 만들어줘. 어두운 스튜디오에서 제품이 빛을 받으며 돌고, 고급스럽고 세련된 느낌이었으면 해. 제품 이름과 짧은 광고 문구도 화면에 넣어줘. 카메라와 연출은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-earbuds-brief/scene-earbuds-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 85.5 | – | 13.1분 | $2.67 | 51 | 64.5k | 1 |
-| [threejs-skills](docs/results/scene-earbuds-brief/scene-earbuds-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | 85.5 | – | 11.0분 | $2.48 | 66 | 55.4k | 1 |
-| [threejs-graphics](docs/results/scene-earbuds-brief/scene-earbuds-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-geometry` | 85.5 | – | 21.4분 | $4.47 | 55 | 111.1k | 1 |
-| [threejs-cinematic](docs/results/scene-earbuds-brief/scene-earbuds-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 88.5 | – | 12.8분 | $2.79 | 40 | 72.6k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-earbuds-brief/scene-earbuds-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 13.1분 | $2.67 | 51 | 64.5k | 1 |
+| [threejs-skills](docs/results/scene-earbuds-brief/scene-earbuds-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | – | 11.0분 | $2.48 | 66 | 55.4k | 1 |
+| [threejs-graphics](docs/results/scene-earbuds-brief/scene-earbuds-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-geometry` | – | 21.4분 | $4.47 | 55 | 111.1k | 1 |
+| [threejs-cinematic](docs/results/scene-earbuds-brief/scene-earbuds-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | – | 12.8분 | $2.79 | 40 | 72.6k | 1 |
 
 ### scene-penguin-brief — 배고픈 꼬마 펭귄이 얼음 구멍 옆의 생선 한 마리를 잡으려다 엉뚱하게 실패하는 20초짜리 코미디 애니메이션 장면을 만들어줘. 귀엽고 통통 튀는 만화 같은 느낌이었으면 해. 카메라와 연출은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-penguin-brief/scene-penguin-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 88.5 | – | 23.3분 | $3.80 | 45 | 102.3k | 1 |
-| [threejs-skills](docs/results/scene-penguin-brief/scene-penguin-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-materials` | 85.5 | – | 15.7분 | $3.25 | 36 | 89.8k | 1 |
-| [threejs-graphics](docs/results/scene-penguin-brief/scene-penguin-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | 88.5 | – | 23.1분 | $5.37 | 76 | 138.4k | 1 |
-| [threejs-cinematic](docs/results/scene-penguin-brief/scene-penguin-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 91.5 | – | 22.2분 | $4.52 | 61 | 114.5k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-penguin-brief/scene-penguin-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 23.3분 | $3.80 | 45 | 102.3k | 1 |
+| [threejs-skills](docs/results/scene-penguin-brief/scene-penguin-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-materials` | – | 15.7분 | $3.25 | 36 | 89.8k | 1 |
+| [threejs-graphics](docs/results/scene-penguin-brief/scene-penguin-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` | – | 23.1분 | $5.37 | 76 | 138.4k | 1 |
+| [threejs-cinematic](docs/results/scene-penguin-brief/scene-penguin-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | – | 22.2분 | $4.52 | 61 | 114.5k | 1 |
 
 ### scene-abstract-brief — 글자나 인물 없이 도형과 빛과 색만으로 이루어진 20초짜리 추상 모션 그래픽 장면을 만들어줘. 들리지 않는 음악에 맞춰 움직이는 것처럼 리듬감이 있으면 좋겠어. 카메라와 연출은 알아서 정해줘.
 
-| 변형 | 모델 | effort | 상태 | 사용 스킬 | 평가 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [baseline](docs/results/scene-abstract-brief/scene-abstract-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 88.5 | – | 13.6분 | $2.53 | 39 | 69.7k | 1 |
-| [threejs-skills](docs/results/scene-abstract-brief/scene-abstract-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | 88.5 | – | 9.9분 | $2.13 | 40 | 50.1k | 1 |
-| [threejs-graphics](docs/results/scene-abstract-brief/scene-abstract-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-bloom` | 88.5 | – | 12.3분 | $2.80 | 61 | 63.9k | 1 |
-| [threejs-cinematic](docs/results/scene-abstract-brief/scene-abstract-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | 88.5 | – | 8.6분 | $1.78 | 21 | 49.3k | 1 |
+| 변형 | 모델 | effort | 상태 | 사용 스킬 | 요구 항목 | 시간 | 비용 | 턴 | 출력 토큰 | HTML |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [baseline](docs/results/scene-abstract-brief/scene-abstract-brief__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | – | 13.6분 | $2.53 | 39 | 69.7k | 1 |
+| [threejs-skills](docs/results/scene-abstract-brief/scene-abstract-brief__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` ↳ `threejs-skills:threejs-postprocessing` | – | 9.9분 | $2.13 | 40 | 50.1k | 1 |
+| [threejs-graphics](docs/results/scene-abstract-brief/scene-abstract-brief__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-bloom` | – | 12.3분 | $2.80 | 61 | 63.9k | 1 |
+| [threejs-cinematic](docs/results/scene-abstract-brief/scene-abstract-brief__threejs-cinematic__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-cinematic:threejs-cinematic-scenes` | – | 8.6분 | $1.78 | 21 | 49.3k | 1 |
 
 <!-- RESULTS:END -->
 
@@ -415,59 +415,25 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
   - **effort를 올려도 점수는 오르지 않았습니다.** 와이어프레임은 `high` 85.5, `xhigh` 90, `max` 86점이고, 다이어그램 `max`는 81점으로 `high`(91)보다 낮았습니다.
   - **비용 대비**: 모델만 쓴 Sonnet `high`는 UX/UI 평균 91.2점을 실행당 평균 $0.80에, 데이터 차트 94점을 $0.23에 냈습니다. Haiku는 설명 페이지 93점을 $0.03에 냈습니다.
 
-- **게임 · 애니메이션 장면 파일럿 (2026-12-26, Opus 5.5 `high`, 18회)**: 실행마다 3번 채점한 중앙값이고, 조건마다 한 번씩만 돌렸습니다.
-  - **게임은 스킬과 상관없이 비슷했습니다.** 다섯 변형의 평균이 86.5–88.75점이고, 요구 항목은 10회 모두 다 채웠습니다. 스킬을 쓴 실행은 기준선보다 비용이 1.2–2배, 시간이 1.2–1.8배 들었습니다. 되풀이된 약점은 어두운 화면, 작은 HUD 글자, 빛 번짐에 묻힌 주인공입니다.
-  - **장면은 프롬프트마다 순위가 바뀌었습니다.** 간단한 용 장면은 threejs-graphics(88.5)와 threejs-cinematic(87)이 기준선(80)보다 높았고, 콘티가 자세한 사원 장면은 기준선(88.5)이 스킬 셋(83)보다 높았습니다. 다만 사원 기준선은 세 번의 채점이 88.5 · 88.5 · 83으로, 스킬과의 차이만큼 갈렸습니다. 용 장면에서는 눈을 뜨는 순간을 크게 잡았는지가 점수를 갈랐습니다.
+- **게임 · 애니메이션 장면 (2026-12-26 – 27, Opus 5.5 `high`, 57회)**: 조건마다 한 번씩 돌렸습니다. 두 매체는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)). 아래에는 시간 · 비용 · 측정값과 직접 열어 확인한 것만 적습니다. 어느 결과가 나은지는 갤러리에서 실제로 열어 보거나 토너먼트로 골라 보세요.
+  - **스킬을 쓰면 대체로 더 오래 걸리고 비용도 더 듭니다.** 게임 여섯 프롬프트의 평균 비용은 기준선 $4.47, awesome-gamedev $5.85, threejs-graphics $7.00입니다. 장르 폭의 간단한 요청에서는 차이가 작고, threejs-skills는 기준선보다 적게 썼습니다.
+  - **게임 22회는 요구 항목을 모두 채웠습니다.** 모두 59fps 이상이고, 콘솔 오류와 빈 화면이 없습니다.
+  - **장면 35회는 모두 클릭 없이 재생되고 20초 뒤 처음으로 돌아갑니다.** 콘솔 오류는 없습니다. 네 실행만 50fps보다 낮습니다: 사원 · 간단의 threejs-graphics 35.2, 네온의 threejs-cinematic 41.2, 사원 · 간단의 threejs-cinematic 44.6, 용 · 간단의 threejs-cinematic 46.4. fps는 내장 Intel GPU로 쟀습니다. 이 컴퓨터에는 RTX 5090도 있지만 화면 없는 Chrome은 내장 GPU를 씁니다.
+  - **네온 골목의 threejs-graphics에는 결함이 있습니다.** 2초 뒤부터 커다란 검은 면이 화면을 거의 다 가립니다. 캡처 도구 없이 실시간으로 열어도, RTX 5090으로 열어도 똑같습니다.
+  - **threejs-cinematic은 용 · 구체적을 60분 상한 안에 끝내지 못했습니다.** 같은 조건으로 두 번 돌려 두 번 다 걸렸습니다.
   - **사원 콘티에는 함께 지킬 수 없는 조건이 있습니다.** 카메라가 다가가면서 시야각을 70°에서 30°로 좁히면 돌문이 몇 배로 커집니다. 네 변형 모두 시야각을 거꾸로 바꿔 돌문 크기를 지키고, 마지막 답변에 까닭을 적었습니다.
-  - **슈터의 점수는 정해진 입력이 적을 맞혔는지에도 달렸습니다.** 셋은 적을 한 기 잡아 화면의 점수가 올랐고, 기준선과 threejs-graphics는 0점으로 끝났습니다. judge는 기준선의 "조작과 반응"을 점수 변화가 보이지 않는다며 4점으로 매겼지만, 똑같이 0점인 threejs-graphics에는 4.5점을 줬습니다(종합 2점 차이).
-  - fps는 내장 Intel GPU로 쟀습니다. 이 컴퓨터에는 RTX 5090도 있지만 화면 없는 Chrome은 내장 GPU를 씁니다. 게임은 모두 59fps 이상이고, 장면은 46.4–60fps입니다. 용 · threejs-cinematic(46.4)만 50fps보다 낮아 종합에서 1.5점이 깎였습니다.
+  - **찍은 화면에는 중요한 순간이 빠질 수 있습니다.** 공성전 여섯 실행은 정해진 입력으로 쏜 돌이 모두 빗나가 탑이 무너지는 모습이 없습니다. 칠석 · 구체적은 15초와 17초가 한 사람의 등 뒤라 손을 맞잡는 모습이 보이지 않지만, 실제 페이지에서는 16초에 또렷이 보입니다. 이어폰의 세 스킬 실행은 숏 사이의 암전이 한 장씩 찍혔습니다.
 
-- **게임 2단계 (2026-12-26, Opus 5.5 `high`, 12회)**: 기준선과 파일럿에서 고른 두 스킬을 나머지 네 프롬프트에 한 번씩 돌렸습니다. 실행마다 3번 채점한 중앙값입니다.
-  - **파일럿까지 합쳐도 스킬 차이는 작습니다.** 여섯 프롬프트 평균은 threejs-graphics 86.1, awesome-gamedev 85.7, 기준선 84.8이고, 아래에 적은 까닭으로 공성전을 빼면 awesome-gamedev 88.75, threejs-graphics 88.25, 기준선 86.5입니다. 두 스킬의 순서가 공성전을 넣느냐에 따라 바뀌므로, 어느 스킬이 낫다고 말할 수 없습니다. 기준선은 어느 쪽으로 셈해도 가장 낮지만 차이가 1–2점이고, 조건마다 한 번씩만 돌린 결과입니다.
-  - **스킬은 시간과 비용을 더 씁니다.** 여섯 프롬프트 평균은 기준선 22.0분 · $4.47, awesome-gamedev 29.7분 · $5.85, threejs-graphics 36.1분 · $7.00입니다.
-  - **가장 높은 것은 슈터 · 간단의 awesome-gamedev(92.5)입니다.** 갑판과 조명이 한 분위기로 맞는다는 평을 받았고, 입력 순서대로 쏜 탄이 적을 한 기 맞혀 점수와 처치 수가 바뀌는 것도 화면에 나왔습니다. 같은 프롬프트의 기준선은 한 기도 잡지 못했습니다.
-  - **공성전 점수에는 붕괴 장면이 들어 있지 않습니다.** 입력 순서대로 쏜 돌이 여섯 실행 모두 빗나가 탑이 무너지지 않았고, 저절로 끝나는 판도 없었습니다. judge는 충돌 · 붕괴 연출과 점수 변화를 확인하지 못했다고 적었습니다. 조건은 여섯 실행이 같지만, 점수(75.5–83.5)를 다른 게임과 견주면 안 됩니다.
-  - 세 번의 채점은 공성전 · 구체적의 두 실행에서 6점, 나머지 열 실행에서 2.5점까지 갈렸습니다.
-  - 12회 모두 요구 항목을 다 채웠고, 59.8–60fps에 오류와 빈 화면이 없습니다. 러너 · 구체적의 awesome-gamedev는 결과 화면의 문구("숲길이 어두워졌어요")를 요구 항목의 낱말에 더한 뒤에 다 채운 것입니다.
+  실행 한 번의 평균 시간과 비용입니다. 괄호 안은 실행 횟수이고, 횟수가 다르면 돌린 프롬프트도 다릅니다.
 
-- **장면 2단계 (2026-12-26, Opus 5.5 `high`, 11회)**: 기준선과 파일럿에서 고른 두 스킬을 나머지 네 프롬프트에 한 번씩 돌렸습니다. 실행마다 3번 채점한 중앙값입니다.
-  - **스킬이 낫다는 증거가 없습니다.** 여섯 프롬프트 평균은 기준선 83.75, threejs-graphics 83.5입니다. threejs-cinematic은 용 · 구체적을 끝내지 못해, 셋이 모두 끝낸 다섯 프롬프트로 견주면 기준선 83.9, threejs-graphics 83.0, threejs-cinematic 81.7입니다. 조건마다 한 번씩만 돌렸고, 세 번의 채점은 칠석 · 구체적의 기준선에서 8.5점(80 · 71.5 · 80), 칠석 · 간단의 기준선과 threejs-graphics에서 5.5점까지 갈렸습니다. 평균의 차이는 이보다 작습니다.
-  - **스킬이 앞선 것은 용 장면뿐입니다.** 용 두 프롬프트에서는 두 스킬의 끝낸 실행이 모두 기준선보다 3–8.5점 높고, 칠석과 사원 네 프롬프트에서는 기준선이 가장 높습니다.
-  - **threejs-cinematic은 용 · 구체적을 60분 상한 안에 끝내지 못했습니다.** 같은 조건으로 두 번 돌려 두 번 다 걸렸습니다. 점수를 매기지 않고 표에 "–"로 둡니다.
-  - **칠석 · 구체적의 점수는 실제보다 낮을 수 있습니다.** 콘티는 카메라가 14–18초에 두 사람을 한 바퀴 돌게 하는데, 정해 둔 시점인 15초와 17초가 한 사람의 등 뒤에 옵니다. judge는 세 실행 모두 손을 맞잡는 모습이 보이지 않는다고 적었지만, 실시간으로 열어 보면 셋 다 16초에 또렷이 보입니다. 조건은 셋이 같지만, 점수(74.5–80)를 다른 장면과 견주면 안 됩니다.
-  - **스킬을 쓴 장면은 무거워지기도 했습니다.** 사원 · 간단은 threejs-graphics 35.2fps, threejs-cinematic 44.6fps로 50fps보다 낮아 1.5점씩 깎였습니다. 깎이지 않았다면 기준선과 같은 85.5점입니다.
-
-- **장르 폭 (2026-12-27, Opus 5.5 `high`, 16회)**: 장면 변형 네 개를 SF 누아르(네온 골목) · 제품 광고(이어폰) · 카툰 코미디(꼬마 펭귄) · 추상 모션 그래픽의 간단한 요청에 한 번씩 돌렸습니다.
-  - **스킬 없이도 네 장르를 모두 소화합니다.** 기준선은 네 장르에서 85.5–88.5점입니다.
-  - **threejs-cinematic이 평균 88.13점으로 기준선(87점)보다 조금 높습니다.** 이어폰과 펭귄에서 3점씩 앞서고, 네온에서는 41.2fps로 1.5점이 깎여 그만큼 뒤집니다. 앞선 두 실행은 세 번의 채점이 85.5–91.5점, 88.5–94점으로 갈려 3점 차이보다 폭이 넓습니다. 앞의 장면까지 합쳐 셋이 모두 끝낸 아홉 프롬프트로는 기준선 85.28, threejs-cinematic 84.56, threejs-graphics 79.78입니다.
-  - **threejs-graphics의 네온 골목(40.5점)은 결과물의 결함입니다.** 2초 뒤부터 커다란 검은 면이 화면을 거의 다 가립니다. 캡처 도구 없이 실시간으로 열어도, 내장 GPU 대신 RTX 5090으로 열어도 똑같습니다. 이것을 뺀 세 장르 평균은 87.5점으로 기준선과 같습니다.
-  - **threejs-skills는 어느 장르에서도 기준선을 넘지 못했습니다.** 파일럿에서 밀린 스킬이 다른 장르에서는 강한지 보려고 넣었는데, 네온과 펭귄에서 3–5.5점 낮고 나머지는 같습니다. 시간과 비용은 넷 가운데 가장 적습니다(12.9분 · $2.73).
-  - **추상 모션 그래픽은 변형을 가르지 못합니다.** 네 실행을 세 번씩 채점한 열두 번이 모두 88.5점입니다.
-  - **이어폰의 threejs-graphics는 실제보다 낮을 수 있습니다.** 세 실행에서 정해 둔 시점이 숏 사이의 암전에 걸려 한 장씩 검게 찍혔습니다(threejs-cinematic 13초, threejs-graphics 15초, threejs-skills 9초). check는 캔버스만 보고 빈 화면을 세어서, 페이지 덮개로 어두워지는 뒤의 두 실행을 0장으로 judge에 알렸습니다. judge는 threejs-graphics에서만 세 번 모두 흐름이 끊긴다고 적었고, 나머지 둘은 암전으로 보아 깎지 않았습니다. 한 단계 차이가 3점이라 threejs-cinematic과의 3점 차이가 여기서 왔을 수 있습니다.
-
-- **게임 · 애니메이션 장면 점수표 (Opus 5.5 `high`)**: 실행마다 3번 채점한 중앙값입니다. "–"는 돌리지 않았거나 끝내지 못한 조합입니다.
-
-  | 게임 | 러너 · 간단 | 러너 · 구체적 | 슈터 · 간단 | 슈터 · 구체적 | 공성전 · 간단 | 공성전 · 구체적 | 공성전 뺀 평균 | 여섯 평균 | 실행 평균 |
-  |---|---|---|---|---|---|---|---|---|---|
-  | threejs-graphics | 87.5 | 87.5 | 88 | 90 | 82 | 81.5 | 88.25 | 86.08 | 36.1분 · $7.00 (6회) |
-  | awesome-gamedev | 87.5 | 87.5 | 92.5 | 87.5 | 83.5 | 75.5 | 88.75 | 85.67 | 29.7분 · $5.85 (6회) |
-  | 기준선 | 87.5 | 87.5 | 85.5 | 85.5 | 83.5 | 79 | 86.5 | 84.75 | 22.0분 · $4.47 (6회) |
-  | threejs-game-skills | 87.5 | – | – | 87.5 | – | – | – | – | 38.6분 · $7.21 (2회) |
-  | threejs-skills | 85.5 | – | – | 87.5 | – | – | – | – | 28.1분 · $4.45 (2회) |
-
-  | 장면 | 용 · 간단 | 용 · 구체적 | 칠석 · 간단 | 칠석 · 구체적 | 사원 · 간단 | 사원 · 구체적 | 평균 | 실행 평균 |
-  |---|---|---|---|---|---|---|---|---|
-  | threejs-graphics | 88.5 | 86 | 82.5 | 77 | 84 | 83 | 83.5 | 41.5분 · $9.76 (6회) |
-  | threejs-cinematic | 87 | – | 80 | 74.5 | 84 | 83 | – | 40.7분 · $9.62 (5회) |
-  | 기준선 | 80 | 83 | 85.5 | 80 | 85.5 | 88.5 | 83.75 | 33.8분 · $7.31 (6회) |
-  | threejs-skills | 80 | – | – | – | – | 83 | – | 39.0분 · $9.43 (2회) |
-
-  | 장르 폭 | 네온 · 간단 | 이어폰 · 간단 | 펭귄 · 간단 | 추상 · 간단 | 평균 | 실행 평균 |
-  |---|---|---|---|---|---|---|
-  | threejs-graphics | 40.5 | 85.5 | 88.5 | 88.5 | 75.75 | 20.0분 · $4.51 (4회) |
-  | threejs-cinematic | 84 | 88.5 | 91.5 | 88.5 | 88.13 | 16.7분 · $3.56 (4회) |
-  | 기준선 | 85.5 | 85.5 | 88.5 | 88.5 | 87 | 17.4분 · $3.34 (4회) |
-  | threejs-skills | 80 | 85.5 | 85.5 | 88.5 | 84.88 | 12.9분 · $2.73 (4회) |
+  | 변형 | 게임 | 장면 (용 · 칠석 · 사원) | 장면 (장르 폭) |
+  |---|---|---|---|
+  | 기준선 | 22.0분 · $4.47 (6회) | 33.8분 · $7.31 (6회) | 17.4분 · $3.34 (4회) |
+  | threejs-graphics | 36.1분 · $7.00 (6회) | 41.5분 · $9.76 (6회) | 20.0분 · $4.51 (4회) |
+  | threejs-skills | 28.1분 · $4.45 (2회) | 39.0분 · $9.43 (2회) | 12.9분 · $2.73 (4회) |
+  | threejs-cinematic | – | 40.7분 · $9.62 (5회) | 16.7분 · $3.56 (4회) |
+  | awesome-gamedev | 29.7분 · $5.85 (6회) | – | – |
+  | threejs-game-skills | 38.6분 · $7.21 (2회) | – | – |
 
 - **다이어그램, 같은 버전끼리 비교**: 다섯 조건을 Claude Code 2.1.351로 2회씩 다시 돌린 평균은 Opus `low` 3.7분 · $0.93, `medium` 4.5분 · $1.02, `high` 7.8분 · $1.99, Sonnet `high` 3.3분 · $0.60, diagram-design 5.6분 · $1.73입니다. `low`와 `medium`은 거의 차이가 없고, `high`에서 시간 1.7배 · 비용 2배로 뜁니다. "모델만" 결과 여덟 장은 모두 토픽마다 가로줄을 긋는 배치, 번호 붙은 실패 경로 두 갈래, 경로별 보기 버튼을 갖췄고 1440px 안에 들어왔습니다. 첫 실행에서 라벨이 겹치고 화면 밖으로 넘쳤던 `low`도, 화면을 캡처해 확인한 반복 실행에서는 그림만 보고 `medium` · `high`와 구분하기 어려웠습니다. Sonnet은 세 번 모두 10/10이지만 그림 글자가 Opus보다 작습니다. 조건마다 2회라 작은 차이에는 의미를 두지 않습니다.
 - **나머지 여섯 프롬프트, 모델·effort 비교 (2026-12-18, 같은 버전)**: 프로토타입 · 랜딩 · 설명 페이지 · Mermaid · 저장소 다이어그램 · 데이터 차트를 모델만 쓴 Sonnet · Haiku `high`와 Opus `low` · `medium`으로 한 번씩, 모두 24회 돌렸습니다 (Claude Code 2.1.351, 합계 $12.35). 24회 모두 요구한 동작 · 숫자 · 연결을 지켰습니다 (프로토타입은 직접 눌러 보고, 점수와 금액은 다시 계산하고, Mermaid와 저장소 다이어그램은 정답과 대조). 여섯 프롬프트 평균은 Opus `low` 1.5분 · $0.41, `medium` 4.4분 · $1.03, Sonnet `high` 3.1분 · $0.54, Haiku `high` 3.9분 · $0.08입니다. 차이는 정확도가 아니라 마무리에서 났습니다. Opus `low`는 Mermaid 원본을 그대로 붙여 Mermaid 라이브러리로 그리게 하고 0.6분에 끝내거나, 저장소 다이어그램을 틀보다 넓은 채로 두는 등 손을 덜 댔습니다. `medium`은 SVG를 직접 그리고, 상자를 누르면 근거 코드를 보여 주거나, 선 교차에 건너뛰기 표시를 넣는 등 장치를 더했습니다. 프로토타입의 대여일 수는 프롬프트가 셈법을 정하지 않아 갈렸습니다. Opus `low` · `medium`만 박 수로 세어 5–7일을 2일로 계산했고 (다른 결과는 3일), 이 셈법을 답변에 밝혔습니다. 절반 넘는 실행이 답변에서 브라우저로 직접 확인하지 않았다고 밝혔지만, 열어 보니 JS 오류는 없었습니다. 같은 프롬프트의 Opus `high`는 2.1.334 · 2.1.337에서 돌린 첫 실행뿐이라, 시간과 비용은 대략으로만 비교하세요.
@@ -516,17 +482,16 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
 ## 자동 평가
 
-- 카테고리마다 기준표로 실행마다 기준별 1–5점과 근거를 매기고, 가중치를 곱해 100점 만점 종합 점수를 냅니다. 웹 페이지는 카테고리 넷(설계도 · 설명 · 데이터 · UX/UI)에 기준이 5개씩, 슬라이드는 분야 넷에 6개씩, 게임은 5개, 애니메이션 장면은 4개입니다([`evals/rubrics.json`](evals/rubrics.json)).
+- 카테고리마다 기준표로 실행마다 기준별 1–5점과 근거를 매기고, 가중치를 곱해 100점 만점 종합 점수를 냅니다. 웹 페이지는 카테고리 넷(설계도 · 설명 · 데이터 · UX/UI)에 기준이 5개씩, 슬라이드는 분야 넷에 6개씩입니다([`evals/rubrics.json`](evals/rubrics.json)). 게임과 애니메이션 장면은 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)).
 - 평가 모델은 Opus 5.5 `high`입니다(`npm run judge`, [`bench.config.json`](bench.config.json)의 `judge`). 어떤 모델이나 스킬로 만들었는지는 알려 주지 않습니다.
 - 평가 모델이 보는 자료:
   - 1440px 첫 화면과 전체 화면 스크린샷, UX/UI는 390px 화면도
   - check 측정값과 자동 클릭 기록
   - 페이지 글과 정답 자료
   - 만든 모델의 마지막 답변
-  - 게임 · 애니메이션 장면은 위의 스크린샷 대신 시간별 화면을 봅니다. 게임은 같은 입력을 넣으며 찍은 12장, 장면은 정해진 시각에 찍은 8장입니다([ADR 0007](docs/adr/0007-game-scene-harness-controlled-capture.md))
-- 기술 완성도는 평가 모델이 아니라 check 측정값(가로 넘침, 잘린 글자, JS 오류, UX/UI의 390px 문제)으로 계산합니다. 게임 · 애니메이션 장면은 fps, 콘솔 오류, 빈 화면, 장면의 자동 재생과 반복으로 계산합니다.
+- 기술 완성도는 평가 모델이 아니라 check 측정값(가로 넘침, 잘린 글자, JS 오류, UX/UI의 390px 문제)으로 계산합니다.
 - 카테고리마다 점수를 고정한 기준 예시 2–3개를 눈금으로 함께 줍니다. 표에서 †로 표시합니다.
-- 슬라이드 · 게임 · 애니메이션 장면 기준표는 실행마다 3번 채점해 기준별 중앙값을 씁니다. 기준 예시는 모델 · effort 비교가 끝난 뒤에 정하므로, 그때까지의 점수는 기준 예시 없이 매긴 것입니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)).
+- 슬라이드 기준표는 실행마다 3번 채점해 기준별 중앙값을 씁니다. 기준 예시는 모델 · effort 비교가 끝난 뒤에 정하므로, 그때까지의 점수는 기준 예시 없이 매긴 것입니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)).
 - 평가는 실행 폴더의 `eval.json`에 남깁니다. 평가 모델, effort, 사고 토큰, 지시문 · 기준표 버전을 함께 적습니다. 이 중 하나나 대표 HTML이 바뀌면 "평가 대기"가 되고 다시 채점합니다.
 
 ## 요구 항목 검사

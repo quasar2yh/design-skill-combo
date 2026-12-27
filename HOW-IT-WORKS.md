@@ -20,10 +20,10 @@
    - 실행한 명령(`command.txt`)
    - 지표(`meta.json`)
 
-게임과 애니메이션 장면은 옮기는 방법이 조금 다릅니다. 찍고 재고 채점하는 데 전체 결과물이 필요하기 때문입니다.
+게임과 애니메이션 장면은 옮기는 방법이 조금 다릅니다. 찍고 재는 데 전체 결과물이 필요하기 때문입니다.
 
 - 파일 하나의 상한이 20MB가 아니라 100MB입니다. 페이지가 `node_modules`에서 바로 불러오는 npm 패키지도 함께 옮기고, 목록을 `meta.json`의 `packages`에 적습니다.
-- 채점이 끝나면 `npm run public`이 페이지가 불러오는 파일과 소스 코드만 남깁니다. 나머지는 git 밖의 `work/full/<프롬프트>/<run-id>/`로 옮기고, 목록과 크기를 `meta.json`의 `public`에 적습니다. 그래서 갤러리와 저장소의 `output/`에는 모델이 만든 파일이 다 있지 않을 수 있습니다. 까닭은 [ADR 0006](docs/adr/0006-game-scene-public-copy.md)에 있습니다.
+- 찍고 재기가 끝나면 `npm run public`이 페이지가 불러오는 파일과 소스 코드만 남깁니다. 나머지는 git 밖의 `work/full/<프롬프트>/<run-id>/`로 옮기고, 목록과 크기를 `meta.json`의 `public`에 적습니다. 그래서 갤러리와 저장소의 `output/`에는 모델이 만든 파일이 다 있지 않을 수 있습니다. 까닭은 [ADR 0006](docs/adr/0006-game-scene-public-copy.md)에 있습니다.
 
 ## 변형마다 다른 것
 

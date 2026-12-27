@@ -19,7 +19,7 @@ const LOOP_TIMES = [22, 27];
  * How the runs of a medium are walked, or null for a medium that is not captured this way:
  *   viewport   the browser window
  *   walk       (stage, onFrame) => what it did; onFrame({ i, label }) runs at each frame
- *   onSheet    how many of the frames go on the sheet the evaluation model reads
+ *   onSheet    how many of the frames go on the sheet the gallery shows in a run's details
  *   cover      the frame the gallery shows on its card: the first of these that is not blank. A scene may be in the dark
  *              between two shots; a blank game is a defect, and the card shows it
  */

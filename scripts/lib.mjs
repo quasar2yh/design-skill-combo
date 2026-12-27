@@ -22,7 +22,7 @@ export function loadConfig() {
   return JSON.parse(readFileSync(join(ROOT, "bench.config.json"), "utf8"));
 }
 
-/** evals/rubrics.json: one rubric per kind of output, with its anchors (see GLOSSARY.md). */
+/** evals/rubrics.json: one entry per category, with its rubric and anchors where the category is scored (see GLOSSARY.md). */
 export function loadRubrics() {
   const f = join(ROOT, "evals", "rubrics.json");
   return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : { rubrics: [] };

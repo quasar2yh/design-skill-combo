@@ -28,8 +28,8 @@ export function start(medium) {
           p.name, h("span", { class: "n", "aria-label": `${p.count}개 결과` }, p.count))))))));
     const cat = G.categoryOf();
     $("#crumbs").replaceChildren(h("span", { class: "cat" }, cat && shortLabel(cat.label, medium)), h("span", { class: "sep", "aria-hidden": "true" }, "›"), h("strong", {}, G.promptName(S.prompt)));
-    document.title = `${G.promptName(S.prompt)} · ${G.VIEWS.find((v) => v.id === S.view).label} — ${M.label} · Design Skill Combo`;
-    $("#tabs").replaceChildren(...G.VIEWS.map((v) => h("button", { class: "tab", role: "tab", "aria-selected": v.id === S.view, onclick: () => G.setView(v.id) },
+    document.title = `${G.promptName(S.prompt)} · ${G.views().find((v) => v.id === S.view).label} — ${M.label} · Design Skill Combo`;
+    $("#tabs").replaceChildren(...G.views().map((v) => h("button", { class: "tab", role: "tab", "aria-selected": v.id === S.view, onclick: () => G.setView(v.id) },
       v.label, v.id === "compare" && S.sel.length ? h("span", { class: "badge", "aria-label": `${S.sel.length}개 담김` }, S.sel.length) : null)));
   }
 

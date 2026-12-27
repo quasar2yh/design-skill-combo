@@ -179,7 +179,7 @@ const SKIP_DIRS = new Set([".claude", ".agents", ".codex", "node_modules", ".git
 // never uses; its reports and screenshots next to them are kept.
 const SKIP_SCRATCH = /^\.taste-skill[\\/](chrome-[^\\/]*|cand\d*)$/;
 const MAX_FILE = 20 * 1024 * 1024;
-// A game or scene run keeps everything until it is captured and scored; public.mjs then moves away what its page does
+// A game or scene run keeps everything until it is captured and measured; public.mjs then moves away what its page does
 // not load (docs/adr/0006). 100 MB is the most GitHub takes for one file.
 const MAX_STAGE_FILE = 100 * 1024 * 1024;
 const { rubrics } = loadRubrics();
