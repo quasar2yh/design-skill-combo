@@ -100,7 +100,7 @@
   - 工作文件夹在仓库外，所以本仓库的 `.claude/settings.json` 也不会被读取。
   - 插件只通过 `--plugin-dir` 加入变体指定的那些。
 - Claude Code 自带的技能也会关闭，且不接入任何 MCP 服务器。baseline 的模型拿不到技能列表，因此无法自行调用技能。
-- 系统提示词、公共指令、允许的工具以及时间和费用上限，所有变体都相同。预设可以单独设定上限。外部生成服务（Tripo、Gemini、ElevenLabs）的 API 密钥不会传给运行。baseline 不是通过 API 只调用模型，而是没有技能的 Claude Code。
+- 系统提示词、公共指令、允许的工具以及时间和费用上限，所有变体都相同。预设可以单独设定上限，effort 为 `max` 的运行不设上限。外部生成服务（Tripo、Gemini、ElevenLabs）的 API 密钥不会传给运行。baseline 不是通过 API 只调用模型，而是没有技能的 Claude Code。
 - 运行开始时 Claude Code 报告的技能和插件列表会记入 `meta.json`，可以据此确认确实没有带入技能。
 
 各参数的说明、Codex CLI 的隔离方式、检查命令和局限见 [HOW-IT-WORKS.md](HOW-IT-WORKS.md)（韩语）。
@@ -201,15 +201,15 @@ npm run serve          # 在 http://localhost:4173 查看画廊
 
 | 选项 | 默认值 | 说明 |
 |---|---|---|
-| `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、`games`、`scenes`、`scenes-genres`、按提示词命名的预设） |
+| `--preset` | – | `bench.config.json` 中 `presets` 的名称，可用逗号分隔多个（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、`games`、`scenes`、`scenes-genres`、`games-max`、`scenes-max`、按提示词命名的预设） |
 | `--prompt` | 全部提示词 | `prompts/` 中的文件名（不含扩展名） |
 | `--variants` | `baseline` | `bench.config.json` 中 `variants` 的键 |
 | `--models` | 预设值或 `opus` | `bench.config.json` 中的模型 ID 或 `gpt` 分组。指定后会覆盖预设的模型列表。 |
 | `--efforts` | `high` | `low`、`medium`、`high`、`xhigh`、`max` |
 | `--repeat` | 1 | 同一条件的重复次数 |
 | `--concurrency` | 3 | 同时运行的数量 |
-| `--timeout` | 预设值或 40 | 每次运行的时间上限（分钟） |
-| `--budget` | 预设值或 25 | Claude Code 每次运行的费用上限（美元，`--max-budget-usd`） |
+| `--timeout` | 预设值或 40，effort `max` 不设 | 每次运行的时间上限（分钟） |
+| `--budget` | 预设值或 25，effort `max` 不设 | Claude Code 每次运行的费用上限（美元，`--max-budget-usd`） |
 | `--force` | – | 已成功的结果也重新运行 |
 
 ### 添加技能

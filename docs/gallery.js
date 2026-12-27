@@ -63,10 +63,12 @@ const DIMS = [
 ];
 export const PRESETS = {
   all: { label: "전체", f: {} },
-  skills: { label: "스킬 비교", hint: "Opus · high", f: { model: ["opus"], effort: ["high"] } },
+  skills: { label: "스킬 비교", hint: "Opus 5.5 · high", f: { model: ["opus"], effort: ["high"] } },
+  skills56: { label: "스킬 비교", hint: "Opus 5.6 · max", f: { model: ["opus-5.6"], effort: ["max"] } },
   models: { label: "모델 비교", hint: "스킬 없음 · high", f: { variant: ["baseline"], effort: ["high"] } },
-  effort: { label: "effort 비교", hint: "Opus · 스킬 없음", f: { variant: ["baseline"], model: ["opus"] } },
+  effort: { label: "effort 비교", hint: "Opus 5.5 · 스킬 없음", f: { variant: ["baseline"], model: ["opus"] } },
 };
+export const presetName = (k) => PRESETS[k].label + (PRESETS[k].hint ? ` (${PRESETS[k].hint})` : "");
 export const MAX_SEL = 4;
 
 // ---------- data ----------
@@ -288,13 +290,15 @@ export function applyPreset(name) {
   }
   render();
 }
+// A preset fits a prompt only when the prompt has every value the preset asks for.
+const presetFits = (name) => DIMS.every((d) => (PRESETS[name].f[d.key] || []).every((v) => valuesOf(d.key).includes(v)));
 const presetFilters = (name) => Object.fromEntries(DIMS.map((d) => {
   const want = (PRESETS[name].f[d.key] || []).filter((v) => valuesOf(d.key).includes(v));
   return [d.key, want.length === valuesOf(d.key).length ? [] : want];
 }));
 // The preset whose filters equal the current ones, or null ("직접 고름").
 export function activePreset() {
-  for (const name of Object.keys(PRESETS)) {
+  for (const name of Object.keys(PRESETS).filter(presetFits)) {
     const f = presetFilters(name);
     if (DIMS.every((d) => f[d.key].length === S.f[d.key].size && f[d.key].every((v) => S.f[d.key].has(v)))) return name;
   }
@@ -302,7 +306,7 @@ export function activePreset() {
 }
 // Presets that change something on this prompt (a preset that equals "전체" here is left out).
 export function usefulPresets() {
-  return Object.keys(PRESETS).filter((name) => {
+  return Object.keys(PRESETS).filter(presetFits).filter((name) => {
     if (name === "all") return true;
     const f = presetFilters(name);
     const n = promptRuns().filter((r) => DIMS.every((d) => !f[d.key].length || f[d.key].includes(r[d.key]))).length;

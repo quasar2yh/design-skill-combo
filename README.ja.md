@@ -100,7 +100,7 @@
   - 作業フォルダーがリポジトリの外にあるため、このリポジトリの `.claude/settings.json` も読まれません。
   - プラグインは、バリアントが指定したものだけを `--plugin-dir` で加えます。
 - Claude Code の同梱スキルもオフにし、MCP サーバーはつなぎません。baseline のモデルにはスキル一覧が渡らないので、自分からスキルを呼ぶことはできません。
-- システムプロンプト、共通の指示、許可するツール、時間と費用の上限は全バリアントで同じです。上限はプリセットごとに変えられます。外部の生成サービス（Tripo · Gemini · ElevenLabs）の API キーは実行に渡しません。baseline は API でモデルだけを呼んだものではなく、スキルのない Claude Code です。
+- システムプロンプト、共通の指示、許可するツール、時間と費用の上限は全バリアントで同じです。上限はプリセットごとに変えられ、effort `max` の実行には設けません。外部の生成サービス（Tripo · Gemini · ElevenLabs）の API キーは実行に渡しません。baseline は API でモデルだけを呼んだものではなく、スキルのない Claude Code です。
 - 実行開始時に Claude Code が報告したスキルとプラグインの一覧を `meta.json` に残し、本当に入っていないかを確かめます。
 
 フラグごとの説明、Codex CLI の隔離方法、確認コマンドと限界は [HOW-IT-WORKS.md](HOW-IT-WORKS.md)（韓国語）にあります。
@@ -201,15 +201,15 @@ npm run serve          # http://localhost:4173 でギャラリーを表示
 
 | オプション | 既定値 | 説明 |
 |---|---|---|
-| `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、`games`、`scenes`、`scenes-genres`、プロンプト名ごとのプリセット） |
+| `--preset` | – | `bench.config.json` の `presets` の名前。カンマ区切りで複数可（`standard`、`prototype`、`features`、`features-models`、`game-pilot`、`scene-pilot`、`games`、`scenes`、`scenes-genres`、`games-max`、`scenes-max`、プロンプト名ごとのプリセット） |
 | `--prompt` | すべてのプロンプト | `prompts/` のファイル名（拡張子なし） |
 | `--variants` | `baseline` | `bench.config.json` の `variants` のキー |
 | `--models` | プリセットの値、または `opus` | `bench.config.json` のモデル ID または `gpt` グループ。指定するとプリセットのモデルを上書きします。 |
 | `--efforts` | `high` | `low`、`medium`、`high`、`xhigh`、`max` |
 | `--repeat` | 1 | 同じ条件の繰り返し回数 |
 | `--concurrency` | 3 | 同時実行数 |
-| `--timeout` | プリセットの値、または 40 | 1 回あたりの制限時間（分） |
-| `--budget` | プリセットの値、または 25 | Claude Code 1 回あたりの費用上限（USD、`--max-budget-usd`） |
+| `--timeout` | プリセットの値、または 40。effort `max` はなし | 1 回あたりの制限時間（分） |
+| `--budget` | プリセットの値、または 25。effort `max` はなし | Claude Code 1 回あたりの費用上限（USD、`--max-budget-usd`） |
 | `--force` | – | 成功済みの結果も再実行 |
 
 ### スキルを追加する

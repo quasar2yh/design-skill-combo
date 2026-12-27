@@ -8,8 +8,9 @@
 //   node scripts/run.mjs --preset standard --repeat 2    a second run of each condition (at most 2)
 //
 // A run's time and cost caps are `run.timeoutMinutes` and `run.maxBudgetUsd` in bench.config.json, unless its preset
-// entry sets its own; --timeout and --budget override both. Every run of a prompt gets the same caps, so presets that
-// name one prompt with different caps cannot run together.
+// entry sets its own; --timeout and --budget override both. Runs at effort max have no caps, unless --timeout or
+// --budget sets one. All other runs of a prompt get the same caps, so presets that name one prompt with different caps
+// cannot run together.
 //
 // Each run gets an empty folder under work/, loads only the plugins its variant names
 // (`--setting-sources project` keeps your own skills, plugins, hooks and CLAUDE.md out),
@@ -41,7 +42,7 @@ const MAX_REPEAT = 2;
 if (!(opts.repeat >= 1 && opts.repeat <= MAX_REPEAT)) throw new Error(`--repeat must be 1 or ${MAX_REPEAT}.`);
 
 if (args.help) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 16).join("\n").replace(/^\/\/ ?/gm, ""));
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 17).join("\n").replace(/^\/\/ ?/gm, ""));
   process.exit(0);
 }
 
@@ -77,9 +78,10 @@ const groups = args.preset
     }];
 
 const ENTRY_KEYS = ["prompt", "variants", "models", "efforts", "timeoutMinutes", "maxBudgetUsd"];
-/** The caps of a preset entry's runs. Codex has no cost cap. */
-function capsOf(entry, runner) {
+/** The caps of a preset entry's runs at one effort, null for none: effort max may take the time and cost it needs. Codex has no cost cap. */
+function capsOf(entry, runner, effort) {
   const cap = (flag, key) => {
+    if (effort === "max" && args[flag] === undefined) return null;
     const v = args[flag] === true ? NaN : Number(args[flag] ?? entry[key] ?? config.run[key]);
     // setTimeout() fires at once above 24.8 days, so a day is the most a run may take.
     if (!(v > 0 && (flag !== "timeout" || v <= 1440))) throw new Error(`--${flag} (${key}) must be a number above 0${flag === "timeout" ? ", at most 1440 minutes" : ""}.`);
@@ -87,7 +89,7 @@ function capsOf(entry, runner) {
   };
   return { timeoutMinutes: cap("timeout", "timeoutMinutes"), ...(runner === "claude" && { maxBudgetUsd: cap("budget", "maxBudgetUsd") }) };
 }
-const capText = (caps) => `${caps.timeoutMinutes} min${caps.maxBudgetUsd ? `, $${caps.maxBudgetUsd}` : ""}`;
+const capText = (caps) => [caps.timeoutMinutes && `${caps.timeoutMinutes} min`, caps.maxBudgetUsd && `$${caps.maxBudgetUsd}`].filter(Boolean).join(", ") || "no caps";
 
 const cells = [];
 const seenIds = new Set();
@@ -106,9 +108,10 @@ for (const g of groups) {
             if (!config.efforts.includes(effort)) throw new Error(`Unknown effort "${effort}"`);
             const runner = config.models[model].startsWith("gpt-") ? "codex" : "claude";
             if (runner === "codex" && args.budget !== undefined) throw new Error("--budget is supported only by Claude Code.");
-            const caps = capsOf(g, runner);
-            const known = promptCaps.get(`${prompt} ${runner}`) ?? caps;
-            promptCaps.set(`${prompt} ${runner}`, known);
+            const caps = capsOf(g, runner, effort);
+            const capsKey = `${prompt} ${runner}${effort === "max" ? " max" : ""}`;
+            const known = promptCaps.get(capsKey) ?? caps;
+            promptCaps.set(capsKey, known);
             if (capText(known) !== capText(caps)) throw new Error(`"${prompt}" has two caps in these presets: ${capText(known)} and ${capText(caps)}. Run the presets one at a time, or set --timeout and --budget.`);
             const cell = { prompt, variant, model, effort, rep, runner, caps };
             cell.id = runId(cell);
@@ -294,7 +297,7 @@ function buildArgs(cell, promptText, settingsFile) {
     "--settings", settingsFile,
     "--permission-mode", "acceptEdits",
     "--permission-prompts", "none",
-    "--max-budget-usd", String(cell.caps.maxBudgetUsd),
+    ...(cell.caps.maxBudgetUsd ? ["--max-budget-usd", String(cell.caps.maxBudgetUsd)] : []),
     "--append-system-prompt", r.appendSystemPrompt,
     "--allowed-tools", ...r.allowedTools,
     "--disallowed-tools", ...r.disallowedTools,
@@ -420,7 +423,7 @@ async function runCell(cell) {
   child.stderr.on("data", (d) => { stderr += d; });
 
   let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; killTree(child); }, cell.caps.timeoutMinutes * 60_000);
+  const timer = cell.caps.timeoutMinutes ? setTimeout(() => { timedOut = true; killTree(child); }, cell.caps.timeoutMinutes * 60_000) : null;
   const code = await new Promise((res) => child.on("close", res));
   clearTimeout(timer);
   handle(buf);

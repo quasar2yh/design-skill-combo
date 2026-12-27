@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Combine first-screen screenshots into side-by-side comparison sheets for the README.
-//   docs/compare/<prompt>.jpg         every variant at Opus · high
+//   docs/compare/<prompt>.jpg         every variant at Opus 5.5 · high
+//   docs/compare/<prompt>-opus-5.6-max.jpg  every variant at Opus 5.6 · max, if there are any
 //   docs/compare/<prompt>-models.jpg  baseline across models and efforts (when there is more than one)
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,9 +21,11 @@ const usable = (r) => r.status === "ok" && r.rep === 1 && r.shots?.length && exi
 const sheets = [];
 for (const p of idx.prompts) {
   const runs = idx.runs.filter((r) => r.prompt === p.id && usable(r));
-  const skills = runs.filter((r) => r.model === "opus" && r.effort === "high")
-    .sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
-  if (skills.length > 1) sheets.push({ medium: p.medium, name: p.id, title: `${p.id} — 스킬별 (Opus · high)`, runs: skills, label: (r) => r.variant });
+  for (const [id, effort, name] of [["opus", "high", p.id], ["opus-5.6", "max", `${p.id}-opus-5.6-max`]]) {
+    const skills = runs.filter((r) => r.model === id && r.effort === effort)
+      .sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
+    if (skills.length > 1) sheets.push({ medium: p.medium, name, title: `${p.id} — 스킬별 (${model(skills[0])} · ${effort})`, runs: skills, label: (r) => r.variant });
+  }
   const codexModels = new Set(runs.filter((r) => r.runner === "codex").map((r) => r.model));
   for (const id of codexModels) {
     const high = runs.filter((r) => r.model === id && r.effort === "high")

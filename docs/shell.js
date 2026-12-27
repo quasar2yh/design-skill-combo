@@ -41,7 +41,7 @@ export function start(medium) {
     const preset = G.activePreset();
     const chip = (attrs, label, count) => h("button", { class: "fchip", ...attrs }, h("span", { class: "box", "aria-hidden": "true" }, attrs.role === "checkbox" ? "✓" : ""), label, count != null ? h("span", { class: "c" }, count) : null);
     const rows = [h("div", { class: "frow", role: "radiogroup", "aria-label": "비교 축" }, h("span", { class: "lab" }, "비교 축"),
-      G.usefulPresets().map((k) => chip({ role: "radio", "aria-checked": preset === k, title: G.PRESETS[k].hint, onclick: () => { say(`‘${G.PRESETS[k].label}’로 바꿈`); G.applyPreset(k); } }, G.PRESETS[k].label + (G.PRESETS[k].hint ? ` (${G.PRESETS[k].hint})` : ""))),
+      G.usefulPresets().map((k) => chip({ role: "radio", "aria-checked": preset === k, title: G.PRESETS[k].hint, onclick: () => { say(`‘${G.presetName(k)}’로 바꿈`); G.applyPreset(k); } }, G.presetName(k))),
       preset ? null : h("span", { class: "fchip custom", role: "radio", "aria-checked": "true", "aria-disabled": "true" }, h("span", { class: "box", "aria-hidden": "true" }), "직접 고름"))];
     for (const row of G.filterRows()) rows.push(h("div", { class: "frow", role: "group", "aria-label": row.label }, h("span", { class: "lab" }, row.label),
       row.items.map((it) => chip({ role: "checkbox", "aria-checked": it.on, title: it.on ? "누르면 숨김" : "누르면 다시 표시",
