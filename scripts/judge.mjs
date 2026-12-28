@@ -93,7 +93,8 @@ function staleness(r) {
   return args.force ? "force" : null;
 }
 
-// Anchors keep their approved scores: write them without a call.
+// Anchors keep their approved scores: write them without a call. A trial or a dry run only lists the ones to write.
+const listOnly = Boolean(trial || args["dry-run"]);
 for (const r of all) {
   const a = r.rub.anchors.find((x) => x.run === r.id);
   const why = a && staleness(r);
@@ -103,11 +104,12 @@ for (const r of all) {
     console.log(`⚠ anchor ${r.id}: its primary page changed; check it and approve its scores again in evals/rubrics.json`);
     continue;
   }
+  console.log(`⚓ anchor ${r.id}${listOnly ? ` (${why}, not written)` : ""}`);
+  if (listOnly) continue;
   writeFileSync(join(r.dir, "eval.json"), JSON.stringify({
     rubric: r.rub.id, anchor: true, scores: a.scores, summary: a.summary,
     judge: { rubric: rubricHash(r.rub) }, input: { primary: r.m.primary, primaryHash: r.primaryHash }, at: new Date().toISOString(),
   }, null, 2));
-  console.log(`⚓ anchor ${r.id}`);
 }
 
 const isAnchor = (r) => r.rub.anchors.some((a) => a.run === r.id);

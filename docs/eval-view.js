@@ -369,7 +369,8 @@ export function renderEval(v) {
     ledger(items, S.lens, rub),
     waitingList(waiting) ?? "",
     h("p", { class: "fine ev-foot" },
-      `평가 모델 ${j?.modelId ?? "?"} · effort ${j?.effort ?? "?"}. 기준 예시는 사람이 확인해 점수를 고정한 결과로, 다른 결과를 채점할 때 눈금으로 씁니다. `,
+      `평가 모델 ${j?.modelId ?? "?"} · effort ${j?.effort ?? "?"}. `,
+      RUNS.some((r) => r.eval?.anchor) ? "기준 예시는 사람이 확인해 점수를 고정한 결과로, 다른 결과를 채점할 때 눈금으로 씁니다. " : "",
       "비용은 토큰 사용량을 API 단가로 환산한 참고값이고, 시간은 Claude Code가 보고한 실행 시간(GPT는 벽시계 시간)입니다. ",
       cat ? "카테고리 전체는 필터와 상관없이 모든 실행을 씁니다." : "위 필터에 보이는 실행만 순위에 넣습니다."));
 }
