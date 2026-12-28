@@ -3,11 +3,12 @@
 //
 // A step is a key press that changed the screen. It stays on the same slide when the slide number on screen stays
 // the same or, with no number, when everything visible before is still visible (something was added, as an in-slide
-// animation does). Otherwise it starts the next slide. The walk ends when a press changes nothing (tried twice), when
-// the deck wraps back to its first screen, when a slide goes back to a screen it already showed (a last slide that
-// clears itself and starts its steps over on the next press), or after MAX_STEPS. The first key that changes the
-// screen is used: ArrowRight, ArrowDown, PageDown, then Space. Each press also records the motion it set off
-// (entryMotion), which tells a slide whose parts come in one after another on their own from one that appears at once.
+// animation does). Otherwise it starts the next slide. A slide may go back to a screen it already showed (a part
+// enlarged and put back); only when the next press then repeats what came after that screen is it going round. The
+// walk ends when a press changes nothing (tried twice), when the deck wraps back to its first screen, when a slide
+// goes round, or after MAX_STEPS. The first key that changes the screen is used: ArrowRight, ArrowDown, PageDown, then
+// Space. Each press also records the motion it set off (entryMotion), which tells a slide whose parts come in one
+// after another on their own from one that appears at once.
 
 export const DECK_VIEWPORT = { width: 1280, height: 720 };
 /** How many steps shots.mjs puts on the sheet of every step (about 2,300px tall, which the judge reads in one image). */
@@ -43,6 +44,22 @@ function deckState() {
     seen.set(el, ok);
     return ok;
   };
+  // The boxes that can clip an element, itself first: an absolute or fixed element is not clipped by the boxes between
+  // it and the box it is placed in, and `display: contents` has no box.
+  const holdsFixed = (cs) => [cs.transform, cs.translate, cs.rotate, cs.scale, cs.perspective, cs.filter, cs.backdropFilter].some((v) => v && v !== "none")
+    || /paint|layout|strict|content/.test(cs.contain) || /transform|translate|rotate|scale|perspective|filter/.test(cs.willChange);
+  const clippers = (el) => {
+    const out = [];
+    let placed = null;
+    for (let x = el; x && x !== document.body && x !== document.documentElement; x = x.parentElement) {
+      const cs = getComputedStyle(x);
+      if (cs.display === "contents") continue;
+      if (placed && !(holdsFixed(cs) || (placed === "absolute" && cs.position !== "static"))) continue;
+      out.push({ x, cs });
+      placed = /^(absolute|fixed)$/.test(cs.position) ? cs.position : null;
+    }
+    return out;
+  };
   const inView = (b) => b.width > 0 && b.height > 0 && b.right > 0 && b.bottom > 0 && b.left < vw && b.top < vh;
   const SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|LINK|META|TITLE|DESC)$/i;
 
@@ -71,18 +88,20 @@ function deckState() {
     range.selectNodeContents(n);
     const b = el.closest("text") ? el.getBoundingClientRect() : range.getBoundingClientRect();
     if (!inView(b)) continue;
-    // A box that hides its overflow and has at most 1px inside its borders (a speaker-notes drawer folded to height 0,
-    // perhaps with a border line still showing, or a 1px caption for screen readers) shows none of its text: that text
-    // is hidden, not cut off, and it is left out of the visible text too. Only HTML boxes are measured this way: inline
-    // boxes and the parts of an SVG (which clip by default) report no inner size.
+    // A box that clips its overflow along an axis where it has at most 1px inside its borders (a speaker-notes drawer
+    // folded to height 0, perhaps with a border line still showing, or a 1px caption for screen readers) shows none of
+    // its text: that text is hidden, not cut off, and it is left out of the visible text too. Only HTML boxes are
+    // measured this way: inline boxes and the parts of an SVG (which clip by default) report no inner size. Text past a
+    // box that scrolls along that axis is not cut off.
     let isCut = b.right > vw + 2 || b.bottom > vh + 2 || b.left < -2 || b.top < -2;
     let folded = false;
-    for (let x = el; x && x !== document.body; x = x.parentElement) {
-      const cs = getComputedStyle(x);
-      if (!/hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
-      if (x instanceof HTMLElement && cs.display !== "inline" && (x.clientWidth <= 1 || x.clientHeight <= 1)) { folded = true; break; }
+    for (const { x, cs } of clippers(el)) {
+      if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+      if (x instanceof HTMLElement && cs.display !== "inline"
+        && ((cs.overflowX !== "visible" && x.clientWidth <= 1) || (cs.overflowY !== "visible" && x.clientHeight <= 1))) { folded = true; break; }
       const xb = x.getBoundingClientRect();
-      isCut ||= b.right > xb.right + 2 || b.bottom > xb.bottom + 2 || b.left < xb.left - 2 || b.top < xb.top - 2;
+      if (/hidden|clip/.test(cs.overflowX)) isCut ||= b.right > xb.right + 2 || b.left < xb.left - 2;
+      if (/hidden|clip/.test(cs.overflowY)) isCut ||= b.bottom > xb.bottom + 2 || b.top < xb.top - 2;
     }
     if (folded) continue;
     const lines = (el.closest("text") ? [b] : [...range.getClientRects()]).filter((r) => r.width > 1 && r.height > 1 && inView(r));
@@ -167,9 +186,11 @@ function sameSlide(a, b) {
 
 /**
  * Walk the deck on an opened page. onStep({ slide, step, state }) runs after each settled screen (slide and step count
- * from 0), so a caller can take a screenshot. Returns the key used, the steps, and per slide its number of steps and
- * its first and last step. `ended` says why the walk stopped: "no-key" (no key changed the screen), "end" (a press
- * changed nothing), "wrap" (back to the first screen), "loop" (back to a screen the slide already showed) or "max".
+ * from 0), so a caller can take a screenshot; it may run once more than there are steps, for a last screen that turns
+ * out to repeat an earlier one. Returns the key used, the steps, and per slide its number of steps and its first and
+ * last step. `ended` says why the walk stopped: "no-key" (no key changed the screen), "end" (a press changed nothing),
+ * "wrap" (back to the first screen), "loop" (the last slide starts its steps over), "cycle" (another slide, or only
+ * part of the last one, goes round, so the slides after it are not reached) or "max".
  */
 export async function walkDeck(page, { onStep } = {}) {
   const read = () => page.evaluate(deckState);
@@ -183,9 +204,9 @@ export async function walkDeck(page, { onStep } = {}) {
   const sig = drift ? (s) => `${s.vis.join(",")}#${s.scrollY}` : full;
 
   const steps = [];
-  const add = async (state) => {
+  const add = async (state, stays = false) => {
     const prev = steps.at(-1);
-    const slide = !prev ? 0 : sameSlide(prev.state, state) ? prev.slide : prev.slide + 1;
+    const slide = !prev ? 0 : stays || sameSlide(prev.state, state) ? prev.slide : prev.slide + 1;
     const entry = { slide, step: prev && slide === prev.slide ? prev.step + 1 : 0, state };
     steps.push(entry);
     await onStep?.(entry);
@@ -204,6 +225,7 @@ export async function walkDeck(page, { onStep } = {}) {
     if (sig(s) !== sig(steps.at(-1).state)) { key = k; await add(s); break; }
   }
   let ended = key ? "max" : "no-key";
+  let back = -1; // the earlier step of the same slide whose screen the last step went back to
   while (key && steps.length < MAX_STEPS) {
     let s = await press(key);
     if (sig(s) === sig(steps.at(-1).state)) {
@@ -212,10 +234,16 @@ export async function walkDeck(page, { onStep } = {}) {
       s = await press(key);
       if (sig(s) === sig(steps.at(-1).state)) { ended = "end"; break; }
     }
-    if (sig(s) === sig(steps[0].state)) { ended = "wrap"; break; }
-    const lastSlide = steps.at(-1).slide;
-    if (steps.some((e) => e.slide === lastSlide && sig(e.state) === sig(s))) { ended = "loop"; break; }
-    await add(s);
+    if (back >= 0 && sig(s) === sig(steps[back + 1].state)) {
+      const { step, state: { counter } } = steps[back];
+      steps.pop();
+      ended = step > 0 || (counter && counter.cur < counter.total) ? "cycle" : back === 0 ? "wrap" : "loop";
+      break;
+    }
+    const { slide } = steps.at(-1);
+    if (slide > 0 && sig(s) === sig(steps[0].state)) { ended = "wrap"; break; }
+    back = steps.findLastIndex((e) => e.slide === slide && sig(e.state) === sig(s));
+    await add(s, back >= 0);
   }
 
   const slides = [];
@@ -227,26 +255,51 @@ export async function walkDeck(page, { onStep } = {}) {
   return { key, arrowKeys: Boolean(key?.startsWith("Arrow")), drift, ended, steps, slides };
 }
 
-// Runs in the page: speaker notes kept in the page, as elements (reveal.js `<aside class="notes">` and the like) or
-// as strings in an inline script (`notes: "…"`). A heuristic: notes kept in a separate .js file are not seen.
+// Runs in the page: speaker notes kept in the page, as elements or as strings in an inline script (`notes: "…"`,
+// `NOTES = ["…", …]`). An element counts by a name used for notes (reveal.js `<aside class="notes">` and the like), or
+// because it is hidden and either has a class or id word that starts with "note" or "speaker" (so not a footnote or a
+// keynote) or is one of several <aside> elements (one a slide). A heuristic: notes kept in a separate .js file are not seen.
 export function findNotes() {
-  const sel = 'aside.notes, .notes, .speaker-notes, .speaker-note, .presenter-notes, aside[class*="note"], [class*="slide__note"], [class*="slide-note"], [class*="speaker-note"], [class*="speakerNote"], [class*="speaker_note"], [data-notes], [data-note], [data-speaker-notes]';
-  const els = [...document.querySelectorAll(sel)].filter((e) => !e.parentElement?.closest(sel));
-  const found = els
-    .map((e) => (e.getAttribute("data-notes") || e.getAttribute("data-note") || e.getAttribute("data-speaker-notes") || e.textContent || "").replace(/\s+/g, " ").trim())
-    .filter((t) => t.length >= 8);
-  // A notes panel that shows the current slide's note repeats one of them, with a heading: leave it out.
-  const dom = found.filter((t) => !found.some((o) => o.length >= 20 && o.length < t.length && t.includes(o.slice(0, 40))));
-  const script = [];
-  for (const s of document.querySelectorAll("script:not([src])")) {
-    const src = s.textContent;
-    for (const m of src.matchAll(/\b(?:speaker_?)?notes?\b["']?\s*[:=]\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/gi)) if (m[2].trim().length >= 8) script.push(m[2]);
-    for (const m of src.matchAll(/\b(?:speaker_?)?notes\b["']?\s*[:=]\s*\[([\s\S]*?)\]/gi)) {
-      for (const x of m[1].matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) if (x[2].trim().length >= 8) script.push(x[2]);
+  const named = 'aside.notes, .notes, .speaker-notes, .speaker-note, .presenter-notes, aside[class*="note"], [class*="slide__note"], [class*="slide-note"], [class*="speaker-note"], [class*="speakerNote"], [class*="speaker_note"], [data-notes], [data-note], [data-speaker-notes]';
+  const hidden = (e) => e.tagName === "TEMPLATE" || e.hidden || getComputedStyle(e).display === "none";
+  const all = (sel) => [...document.querySelectorAll(sel)];
+  const asides = all("aside").filter(hidden);
+  const byWord = all("[class], [id]").filter((e) => /(^|\s)(note|speaker)/i.test(`${e.getAttribute("class") ?? ""} ${e.id}`) && hidden(e));
+  const set = new Set([...all(named), ...byWord, ...(asides.length > 1 ? asides : [])]);
+  const inside = (e) => { for (let x = e.parentElement; x; x = x.parentElement) if (set.has(x)) return true; return false; };
+  const read = (e) => e.getAttribute("data-notes") || e.getAttribute("data-note") || e.getAttribute("data-speaker-notes") || (e.content ?? e).textContent || "";
+  const found = [...new Set([...set].filter((e) => !inside(e)).map((e) => read(e).replace(/\s+/g, " ").trim()).filter((t) => t.length >= 8))];
+  // The strings of the array or object that opens at src[i]. Brackets and quotes inside strings and comments do not count.
+  const strings = (src, i) => {
+    const out = [];
+    for (let depth = 0; i < src.length; i++) {
+      const c = src[i];
+      if (c === "/" && /[/*]/.test(src[i + 1])) {
+        const end = src[i + 1] === "/" ? src.indexOf("\n", i) : src.indexOf("*/", i + 2) + 1;
+        if (end < 1) break;
+        i = end;
+      } else if (/["'`]/.test(c)) {
+        let j = i + 1;
+        while (j < src.length && src[j] !== c) j += src[j] === "\\" ? 2 : 1;
+        out.push(src.slice(i + 1, j));
+        i = j;
+      } else if (/[[{(]/.test(c)) depth++;
+      else if (/[\])}]/.test(c) && --depth === 0) break;
     }
+    return out;
+  };
+  const script = new Set();
+  for (const s of all("script:not([src])")) {
+    const src = s.textContent;
+    const single = [...src.matchAll(/\b(?:speaker_?)?notes?\b["']?\s*[:=]\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/gi)].map((m) => m[2]);
+    const lists = [...src.matchAll(/\b(?:speaker_?)?notes\b["']?\s*[:=]\s*(?=[[{])/gi)].flatMap((m) => strings(src, m.index + m[0].length));
+    for (const t of [...single, ...lists]) if (t.trim().length >= 8) script.add(t);
   }
   const clean = (t) => t.replace(/\\n/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
-  return { dom: dom.length, script: script.length, samples: [...dom, ...script].slice(0, 14).map(clean) };
+  // A notes panel that shows the current slide's note repeats one of them, with a heading: leave it out.
+  const notes = [...found, ...[...script].map(clean)];
+  const dom = found.filter((t) => !notes.some((o) => o.length >= 20 && o.length < t.length && t.includes(o.slice(0, 40))));
+  return { dom: dom.length, script: script.size, samples: [...dom, ...script].slice(0, 14).map(clean) };
 }
 
 /** Does the last slide look like a thank-you or Q&A slide: little text, and a closing phrase? */

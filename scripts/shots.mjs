@@ -110,6 +110,7 @@ async function deckShots(dir, m, f, i) {
     const walk = await walkDeck(page, {
       onStep: async ({ slide, step }) => frames.push({ slide, step, buf: await page.screenshot({ type: "jpeg", quality: 78 }) }),
     });
+    frames.length = walk.steps.length; // without a last screen that turned out to repeat an earlier one
     const thumb = `shots/${i}.jpg`;
     const full = `shots/${i}.full.jpg`;
     const stepsSheet = "shots/deck/steps.jpg";
