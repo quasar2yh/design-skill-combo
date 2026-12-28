@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>여우불 · 달빛 숲길을 달리는 여우 정령</title>
+  <meta name="description" content="달빛 숲길을 여우 정령이 끝없이 달리는 3D 러너 게임. 쓰러진 나무와 가시덤불을 피하고 반딧불을 모아 아홉 꼬리를 되찾으세요.">
+  <meta name="theme-color" content="#060b14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23081020'/%3E%3Cpath d='M9 26C5 17 11 13 12 5c6 4 7 9 5 13 3-1 4-4 4-6 5 6 3 14-4 15-3 .5-6 .5-8-1z' fill='%2393e6ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/diphylleia@6.0.0/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-dodum@6.0.0/400.css">
+  <link rel="stylesheet" href="./styles/main.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
+  </script>
+</head>
+<body data-screen="loading">
+  <!-- 여러 곳에서 쓰는 그림 -->
+  <svg hidden>
+    <symbol id="g-side" viewBox="0 0 40 40"><path d="M5 35C8 14 20 6 34 12M9 35C10 20 22 16 31 35M17 35c0-12 6-21 15-24"/><path class="fill" d="M12 21l-6-2 5-2zM20 12l-1-6 4 5zM29 11l5-4-2 6zM24 21l6-1-4 4z"/></symbol>
+    <symbol id="g-jump" viewBox="0 0 40 40"><path d="M3 34h34M6 27h28v7H6z"/><path d="M8 20C13 4 27 4 32 20" stroke-dasharray="2.5 3.5"/><path class="fill" d="M12 26c0-4 7-4 7 0zM23 26c0-3 5-3 5 0z"/></symbol>
+    <symbol id="g-slide" viewBox="0 0 40 40"><path d="M2 9h36v8H2zM4 34h32"/><path d="M6 29h24m-5-4l5 4-5 4"/><path class="fill" d="M10 18l2 6 2-6zM19 18l2 7 2-7zM28 18l2 5 2-5z"/></symbol>
+    <symbol id="g-fly" viewBox="0 0 40 40"><circle class="fill" cx="20" cy="23" r="6"/><path d="M20 17c-7-9-13-5-9 0 2 2 6 2 9 0zm0 0c7-9 13-5 9 0-2 2-6 2-9 0zM20 33v4M9 28l-4 2M31 28l4 2"/></symbol>
+  </svg>
+
+  <canvas id="view" aria-label="달빛 숲길을 달리는 여우 정령"></canvas>
+
+  <!-- 달리는 동안 보이는 정보 -->
+  <section class="hud" aria-label="경기 정보">
+    <div class="hud-life">
+      <svg class="moon" viewBox="-36 -36 72 72" role="img" aria-label="남은 달빛">
+        <circle r="30" class="moon-dark"/>
+        <path id="moon-lit" class="moon-lit" d=""/>
+        <circle r="33.5" class="moon-ring"/>
+      </svg>
+      <div class="tails">
+        <svg id="tail-fan" class="tail-fan" viewBox="0 0 132 74" role="img" aria-label="되찾은 꼬리"></svg>
+        <p class="multiplier"><span class="visually-hidden">점수 배수 </span>×<b id="multiplier">1</b></p>
+      </div>
+    </div>
+    <div class="hud-score">
+      <p id="score" class="score">0</p>
+      <p class="sub"><span id="distance">0</span> m<span id="best-line" hidden> · 최고 <span id="best">0</span></span></p>
+    </div>
+  </section>
+
+  <p id="place" class="place" aria-live="polite"></p>
+  <div id="notice" class="notice" aria-live="polite"></div>
+  <div id="hint" class="hint" aria-live="polite" hidden></div>
+
+  <div class="corner">
+    <button id="mute" type="button" class="icon-button" aria-label="소리 끄기" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="slash" d="M15.5 9.5l5 5m0-5l-5 5"/></svg>
+    </button>
+    <button id="pause" type="button" class="icon-button" aria-label="잠시 멈춤">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>
+    </button>
+  </div>
+
+  <!-- 시작 화면 -->
+  <section id="title" class="screen title" aria-labelledby="game-title">
+    <div class="scroll">
+      <h1 id="game-title">여우불</h1>
+      <p class="verse">흩어진 아홉 꼬리를 찾아<br>달빛 숲길을 달립니다</p>
+    </div>
+    <div class="start">
+      <button id="start" type="button" class="primary" disabled><span id="start-label">숲을 깨우는 중</span></button>
+      <p class="note by-hand">Enter 또는 Space</p>
+    </div>
+    <ul class="rules">
+      <li class="rule">
+        <svg class="glyph side" aria-hidden="true"><use href="#g-side"/></svg>
+        <div><b>가시덤불은 비켜 가기</b><span class="by-hand"><kbd>←</kbd><kbd>→</kbd> 또는 마우스 이동</span><span class="by-touch">옆으로 밀기</span></div>
+      </li>
+      <li class="rule">
+        <svg class="glyph jump" aria-hidden="true"><use href="#g-jump"/></svg>
+        <div><b>쓰러진 나무는 뛰어넘기</b><span class="by-hand"><kbd>↑</kbd><kbd>Space</kbd> 또는 왼쪽 클릭</span><span class="by-touch">위로 밀기</span></div>
+      </li>
+      <li class="rule">
+        <svg class="glyph slide" aria-hidden="true"><use href="#g-slide"/></svg>
+        <div><b>걸쳐진 나무는 아래로</b><span class="by-hand"><kbd>↓</kbd> 또는 오른쪽 클릭</span><span class="by-touch">아래로 밀기</span></div>
+      </li>
+      <li class="rule">
+        <svg class="glyph fly" aria-hidden="true"><use href="#g-fly"/></svg>
+        <div><b>반딧불은 모으기</b><span>달빛이 차고 꼬리가 돌아옵니다</span></div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 잠시 멈춤 -->
+  <section id="paused" class="screen paused" aria-labelledby="paused-title" hidden>
+    <h2 id="paused-title">쉬어 가는 중</h2>
+    <div class="actions">
+      <button id="resume" type="button" class="primary">이어 달리기</button>
+      <button id="quit" type="button" class="plain">처음 화면으로</button>
+    </div>
+    <ul class="keys by-key">
+      <li><kbd>←</kbd><kbd>→</kbd>이동</li>
+      <li><kbd>↑</kbd>도약</li>
+      <li><kbd>↓</kbd>미끄러지기</li>
+      <li><kbd>M</kbd>소리</li>
+    </ul>
+    <ul class="keys by-mouse">
+      <li>마우스를 움직여 이동</li>
+      <li>왼쪽 클릭으로 도약</li>
+      <li>오른쪽 클릭으로 미끄러지기</li>
+      <li><kbd>M</kbd>소리</li>
+    </ul>
+    <ul class="keys by-touch">
+      <li>옆으로 밀어 이동</li>
+      <li>위로 밀어 도약</li>
+      <li>아래로 밀어 미끄러지기</li>
+    </ul>
+  </section>
+
+  <!-- 게임 오버 -->
+  <section id="result" class="screen result" aria-labelledby="rank" hidden>
+    <div class="scroll">
+      <h2 id="rank" class="rank">숲의 여우</h2>
+      <p id="seal" class="seal" aria-hidden="true">세 꼬리</p>
+    </div>
+    <div class="tally">
+      <p id="ending" class="ending">달빛이 다했습니다</p>
+      <p class="final"><span id="final-score">0</span><small>점</small></p>
+      <p id="record" class="record"></p>
+      <dl>
+        <div><dt>달린 거리</dt><dd id="r-distance"></dd></div>
+        <div><dt>모은 반딧불</dt><dd id="r-flies"></dd></div>
+        <div><dt>되찾은 꼬리</dt><dd id="r-tails"></dd></div>
+        <div><dt>달린 시간</dt><dd id="r-time"></dd></div>
+      </dl>
+      <div class="actions">
+        <button id="again" type="button" class="primary">다시 달리기</button>
+        <button id="home" type="button" class="plain">처음 화면으로</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="failure" class="screen failure" role="alert" hidden>
+    <h2>숲에 들어가지 못했습니다</h2>
+    <p id="failure-text"></p>
+    <button type="button" class="primary" onclick="location.reload()">다시 시도</button>
+  </section>
+
+  <script>
+    // 모듈이 아예 실행되지 못하는 경우를 여기서 알린다.
+    window.showFailure = function (text) {
+      if (!document.getElementById('failure').hidden) return; // 먼저 알린 까닭을 남긴다
+      document.getElementById('failure-text').textContent = text;
+      document.getElementById('failure').hidden = false;
+      document.body.dataset.screen = 'failure';
+    };
+    if (location.protocol === 'file:') {
+      showFailure('파일을 직접 열면 브라우저가 스크립트를 막습니다. 이 폴더를 정적 웹 서버로 열어 주세요. 예: npx serve 또는 python -m http.server');
+    }
+  </script>
+  <script type="module" src="./src/main.js" onerror="showFailure('three.js를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.')"></script>
+</body>
+</html>
