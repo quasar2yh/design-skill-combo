@@ -53,7 +53,7 @@
 
 ## 이 저장소에 준 영향
 
-- 게임 · 애니메이션 장면 벤치마크 계획(RESUME 할 일 10번)의 변형과 뺀 것: [RESUME.md](../../RESUME.md)의 "게임 · 애니메이션 장면 벤치마크 계획"
+- 게임 · 애니메이션 장면 벤치마크 계획의 변형과 뺀 것: [RESUME.md](../../RESUME.md)의 "게임 · 애니메이션 장면 벤치마크 계획"
 - 공개본과 용량: [ADR 0006](../../docs/adr/0006-game-scene-public-copy.md). 찍기 방식: [ADR 0007](../../docs/adr/0007-game-scene-harness-controlled-capture.md)
 - 별이 적은 새 스킬과 API 키가 드는 기능은 이번 비교에서 뺐습니다.
 

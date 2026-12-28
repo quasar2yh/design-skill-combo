@@ -79,7 +79,7 @@
 
 ## 이 저장소에 준 영향
 
-- 영상 벤치마크 계획(RESUME 할 일 11번)과 [ADR 0005](../../docs/adr/0005-videos-in-ai-play-repo-releases.md)
+- [RESUME](../../RESUME.md)의 영상 벤치마크 계획과 [ADR 0005](../../docs/adr/0005-videos-in-ai-play-repo-releases.md)
   - 변형: 기준선, hyperframes, remotion, visual-explainer-video, huashu-design
   - HyperFrames의 사용 기록 전송은 환경 변수로 끕니다.
   - 다른 실행과 같은 Windows에서 돌립니다.

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한끼배달 주문 처리 흐름</title>
+<style>
+  :root {
+    --ink: #1e293b;
+    --muted: #64748b;
+    --normal: #334155;
+    --fail: #dc2626;
+    --fail-bg: #fef2f2;
+    --fail-ink: #991b1b;
+    --event: #4338ca;
+    --lane-bg: #f8fafc;
+    --lane-line: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #eef2f7; color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
+  .page { max-width: 1960px; margin: 0 auto; padding: 28px 28px 20px; }
+  header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
+  .sub { color: var(--muted); font-size: 15px; }
+  .card { background: #fff; border-radius: 18px; box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 8px 24px rgba(15,23,42,.06); padding: 12px; }
+  svg { display: block; width: 100%; height: auto; }
+  footer { margin-top: 12px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media print {
+    html, body { background: #fff; }
+    .card { box-shadow: none; padding: 0; }
+    .page { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>한끼배달 주문 처리 흐름</h1>
+    <span class="sub">팀 위키 원본(2024년 버전) Mermaid 흐름도를 다시 그림</span>
+  </header>
+  <div class="card">
+    <svg id="diagram" viewBox="0 0 1960 860" role="img" aria-label="한끼배달 주문 처리 흐름도"></svg>
+  </div>
+  <footer>
+    <span id="summary"></span>
+    <span>원본: order-flow.mmd</span>
+  </footer>
+</div>
+
+<!--
+  다이어그램 데이터. 노드 라벨, 연결, 연결 라벨, 구역은 order-flow.mmd 원본 그대로이며
+  좌표(x, y)와 경로(pts)만 새로 정했다.
+  kind: process(일반 단계) | decision(분기) | event(이벤트 발행)
+  fail: 실패·취소 단계 여부 / edge kind: normal | fail | retry(실패 후 되돌아가는 흐름)
+-->
+<script id="diagram-data" type="application/json">
+{
+  "groups": [
+    { "id": "고객", "x": 20,  "y": 40,  "w": 580, "h": 260 },
+    { "id": "결제", "x": 20,  "y": 330, "w": 820, "h": 300 },
+    { "id": "가게", "x": 860, "y": 40,  "w": 840, "h": 280 },
+    { "id": "배달", "x": 860, "y": 355, "w": 840, "h": 475 }
+  ],
+  "nodes": [
+    { "id": "A", "label": "앱에서 주문하기",        "kind": "process",  "group": "고객", "x": 104,  "y": 120 },
+    { "id": "B", "label": "쿠폰 있음?",             "kind": "decision", "group": "고객", "x": 290,  "y": 120 },
+    { "id": "C", "label": "쿠폰 적용",              "kind": "process",  "group": "고객", "x": 490,  "y": 120 },
+    { "id": "D", "label": "결제 요청",              "kind": "process",  "group": "고객", "x": 490,  "y": 240 },
+
+    { "id": "E", "label": "PG 승인?",               "kind": "decision", "group": "결제", "x": 490,  "y": 430 },
+    { "id": "F", "label": "order.created 발행",     "kind": "event",    "group": "결제", "x": 720,  "y": 430 },
+    { "id": "G", "label": "결제 실패 안내",         "kind": "process",  "group": "결제", "x": 210,  "y": 430, "fail": true },
+    { "id": "H", "label": "주문 취소",              "kind": "process",  "group": "결제", "x": 490,  "y": 570, "fail": true },
+
+    { "id": "I", "label": "사장님 태블릿 알림",     "kind": "process",  "group": "가게", "x": 950,  "y": 130 },
+    { "id": "J", "label": "5분 안에 수락?",         "kind": "decision", "group": "가게", "x": 1150, "y": 130 },
+    { "id": "K", "label": "조리 시작",              "kind": "process",  "group": "가게", "x": 1385, "y": 130 },
+    { "id": "L", "label": "자동 취소 + 환불",       "kind": "process",  "group": "가게", "x": 1150, "y": 260, "fail": true },
+    { "id": "M", "label": "조리 완료",              "kind": "process",  "group": "가게", "x": 1605, "y": 130 },
+
+    { "id": "N", "label": "배차 요청",              "kind": "process",  "group": "배달", "x": 950,  "y": 540 },
+    { "id": "O", "label": "라이더 수락?",           "kind": "decision", "group": "배달", "x": 1150, "y": 540 },
+    { "id": "P", "label": "rider.assigned 발행",    "kind": "event",    "group": "배달", "x": 1385, "y": 540 },
+    { "id": "Q", "label": "다음 후보에게 제안",     "kind": "process",  "group": "배달", "x": 1150, "y": 670, "fail": true },
+    { "id": "R", "label": "배차 실패",              "kind": "process",  "group": "배달", "x": 1150, "y": 420, "fail": true },
+    { "id": "S", "label": "가게 도착",              "kind": "process",  "group": "배달", "x": 1605, "y": 540 },
+    { "id": "T", "label": "픽업",                   "kind": "process",  "group": "배달", "x": 1605, "y": 670 },
+    { "id": "U", "label": "배달 완료",              "kind": "process",  "group": "배달", "x": 1605, "y": 790 },
+
+    { "id": "V", "label": "delivery.completed 발행", "kind": "event",   "group": null,   "x": 1835, "y": 790 }
+  ],
+  "edges": [
+    { "from": "A", "to": "B", "label": null,          "kind": "normal", "pts": [[178,120],[215,120]] },
+    { "from": "B", "to": "C", "label": "예",          "kind": "normal", "pts": [[365,120],[416,120]], "lp": [390,120] },
+    { "from": "B", "to": "D", "label": "아니오",      "kind": "normal", "pts": [[290,162],[290,240],[416,240]], "lp": [290,200] },
+    { "from": "C", "to": "D", "label": null,          "kind": "normal", "pts": [[490,145],[490,215]] },
+
+    { "from": "D", "to": "E", "label": null,          "kind": "normal", "pts": [[490,265],[490,388]] },
+    { "from": "E", "to": "F", "label": "승인",        "kind": "normal", "pts": [[565,430],[620,430]], "lp": [592,430] },
+    { "from": "E", "to": "G", "label": "거절",        "kind": "fail",   "pts": [[415,430],[284,430]], "lp": [350,430] },
+    { "from": "G", "to": "D", "label": null,          "kind": "retry",  "pts": [[210,405],[210,312],[450,312],[450,265]] },
+    { "from": "E", "to": "H", "label": "3회 거절",    "kind": "fail",   "pts": [[490,472],[490,545]], "lp": [490,508] },
+
+    { "from": "F", "to": "I", "label": null,          "kind": "normal", "pts": [[720,404],[720,130],[876,130]] },
+    { "from": "I", "to": "J", "label": null,          "kind": "normal", "pts": [[1024,130],[1075,130]] },
+    { "from": "J", "to": "K", "label": "수락",        "kind": "normal", "pts": [[1225,130],[1311,130]], "lp": [1268,130] },
+    { "from": "J", "to": "L", "label": "거절/무응답", "kind": "fail",   "pts": [[1150,172],[1150,235]], "lp": [1150,203] },
+    { "from": "K", "to": "M", "label": null,          "kind": "normal", "pts": [[1459,130],[1531,130]] },
+
+    { "from": "F", "to": "N", "label": null,          "kind": "normal", "pts": [[720,456],[720,540],[876,540]] },
+    { "from": "N", "to": "O", "label": null,          "kind": "normal", "pts": [[1024,540],[1075,540]] },
+    { "from": "O", "to": "P", "label": "수락",        "kind": "normal", "pts": [[1225,540],[1285,540]], "lp": [1255,540] },
+    { "from": "O", "to": "Q", "label": "30초 무응답", "kind": "fail",   "pts": [[1120,565],[1120,645]], "lp": [1120,605] },
+    { "from": "Q", "to": "O", "label": null,          "kind": "retry",  "pts": [[1180,645],[1180,566]] },
+    { "from": "O", "to": "R", "label": "10분 초과",   "kind": "fail",   "pts": [[1150,498],[1150,445]], "lp": [1162,472], "anchor": "start" },
+    { "from": "R", "to": "L", "label": null,          "kind": "fail",   "pts": [[1150,395],[1150,285]] },
+    { "from": "P", "to": "S", "label": null,          "kind": "normal", "pts": [[1485,540],[1531,540]] },
+    { "from": "M", "to": "S", "label": null,          "kind": "normal", "pts": [[1605,155],[1605,515]] },
+    { "from": "S", "to": "T", "label": null,          "kind": "normal", "pts": [[1605,565],[1605,645]] },
+    { "from": "T", "to": "U", "label": null,          "kind": "normal", "pts": [[1605,695],[1605,765]] },
+
+    { "from": "U", "to": "V", "label": null,          "kind": "normal", "pts": [[1679,790],[1735,790]] },
+    { "from": "L", "to": "V", "label": null,          "kind": "fail",   "pts": [[1224,260],[1835,260],[1835,764]], "hop": [1605,260] }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const data = JSON.parse(document.getElementById("diagram-data").textContent);
+  const svg = document.getElementById("diagram");
+  const C = { normal: "#334155", fail: "#dc2626", failBg: "#fef2f2", failInk: "#991b1b",
+              event: "#4338ca", eventRing: "#a5b4fc", lane: "#f8fafc", laneLine: "#cbd5e1" };
+  const SIZE = { process: [148, 50], decision: [150, 84], event: [200, 52] };
+
+  function el(name, attrs, parent, text) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (parent || svg).appendChild(e);
+    return e;
+  }
+
+  // 화살표 머리
+  const defs = el("defs", {});
+  [["normal", C.normal], ["fail", C.fail]].forEach(([k, color]) => {
+    const m = el("marker", { id: "arrow-" + k, viewBox: "0 0 10 10", refX: 9, refY: 5,
+      markerWidth: 11, markerHeight: 11, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0,0 L10,5 L0,10 Z", fill: color }, m);
+  });
+
+  // 구역(서브그래프)
+  const gLanes = el("g", {});
+  data.groups.forEach(g => {
+    el("rect", { x: g.x, y: g.y, width: g.w, height: g.h, rx: 16, fill: C.lane, stroke: C.laneLine, "stroke-width": 1.5 }, gLanes);
+    const w = 22 + g.id.length * 17;
+    el("rect", { x: g.x + 14, y: g.y + 12, width: w, height: 28, rx: 14, fill: "#e2e8f0" }, gLanes);
+    el("text", { x: g.x + 14 + w / 2, y: g.y + 31, "text-anchor": "middle", "font-size": 16, "font-weight": 700, fill: "#475569" }, gLanes, g.id);
+  });
+
+  // 연결
+  const gEdges = el("g", { fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round" });
+  const gLabels = el("g", {});
+  data.edges.forEach(e => {
+    const color = e.kind === "normal" ? C.normal : C.fail;
+    let d = "M" + e.pts[0].join(" ");
+    for (let i = 1; i < e.pts.length; i++) {
+      const [x, y] = e.pts[i];
+      if (e.hop && e.pts[i - 1][1] === y && e.hop[1] === y) {
+        const hx = e.hop[0];
+        d += ` L${hx - 9} ${y} A9 9 0 0 1 ${hx + 9} ${y}`; // 교차 지점 건너뛰기
+      }
+      d += ` L${x} ${y}`;
+    }
+    el("path", { d, stroke: color, "stroke-width": e.kind === "normal" ? 2.2 : 2.4,
+      "stroke-dasharray": e.kind === "retry" ? "7 6" : "none",
+      "marker-end": `url(#arrow-${e.kind === "normal" ? "normal" : "fail"})` }, gEdges);
+
+    if (e.label) {
+      const anchor = e.anchor || "middle";
+      const t = el("text", { x: e.lp[0], y: e.lp[1] + 5, "text-anchor": anchor, "font-size": 14, "font-weight": 700, fill: color }, gLabels, e.label);
+      const b = t.getBBox();
+      const bg = el("rect", { x: b.x - 7, y: b.y - 3, width: b.width + 14, height: b.height + 6, rx: 10,
+        fill: "#ffffff", stroke: color, "stroke-width": 1.2 }, null);
+      gLabels.insertBefore(bg, t);
+    }
+  });
+
+  // 노드
+  const gNodes = el("g", {});
+  data.nodes.forEach(n => {
+    const [w, h] = SIZE[n.kind];
+    const g = el("g", {}, gNodes);
+    let textFill = C.normal, weight = 600;
+    if (n.kind === "decision") {
+      const pts = [[n.x, n.y - h / 2], [n.x + w / 2, n.y], [n.x, n.y + h / 2], [n.x - w / 2, n.y]].map(p => p.join(",")).join(" ");
+      el("polygon", { points: pts, fill: "#fffbeb", stroke: "#b45309", "stroke-width": 2 }, g);
+      textFill = "#78350f";
+    } else if (n.kind === "event") {
+      el("rect", { x: n.x - w / 2 - 5, y: n.y - h / 2 - 5, width: w + 10, height: h + 10, rx: (h + 10) / 2,
+        fill: "none", stroke: C.eventRing, "stroke-width": 2, "stroke-dasharray": "3 4" }, g);
+      el("rect", { x: n.x - w / 2, y: n.y - h / 2, width: w, height: h, rx: h / 2, fill: C.event }, g);
+      textFill = "#ffffff"; weight = 700;
+    } else {
+      el("rect", { x: n.x - w / 2, y: n.y - h / 2, width: w, height: h, rx: 9,
+        fill: n.fail ? C.failBg : "#ffffff", stroke: n.fail ? C.fail : C.normal, "stroke-width": n.fail ? 2 : 1.6 }, g);
+      if (n.fail) textFill = C.failInk;
+    }
+    el("text", { x: n.x, y: n.y + 5.5, "text-anchor": "middle", "font-size": 15, "font-weight": weight, fill: textFill }, g, n.label);
+    el("title", {}, g, `${n.id}: ${n.label}`);
+  });
+
+  // 범례 (왼쪽 아래 빈 공간)
+  const L = el("g", { transform: "translate(20,660)" });
+  el("rect", { x: 0, y: 0, width: 820, height: 170, rx: 16, fill: "#ffffff", stroke: "#e2e8f0", "stroke-width": 1.5 }, L);
+  el("text", { x: 22, y: 34, "font-size": 16, "font-weight": 700, fill: "#475569" }, L, "범례");
+  const row1 = 72, row2 = 128;
+  // 선
+  el("path", { d: `M24 ${row1} L84 ${row1}`, stroke: C.normal, "stroke-width": 2.2, "marker-end": "url(#arrow-normal)" }, L);
+  el("text", { x: 96, y: row1 + 5, "font-size": 15, fill: "#1e293b" }, L, "정상 흐름");
+  el("path", { d: `M220 ${row1} L280 ${row1}`, stroke: C.fail, "stroke-width": 2.4, "marker-end": "url(#arrow-fail)" }, L);
+  el("text", { x: 292, y: row1 + 5, "font-size": 15, fill: "#1e293b" }, L, "실패·취소 흐름");
+  el("path", { d: `M440 ${row1} L500 ${row1}`, stroke: C.fail, "stroke-width": 2.4, "stroke-dasharray": "7 6", "marker-end": "url(#arrow-fail)" }, L);
+  el("text", { x: 512, y: row1 + 5, "font-size": 15, fill: "#1e293b" }, L, "실패 후 재시도(되돌아감)");
+  // 도형
+  el("rect", { x: 19, y: row2 - 19, width: 70, height: 38, rx: 19, fill: "none", stroke: C.eventRing, "stroke-width": 2, "stroke-dasharray": "3 4" }, L);
+  el("rect", { x: 24, y: row2 - 14, width: 60, height: 28, rx: 14, fill: C.event }, L);
+  el("text", { x: 96, y: row2 + 5, "font-size": 15, fill: "#1e293b" }, L, "이벤트 발행");
+  el("rect", { x: 220, y: row2 - 14, width: 60, height: 28, rx: 7, fill: C.failBg, stroke: C.fail, "stroke-width": 2 }, L);
+  el("text", { x: 292, y: row2 + 5, "font-size": 15, fill: "#1e293b" }, L, "실패·취소 단계");
+  el("polygon", { points: `470,${row2 - 17} 500,${row2} 470,${row2 + 17} 440,${row2}`, fill: "#fffbeb", stroke: "#b45309", "stroke-width": 2 }, L);
+  el("text", { x: 512, y: row2 + 5, "font-size": 15, fill: "#1e293b" }, L, "분기(조건)");
+  el("rect", { x: 640, y: row2 - 14, width: 60, height: 28, rx: 8, fill: C.lane, stroke: C.laneLine, "stroke-width": 1.5 }, L);
+  el("text", { x: 712, y: row2 + 5, "font-size": 15, fill: "#1e293b" }, L, "구역");
+
+  document.getElementById("summary").textContent =
+    `노드 ${data.nodes.length}개 · 연결 ${data.edges.length}개 · 구역 ${data.groups.length}개 (delivery.completed 발행은 원본에서도 구역 밖)`;
+})();
+</script>
+</body>
+</html>

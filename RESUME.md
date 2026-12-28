@@ -2,55 +2,58 @@
 
 이 파일에는 현재 상태와 할 일만 둡니다. 끝난 일은 [notes/history.md](notes/history.md)로 옮깁니다. 프롬프트별 관찰은 `notes/<프롬프트>.md`, 용어는 [GLOSSARY.md](GLOSSARY.md), 되돌리기 어려운 결정은 [docs/adr/](docs/adr/), 조사한 내용은 [notes/research/](notes/research/README.md)에 있습니다.
 
-## 현재 상태 (2026-12-27)
+## 현재 상태 (2026-12-28)
 
-- 갤러리에 프롬프트 32개, 실행 228회(Claude 227 · GPT 1)가 있습니다. 웹 페이지 85회와 슬라이드 84회에는 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시 없이 매겼습니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)). 게임과 애니메이션 장면 59회는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)).
+- 갤러리에 프롬프트 32개, 실행 238회(Claude 237 · GPT 1)가 있습니다. 웹 페이지 95회와 슬라이드 84회에는 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시 없이 매겼습니다([ADR 0003](docs/adr/0003-slide-repeated-judging-and-late-anchors.md)). 게임과 애니메이션 장면 59회는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)).
 - 갤러리는 시작 페이지(`docs/index.html`)와 매체 페이지(웹 페이지 `docs/web/`, 슬라이드 `docs/slides/`, 게임 `docs/games/`, 애니메이션 장면 `docs/scenes/`)로 나뉩니다([ADR 0004](docs/adr/0004-gallery-medium-pages.md)). 게임 24회는 2단계까지의 22회와 러너 · 구체의 threejs-game-skills 2회(기본 · FSS)이고, 애니메이션 장면 35회는 파일럿 8회와 2단계 27회입니다. 매체 페이지의 탭은 갤러리 · 나란히 비교 · 평가 · 토너먼트이고, 게임과 장면에는 평가 탭이 없습니다. 좋아요와 우승작은 `bench.config.json`의 `site.votesEndpoint`가 비어 있어 아직 각 브라우저에만 남습니다.
 - 반복 실행은 앞으로 조건당 2개(#1, #2)까지입니다. 이미 있는 다이어그램의 `#3`은 그대로 둡니다. 영상은 토큰과 저장 용량이 많이 들어 반복 실행을 하지 않습니다.
-- three.js 스킬 묶음 다섯 개를 FSS 방식([GLOSSARY.md](GLOSSARY.md))으로 돌릴 수 있습니다. 첫 FSS 1회와 견줄 기본 실행이 끝나 갤러리에 있고, 나머지 시험 5회는 사용자가 정합니다(할 일 13번).
-- 사용 한도로 멈춘 실행은 같은 명령으로 이어서 끝냅니다([ADR 0011](docs/adr/0011-keep-runs-stopped-by-a-limit.md)). 진짜 한도에 걸려 이어 간 적은 아직 없으므로, 처음 걸렸을 때 `meta.json`의 `pauses`와 합친 시간 · 비용을 확인합니다(특히 비용이 두 번 더해지지 않았는지).
-- 같은 Claude Code 버전(2.1.351)으로 시간 · 비용을 비교할 수 있는 스킬은 diagram-design 하나입니다.
+- three.js 스킬 묶음 다섯 개를 FSS 방식([GLOSSARY.md](GLOSSARY.md))으로 돌릴 수 있습니다. 시험 6회 가운데 3회가 끝났습니다. 첫 1회와 견줄 기본 실행은 갤러리에 있고, 두 회는 아직 `work/wt`에만 있습니다(할 일 8번).
+- 사용 한도로 멈춘 실행은 같은 명령으로 이어서 끝냅니다([ADR 0011](docs/adr/0011-keep-runs-stopped-by-a-limit.md)). 실제로 이어서 끝낸 것은 `work/gpt`의 와이어프레임 기준선 GPT-6.3 Astra 1회뿐이고, 합친 시간이 맞는지는 아직 확인하지 않았습니다. Claude 실행은 이어 간 적이 없으므로, 처음 걸렸을 때 `meta.json`의 `pauses`와 합친 시간 · 비용을 확인합니다(특히 비용이 두 번 더해지지 않았는지).
+- 같은 Claude Code 버전(2.1.351)으로 시간 · 비용을 비교할 수 있는 웹 페이지 조건은 다이어그램의 스킬 다섯 변형과, 와이어프레임을 뺀 일곱 프롬프트의 모델만 쓴 실행(Opus `low` · `medium` · `high`, Sonnet `high`, 다이어그램을 뺀 여섯은 Haiku `high`도)입니다. 나머지 프롬프트의 스킬 실행은 2.1.334 · 2.1.337의 첫 실행뿐입니다.
+- **이 컴퓨터에만 있는 결과** (2026-12-28 09:15 확인): 다른 세션이 쓰던 작업 폴더 두 개에 커밋하지 않은 실행이 있습니다. git에 없으므로 폴더를 지우거나 되돌리면 사라집니다. 다른 컴퓨터에서는 보이지 않으니 같은 조합을 다시 돌리지 않도록 주의합니다.
+  - `work/wt`(브랜치 `game-scene-harness`): FSS 시험 2회와 `scripts/lib.mjs` 수정(할 일 8번)
+  - `work/gpt`(브랜치 `codex-gpt-pilot`, `main`보다 뒤처짐): GPT 실행 12회와 프리셋 `gpt-pilot-xhigh`, 문서 수정(할 일 3번)
 
 ## 할 일
 
+**어디서 시작할까** (2026-12-28 기준)
+
+- 확인 없이 할 수 있는 일, 이 순서대로: 8번의 끝난 2회를 갤러리에 올리기 → 3번의 멈춘 1회를 이어서 끝내고 합치기 → 4번 → 6번의 하네스 준비. 8번과 3번을 시작하기 전에 그 폴더를 쓰는 다른 세션이 없는지 확인합니다.
+- 사용자를 기다리는 일: 1번(Apps Script 주소), 2번(기준 예시 후보 승인), 7번(순서와 Sonnet 5.6 여부), 8번의 남은 3회, 5번의 "2단계 뒤에 정할 것".
+
 1. **좋아요 · 우승작 연결**: 사용자가 [votes/SETUP.md](votes/SETUP.md) 순서대로 Apps Script를 배포하고 주소(…/exec)를 주면 `site.votesEndpoint`에 넣고 `npm run site`를 돌립니다.
-2. **평가 · 토너먼트 마무리**: RESULTS · README(네 언어)에 평가 탭과 토너먼트 설명이 맞게 들어갔는지 확인하고, `docs/proposals/`를 지웁니다.
-3. **슬라이드 벤치마크**: 아래 "슬라이드 벤치마크 계획"을 따릅니다. 1–3단계 84회를 모두 돌리고 평가했습니다(2026-12-24, 아래 "3단계 결과"). 다음은 순서 6의 기준 예시입니다. 분야마다 높은 쪽 · 낮은 쪽 실행을 골라 사용자 승인을 받고, 기준 예시를 넣은 채점과 뺀 채점을 비교합니다.
-4. **다이어그램 스킬 반복**: 스킬끼리 같은 버전으로 비교하려고 다이어그램의 나머지 네 변형(auto · effective-html-diagram · archify · visual-explainer)을 반복합니다. 조건당 2개 상한에 따라 `--repeat 2`로 4회(약 $7–9)를 돌립니다(2026-12-23 확정, 예전 계획의 `--repeat 3` 8회는 버림). 시작하기 전에 `claude --version`을 확인합니다. 2.1.351이 아니면 기존 `#2` · `#3`과 시간 · 비용을 바로 비교할 수 없습니다.
+2. **슬라이드 벤치마크**: 아래 "슬라이드 벤치마크 계획"을 따릅니다. 1–3단계 84회를 모두 돌리고 평가했습니다(2026-12-24, 아래 "3단계 결과"). 다음은 순서 6의 기준 예시이고, **아래 후보 8개의 승인을 기다립니다**. 승인받으면 기준 예시를 넣은 채점과 뺀 채점을 비교합니다. 후보는 세 번 채점한 종합의 차이가 3점 안이고, 분야의 핵심 기준에서 두 실행의 점수가 갈리는 것으로 골랐습니다(2026-12-28).
+
+   | 분야 (핵심 기준) | 높은 쪽 | 낮은 쪽 | 핵심 기준 점수 |
+   |---|---|---|---|
+   | 교육 (구성과 흐름) | 간단 · huashu-design Sonnet `high` 98.5 | 구체적 · frontend-slides Opus `high` 81 | 5 · 4 |
+   | 실적 (시각화) | 간단 · 기준선 Opus `high` 98.5 | 구체적 · huashu-design Haiku `high` 82 | 5 · 4.5 |
+   | 제안서 (구성과 흐름) | 간단 · 기준선 Opus `high` 98 | 구체적 · frontend-slides Opus `high` 89 | 5 · 4 |
+   | 트렌드 (내용) | 간단 · frontend-slides Opus `high` 95.5 | 구체적 · 기준선 Haiku `high` 81.5 | 5 · 4 |
+
+3. **GPT 파일럿** (`work/gpt`에서 진행 중, 거의 끝남): 다른 세션이 effort `high` 30회 계획을 GPT-6.2 Sol과 GPT-6.3 Astra의 `xhigh` 12회(프리셋 `gpt-pilot-xhigh`, 그 폴더에만 있음)로 바꿔 돌렸습니다. 12회 가운데 11회가 끝났고, GPT-6.2 Astra 다이어그램 기준선 1회도 따로 있습니다. `main`의 갤러리에는 아직 예전 `high` 1회뿐입니다.
+   - **남은 실행**: 데이터 차트의 visual-explainer × GPT-6.3 Astra 1회입니다. 2026-12-27 23:32에 사용 한도로 멈췄고, 이 컴퓨터의 `work/gpt`에서 아래 명령을 돌리면 이어 갑니다. 로그인된 Codex CLI 0.176.0 이상이 필요하고, 한 번에 하나씩 돌립니다.
+   - **아직 채점하지 않은 실행**: 와이어프레임 3회와 데이터 차트 3회입니다. 다이어그램 5회와 와이어프레임 GPT-6.2 Sol 기준선은 채점했습니다.
+   - **합치기**: 이어서 끝낸 뒤 그 폴더의 변경을 커밋하고 `main`을 합칩니다. README · RESULTS · RESUME과 `docs/results/index.json` · `docs/share/`가 겹치므로, 글은 `main` 쪽 숫자를 기준으로 고치고 자동으로 만드는 파일은 `npm run update`와 `npm run compare`로 다시 만듭니다. 그 폴더의 RESUME에서는 이 항목이 6번입니다.
+   - **정할 것**: 예전 30회 계획(프리셋 `gpt-pilot`)을 그만둘지 합칠 때 확인합니다.
 
    ```sh
-   npm run bench -- --prompt diagram --variants auto,effective-html-diagram,archify,visual-explainer --repeat 2 --concurrency 2
+   # work/gpt 폴더에서
+   npm run bench -- --preset gpt-pilot-xhigh --dry-run   # 1 to do, continues
+   npm run bench -- --preset gpt-pilot-xhigh --concurrency 1
    ```
 
-5. **같은 버전의 Opus `high` 기준선**: 프로토타입 · 랜딩 · 설명 · Mermaid · 저장소 다이어그램 · 데이터 차트의 Opus `high` 기준선은 2.1.334 · 2.1.337에서 돌린 첫 실행뿐입니다. 6회를 더 돌립니다(약 $7–9).
-
-   ```sh
-   npm run bench -- --prompt prototype,landing,explainer,mermaid-redraw,repo-diagram,data-chart --variants baseline --models opus --efforts high --repeat 2
-   ```
-
-6. **GPT 파일럿**: 30회 중 1회만 끝났고 29회가 남았습니다. 로그인된 Codex CLI 0.176.0 이상에서 돌립니다. 지난번에는 동시 실행 5개로 돌리다 한도에 걸려 진행 중이던 실행을 모두 잃었습니다. 이제 멈춘 실행을 이어 갈 수 있지만, 멈추는 실행이 적도록 `--concurrency 1`을 씁니다. 그때 멈춘 결과는 이어 가지 못하고 처음부터 돌립니다. 자세한 경과는 [notes/history.md](notes/history.md)의 "2026-12-17 · 실행 · GPT 파일럿 시작, 한도로 중단"에 있습니다.
-
-   ```sh
-   npm run bench -- --preset gpt-pilot --dry-run
-   npm run bench -- --preset gpt-pilot --concurrency 1
-   ```
-
-7. **웹페이지 평가 흔들림 재기**: 슬라이드는 같은 자료를 다시 채점하면 12개 중 5개가 1.5–3.5점 달라져 3번 채점으로 바꿨습니다. 웹페이지 85회 가운데 기준 예시를 뺀 75회도 `node scripts/judge.mjs --trial work/web-trial --only diagram,mermaid-redraw,explainer__,data-chart,wireframe,prototype,landing`로 한 번 더 채점해(약 $16) 흔들림을 재고, 3번 채점을 넓힐지 정합니다.
-8. **웹페이지 check 다시 재기**: shots · check가 2026-12-24부터 페이지마다 새 브라우저 컨텍스트를 씁니다. 예전에는 모든 실행이 localStorage를 함께 써서, check의 클릭 검사가 바꾼 값(테마 등)이 다음 실행에 남을 수 있었습니다. `node scripts/check.mjs --force`로 다시 재서 달라진 웹페이지 실행이 있는지 보고, 기술 완성도가 바뀌면 `npm run site`로 RESULTS 표를 고칩니다. 비용은 들지 않습니다.
-9. **덱 검사의 남은 오판 가능성**: 2026-12-24 코드 검토에서 나온 두 가지입니다. 지금 슬라이드 84회에는 걸린 실행이 없습니다.
-   - 반복 판정(`ended: "loop"`)은 마지막 장이 아니어도, 어느 장이든 이미 보였던 화면으로 돌아가면 넘김을 멈춥니다. 덱 가운데에 확대했다 돌아오는 장이 있으면 나머지 장을 보지 못합니다. 그런데도 judge에게는 "마지막 장에서 한 번 더 누르면 … 처음부터 다시 시작됨"이라고 알립니다. 장 번호가 마지막이고 첫 단계로 돌아갈 때만 그 문구를 쓰거나, 한 번 더 눌러 같은 순서가 되풀이될 때만 멈추는 방법이 있습니다.
-   - 숨은 글자 판정은 넘침을 숨기는 축과 상관없이 너비와 높이를 모두 봅니다. `display: contents` 상자와 상자 밖에 놓이는 `position: fixed` 자식도 빼지 않습니다.
-   - 고친 뒤 슬라이드를 shots · check로 다시 재고, 달라진 실행만 다시 채점합니다.
-10. **게임 · 애니메이션 장면 벤치마크**: 아래 "게임 · 애니메이션 장면 벤치마크 계획"을 따릅니다. 구조 · 프롬프트 · 스킬 · 파일럿 규모는 2026-12-25에 승인됐습니다. 순서 2의 하네스 준비(2026-12-25)와 순서 3의 파일럿 18회(2026-12-26)는 끝나 `main`에 있습니다. 순서 4의 2단계도 2026-12-27에 끝났습니다(39회 성공, 하나는 시간 상한). 채점은 2026-12-27에 그만두었습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)). 다음 실행은 12번입니다.
-11. **영상 벤치마크**: 아래 "영상 벤치마크 계획"을 따릅니다. 구조 · 저장 · 프롬프트 · 스킬 · 파일럿 규모는 2026-12-25에 승인됐습니다. 다음은 순서 2의 하네스 준비입니다. 게임 · 장면과 같이 쓰는 부분은 `main`에 있으므로, 영상 준비는 그 위에서 합니다. 무엇을 쓰면 되는지는 10번 계획의 순서 2에 적었습니다.
-12. **5.6 모델 · effort `max`로 결과 만들기** (2026-12-27 사용자 요청, 준비 완료, 아직 돌리지 않음): 게임과 애니메이션 장면을 Opus 5.6 · effort `max`로 돌려 갤러리에 더합니다. 순서 4의 3단계입니다.
+4. **웹페이지 평가 흔들림 재기**: 슬라이드는 같은 자료를 다시 채점하면 12개 중 5개가 1.5–3.5점 달라져 3번 채점으로 바꿨습니다. 웹페이지 95회 가운데 기준 예시를 뺀 85회도 `node scripts/judge.mjs --trial work/web-trial --only diagram,mermaid-redraw,explainer__,data-chart,wireframe,prototype,landing`로 한 번 더 채점해(약 $16) 흔들림을 재고, 3번 채점을 넓힐지 정합니다. 다른 실행과 5시간 한도를 나눠 쓰지 않을 때 돌립니다. `--dry-run`을 붙이면 대상 85회가 보입니다.
+5. **게임 · 애니메이션 장면 벤치마크**: 아래 "게임 · 애니메이션 장면 벤치마크 계획"을 따릅니다. 구조 · 프롬프트 · 스킬 · 파일럿 규모는 2026-12-25에 승인됐습니다. 순서 2의 하네스 준비(2026-12-25)와 순서 3의 파일럿 18회(2026-12-26)는 끝나 `main`에 있습니다. 순서 4의 2단계도 2026-12-27에 끝났습니다(39회 성공, 하나는 시간 상한). 채점은 2026-12-27에 그만두었습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)). 다음 실행은 7번입니다.
+6. **영상 벤치마크**: 아래 "영상 벤치마크 계획"을 따릅니다. 구조 · 저장 · 프롬프트 · 스킬 · 파일럿 규모는 2026-12-25에 승인됐습니다. 다음은 순서 2의 하네스 준비입니다. 게임 · 장면과 같이 쓰는 부분은 `main`에 있으므로, 영상 준비는 그 위에서 합니다. 무엇을 쓰면 되는지는 5번 계획의 순서 2에 적었습니다.
+7. **5.6 모델 · effort `max`로 결과 만들기** (2026-12-27 사용자 요청, 준비 완료, 아직 돌리지 않음): 게임과 애니메이션 장면을 Opus 5.6 · effort `max`로 돌려 갤러리에 더합니다. 순서 4의 3단계입니다.
    - **범위** (2026-12-27 사용자가 정함): 아래 "실행 매트릭스"의 3단계 54회입니다. 게임의 기준선은 사용자가 고른 목록에 없어 넣지 않았습니다.
    - **상한**: effort `max`에는 시간 상한도 비용 상한도 두지 않습니다(2026-12-27 사용자 결정). 멈춘 실행을 하네스가 끝내 주지 않으므로, 실행 기록이 계속 늘어나는지 사람이 봅니다.
    - **비용 어림**: 54개 조합 가운데 50개는 Opus 5.5 `high`로 $326.50 · 25.5시간이 들었고, 빠진 4개를 어림해 더하면 약 $360 · 27시간입니다. Opus 5.5의 `max`는 `high`보다 비용이 3.1–4.3배였습니다(와이어프레임과 다이어그램 한 번씩). 그대로면 54회에 약 $1,100–1,500(API 환산)이고, 주간 한도의 약 2.5–3.4배입니다. 여러 주에 나눠 돌려야 합니다.
    - **한도**: 한 번에 하나씩, 5시간 한도가 막 풀린 때에 시작합니다. 한도에 걸리면 멈춘 곳까지 남고, 한도가 풀린 뒤 같은 명령으로 이어 갑니다. 같은 어림으로 장면 하나는 평균 $20–28(5시간 한도의 35–49%), 가장 비싼 장면은 $38–53입니다. 약 $57을 넘는 실행은 한 구간 안에 끝나지 못하고, 이어서 끝내야 합니다.
-   - **순서 제안**: 13번에서 고른 시험을 먼저 돌립니다. FSS가 나으면 `max` 54회의 범위를 다시 정하는 편이 낫기 때문입니다. 아직 사용자가 정하지 않았습니다.
+   - **순서 제안**: 8번에서 고른 시험을 먼저 돌립니다. FSS가 나으면 `max` 54회의 범위를 다시 정하는 편이 낫기 때문입니다. 아직 사용자가 정하지 않았습니다.
    - **정하지 않은 것**: Sonnet 5.6도 돌릴지입니다. 돌리면 `sonnet-5.6`을 씁니다. 웹 페이지나 슬라이드를 5.6으로 돌리게 되면, 평가 탭의 모델 색(`docs/eval-view.js`)이 `opus` · `sonnet` · `haiku`만 알아보므로 함께 고칩니다.
-   - `models`의 `opus` 값을 5.6으로 바꾸면 안 됩니다. judge도 `opus`를 써서 웹 페이지와 슬라이드 평가 159개가 낡고, 실행 ID가 5.5와 같아집니다.
+   - `models`의 `opus` 값을 5.6으로 바꾸면 안 됩니다. judge도 `opus`를 써서 웹 페이지와 슬라이드 평가 169개가 낡고, 실행 ID가 5.5와 같아집니다.
 
    ```sh
    npm run bench -- --preset games-max --dry-run
@@ -59,25 +62,27 @@
    npm run bench -- --prompt game-runner-brief --variants threejs-graphics --models opus-5.6 --efforts max --concurrency 1
    ```
 
-13. **FSS 시험 6회** (2026-12-27 첫 1회 끝남, 나머지 5회는 사용자 승인 뒤): 스킬 묶음의 하위 스킬을 차례로 부르는 방식이 결과를 바꾸는지 봅니다.
+8. **FSS 시험 6회** (3회 끝남. 2회는 갤러리에 올려야 하고, 나머지 3회는 사용자 승인 뒤): 스킬 묶음의 하위 스킬을 차례로 부르는 방식이 결과를 바꾸는지 봅니다.
    - **범위**: Opus 5.5 `high`, 구체적 요청만 씁니다. 러너 · 구체에 threejs-game-skills(첫 1회) · threejs-skills · threejs-graphics · awesome-gamedev의 FSS와 기준선의 단계 프롬프트(threejs-graphics의 문구), 신전 · 구체에 threejs-cinematic의 FSS입니다. threejs-skills는 러너 · 구체의 기본 실행이 없으므로, FSS를 돌리면 기본 실행도 1회 돌려야 견줄 수 있습니다.
+   - **먼저 할 일: 끝난 2회 올리기**. 러너 · 구체적의 threejs-graphics FSS(344.1분 · $77.53)와 기준선의 단계 프롬프트(284.1분 · $57.21)가 메시지 14개씩으로 2026-12-28 08:30까지 모두 성공했습니다. `work/wt/docs/results/game-runner-full/`에만 있고, 화면을 찍거나 결과를 비교하지 않았습니다.
+     - FSS 실행의 대표 파일이 점검용 화면인 `inspect.html`로 잘못 골라졌습니다. 답변에 `inspect.html?…` 주소가 나와서입니다. `work/wt`의 `scripts/lib.mjs`에 이를 고치는 수정이 커밋되지 않은 채 있습니다. 그 수정을 검토해 함께 넣고, 찍은 뒤 대표 파일이 `index.html`인지 확인합니다.
+     - 그다음 `npm run update` → `npm run compare`를 돌리고, 아래 "볼 것"을 [notes/game-runner-full.md](notes/game-runner-full.md)에 적습니다. 문구가 같은 두 실행이라, 나아진 것이 스킬 때문인지 메시지를 더 보냈기 때문인지 가릴 수 있습니다.
    - **첫 1회의 관찰**: [notes/game-runner-full.md](notes/game-runner-full.md)에 있습니다.
-   - **남은 5회의 어림**: 뒤쪽 단계 하나가 평균 30.9분 · $5.72(첫 단계의 0.78배 · 0.58배)였습니다. 이대로면 5회에 약 $190–340 · 21–31시간이고, 주간 한도의 약 40–75%입니다. 메시지가 8–14개라 지금 상한(240분 · $60)으로는 3–5회가 시간 상한에, 많으면 4회가 비용 상한에 걸릴 수 있습니다. 상한에 걸린 실행은 이어 가지 못합니다. 돌린다면 `--timeout 480 --budget 100`을 붙입니다.
-   - **순서 제안**: threejs-graphics의 FSS와 기준선의 단계 프롬프트, 두 개를 먼저 돌립니다(약 $70–160). 문구가 같아서, 나아진 것이 스킬 때문인지 메시지를 더 보냈기 때문인지 가릴 수 있는 유일한 짝입니다.
+   - **남은 3회**: 러너 · 구체적의 threejs-skills(메시지 12개)와 awesome-gamedev(12개), 신전 · 구체적의 threejs-cinematic(8개)입니다. 끝난 2회는 한 회에 $57–78 · 4.7–5.7시간이 들어, 기본 상한(240분 · $60)이었다면 둘 다 시간 상한에 걸렸을 것입니다. 상한에 걸린 실행은 이어 가지 못하므로 `--timeout 480 --budget 100`을 붙입니다. 끝난 2회를 비교한 뒤에 돌릴지 정합니다.
    - **볼 것**: 같은 조합의 기본 실행보다 나은지, 단계 프롬프트보다 나은지, 뒤쪽 단계가 앞에서 만든 것을 망가뜨리지 않는지입니다.
    - **그다음**: 결과를 보고 다른 프롬프트와 GPT 모델로 넓힐지 정합니다. Codex에서도 다섯 묶음 모두 돌릴 수 있습니다(`--preset fss-pilot --models gpt-6.1-terra`).
 
    ```sh
    npm run bench -- --preset fss-pilot --dry-run
-   npm run bench -- --prompt game-runner-full --variants threejs-graphics --modes fss --timeout 480 --budget 100 --concurrency 1
-   npm run bench -- --prompt game-runner-full --variants baseline --modes steps --steps-of threejs-graphics --timeout 480 --budget 100 --concurrency 1
+   npm run bench -- --prompt game-runner-full --variants threejs-skills,awesome-gamedev --modes fss --timeout 480 --budget 100 --concurrency 1
+   npm run bench -- --prompt scene-temple-full --variants threejs-cinematic --modes fss --timeout 480 --budget 100 --concurrency 1
    ```
 
 웹 페이지의 Opus `max`와 taste-skill 웹사이트 실행은 한 번에 1시간 안팎이 걸립니다. 5시간 한도가 막 풀린 시점에 단독으로 돌립니다.
 
 ## 슬라이드 벤치마크 계획 (2026-12-23)
 
-분야 4개(교육 자료 · 실적 발표 · 제안서 · 트렌드 리포트)마다 간단 요청과 구체적 요청을 하나씩 두어, 프롬프트 8개를 같은 스킬 · 모델 · effort로 비교합니다. 용어는 [GLOSSARY.md](GLOSSARY.md)의 "슬라이드"에 있습니다. 아직 돌리지 않았으므로, 확인 단계에서 바뀌면 같은 ID로 고칩니다.
+분야 4개(교육 자료 · 실적 발표 · 제안서 · 트렌드 리포트)마다 간단 요청과 구체적 요청을 하나씩 두어, 프롬프트 8개를 같은 스킬 · 모델 · effort로 비교합니다. 용어는 [GLOSSARY.md](GLOSSARY.md)의 "슬라이드"에 있습니다. 84회를 모두 돌렸으므로 프롬프트를 바꾸려면 새 ID를 씁니다.
 
 ### 프롬프트
 
@@ -155,9 +160,7 @@
 
 ### 하네스 (2026-12-23 완료)
 
-슬라이드를 장 단위로 찍고 재고 채점하는 준비는 끝났습니다. 바뀐 내용은 [notes/history.md](notes/history.md)의 "2026-12-23 · 하네스 · 슬라이드 넘김 측정과 슬라이드 스킬 3종"에 있습니다. 남은 것은 다음 한 가지입니다.
-
-- 2단계 프리셋 `slides`와 3단계 프리셋 `slides-models`를 더했습니다(2026-12-24).
+슬라이드를 장 단위로 찍고 재고 채점하는 준비는 끝났습니다. 바뀐 내용은 [notes/history.md](notes/history.md)의 "2026-12-23 · 하네스 · 슬라이드 넘김 측정과 슬라이드 스킬 3종"에 있습니다. 프리셋은 파일럿이 `slides-pilot`, 2단계가 `slides`, 3단계가 `slides-models`입니다.
 
 ### 파일럿 결과 (2026-12-24 정식 평가)
 
@@ -208,22 +211,22 @@ Opus `high`, 실행마다 3번 채점한 기준별 중앙값입니다. 교육 ·
 
 ### 3단계 결과 (2026-12-24)
 
-프롬프트 4개(교육 · 간단, 실적 · 구체적, 제안서 · 간단, 트렌드 · 구체적)의 평균입니다. Opus `high` 줄은 파일럿 · 2단계의 같은 프롬프트 점수입니다. 48회 모두 성공했고 실행 비용은 $42.97, 채점은 $16.72(재채점 3회 $1.06 포함)입니다.
+프롬프트 4개(교육 · 간단, 실적 · 구체적, 제안서 · 간단, 트렌드 · 구체적)의 평균입니다. Opus `high` 줄은 파일럿 · 2단계의 같은 프롬프트 점수입니다. 48회 모두 성공했고 실행 비용은 $42.97, 채점은 $16.72(재채점 3회 $1.06 포함)입니다. 2026-12-28에 발표자 노트 검사를 고치고 7회를 다시 채점해 Haiku · Sonnet · Opus `low` 줄이 바뀌었습니다([notes/history.md](notes/history.md)의 "슬라이드 검사: 되돌아오는 장과 놓친 발표자 노트").
 
 | 모델 · effort | 기준선 | huashu-design | frontend-slides | 실행 비용 · 시간 (기준선) | 스스로 화면을 찍어 본 실행 |
 |---|---|---|---|---|---|
-| Haiku `high` | 84.4 | 86.8 | **87.1** | $0.04 · 3.5분 | 9/12 |
-| Sonnet `high` | 92.8 | 91.3 | **93.6** | $1.25 · 8.3분 | 12/12 |
-| Opus `low` | 87.9 | **88.1** | 88.0 | $0.36 · 1.4분 | 0/12 |
+| Haiku `high` | 84.4 | 87.8 | **87.9** | $0.04 · 3.5분 | 9/12 |
+| Sonnet `high` | 93.5 | 91.3 | **93.6** | $1.25 · 8.3분 | 12/12 |
+| Opus `low` | **89.9** | 88.1 | 88.0 | $0.36 · 1.4분 | 0/12 |
 | Opus `medium` | 91.3 | **93.1** | 91.8 | $0.79 · 3.2분 | 10/12 |
 | Opus `high` | **94.8** | 94.4 | 93.9 | $1.81 · 7.6분 | 12/12 |
 
-- 점수 순서는 Opus `high` > Sonnet `high` ≈ Opus `medium` > Opus `low` > Haiku `high`입니다. Sonnet `high`(92.8)는 Opus `medium`(91.3)보다 높지만 비용이 1.6배입니다.
-- 스킬은 약한 모델에서 더 도움이 됐습니다. Haiku는 두 스킬 모두 기준선보다 2.4–2.7점 높았고, Opus `high`는 두 스킬 모두 기준선보다 0.4–0.9점 낮았습니다. Opus `low`는 차이가 없습니다(±0.2).
+- 기준선의 점수 순서는 Opus `high` > Sonnet `high` > Opus `medium` > Opus `low` > Haiku `high`입니다. Sonnet `high`(93.5)는 Opus `medium`(91.3)보다 높지만 비용이 1.6배입니다.
+- 스킬은 약한 모델에서 더 도움이 됐습니다. Haiku는 두 스킬 모두 기준선보다 3.4–3.5점 높았고, Opus `high`는 두 스킬 모두 기준선보다 0.4–0.9점 낮았습니다. Opus `low`도 두 스킬이 1.8–1.9점 낮은데, 채점마다 흔들리는 폭 안입니다.
 - Opus `low`는 12회 모두 2–6턴 만에 끝냈고 자기 결과를 한 번도 찍어 보지 않았습니다. 기준 가운데 시각 완성도가 3.7로 가장 낮습니다(다른 칸은 4.0–4.5).
 - huashu-design은 Haiku · Opus `low`에서 스킬의 참고 파일을 하나도 읽지 않았습니다(`SKILL.md` 본문만 씀). frontend-slides는 모든 칸에서 1–4개를 읽었습니다.
 - 같은 실행을 3번 채점한 종합의 차이는 Opus `high`가 평균 1.6점(최대 3)이고, 다른 칸은 2.1–2.9점(최대 9, Sonnet huashu-design 트렌드 · 구체적 86.5 · 94 · 85)입니다. 낮은 칸끼리 2점 안쪽 차이는 순위로 읽지 않습니다.
-- 가장 낮은 점수는 frontend-slides Haiku 트렌드 · 구체적(78.5)입니다. Haiku 기준선 트렌드 · 구체적은 처음 68점이었는데, 마지막 장이 비었다 채워지기를 되풀이하는 덱을 넘김 도구가 60단계까지 따라가 빈 표를 마지막 모습으로 보낸 탓이었습니다. 고친 뒤 81.5점입니다([notes/history.md](notes/history.md)의 "덱 검사: 숨은 글자와 마지막 장 반복").
+- 이 표에서 가장 낮은 점수는 81.5점이고, Haiku의 세 실행입니다(기준선 실적 · 구체적, 기준선과 huashu-design 트렌드 · 구체적). Haiku 기준선 트렌드 · 구체적은 처음 68점이었는데, 마지막 장이 비었다 채워지기를 되풀이하는 덱을 넘김 도구가 60단계까지 따라가 빈 표를 마지막 모습으로 보낸 탓이었습니다. 고친 뒤 81.5점입니다([notes/history.md](notes/history.md)의 "덱 검사: 숨은 글자와 마지막 장 반복").
 
 ### 순서와 확인받을 지점
 
@@ -296,7 +299,7 @@ three.js로 만든 게임과 애니메이션 장면을 스킬끼리 비교합니
 | 1. 파일럿 | 게임: 변형 5개 × `game-runner-brief` · `game-shooter-full`<br>장면: 변형 4개 × `scene-dragon-brief` · `scene-temple-full`<br>Opus `high` | 18 | $56–140 |
 | 2. 상위 스킬 | 게임: 기준선 · `threejs-graphics` · `awesome-gamedev` × 나머지 4개(`game-runner-full` · `game-shooter-brief` · `game-siege-brief` · `game-siege-full`)<br>장면: 기준선 · `threejs-graphics` · `threejs-cinematic` × 나머지 4개(`scene-dragon-full` · `scene-chilseok-brief` · `scene-chilseok-full` · `scene-temple-brief`)<br>Opus `high` | 24 | $72–180 |
 | 2. 장르 폭 | 장면 변형 4개 모두 × 장르 폭 간단 요청 4개 × Opus `high` | 16 | $32–80 |
-| 3. 5.6 모델 | 게임: `threejs-graphics` · `threejs-game-skills` · `awesome-gamedev` × 게임 프롬프트 6개(18회)<br>장면: 파일럿과 2단계에서 돌린 조합 그대로(36회)<br>Opus 5.6 `max`(할 일 12번) | 54 | $1,100–1,500 |
+| 3. 5.6 모델 | 게임: `threejs-graphics` · `threejs-game-skills` · `awesome-gamedev` × 게임 프롬프트 6개(18회)<br>장면: 파일럿과 2단계에서 돌린 조합 그대로(36회)<br>Opus 5.6 `max`(할 일 7번) | 54 | $1,100–1,500 |
 
 - 장르 폭은 상위 2개로 줄이지 않고 장면 변형 4개를 모두 돌립니다. 판타지 위주인 파일럿에서 밀린 스킬이 다른 장르에서 강한지 보기 위해서입니다. 장르 해석은 간단 요청에서 드러나고, 사양 따르기는 기존 구체적 요청 3개가 보므로, 장르 폭의 구체적 요청 4개는 이 16회 결과를 보고 돌릴지 정합니다.
 - 2단계는 모두 40회입니다. 위 표의 비용은 파일럿 전의 어림이고, 실제로는 끝난 39회에 $219.35가 들었습니다(상한에 걸린 두 번의 비용은 기록되지 않음).
@@ -323,7 +326,7 @@ three.js로 만든 게임과 애니메이션 장면을 스킬끼리 비교합니
 
 ### 2단계 뒤에 정할 것 (2026-12-27)
 
-2단계 40회 가운데 39회가 끝나 모두 갤러리에 있습니다. 빠진 하나는 용 · 구체적의 threejs-cinematic으로, 60분 상한에 두 번 걸렸습니다. 관찰은 [RESULTS.md](RESULTS.md#현재까지-관찰), 경과는 [notes/history.md](notes/history.md)에 있습니다. 3단계에서는 Opus 5.6 · effort `max`로 54회를 돌립니다(할 일 12번). 그 밖에 정할 것은 둘입니다.
+2단계 40회 가운데 39회가 끝나 모두 갤러리에 있습니다. 빠진 하나는 용 · 구체적의 threejs-cinematic으로, 60분 상한에 두 번 걸렸습니다. 관찰은 [RESULTS.md](RESULTS.md#현재까지-관찰), 경과는 [notes/history.md](notes/history.md)에 있습니다. 3단계에서는 Opus 5.6 · effort `max`로 54회를 돌립니다(할 일 7번). 그 밖에 정할 것은 둘입니다.
 
 1. **장르 폭의 구체적 요청**: 돌릴지 정합니다. 변형 세 개로 12회, 구체적 요청의 장면 한 번이 평균 약 $10.5라 $125쯤이고 주간 한도의 4분의 1이 넘습니다.
 2. **요구 항목 "게임 오버 화면"**: 지금은 낱말로 찾습니다. 결과 화면의 문구가 다르면 놓치고(러너의 "숲길이 어두워졌어요"), 게임 도중의 문구에 맞기도 합니다(러너 · 간단의 awesome-gamedev는 "꼬리불이 꺼졌어요!"로 통과했고, 진짜 결과 화면은 "빛이 흩어졌습니다"입니다). 지금까지의 판정은 화면과 맞지만, 다른 모델을 돌리기 전에 "점수와 다시 시작이 한 화면에 있는지"로 바꿀지 정합니다.
@@ -343,7 +346,7 @@ three.js로 만든 게임과 애니메이션 장면을 스킬끼리 비교합니
    - 시간별 화면: `scripts/sheet.mjs`의 `sheet(…, { ...TIMED_SHEET, path })`가 8장을 4×2 한 장(2560px)으로 합칩니다.
    - 매체: 새 기준표에 `medium`(`video`)을 적고([ADR 0008](docs/adr/0008-new-rubrics-name-their-medium.md)), `docs/media.js`의 `MEDIA`에 한 줄, `docs/<매체>/index.html`을 더합니다. 매체 띠는 다섯 개까지 320px에도 들어갑니다.
 3. ~~파일럿 18회 → `npm run update` → 측정과 평가 확인~~ (2026-12-26 완료, [notes/history.md](notes/history.md)의 "2026-12-26 · 실행 · 게임 · 애니메이션 장면 파일럿 18회")
-4. ~~2단계에 남길 스킬 승인~~ (2026-12-26 승인: 게임 `threejs-graphics` · `awesome-gamedev`, 장면 `threejs-graphics` · `threejs-cinematic`) → ~~2단계 40회~~ (2026-12-27 완료) → 3단계(할 일 12번) · 장르 폭의 구체적 요청 정하기(위 "2단계 뒤에 정할 것")
+4. ~~2단계에 남길 스킬 승인~~ (2026-12-26 승인: 게임 `threejs-graphics` · `awesome-gamedev`, 장면 `threejs-graphics` · `threejs-cinematic`) → ~~2단계 40회~~ (2026-12-27 완료) → 3단계(할 일 7번) · 장르 폭의 구체적 요청 정하기(위 "2단계 뒤에 정할 것")
 5. `notes/`, RESULTS의 관찰, README(네 언어)의 결과 요약
 
 ## 영상 벤치마크 계획 (2026-12-25 승인)
@@ -483,4 +486,4 @@ npm run bench -- --preset standard,prototype,features,features-models --dry-run 
 
 ## 새 세션에 붙여넣을 프롬프트
 
-> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고, "할 일"에서 확인 대기가 아닌 첫 항목부터 이어서 진행해줘. 실행이 끝나면 `npm run update`와 `npm run compare`로 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. 끝난 할 일은 `notes/history.md`로 옮겨줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.
+> 이 저장소를 `git pull --ff-only`한 상태야. `AGENTS.md`와 `RESUME.md`를 읽고, "할 일"의 "어디서 시작할까" 순서대로 이어서 진행해줘. 실행이 끝나면 `npm run update`와 `npm run compare`로 갱신하고, 결과를 직접 확인해서 `notes/`, RESULTS.md의 관찰, README(네 언어)의 결과 요약을 고쳐줘. 끝난 할 일은 `notes/history.md`로 옮겨줘. Claude 사용 한도에 걸리면 그 시점의 결과와 남은 조합을 RESUME.md에 기록하고 GitHub에 push 해줘.
