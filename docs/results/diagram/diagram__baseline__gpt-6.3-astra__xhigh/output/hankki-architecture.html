@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>한끼배달 | 주문 처리 아키텍처</title>
+<style>
+  :root {
+    --ink:#172438; --muted:#526179; --line:#dce3ec;
+    --blue:#2468d9; --purple:#7750dc; --red:#da384b; --slate:#63758e;
+    --orange:#ff582b; --paper:#f8fafd; --gutter:clamp(18px,2.15vw,40px);
+    font-family:"Segoe UI","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    color:var(--ink); background:var(--paper); font-synthesis:none;
+  }
+  *{box-sizing:border-box}
+  body,h1,p{margin:0}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:450px;overflow:hidden}
+  button{border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;gap:8px;white-space:nowrap;letter-spacing:-.025em;border-radius:8px;transition:background .16s,color .16s,box-shadow .16s}
+  button:disabled{opacity:.32;cursor:default}
+  button:focus-visible{outline:3px solid #5189e3;outline-offset:3px}
+  [hidden]{display:none !important}
+  .ui{width:19px;height:19px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+  .header,.tools,.identity,.legend,.modes,.toolbar,.zoom,.mode-info,.walk,.step-dots{display:flex;align-items:center}
+  .header,.toolbar{padding-inline:var(--gutter);gap:14px;justify-content:space-between}
+  .header{min-height:clamp(66px,5.2vw,84px);background:#fff;border-bottom:1px solid var(--line);flex:none}
+  .identity{gap:9px;letter-spacing:-.06em;white-space:nowrap;color:#152136}
+  .identity .logo{width:44px;height:44px}
+  .wordmark{font-size:clamp(21px,1.62vw,28px);font-weight:900;letter-spacing:-.065em}
+  h1{font-size:clamp(19px,1.46vw,25px);font-weight:740;letter-spacing:-.045em;border-left:1.5px solid #d7dee8;line-height:1.1;margin-left:11px;padding-left:20px}
+  .tools{gap:12px}
+  .tools .flat,.mode-info .flat,.walk .flat{width:34px;height:34px;color:#354660}
+  .flat:not(:disabled):hover,.modes button:not([aria-pressed=true]):hover{background:#e7ecf3}
+  .tools .flat:hover{background:#f0f3f7}
+  .zoom{border:1px solid #d8dfe8;padding:2px;gap:1px;border-radius:10px;background:#fff}
+  .zoom .flat{width:33px;height:32px}
+  .zoom .ui{width:17px;height:17px}
+  #ratio{font:600 14px "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;min-width:52px}
+  .zoom-sep{height:18px;width:1px;background:var(--line);margin-inline:3px}
+  #play{background:#202b42;color:#fff;min-height:38px;padding:0 16px;font-size:14px;font-weight:680;gap:8px;border-radius:9px}
+  #play:hover{background:#344565}
+  #play .ui{width:16px;height:16px}
+  #play[aria-pressed=true]{background:var(--blue)}
+  .toolbar{padding-block:16px 7px;flex:none}
+  .modes{gap:4px;flex:none;background:#e9edf4;border:1px solid #e2e7ef;border-radius:11px;padding:4px}
+  .modes button{font-size:14px;font-weight:630;color:#4b596e;padding:0 14px;height:34px;gap:7px;line-height:1}
+  .modes .ui{width:17px;height:17px;stroke-width:2}
+  .modes button[aria-pressed=true]{background:#fff;color:#1c2a41;box-shadow:0 1px 4px #18263824}
+  .modes [data-mode=n] .ui,.modes [data-mode=n][aria-pressed=true]{color:var(--blue)}
+  .modes [data-mode=p] .ui,.modes [data-mode=t] .ui,.modes [data-mode=p][aria-pressed=true],.modes [data-mode=t][aria-pressed=true]{color:var(--red)}
+  .legend{gap:clamp(12px,1.7vw,36px);font-size:13.5px;font-weight:620;letter-spacing:-.02em;color:#34435b;white-space:nowrap;flex-wrap:wrap;justify-content:flex-end}
+  .legend span{display:inline-flex;align-items:center;gap:8px}
+  .legend em{margin-left:-3px;font-style:normal;font-size:.95em;letter-spacing:0;font-weight:500;color:#5a6980}
+  .sample{width:36px;height:12px;overflow:visible}
+  .ls{color:var(--blue)}.la{color:var(--purple)}.lf{color:var(--red)}.ld{color:var(--slate)}
+  main{min-height:0;flex:1;display:flex;flex-direction:column;padding:3px 0 10px}
+  #viewport{flex:1;overflow:auto;min-height:0;position:relative;scrollbar-width:thin;scrollbar-color:#bac9dd transparent;overscroll-behavior:contain;outline-offset:-3px}
+  #viewport:focus-visible{outline:2px solid var(--blue)}
+  #viewport.grab{cursor:grab}#viewport.moving,#viewport.moving *{cursor:grabbing}
+  #plane{min-width:100%;min-height:100%;width:max-content;display:grid;place-items:center}
+  #map{flex:none;display:block;user-select:none;-webkit-user-select:none;color:#202c42;width:100vw;height:auto}
+  #map text{fill:var(--ink);letter-spacing:-.035em}
+  #map .zone{stroke:#bfcadb;stroke-width:1.7;stroke-dasharray:7 6;fill:#fff}
+  #map .vpc{stroke:#9ebae4;stroke-dasharray:none;fill:#eff5fe}
+  #map .boundary{color:#42516b}
+  #map .internal{color:#225eae}
+  #map .zone-title{fill:currentColor;font-size:19.7px;font-weight:760;letter-spacing:-.03em}
+  #map .divider{stroke:#dfe5ed;stroke-width:1.3}
+  #map .actor{font-size:20.5px;font-weight:770}
+  #map .sub,#map .gate-desc{fill:#475a74;font-weight:520;font-size:16px;letter-spacing:-.035em}
+  #map .tile,#map .gate{fill:#fff;stroke:#c3cfe0;stroke-width:1.5;filter:url(#shade)}
+  #map .gate{fill:url(#gatebg);stroke:#8cb1eb}
+  #map .gate-title{font-size:21.3px;font-weight:750;letter-spacing:-.036em;fill:#133874}
+  #map .gate-icon{color:#2058af}
+  #map .gate-desc{fill:#345d97;font-weight:600}
+  #map .node{font-size:22px;font-weight:760}
+  #map .pg-area{fill:#f6f9fd}
+  #map .db{color:#4579ba}
+  #map .pg{font-size:15.6px;letter-spacing:0;font-weight:600;fill:#415573}
+  #map .bottom-name{font-size:18px;font-weight:720}
+  #map .redis-title{font-size:22px;font-weight:740;letter-spacing:-.018em}
+  #map .dw{font-size:16.2px;letter-spacing:-.045em;font-weight:750}
+  #map .busbg{fill:url(#kbg);filter:url(#shade)}
+  #map .kafka{color:#fff}
+  #map .k-title{fill:#fff;font-weight:720;letter-spacing:-.01em;font-size:25px}
+  #map .k-desc{fill:#d6d8f6;font-size:17.2px;font-weight:590}
+  #map .topic{fill:#383d60;stroke:#60678a;stroke-width:1.2}
+  #map .count{fill:#ccc2ff}
+  #map .seq{font-size:17px;font-family:"Segoe UI",Arial,sans-serif;font-weight:740;letter-spacing:0;fill:#282454}
+  #map .event{font-size:19px;font-weight:700;fill:#fff}
+  #map .topic-text{font:600 17px Consolas,"SFMono-Regular",Menlo,"Liberation Mono",monospace;letter-spacing:0;fill:#e2ddff}
+  #map .first{fill:var(--blue);stroke:#fff;stroke-width:3}
+  #map .first-count{fill:white;font-size:19px}
+  #map .edge-label{font-size:15px;font-weight:690;stroke:#f8fafd;paint-order:stroke;stroke-width:6px;stroke-linejoin:round}
+  #map .sync-text{fill:#225bb3}
+  #map .store-text{fill:#55647c}
+  #map .fail-text,#map .fault-main,#map .fault-sub,#map .retry-text,#map .timeout{fill:#c2243a}
+  #map .fault-label{fill:#fff0f1;stroke:#f2a1aa;stroke-width:1.35}
+  #map .fault-main{font-weight:750;font-size:17px}
+  #map .fault-sub{font-size:14.7px;font-weight:570}
+  #map .error-icon{color:var(--red)}
+  #map .retry-text,#map .timeout{font-size:16px;font-weight:720}
+  #map .line{stroke-width:2.55;fill:none}
+  #map .sync{stroke:var(--blue)}
+  #map .async{stroke:var(--purple);stroke-width:2.9;stroke-dasharray:8 5}
+  #map .fail{stroke:var(--red);stroke-dasharray:6.5 4.3;stroke-width:2.7}
+  #map .store{stroke:var(--slate);stroke-width:2.3}
+  #map .pick{cursor:pointer;outline:0}
+  #map .pick .key{transition:fill .16s,stroke .16s}
+  #map .pick:is(:hover,:focus-visible) .key,#map .active .pick .key{fill:#514f86;stroke:#c6b8ff;stroke-width:2}
+  #map .pick:is(:hover,:focus-visible) .first,#map .active .pick .first{fill:#144fb8;stroke:#a7cbfa;stroke-width:3}
+  #map .part{transition:opacity .23s ease}
+  #map .part.faded{opacity:.19}
+  #map .part.gone{opacity:0;pointer-events:none}
+  #map .part.faded.event-group{opacity:.33}
+  #map .part.faded.event-group:focus-within,#map .part.faded.event-group:hover{opacity:1}
+  #map .active.service .tile{stroke:#6991e7;stroke-width:2.2}
+  #map .active.fail-edge .line{stroke-width:3.4}
+  .mode-info{margin:5px var(--gutter) 1px;padding:12px 17px;background:#fff;border:1px solid #d7dfef;border-radius:13px;gap:14px;flex:none;color:#34435d;font-size:14px;letter-spacing:-.02em}
+  .mode-info strong{font-size:15px;color:#1c579c;white-space:nowrap}
+  .mode-info.error{border-color:#f5bec5;background:#fff6f7}
+  .mode-info.error strong{color:#b8293b}
+  .mode-info .summary{flex:1;line-height:1.6;word-break:keep-all}
+  .walk{gap:7px;white-space:nowrap;flex:none}
+  .walk .flat{background:#edf2fa}
+  .walk output{font-size:15px;font-weight:650;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+  .step-dots{gap:6px}
+  .step-dots button{font:650 14px "Segoe UI",sans-serif;border-radius:50%;color:#445877;width:28px;height:28px;background:#edf1f7}
+  .step-dots button[aria-current=step]{background:var(--blue);color:white}
+  #close-info{flex:none}
+  @media(min-width:1700px){.modes button,.legend,#play,.mode-info{font-size:16px}.sample{width:43px}.toolbar{padding-top:21px}.modes button{height:38px}}
+  @media(max-height:790px) and (min-width:981px){.header{min-height:61px}.toolbar{padding-block:10px 3px}.modes button{height:31px}.identity .logo{width:39px;height:39px}main{padding-bottom:3px}.mode-info{margin-top:2px;padding-block:6px}}
+  @media(max-width:1200px){.legend{gap:13px;font-size:12.5px}.modes button{font-size:13px;padding-inline:10px}.sample{width:27px}.legend span{gap:5px}.modes{gap:2px}.step-dots{display:none}}
+  @media(max-width:1080px){.toolbar{padding-block:9px;flex-wrap:wrap;gap:10px}.legend{font-size:12px;gap:10px}.zoom .flat{width:29px}.tools{gap:6px}}
+  @media(max-width:1010px){.toolbar{justify-content:center}.legend{width:100%;justify-content:center;gap:20px}.modes button{padding-inline:13px}.mode-info{flex-wrap:wrap;gap:6px 12px}.mode-info .summary{flex-basis:100%;order:4;font-size:13px}.mode-info #close-info{margin-left:auto}}
+  @media(max-width:780px){.tools{gap:6px}.header{min-height:64px}.identity{gap:6px}.identity .logo{width:33px;height:33px}.wordmark{font-size:18px}h1{font-size:16px;padding-left:12px;margin-left:5px}.zoom{gap:0}.zoom .flat{width:26px;height:28px}.zoom-sep{margin-inline:1px}#ratio{min-width:44px;font-size:12px}#play{font-size:13px;min-height:34px;padding:0 10px}#fullscreen{display:none}}
+  @media(max-width:650px){
+    :root{--gutter:12px}
+    .header{padding-block:7px;gap:7px;flex-wrap:wrap;justify-content:center}
+    .identity{width:100%;justify-content:center}
+    .tools{gap:13px}.zoom .flat{width:34px}
+    .toolbar{padding-block:8px 3px;gap:7px}
+    .modes{width:100%;justify-content:space-between;padding:3px}
+    .modes button{font-size:12px;padding:0 7px;flex:auto;height:31px}
+    .modes .ui{display:none}
+    .legend{gap:4px 13px;line-height:22px;font-size:11.5px}
+    .legend span{gap:4px}.sample{width:22px}
+    .mode-info{padding:8px 10px;margin-top:2px;font-size:12px}.mode-info strong{font-size:14px}.mode-info .summary{font-size:12.5px}
+    .mode-info .flat,.walk .flat{width:28px;height:28px}
+  }
+  @media(max-width:535px){
+    .legend{display:grid;grid-template-columns:auto auto;column-gap:24px;row-gap:0;line-height:19px}
+    .legend em{margin-left:0}
+    .modes button{padding:0 4px}
+    .modes{gap:0}
+    .sample{width:27px;margin-right:3px}
+  }
+  .pan-nav{display:none}
+  @media screen and (max-width:980px) and (max-aspect-ratio:1/1){
+    .pan-nav{margin:2px 14px 0;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:3px;flex:none}
+    .pan-nav button{font-size:12px;font-weight:650;color:#415674;min-height:30px;padding:0 4px}
+    .pan-nav button:hover{background:#e2ebf9}
+    .pan-nav button:first-of-type{justify-self:start}
+    .pan-nav button:last-of-type{justify-self:end}
+    .pan-nav .track{grid-column:1/-1;background:#dce3ee;height:4px;border-radius:6px;overflow:hidden;cursor:pointer}
+    .pan-nav .thumb{height:4px;display:block;background:#6581af;border-radius:6px}
+    #viewport{scrollbar-width:none}
+    main{padding-bottom:5px}
+  }
+  @media(max-height:530px) and (orientation:landscape){
+    body{min-height:0;overflow:auto}
+    main{min-height:240px}
+    .header{min-height:45px}
+    .identity .logo{width:30px;height:30px}.wordmark,h1{font-size:16px}
+    .toolbar{padding-block:4px 0;gap:4px}
+    .modes{padding:2px}.modes button{height:25px;font-size:12px}
+    .mode-info{padding:4px 10px;gap:3px 15px}
+    .mode-info .summary{font-size:12px}
+  }
+  @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important}}
+  @media print{
+    @page{size:A3 landscape;margin:8mm}
+    *{print-color-adjust:exact;-webkit-print-color-adjust:exact;transition:none!important}
+    body{height:auto;background:white;overflow:visible}
+    .tools,.modes,.mode-info{display:none!important}.toolbar{justify-content:flex-end;padding-top:8px}
+    .legend,.legend em{display:flex}
+    main,#viewport{overflow:visible;display:block}
+    #map{width:100%!important;height:auto!important}
+    #plane{width:100%!important}#map .part{opacity:1!important}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <symbol id="fit" viewBox="0 0 24 24"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4m13 5h4a1 1 0 0 0 1-1v-4"/><rect x="7" y="8" width="10" height="8" rx="1"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="legend-arr" viewBox="0 0 38 12"><path d="m28 1 10 5-10 5 1-5Z" fill="currentColor"/></symbol>
+ </defs>
+</svg>
+<header class="header">
+ <div class="identity">
+  <svg class="logo" aria-hidden="true"><use href="#i-brand"/></svg>
+  <span class="wordmark">한끼배달</span><h1>주문 처리 아키텍처</h1>
+ </div>
+ <div class="tools" aria-label="화면 도구">
+  <div class="zoom">
+   <button id="minus" class="flat" aria-label="축소" title="축소 (−)"><svg class="ui" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+   <button id="ratio" class="flat" title="화면에 맞추기 (0)" aria-label="화면에 맞추기">100%</button>
+   <button id="plus" class="flat" aria-label="확대" title="확대 (+)"><svg class="ui" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+   <span class="zoom-sep"></span>
+   <button id="fit-view" class="flat" aria-label="화면에 맞추기" title="화면에 맞추기 (0)"><svg class="ui"><use href="#fit"/></svg></button>
+  </div>
+  <button id="fullscreen" class="flat" title="전체 화면" aria-label="전체 화면"><svg class="ui" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button>
+  <button id="play" aria-pressed="false" title="번호 순서대로 살펴보기"><svg class="ui" viewBox="0 0 24 24"><path d="M6 4.2Q6 2 8 3.1l13 8q1.5 1 0 2l-13 8Q6 22.1 6 20Z" fill="currentColor" stroke="none"/></svg><span>단계별 보기</span></button>
+ </div>
+</header>
+<div class="toolbar">
+ <nav class="modes" aria-label="주문 경로 선택">
+  <button data-mode="all" aria-pressed="true"><svg class="ui" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>전체 보기</button>
+  <button data-mode="n" aria-pressed="false"><svg class="ui" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="m7.7 12 3 3 5.8-6"/></svg>정상 흐름</button>
+  <button data-mode="p" aria-pressed="false"><svg class="ui" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="m9 9 6 6m-6 0 6-6"/></svg>결제 실패</button>
+  <button data-mode="t" aria-pressed="false"><svg class="ui" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.4"/><path d="M9 2h6m-3 0v3m6.5 2.5 2-2M12 9v5l3 1.5"/></svg>배차 타임아웃</button>
+ </nav>
+ <div class="legend" role="group" aria-label="범례">
+  <span><svg class="sample ls" viewBox="0 0 38 12"><path d="M0 6h30" stroke="currentColor" stroke-width="2.5"/><use href="#legend-arr"/></svg>동기 호출 <em>HTTP/gRPC</em></span>
+  <span><svg class="sample la" viewBox="0 0 38 12"><path d="M0 6h30" stroke="currentColor" stroke-width="2.7" stroke-dasharray="7 4"/><use href="#legend-arr"/></svg>비동기 이벤트 <em>Kafka</em></span>
+  <span><svg class="sample lf" viewBox="0 0 38 12"><path d="M0 6h30" stroke="currentColor" stroke-width="2.7" stroke-dasharray="5 3.5"/><use href="#legend-arr"/></svg>실패 · 보상</span>
+  <span><svg class="sample ld" viewBox="0 0 38 12"><path d="M0 6h30" stroke="currentColor" stroke-width="2.1"/><use href="#legend-arr"/></svg>데이터 저장</span>
+ </div>
+</div>
+<main>
+ <div id="viewport" tabindex="0" aria-label="아키텍처 다이어그램. 확대 후 드래그하거나 방향키로 이동할 수 있습니다.">
+  <div id="plane">
+   <svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1580 820" role="group" aria-labelledby="svg-title svg-desc">
+    
+<title id="svg-title">한끼배달 주문 한 건의 처리 과정</title>
+<desc id="svg-desc">왼쪽 퍼블릭 영역의 고객이 주문을 요청합니다. API Gateway가 인증 서비스를 통해 토큰을 검증하고 주문 서비스에 전달합니다. 내부 VPC 중앙의 Kafka에서 주문 생성, 결제 승인, 주문 수락, 라이더 배정, 배달 완료 이벤트를 위에서 아래로 읽으세요. 보라색 점선은 Kafka 발행과 구독, 파란 실선은 동기 호출입니다. 결제가 실패하면 주문을 취소합니다. 라이더가 배정되지 않으면 매칭을 재시도하고 시간 초과 시 PG사를 통해 환불합니다. 빨간 경로는 이 두 가지 예외를 나타냅니다.</desc>
+<defs>
+<pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#b3c8e6" opacity=".47"/></pattern>
+<linearGradient id="kbg" x2=".35" y2="1"><stop stop-color="#292c50"/><stop offset="1" stop-color="#191e37"/></linearGradient>
+<linearGradient id="gatebg" x2="0" y2="1"><stop stop-color="#deebff"/><stop offset=".48" stop-color="#f2f8ff"/><stop offset="1" stop-color="#deebff"/></linearGradient>
+<filter id="shade" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#294773" flood-opacity=".09"/></filter>
+<marker id="a-sync" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1.3.6 11.5 6 1.3 11.4 2.4 6Z" fill="#2468d9"/></marker>
+<marker id="a-async" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1.3.6 11.5 6 1.3 11.4 2.4 6Z" fill="#7750dc"/></marker>
+<marker id="a-fail" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1.3.6 11.5 6 1.3 11.4 2.4 6Z" fill="#da384b"/></marker>
+<marker id="a-store" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1.3.6 11.5 6 1.3 11.4 2.4 6Z" fill="#63758e"/></marker>
+<symbol id="i-brand" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="#ff582b" stroke="none" d="M5 23H46C45 33 36 41 26 41S7 34 5 23Z M4 17H15A13 13 0 0 1 40 17H44A2 2 0 0 1 44 21H4A2 2 0 0 1 4 17Z"/>
+ <path stroke="#ff582b" stroke-width="3.8" d="M17 40.5H34M25 6.8H30M3 28H10"/>
+ <path stroke="white" stroke-width="2.6" d="M19.8 29.7Q25.7 37.5 32.5 29.7"/>
+</g></symbol>
+<symbol id="i-public" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4.1" ry="9.25"/><path d="M3 12H21"/></g></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="10" width="16" height="11.5" rx="2.6"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14.5v2.6"/></g></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5.8 18.9a4.8 4.8 0 0 1-.1-9.5 6.45 6.45 0 0 1 12.6 1.1 4.25 4.25 0 0 1-.6 8.4H5.8Z"/></g></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path fill="#e7f1ff" d="M3.7 6.3v11.4c0 4.9 16.6 4.9 16.6 0V6.3"/><path d="M3.7 12c0 5.1 16.6 5.1 16.6 0"/><ellipse cx="12" cy="6.3" rx="8.3" ry="3.7" fill="#dfedff"/></g></symbol>
+<symbol id="i-auth" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"><path fill="#b7d6ff" d="M24 3Q32 9 42 10V22C42 32 34 40 24 45C14 40 6 32 6 22V10Q16 9 24 3Z"/><path d="M24 7v33Q10 31 10 22v-9Z" stroke="none" fill="#76b0ff"/><path d="M16.3 22.8l5.2 5.4 10.8-11" stroke-width="3"/></g></symbol>
+<symbol id="i-order" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffdeba" d="M7 9a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v32a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3Z"/><path fill="#fff" d="M12 11H30V39H12Z" stroke="none"/><rect fill="#ff9662" x="15" y="3" width="12" height="7" rx="2"/><path d="M14 18h14m-14 6h10m-10 6h6"/><circle cx="34" cy="33.5" r="10.6" fill="#ff955d"/><path d="m29.4 33.3 3.4 3.4 5.7-6.3" stroke-width="2.6"/></g></symbol>
+<symbol id="i-shop" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff0d8" d="M7.3 18h33.4v23.5H7.3z"/><path fill="#96ceff" d="M12 26h10v8H12zM27 26h8v15.5h-8z"/><path d="M4 42h40"/><path fill="#ff8968" d="M3 15 9 5.4h30l6 9.6v2a5.25 5.25 0 0 1-10.5 0A5.25 5.25 0 0 1 24 17a5.25 5.25 0 0 1-10.5 0A5.25 5.25 0 0 1 3 17z"/><path fill="#fff" d="M13.5 17v-2l3-9.6H24V17a5.25 5.25 0 0 1-10.5 0ZM34.5 17v-2l-3-9.6H39l6 9.6v2a5.25 5.25 0 0 1-10.5 0Z"/><path d="M3 15h42"/></g></symbol>
+<symbol id="i-location" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"><path fill="#b4eadd" d="m6 25 12-4 12 4 11-4 4 18-14 5-14-5-14 5z"/><path d="M17 39l1.1-12M31 44l-1.1-16"/><path fill="#ff8969" d="M24 34S10.5 22 10.5 15.2a13.5 13.5 0 0 1 27 0C37.5 22 24 34 24 34Z"/><circle cx="24" cy="15" r="5.1" fill="#fff"/></g></symbol>
+<symbol id="i-payment" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"><rect x="2.8" y="8.5" width="41" height="28" rx="4.2" fill="#bbcbff"/><path fill="#6d84e5" d="M3 15h40.5v6H3z"/><path d="M9 29h9"/><circle fill="#ffd36c" cx="35" cy="33" r="10.5"/><path d="M30 33h10m-10-3 2.7 7.1L35 30l2.4 7.1L40 30" stroke-width="1.65"/></g></symbol>
+<symbol id="i-dispatch" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"><circle cx="11" cy="36" r="6.4" fill="#fff"/><circle cx="38.5" cy="36" r="6.4" fill="#fff"/><path fill="#7bd5bd" d="M2.5 34A13.5 13.5 0 0 1 16 21h4.2l1.5 7.7h5.5L32 17l-1-6h6.5l3 13Q33 25 30 35H2.5Z"/><path d="M13 34h10M27 11h7M9.5 21h12.2" stroke-width="3"/><rect x="4" y="7" width="15" height="12.8" rx="2.3" fill="#ffb269"/><path d="M11.5 7v4"/><path d="m38.5 36-4-11" stroke-width="2.8"/><path d="M37 10a4 4 0 0 1 5.5 3.8V18H39" fill="#ffdb85"/></g></symbol>
+<symbol id="i-notify" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"><path d="M20 8a4 4 0 0 1 8 0v3h-8z" fill="#fdb53d"/><circle cx="24" cy="38" r="6" fill="#ffe9c4"/><path fill="#ffd271" d="M10 22a14 14 0 0 1 28 0v5c0 4.6 4.6 5.4 4.6 8.3 0 1.6-1 2.3-3 2.3H8.4c-2 0-3-.7-3-2.3C5.4 32.4 10 31.6 10 27z"/><path d="M16 21q0-5 5-7" stroke="#fff" stroke-width="3"/><path d="M5.6 10 2 15M42.3 10l3.6 5M7 34h34"/></g></symbol>
+<symbol id="i-settle" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="4" width="28" height="40" rx="4" fill="#a2e1c9"/><rect x="10" y="9.5" width="18" height="8" rx="1.3" fill="#fff"/><path d="M11 24h2m5 0h2m5 0h2m-16 6h2m5 0h2m-9 6h2m5 0h2"/><circle cx="34" cy="33" r="10.8" fill="#ffd470"/><path d="M29 33h10m-10-3.5 2.7 7.5 2.3-7.5 2.4 7.5 2.6-7.5" stroke-width="1.65"/></g></symbol>
+<symbol id="i-warehouse" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"><path d="M4 19v23h40V19M2 18 24 5l22 13" fill="#b0c7ed"/><path d="M2 18 24 5l22 13" stroke-width="3"/><path d="M10 21h28v21H10z" fill="white"/><path d="M10 27h28M10 33h28M16 14h16"/><path d="M22 27V21m7 12v-6M19 42v-9" stroke-width="2.2"/></g></symbol>
+<symbol id="i-redis" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="m3 32 21-8 21 8v4L24 45 3 36Z" fill="#ee454a"/><path d="m3 23 21-8 21 8v4L24 36 3 27Z" fill="#ff655b"/><path d="m3 14 21-9 21 9v4L24 27 3 18Z" fill="#ff6d63"/><path d="m3 14 21 8.8L45 14"/><path fill="white" stroke="none" d="m16 10.5 5 1.2L24 9l2 2.1 6-.7-3 2.5 2 1.8-6-.8-3.2 2-1-2.7-5 0z"/><ellipse cx="16" cy="15.4" rx="3.6" ry="1.4" fill="white" stroke="none"/></g></symbol>
+<symbol id="i-kafka" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="24" r="6.9"/><circle cx="16" cy="6.8" r="4.25"/><circle cx="16" cy="41.2" r="4.25"/><circle cx="32.7" cy="14" r="4.25"/><circle cx="32.7" cy="34" r="4.25"/><path d="M16 11v6m0 14v6m6-16 7-4.8M22 27l7 4.8"/></g></symbol>
+<symbol id="i-gateway" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path fill="#e3eeff" d="m7 12 10-6v36L7 35zM41 12 31 6v36l10-7z"/><path d="M17 6h14v36H17z" fill="#77a7ff"/><path d="M2 19h24l-4-4m4 4-4 4m24 6H22l4-4m-4 4 4 4" stroke="white" stroke-width="6"/><path d="M2 19h24l-4-4m4 4-4 4m24 6H22l4-4m-4 4 4 4" stroke-width="2.9"/></g></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3.1 8a9.45 9.45 0 1 1 .7 9.6M3 3v6h6"/></g></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6m0 3v.5"/></g></symbol>
+<symbol id="i-customer" viewBox="0 0 150 120"><g fill="none" stroke="currentColor" stroke-width="2.65" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="75" cy="108" rx="50" ry="5.5" fill="#dfe5ee" stroke="none"/>
+ <path d="M27 28h11M32.5 22.5v11M115 77h9m-4.5-4.5v9" stroke="#ff9061" stroke-width="3"/>
+ <g transform="rotate(-8 73 57)">
+  <rect fill="#758197" x="45" y="6" width="58" height="101" rx="11"/>
+  <rect fill="#fff" x="41" y="6" width="58" height="101" rx="11"/>
+  <path d="M59 7h22l-1 3q-.8 3-4 3H64q-3 0-4-3Z" fill="currentColor"/>
+  <path d="M63 101h14" stroke-width="2.6"/>
+  <rect x="48" y="21" width="44" height="40" rx="7" fill="#fff2dc" stroke="none"/>
+  <g stroke-width="2.05">
+   <path fill="#ffbd5d" d="M54 38q2-12 16-12t16 12z"/><path d="M63 32h1m5-2h1m6 2h1" stroke="#fff"/>
+   <path fill="#f89055" d="M54 47h32q0 8-6 8H60q-6 0-6-8Z"/>
+   <path d="M53 42h34v5H53z" fill="#9e5c49"/>
+   <path d="M54 38q-4 6 3 5t8 0 7 0 7 0 7-5Z" fill="#91d580"/>
+  </g>
+  <path d="M51 68h22m-22 6h12" stroke-width="2.4"/>
+  <rect x="49" y="81" width="42" height="12" rx="4.5" fill="#ff6d3e" stroke="none"/>
+  <path d="M65 87h10" stroke="white" stroke-width="2.6"/>
+ </g>
+ <circle cx="103" cy="28" r="16.7" fill="#ff754a"/><path stroke="white" stroke-width="4.5" d="m95.8 28.1 5.4 5.3 9.3-10.1"/>
+</g></symbol>
+<symbol id="i-merchant" viewBox="0 0 150 120"><g fill="none" stroke="currentColor" stroke-width="2.65" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="75" cy="108" rx="50" ry="5.5" fill="#dfe5ee" stroke="none"/>
+ <path d="M67 84h20l3 18h-26Z" fill="#b9c5d9"/><path d="M54 106v-3.5q1-3 8-3h29q7 0 8 3v3.5Z" fill="#e2e9f3"/>
+ <rect x="24" y="20" width="106" height="71" rx="8" fill="#738196"/>
+ <rect x="20" y="20" width="106" height="71" rx="8" fill="#374359"/>
+ <rect x="26" y="26" width="94" height="58" rx="4" fill="#fff"/>
+ <path d="M35 46h38v30H35Z" fill="#fff0dd" stroke="none"/>
+ <path d="M43 62h22q-2 9-11 9t-11-9ZM47 71h14" fill="#ff8c57" stroke-width="2"/>
+ <path d="M50 58q-3-2 0-4m7 4q-3-2 0-4M83 51h26M83 60h19M83 69h21" stroke-width="2.3"/>
+ <g stroke-width="2.4">
+  <path fill="#ff7751" d="M16 32 27 12Q29 9 33 9h80q4 0 6 3l11 20v3a9.5 9.5 0 0 1-19 0 9.5 9.5 0 0 1-19 0 9.5 9.5 0 0 1-19 0 9.5 9.5 0 0 1-19 0 9.5 9.5 0 0 1-19 0 9.5 9.5 0 0 1-19 0Z"/>
+  <path fill="#fff9ef" d="M35 35v-3l8-23h15l-4 23v3a9.5 9.5 0 0 1-19 0Zm38 0V9h15l4 23v3a9.5 9.5 0 0 1-19 0Zm38 0v-3l-8-23h10q4 0 6 3l11 20v3a9.5 9.5 0 0 1-19 0Z"/>
+  <path d="M16 32h114"/>
+ </g>
+</g></symbol>
+<symbol id="i-rider" viewBox="0 0 150 120"><g fill="none" stroke="currentColor" stroke-width="2.65" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="75" cy="109" rx="50" ry="5.5" fill="#dfe5ee" stroke="none"/>
+ <path d="M5 65h8M1 76h14M9 87h6" stroke-width="3.2" stroke="#ff8c60"/>
+ <circle fill="#444d61" cx="39" cy="95" r="14"/><circle fill="#444d61" cx="113" cy="95" r="14"/>
+ <circle fill="#e7edf6" cx="39" cy="95" r="6.5"/><circle fill="#e7edf6" cx="113" cy="95" r="6.5"/>
+ <path d="m105 74 8 21" stroke-width="5"/>
+ <path fill="#ff7946" d="M20 89q1-20 22-20h25l5 13h13q7-3 6-19l7-12h8l6 26Q96 76 93 94H68L51 91H20Z"/>
+ <path d="M100 85q10-17 27-4l4 5h-22Z" fill="#ff8c55"/>
+ <rect x="40" y="63" width="35" height="9" rx="4" fill="#334059"/>
+ <path d="M52 55c-2 9 5 13 9 14l14 1 1 10h11l-2-16q-1-3-7-5l-12-5Z" fill="#536491"/>
+ <path d="M76 81h15q0-6-8-6h-7Z" fill="white"/>
+ <path d="M53 57Q50 42 63 34l11 1q7 5 4 20l-9 6Z" fill="#ff7946"/>
+ <path d="m95 53 10-12-5-6" stroke-width="2.5"/><ellipse cx="99" cy="34" rx="4" ry="5" fill="#fff"/>
+ <path d="M106 50q8-1 8 5v4h-6Z" fill="#ffdf7f"/>
+ <path d="m69 42 9 9 11-2q5 0 6 5-1 3-5 4l-15 1-11-8" fill="#ffab72"/>
+ <path d="m87 49 2 9q9 0 8-5-1-6-10-4Z" fill="white"/>
+ <path d="M60 24q1 14 15 14c7 0 10-3 10-9l3-2-5-7-18-5Z" fill="#ffdab2"/>
+ <path d="M56 29Q48 7 68 5q13-2 17 11l5 1q2 4-4 4H73l-1 10Z" fill="#ff7847"/>
+ <path d="M59 15q2-5 8-5" stroke="white" stroke-width="3"/>
+ <circle fill="#f6f7fb" cx="67" cy="25" r="5"/><path d="M80 25v1"/>
+ <rect x="16" y="39" width="33" height="31" rx="4" fill="#ffbb6b"/>
+ <rect x="14" y="37" width="37" height="8" rx="2.8" fill="#ff9061"/>
+ <path d="M25 55h15q-1 7-7 7t-8-7" fill="white" stroke="none"/>
+ <path d="M27 54q5-9 11 0" fill="white" stroke="none"/>
+</g></symbol>
+<symbol id="i-pg" viewBox="0 0 150 120"><g fill="none" stroke="currentColor" stroke-width="2.65" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="75" cy="108" rx="50" ry="5.5" fill="#dfe5ee" stroke="none"/>
+ <path d="M20 34h10M25 29v10m94 9h10m-5-5v10" stroke="#f5b64e" stroke-width="3.5"/>
+ <g transform="rotate(-9 74 64)">
+  <rect x="42" y="28" width="66" height="78" rx="8.5" fill="#8e9bb3"/>
+  <rect x="37" y="25" width="66" height="78" rx="8.5" fill="#eff3fc"/>
+  <rect x="44" y="33" width="52" height="27" rx="4" fill="#b0e3de"/>
+  <path d="M46 43h48" stroke-width="4"/>
+  <rect x="50" y="5" width="40" height="37" rx="4" fill="#749dfb"/>
+  <path d="M51 13h38v7H51Z" fill="#303f61"/>
+  <path d="M57 27h7" stroke="#fff" stroke-width="3"/>
+  <path d="M48 69h7m11 0h7m11 0h7M48 80h7m11 0h7m11 0h7M48 91h7m11 0h7" stroke-width="4.5"/>
+  <path d="M84 91h7" stroke="#fc7659" stroke-width="5"/>
+ </g>
+ <circle cx="107" cy="85" r="20" fill="#ffca58"/>
+ <path d="M96 85h22m-21-7 5 15 5-15 5 15 5-15" stroke-width="2.9"/>
+</g></symbol>
+<symbol id="i-maps" viewBox="0 0 150 120"><g fill="none" stroke="currentColor" stroke-width="2.65" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="75" cy="108" rx="50" ry="5.5" fill="#dfe5ee" stroke="none"/>
+ <path d="m26 43 32-10 33 11 33-10 9 63-36 11-40-12-39 11Z" fill="#a8e5c3"/>
+ <path stroke="none" fill="#73cea7" d="m59 36 32 9 5 61-38-11Z"/>
+ <path d="m77 41 12 4 5 60-37-11 1-24Z" fill="#acd7ff" stroke="none"/>
+ <path d="m26 69 32 12 37-15 30 9M43 40l14 42 14 16m36-56L95 66l19 34" stroke="#fff" stroke-width="7.5" stroke-linecap="butt"/>
+ <path d="M58 34 57 96M91 44l6 64M26 43l32-10 33 11 33-10 9 63-36 11-40-12-39 11Z" stroke-width="2.5"/>
+ <ellipse cx="76" cy="72" rx="13" ry="4" fill="#263447" opacity=".18" stroke="none"/>
+ <path d="M76 72S49 47 49 31a27 27 0 0 1 54 0c0 16-27 41-27 41Z" fill="#ff7558"/>
+ <circle cx="76" cy="30.5" r="10.6" fill="white"/>
+ <path d="M56 27q2-10 12-14" stroke="#ffcfb1" stroke-width="3.5"/>
+</g></symbol>
+<symbol id="i-sms" viewBox="0 0 150 120"><g fill="none" stroke="currentColor" stroke-width="2.65" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="75" cy="108" rx="50" ry="5.5" fill="#dfe5ee" stroke="none"/>
+ <path d="m110 14 5-9m5 19 9-4m-6 16 10 2" stroke="#fbb739" stroke-width="4"/>
+ <path d="M34 17H87q15 0 15 15v23q0 15-15 15H55L35 84l2-14h-3q-15 0-15-15V32q0-15 15-15Z" fill="#8db8ff"/>
+ <path d="M38 35h44M38 47h29" stroke-width="4" stroke="#fff"/>
+ <path d="M64 46h49q17 0 17 17v15q0 17-17 17h-3l2 12-18-12H64q-17 0-17-17V63q0-17 17-17Z" fill="#ffda76"/>
+ <g fill="currentColor" stroke="none"><circle cx="69" cy="71" r="4.2"/><circle cx="89" cy="71" r="4.2"/><circle cx="109" cy="71" r="4.2"/></g>
+</g></symbol></defs>
+<rect x="24" y="12" width="208" height="796" rx="21" class="zone" /><g class="boundary"><use href="#i-public" x="64" y="34" width="23" height="23" class=""/><text x="96" y="52" text-anchor="start" class="zone-title" >퍼블릭 영역</text></g><path class="divider" d="M45 77h166"/><path class="divider" d="M45 312h166"/><path class="divider" d="M45 545h166"/><rect x="254" y="12" width="1072" height="796" rx="21" class="zone vpc" /><rect x="255" y="13" width="1070" height="794" rx="21" class="" fill="url(#grid)"/><g class="boundary internal"><use href="#i-lock" x="278" y="34" width="23" height="23" class=""/><text x="310" y="52" text-anchor="start" class="zone-title" >내부 VPC</text></g><rect x="1348" y="12" width="208" height="796" rx="21" class="zone" /><g class="boundary"><use href="#i-cloud" x="1388" y="34" width="23" height="23" class=""/><text x="1420" y="52" text-anchor="start" class="zone-title" >외부 시스템</text></g><path class="divider" d="M1369 77h166"/><path class="divider" d="M1369 312h166"/><path class="divider" d="M1369 545h166"/>
+<g class="part " data-for="1 p t" ><use href="#i-customer" x="53" y="97" width="150" height="120" class=""/><text x="128" y="247" text-anchor="middle" class="actor" >고객 앱</text><text x="128" y="274" text-anchor="middle" class="sub" >메뉴 선택 · 주문 요청</text></g>
+<g class="part " data-for="4 t" ><use href="#i-merchant" x="53" y="331" width="150" height="120" class=""/><text x="128" y="481" text-anchor="middle" class="actor" >가게 사장님 태블릿</text><text x="128" y="508" text-anchor="middle" class="sub" >주문 확인 · 수락</text></g>
+<g class="part " data-for="5 6" ><use href="#i-rider" x="53" y="565" width="150" height="120" class=""/><text x="128" y="715" text-anchor="middle" class="actor" >라이더 앱</text><text x="128" y="742" text-anchor="middle" class="sub" >위치 전송 · 배달 완료</text></g>
+<g class="part " data-for="3 p t" ><use href="#i-pg" x="1377" y="97" width="150" height="120" class=""/><text x="1452" y="247" text-anchor="middle" class="actor" >PG사</text><text x="1452" y="274" text-anchor="middle" class="sub" >결제 승인 · 환불</text></g>
+<g class="part " data-for="4 5 t" ><use href="#i-maps" x="1377" y="331" width="150" height="120" class=""/><text x="1452" y="481" text-anchor="middle" class="actor" >지도 API</text><text x="1452" y="508" text-anchor="middle" class="sub" >거리 · 경로 조회</text></g>
+<g class="part " data-for="6" ><use href="#i-sms" x="1377" y="565" width="150" height="120" class=""/><text x="1452" y="715" text-anchor="middle" class="actor" >SMS 사업자</text><text x="1452" y="742" text-anchor="middle" class="sub" >문자 메시지 발송</text></g>
+<g class="part edge sync-edge" data-for="1 p t" ><path class="line sync" d="M203 163H275" marker-end="url(#a-sync)" /></g>
+<g class="part edge sync-edge" data-for="4 t" ><path class="line sync" d="M203 385H275" marker-end="url(#a-sync)" /></g>
+<g class="part edge sync-edge" data-for="5 6" ><path class="line sync" d="M203 614H275" marker-end="url(#a-sync)" /></g>
+<g class="part edge sync-edge" data-for="1 p t" ><path class="line sync" d="M438 163H501" marker-end="url(#a-sync)" /></g>
+<g class="part edge sync-edge" data-for="4 t" ><path class="line sync" d="M438 339H501" marker-end="url(#a-sync)" /></g>
+<g class="part edge sync-edge" data-for="5 6" ><path class="line sync" d="M438 550H501" marker-end="url(#a-sync)" /></g>
+<g class="part edge sync-edge" data-for="1 4 5 6 p t" ><path class="line sync" d="M358 632V694" marker-end="url(#a-sync)" /><text x="385" y="669" text-anchor="middle" class="edge-label sync-text" >검증</text></g>
+<g class="part edge sync-edge" data-for="3 p t" ><path class="line sync" d="M1302 199H1375" marker-end="url(#a-sync)" /><text x="1338" y="187" text-anchor="middle" class="edge-label sync-text" >승인</text></g>
+<g class="part edge sync-edge" data-for="4 5 t" ><path class="line sync" d="M1302 439H1383" marker-end="url(#a-sync)" /><text x="1340" y="427" text-anchor="middle" class="edge-label sync-text" >조회</text></g>
+<g class="part edge sync-edge" data-for="6" ><path class="line sync" d="M1302 606H1379" marker-end="url(#a-sync)" /><text x="1340" y="594" text-anchor="middle" class="edge-label sync-text" >발송</text></g>
+<g class="part edge store-edge" data-for="5 6" ><path class="line store" d="M604 632V694" marker-end="url(#a-store)" /><text x="646" y="669" text-anchor="middle" class="edge-label store-text" >위치 갱신</text></g>
+<g class="part edge store-edge" data-for="6" ><path class="line store" d="M1036 741H1099" marker-end="url(#a-store)" /><text x="1069" y="729" text-anchor="middle" class="edge-label store-text" >적재</text></g>
+<g class="part " data-for="1 4 5 6 p t" ><rect x="278" y="90" width="160" height="542" rx="16" class="gate" />
+<g fill="none" stroke="#87b2f5" stroke-width="2.2">
+ <path d="M279 163H301Q314 163 314 176V213Q314 221 321 228L338 245Q345 252 345 261V275M437 163H415Q402 163 402 176V213Q402 221 395 228L378 245Q371 252 371 261V275"/>
+ <path d="M279 614H299Q314 614 314 599V514Q314 504 322 496L337 481Q345 473 345 465V442M437 550H417Q402 550 402 535V514Q402 504 394 496L379 481Q371 473 371 465V442"/>
+ <path stroke="#bad4fa" d="M358 256V173M358 466V549M278 385H293M438 339H423"/>
+ <g fill="#f4f9ff"><circle cx="345" cy="275" r="4"/><circle cx="371" cy="275" r="4"/><circle cx="358" cy="173" r="4"/>
+ <circle cx="345" cy="442" r="4"/><circle cx="371" cy="442" r="4"/><circle cx="358" cy="549" r="4"/><circle cx="293" cy="385" r="4"/><circle cx="423" cy="339" r="4"/></g>
+</g><use href="#i-gateway" x="326" y="288" width="64" height="64" class="gate-icon"/><text x="358" y="380" text-anchor="middle" class="gate-title" >API Gateway</text><text x="358" y="408" text-anchor="middle" class="gate-desc" >요청 라우팅</text></g>
+<g class="part " data-for="1 p t" ><g role="button" aria-label="1단계 주문 요청" tabindex="0" class="pick" data-step="1"><circle class="first key" cx="232" cy="163" r="17"/><text x="232" y="170" text-anchor="middle" class="seq first-count" >1</text></g></g>
+<g class="part service" data-for="1 2 p t" ><rect x="504" y="90" width="200" height="146" rx="15" class="tile" /><use href="#i-order" x="557" y="106.5" width="42" height="42" class=""/><text x="609" y="135.5" text-anchor="start" class="node" >주문</text><text x="604" y="171.5" text-anchor="middle" class="sub" >주문 생성 · 상태 관리</text><path class="pg-area" d="M505 197h198v24q0 14-14 14h-170q-14 0-14-14Z"/><path d="M505 197h198" class="divider"/><use href="#i-db" x="547" y="207" width="21" height="21" class="db"/><text x="577" y="223" text-anchor="start" class="pg" >PostgreSQL</text></g>
+<g class="part service" data-for="3 4 t" ><rect x="504" y="263" width="200" height="152" rx="15" class="tile" /><use href="#i-shop" x="526" y="282.5" width="42" height="42" class=""/><text x="578" y="311.5" text-anchor="start" class="node" >가게 / 메뉴</text><text x="604" y="347.5" text-anchor="middle" class="sub" >메뉴 관리 · 주문 수락</text><path class="pg-area" d="M505 376h198v24q0 14-14 14h-170q-14 0-14-14Z"/><path d="M505 376h198" class="divider"/><use href="#i-db" x="547" y="386" width="21" height="21" class="db"/><text x="577" y="402" text-anchor="start" class="pg" >PostgreSQL</text></g>
+<g class="part service" data-for="5 6" ><rect x="504" y="469" width="200" height="163" rx="15" class="tile" /><use href="#i-location" x="534" y="494.0" width="42" height="42" class=""/><text x="586" y="523.0" text-anchor="start" class="node" >위치 추적</text><text x="604" y="559.0" text-anchor="middle" class="sub" >실시간 위치 · 완료 처리</text><path class="pg-area" d="M505 593h198v24q0 14-14 14h-170q-14 0-14-14Z"/><path d="M505 593h198" class="divider"/><use href="#i-db" x="547" y="603" width="21" height="21" class="db"/><text x="577" y="619" text-anchor="start" class="pg" >PostgreSQL</text></g>
+<g class="part service" data-for="2 3 p t" ><rect x="1102" y="151" width="200" height="152" rx="15" class="tile" /><use href="#i-payment" x="1155" y="170.5" width="42" height="42" class=""/><text x="1207" y="199.5" text-anchor="start" class="node" >결제</text><text x="1202" y="235.5" text-anchor="middle" class="sub" >승인 요청 · 환불 처리</text><path class="pg-area" d="M1103 264h198v24q0 14-14 14h-170q-14 0-14-14Z"/><path d="M1103 264h198" class="divider"/><use href="#i-db" x="1145" y="274" width="21" height="21" class="db"/><text x="1175" y="290" text-anchor="start" class="pg" >PostgreSQL</text></g>
+<g class="part service" data-for="4 5 t" ><rect x="1102" y="377" width="200" height="142" rx="15" class="tile" /><use href="#i-dispatch" x="1155" y="391.5" width="42" height="42" class=""/><text x="1207" y="420.5" text-anchor="start" class="node" >배차</text><text x="1202" y="456.5" text-anchor="middle" class="sub" >주변 라이더 매칭</text><path class="pg-area" d="M1103 480h198v24q0 14-14 14h-170q-14 0-14-14Z"/><path d="M1103 480h198" class="divider"/><use href="#i-db" x="1145" y="490" width="21" height="21" class="db"/><text x="1175" y="506" text-anchor="start" class="pg" >PostgreSQL</text></g>
+<g class="part service" data-for="6" ><rect x="1102" y="539" width="200" height="136" rx="15" class="tile" /><use href="#i-notify" x="1155" y="550.5" width="42" height="42" class=""/><text x="1207" y="579.5" text-anchor="start" class="node" >알림</text><text x="1202" y="615.5" text-anchor="middle" class="sub" >푸시 · SMS 발송</text><path class="pg-area" d="M1103 636h198v24q0 14-14 14h-170q-14 0-14-14Z"/><path d="M1103 636h198" class="divider"/><use href="#i-db" x="1145" y="646" width="21" height="21" class="db"/><text x="1175" y="662" text-anchor="start" class="pg" >PostgreSQL</text></g>
+<g class="part " data-for="1 4 5 6 p t" ><rect x="278" y="697" width="160" height="88" rx="12" class="tile" /><use href="#i-auth" x="290" y="719" width="41" height="41" class=""/><text x="340" y="736" text-anchor="start" class="bottom-name" >인증 서비스</text><text x="340" y="760" text-anchor="start" class="sub" >토큰 검증</text></g>
+<g class="part " data-for="5 6" ><rect x="504" y="697" width="200" height="88" rx="12" class="tile" /><use href="#i-redis" x="521" y="717" width="47" height="47" class=""/><text x="583" y="735" text-anchor="start" class="redis-title" >Redis</text><text x="583" y="760" text-anchor="start" class="sub" >라이더 위치</text></g>
+<g class="part " data-for="6" ><rect x="770" y="697" width="266" height="88" rx="12" class="tile" /><use href="#i-settle" x="795" y="715" width="50" height="50" class=""/><text x="861" y="734" text-anchor="start" class="node" >정산</text><use href="#i-db" x="861" y="748" width="21" height="21" class="db"/><text x="891" y="764" text-anchor="start" class="pg" >PostgreSQL</text></g>
+<g class="part " data-for="6" ><rect x="1102" y="697" width="200" height="88" rx="12" class="tile" /><use href="#i-warehouse" x="1114" y="720" width="42" height="42" class=""/><text x="1164" y="734" text-anchor="start" class="dw" >데이터 웨어하우스</text><text x="1164" y="759" text-anchor="start" class="sub" >정산 · 분석</text></g>
+<g class="bus"><rect x="770" y="90" width="266" height="563" rx="17" class="busbg" /><use href="#i-kafka" x="792" y="101" width="38" height="38" class="kafka"/><text x="833" y="129" text-anchor="start" class="k-title" >Kafka</text><text x="914" y="128" text-anchor="start" class="k-desc" >이벤트 버스</text></g><g class="part edge async-edge" data-for="2 p t" ><path class="line async" d="M704 183H767" marker-end="url(#a-async)" /></g>
+<g class="part edge async-edge" data-for="2 p t" ><path class="line async" d="M1036 183H1099" marker-end="url(#a-async)" /></g>
+<g class="part event-group" data-for="2 p t" ><g role="button" aria-label="2단계 주문 생성 order.created" tabindex="0" class="pick" data-step="2"><rect x="784" y="144" width="238" height="78" rx="10" class="topic key" /><circle class="count" cx="815" cy="171" r="14"/><text x="815" y="176.8" text-anchor="middle" class="seq" >2</text><text x="839" y="178" text-anchor="start" class="event" >주문 생성</text><text x="801" y="206" text-anchor="start" class="topic-text" >order.created</text><path d="M815 222v26" stroke="#8887af" stroke-width="2" stroke-dasharray="3 4"/></g></g>
+<g class="part edge async-edge" data-for="3 t" ><path class="line async" d="M1102 287H1039" marker-end="url(#a-async)" /></g>
+<g class="part edge async-edge" data-for="3 t" ><path class="line async" d="M770 287H707" marker-end="url(#a-async)" /></g>
+<g class="part event-group" data-for="3 t" ><g role="button" aria-label="3단계 결제 승인 payment.approved" tabindex="0" class="pick" data-step="3"><rect x="784" y="248" width="238" height="78" rx="10" class="topic key" /><circle class="count" cx="815" cy="275" r="14"/><text x="815" y="280.8" text-anchor="middle" class="seq" >3</text><text x="839" y="282" text-anchor="start" class="event" >결제 승인</text><text x="801" y="310" text-anchor="start" class="topic-text" >payment.approved</text><path d="M815 326v26" stroke="#8887af" stroke-width="2" stroke-dasharray="3 4"/></g></g>
+<g class="part edge async-edge" data-for="4 t" ><path class="line async" d="M704 391H767" marker-end="url(#a-async)" /></g>
+<g class="part edge async-edge" data-for="4 t" ><path class="line async" d="M1036 391H1099" marker-end="url(#a-async)" /></g>
+<g class="part event-group" data-for="4 t" ><g role="button" aria-label="4단계 주문 수락 order.accepted" tabindex="0" class="pick" data-step="4"><rect x="784" y="352" width="238" height="78" rx="10" class="topic key" /><circle class="count" cx="815" cy="379" r="14"/><text x="815" y="384.8" text-anchor="middle" class="seq" >4</text><text x="839" y="386" text-anchor="start" class="event" >주문 수락</text><text x="801" y="414" text-anchor="start" class="topic-text" >order.accepted</text><path d="M815 430v26" stroke="#8887af" stroke-width="2" stroke-dasharray="3 4"/></g></g>
+<g class="part edge async-edge" data-for="5" ><path class="line async" d="M1102 495H1039" marker-end="url(#a-async)" /></g>
+<g class="part edge async-edge" data-for="5" ><path class="line async" d="M770 495H707" marker-end="url(#a-async)" /></g>
+<g class="part event-group" data-for="5" ><g role="button" aria-label="5단계 라이더 배정 rider.assigned" tabindex="0" class="pick" data-step="5"><rect x="784" y="456" width="238" height="78" rx="10" class="topic key" /><circle class="count" cx="815" cy="483" r="14"/><text x="815" y="488.8" text-anchor="middle" class="seq" >5</text><text x="839" y="490" text-anchor="start" class="event" >라이더 배정</text><text x="801" y="518" text-anchor="start" class="topic-text" >rider.assigned</text><path d="M815 534v26" stroke="#8887af" stroke-width="2" stroke-dasharray="3 4"/></g></g>
+<g class="part edge async-edge" data-for="6" ><path class="line async" d="M704 599H767" marker-end="url(#a-async)" /></g>
+<g class="part edge async-edge" data-for="6" ><path class="line async" d="M1036 599H1099" marker-end="url(#a-async)" /></g>
+<g class="part event-group" data-for="6" ><g role="button" aria-label="6단계 배달 완료 delivery.completed" tabindex="0" class="pick" data-step="6"><rect x="784" y="560" width="238" height="78" rx="10" class="topic key" /><circle class="count" cx="815" cy="587" r="14"/><text x="815" y="592.8" text-anchor="middle" class="seq" >6</text><text x="839" y="594" text-anchor="start" class="event" >배달 완료</text><text x="801" y="622" text-anchor="start" class="topic-text" >delivery.completed</text></g></g>
+<g class="part edge async-edge" data-for="6" ><path class="line async" d="M903 653V694" marker-end="url(#a-async)" /></g>
+<g class="part edge fail-edge" data-for="p" ><path class="line fail" d="M1202 151V61Q1202 47 1188 47H618Q604 47 604 61V87" marker-end="url(#a-fail)" /><rect x="744" y="26" width="318" height="43" rx="21.5" class="fault-label" /><use href="#i-warn" x="760" y="36" width="22" height="22" class="error-icon"/><text x="793" y="54" text-anchor="start" class="fault-main" >결제 실패 시 주문 취소</text><text x="1045" y="53" text-anchor="end" class="fault-sub" >보상 트랜잭션</text></g>
+<g class="part edge fail-edge" data-for="t" ><path class="line fail" d="M1302 260H1375" marker-end="url(#a-fail)" /><text x="1338" y="248" text-anchor="middle" class="edge-label fail-text" >환불</text></g>
+<g class="part edge fail-edge" data-for="t" ><path class="line fail" d="M1122 377V306" marker-end="url(#a-fail)" /><use href="#i-retry" x="1140" y="347" width="20" height="20" class="error-icon"/><text x="1168" y="363" text-anchor="start" class="retry-text" >미배정 시 재시도</text><text x="1140" y="333" text-anchor="start" class="timeout" >시간 초과 시 고객 환불</text></g>
+
+   </svg>
+  </div>
+ </div>
+ <nav class="pan-nav" aria-label="다이어그램 가로 이동">
+  <div class="track"><span class="thumb"></span></div>
+  <button data-pan="0">← 퍼블릭 영역</button>
+  <button data-pan="1">내부 VPC</button>
+  <button data-pan="2">외부 시스템 →</button>
+ </nav>
+ <section id="notes" class="mode-info" hidden aria-label="경로 설명">
+  <div class="walk" hidden>
+   <button id="prev" class="flat" title="이전 단계 (←)" aria-label="이전 단계"><svg class="ui" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+   <output id="index">1 / 6</output>
+   <button id="next" class="flat" title="다음 단계 (→)" aria-label="다음 단계"><svg class="ui" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <strong id="note-head"></strong>
+  <p class="summary" aria-live="polite"></p>
+  <div class="step-dots" hidden></div>
+  <button id="close-info" class="flat" aria-label="전체 보기로 돌아가기" title="전체 보기 (Esc)"><svg class="ui"><use href="#cross"/></svg></button>
+ </section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const view = $('#viewport'), map = $('#map'), notes = $('#notes');
+  const play = $('#play'), scaleButton = $('#ratio');
+  const steps = [
+    null,
+    ['주문 요청', '고객 앱이 주문을 보내면 API Gateway가 인증 서비스에서 토큰을 검증한 뒤 주문 서비스로 요청을 보냅니다.'],
+    ['주문 생성', '주문 서비스가 주문을 PostgreSQL에 저장하고 order.created를 발행합니다. 결제 서비스가 이 이벤트를 받아 결제를 시작합니다.'],
+    ['결제 승인', 'PG사가 결제를 승인하면 결제 서비스가 payment.approved를 발행합니다. 가게는 태블릿에서 결제가 끝난 주문을 확인합니다.'],
+    ['주문 수락', '사장님이 태블릿에서 주문을 수락하면 가게 서비스가 order.accepted를 발행합니다. 배차 서비스는 지도 API로 거리를 조회해 라이더를 찾습니다.'],
+    ['라이더 배정', '배차 서비스가 라이더를 매칭하고 rider.assigned를 발행합니다. 위치 추적 서비스는 라이더 앱에서 받는 최신 좌표를 Redis에 기록합니다.'],
+    ['배달 완료', '라이더가 배달 완료를 누르면 위치 추적 서비스가 delivery.completed를 발행합니다. 알림 서비스는 고객에게 푸시나 문자를 보내고 정산 서비스는 정산 결과를 데이터 웨어하우스에 적재합니다.']
+  ];
+  const scenarios = {
+    n:['정상 흐름','파란색 1번에서 시작해 Kafka의 2~6번을 따라가세요. 보라색 화살표는 각 이벤트를 발행한 서비스에서 토픽을 거쳐 구독 서비스로 향합니다.'],
+    p:['결제 실패 · 주문 취소','PG사가 결제를 거절하면 결제 서비스는 주문 서비스에 취소를 요청합니다. 주문 서비스가 보상 트랜잭션으로 주문을 취소하고, 가게에는 주문을 전달하지 않습니다.'],
+    t:['배차 타임아웃 · 고객 환불','라이더가 배정되지 않으면 배차 서비스가 매칭을 재시도합니다. 제한 시간이 지나면 재시도를 멈추고 결제 서비스를 통해 PG사에 환불을 요청합니다.']
+  };
+  let step = 0, mode = 'all';
+  const dots = $('.step-dots');
+  steps.forEach((s,i)=>{
+    if (!i) return;
+    const b = document.createElement('button');
+    b.textContent = String(i);
+    b.title = b.ariaLabel = i+'단계 '+s[0];
+    b.onclick = () => showStage(i);
+    dots.append(b);
+  });
+  const startHTML = play.innerHTML;
+  function show(modeName,stage=0) {
+    mode = modeName;
+    step = stage;
+    const failure = mode==='p'||mode==='t';
+    $$('.part').forEach(el => {
+      const roles = el.dataset.for.split(' ');
+      const failEdge = el.classList.contains('fail-edge');
+      const mute = step ? !roles.includes(String(step)) : (failure && !roles.includes(mode));
+      el.classList.toggle('gone', failEdge && mode!=='all' && !roles.includes(mode));
+      el.classList.toggle('faded',mute);
+      el.classList.toggle('active', !mute && (step>0 || failure));
+    });
+    $$('.modes button').forEach(b=>b.setAttribute('aria-pressed', String(mode===b.dataset.mode)));
+    play.setAttribute('aria-pressed',String(step>0));
+    play.innerHTML = step ? '<svg class="ui"><use href="#cross"/></svg><span>단계별 보기 종료</span>' : startHTML;
+    play.title=step?'단계별 보기 종료 (Esc)':'번호 순서대로 살펴보기';
+    notes.hidden = mode==='all';
+    notes.classList.toggle('error',failure);
+    $('.walk').hidden = dots.hidden = !step;
+    if(!notes.hidden) {
+      const info=step?steps[step]:scenarios[mode];
+      $('#note-head').textContent=info[0];
+      $('.summary').textContent=info[1];
+      $('#index').value=step+' / 6';
+      $('#prev').disabled=step===1;
+      $('#next').disabled=step===6;
+      Array.from(dots.children).forEach((b,i)=>b.setAttribute('aria-current',i+1===step?'step':'false'));
+    }
+    resize(true);
+    if(zoom>1 && mode!=='all' && !(portrait.matches && automatic)) {
+      const focus = [[0,0],[300,318],[890,182],[1060,250],[800,370],[904,481],[905,633]];
+      const [x,y]=step?focus[step]:mode==='p'?[962,170]:mode==='t'?[1180,350]:[896,407];
+      center(x,y);
+    }
+  }
+  function showStage(n){if(n>=1 && n<=6)show('n',n)}
+  play.onclick=()=>step?show('all'):showStage(1);
+  $('#close-info').onclick=()=>{show('all');$('.modes button').focus()};
+  $('#prev').onclick=()=>showStage(step-1);
+  $('#next').onclick=()=>showStage(step+1);
+  $$('.modes button').forEach(b=>b.onclick=()=>show(b.dataset.mode));
+  $$('.pick').forEach(el=>{
+    el.addEventListener('click',()=>showStage(+el.dataset.step));
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();showStage(+el.dataset.step)}
+    });
+  });
+
+  // One scalable drawing. Zoom is relative to the full, fitted diagram.
+  const portrait=matchMedia('(max-width:980px) and (max-aspect-ratio:1/1)');
+  let scale=0,zoom=1, fit=1, previousW=0, previousH=0, automatic=true;
+  const limit=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  function center(x=790,y=410){
+    view.scrollLeft=x*scale-view.clientWidth/2;
+    view.scrollTop=y*scale-view.clientHeight/2;
+  }
+  function layout(x=790,y=410){
+    zoom=limit(zoom,1,6);
+    scale=fit*zoom;
+    map.style.width=(1580*scale)+'px';
+    map.style.height=(820*scale)+'px';
+    scaleButton.textContent=Math.round(zoom*100)+'%';
+    $('#minus').disabled=zoom<=1.001;
+    $('#plus').disabled=zoom>=5.999;
+    view.classList.toggle('grab',zoom>1);
+    center(x,y);
+    previousW=view.clientWidth;previousH=view.clientHeight;
+    syncTrack();
+  }
+  function midpoint(){
+    return [1580*scale>previousW?(view.scrollLeft+previousW/2)/scale:790,
+            820*scale>previousH?(view.scrollTop+previousH/2)/scale:410];
+  }
+  function readingCenter() {
+    if(step===1) return 0;
+    if(mode==='t') return 1580;
+    if(view.offsetWidth>=760) return 790;
+    if(view.offsetWidth>=555) return 903;
+    if(step===3||step===5||mode==='p') return 1036;
+    return 770;
+  }
+  function resize(recenter=false){
+    const [x,y]=midpoint();
+    fit=Math.min(view.offsetWidth/1580,view.offsetHeight/820);
+    if(automatic && portrait.matches){
+      const w = view.offsetWidth;
+      const units = w<555?580:w<760?855:1095;
+      zoom=Math.max(1,Math.min(w/units,Math.max(.59,(view.offsetHeight-4)/820))/fit);
+      layout((recenter===true||w!==previousW)?readingCenter():x,410);
+    } else {
+      if(automatic) zoom=1;
+      layout(x,y);
+    }
+  }
+  function changeZoom(next){
+    const [x,y]=midpoint();
+    automatic=false;zoom=next;layout(x,y);
+  }
+  function syncTrack(){
+    const indicator=$('.thumb');
+    indicator.style.width=(100*view.clientWidth/view.scrollWidth)+'%';
+    indicator.style.marginLeft=(100*view.scrollLeft/view.scrollWidth)+'%';
+  }
+  view.addEventListener('scroll',syncTrack,{passive:true});
+  $('.track').onclick=e=>{
+    const r=e.currentTarget.getBoundingClientRect();
+    center(1580*(e.clientX-r.left)/r.width,midpoint()[1]);
+  };
+  $$('.pan-nav button').forEach(b=>b.onclick=()=>{
+    if(zoom===1){automatic=true;resize(true)}
+    center([0,790,1580][+b.dataset.pan],410);
+  });
+  const fitAll=()=>changeZoom(1);
+  const increase=()=>changeZoom(zoom*1.25);
+  const decrease=()=>changeZoom(zoom/1.25);
+  $('#plus').onclick=increase;
+  $('#minus').onclick=decrease;
+  $('#fit-view').onclick=scaleButton.onclick=fitAll;
+  resize();
+  new ResizeObserver(resize).observe(view,{box:'border-box'});
+  window.addEventListener('resize',resize);
+  const full=$('#fullscreen');
+  full.hidden=!document.fullscreenEnabled;
+  full.onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    }catch(e){full.hidden=true}
+  };
+  document.addEventListener('fullscreenchange',()=>{
+    const on=!!document.fullscreenElement;
+    full.title=full.ariaLabel=on?'전체 화면 종료':'전체 화면';
+    full.querySelector('path').setAttribute('d',on?'M14 4v6h6M4 14h6v6M20 4l-6 6M4 20l6-6':'M14 4h6v6M4 14v6h6M20 4l-6.5 6.5M4 20l6.5-6.5');
+    resize();
+  });
+  // Touch users can scroll and pinch natively. With a mouse, drag the canvas.
+  let drag;
+  view.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'||zoom<=1||e.button!==0||e.target.closest('.pick'))return;
+    if(e.clientX-view.getBoundingClientRect().left>=view.clientWidth || e.clientY-view.getBoundingClientRect().top>=view.clientHeight)return;
+    drag=[e.clientX+view.scrollLeft,e.clientY+view.scrollTop];
+    view.setPointerCapture(e.pointerId);
+    view.classList.add('moving');
+  });
+  view.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    view.scrollLeft=drag[0]-e.clientX;
+    view.scrollTop=drag[1]-e.clientY;
+  });
+  view.addEventListener('lostpointercapture',()=>{drag=null;view.classList.remove('moving')});
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Escape' && mode!=='all') {show('all');play.focus()}
+    else if(step && (e.key==='ArrowLeft'||e.key==='ArrowRight')){
+      e.preventDefault();showStage(step+(e.key==='ArrowRight'?1:-1));
+    }
+    else if(e.key==='+'||e.key==='=') increase();
+    else if(e.key==='-') decrease();
+    else if(e.key==='0') fitAll();
+    else if(/^[1-6]$/.test(e.key)) showStage(+e.key);
+  });
+})();
+
+</script>
+</body>
+</html>

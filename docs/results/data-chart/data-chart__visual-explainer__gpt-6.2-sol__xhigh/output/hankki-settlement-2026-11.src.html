@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ko" data-register="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결제 52.0억 원의 행방 · 한끼배달 2026년 11월 정산</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #faf7f2;
+    --sheet: #fffdfa;
+    --ink: #27231f;
+    --muted: #665e54;
+    --line: #e7dfd4;
+    --cash: #a43925;
+    --cash-dark: #87321f;
+    --cash-light: #f7ebe3;
+    --number-font: "DM Sans", "Segoe UI", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+
+  .masthead, body > main.report {
+    width: min(1240px, calc(100% - 80px));
+    max-width: none;
+    margin: 0 auto;
+  }
+
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 71px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.05em;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    display: block;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 5px;
+    border-radius: 7px;
+    background: var(--cash);
+    color: var(--sheet);
+  }
+
+  .period {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .period time { color: var(--ink); font-weight: 700; }
+  .period .period-label { padding-left: 10px; border-left: 1px solid var(--line); }
+  body > main.report { display: block; padding: 0 0 30px; }
+  .intro { margin: 0; padding: 32px 0 28px; }
+
+  .intro h1 {
+    max-width: none;
+    margin: 0;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: clamp(39px, 4.25vw, 63px);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -.072em;
+  }
+
+  .intro .headline-money { color: var(--cash); }
+  .headline-money b { font-family: var(--number-font); font-weight: 750; letter-spacing: -.064em; }
+  .intro p {
+    max-width: none;
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: clamp(14px, 1.4vw, 17px);
+    letter-spacing: -.025em;
+  }
+
+  .intro p strong { color: var(--ink); }
+
+  figure.report-figure {
+    margin: 0;
+    padding: 0;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+  }
+
+  figure.report-figure + figure.report-figure { margin-top: 28px; }
+  .figure-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px 24px;
+    padding: 22px 26px 17px;
+  }
+
+  .figure-head h2 {
+    margin: 0;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 23px;
+    font-weight: 780;
+    letter-spacing: -.06em;
+    line-height: 1.35;
+  }
+
+  .figure-head p { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+  .guide-divider { margin: 0 6px; color: #887b6e; }
+  .figure-head .unit-label { align-self: center; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+  .track-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #f8f4ee;
+  }
+
+  .track-controls[hidden] { display: none; }
+
+  .track-controls button {
+    min-height: 33px;
+    margin: 0;
+    padding: 4px 11px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .track-controls button:hover { color: var(--cash-dark); }
+  .track-controls button[aria-pressed="true"] {
+    border-color: #e9d3c6;
+    background: var(--sheet);
+    color: var(--cash-dark);
+  }
+
+  :where(.track-controls button, .sankey-viewport):focus-visible {
+    outline: 2px solid var(--cash);
+    outline-offset: 2px;
+  }
+
+  .sankey-viewport {
+    margin: 0 25px;
+    overflow-x: auto;
+    scrollbar-color: #bba89a var(--paper);
+    scrollbar-width: thin;
+  }
+
+  .sankey {
+    display: block;
+    width: 100%;
+    min-width: 970px;
+    height: auto;
+    font-size: 15px;
+  }
+
+  .chart-guide { stroke: var(--line); stroke-width: 1; }
+  .stage-label { fill: var(--muted); font-size: 14.5px; font-weight: 700; letter-spacing: .015em; }
+  .stage-arrow { fill: none; stroke: #8e8174; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+  .node-label { fill: var(--ink); font-size: 15px; font-weight: 700; letter-spacing: -.045em; }
+  .node-label.emphasis { fill: var(--cash-dark); }
+  .svg-amount, .transfer-value {
+    font-family: var(--number-font);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.025em;
+  }
+  .svg-amount { font-size: 18px; font-weight: 750; }
+  .transfer-value { fill: var(--cash-dark); font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .transfer-tick { fill: none; stroke: #bd836f; stroke-width: 1; }
+  .ribbon.food { fill: #f1d9cb; }
+  .ribbon.delivery { fill: #dce8e1; }
+  .ribbon.store { fill: #eac2ad; }
+  .ribbon.rider { fill: #bcd5c9; }
+  .ribbon.platform { fill: #e8aa94; }
+  .ribbon.cost { fill: #e5b29f; }
+  .ribbon.profit { fill: #bd6048; }
+  .node-mark.total { fill: #713c30; }
+  .node-mark.food { fill: #c8795b; }
+  .node-mark.store { fill: #ae5035; }
+  .node-mark.delivery { fill: #658e7e; }
+  .node-mark.rider { fill: #487866; }
+  .node-mark.platform { fill: #ad573f; }
+  .node-mark.profit { fill: var(--cash); }
+
+  .sankey [data-tracks] { transition: opacity 240ms ease; }
+  .flow-figure[data-track="store"] [data-tracks]:not([data-tracks~="store"]),
+  .flow-figure[data-track="rider"] [data-tracks]:not([data-tracks~="rider"]),
+  .flow-figure[data-track="platform"] [data-tracks]:not([data-tracks~="platform"]) { opacity: .18; }
+
+  .scroll-note { display: none; margin: 8px 25px 2px; color: var(--muted); font-size: 12px; }
+  .report-figure figcaption {
+    display: block;
+    max-width: none;
+    margin: 10px 0 0;
+    padding: 12px 26px 14px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .report-figure figcaption strong { color: var(--ink); }
+  .comparison {
+    display: grid;
+    grid-template-columns: minmax(0, 2.25fr) minmax(255px, 1fr);
+    gap: 26px;
+    padding: 1px 26px 9px;
+    align-items: stretch;
+  }
+
+  .region-chart {
+    position: relative;
+    align-self: center;
+    --label-gutter: 52px;
+    --value-gutter: 41px;
+  }
+
+  .bar-grid {
+    position: absolute;
+    inset: 0 var(--value-gutter) 28px var(--label-gutter);
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .bar-grid i { width: 1px; background: #eee7df; }
+  .bar-grid i:first-child { background: #cfc2b4; }
+  .bar-rows {
+    position: relative;
+    display: grid;
+    padding: 0 var(--value-gutter) 0 var(--label-gutter);
+  }
+
+  .bar-row { position: relative; display: flex; align-items: center; min-height: 40px; }
+  .region-name {
+    position: absolute;
+    left: calc(-1 * var(--label-gutter));
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: -.035em;
+  }
+
+  .bar-length {
+    position: relative;
+    width: calc(var(--payment) * 100% / 15);
+    height: 16px;
+    border-radius: 0 2px 2px 0;
+    background: #e1aa95;
+  }
+
+  .bar-row.is-highest .bar-length { background: var(--cash); }
+  .bar-value {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 9px);
+    transform: translateY(-50%);
+    color: var(--ink);
+    font-family: var(--number-font);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .bar-row.is-highest .bar-value { color: var(--cash-dark); }
+  .bar-axis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 0;
+    align-items: end;
+    height: 28px;
+    margin: 0 var(--value-gutter) 0 var(--label-gutter);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--number-font);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar-tick span { display: inline-block; transform: translateX(-50%); }
+
+  .reconciliation {
+    display: grid;
+    align-content: center;
+    padding: 16px 19px;
+    border: 1px solid #eee4d9;
+    border-radius: 7px;
+    background: #f8f2ea;
+  }
+
+  .recon-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .recon-head h3 { margin: 0; color: var(--ink); font: inherit; font-size: 15px; font-weight: 750; }
+  .match {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border: 1px solid #cddcd1;
+    border-radius: 4px;
+    background: #edf3ed;
+    color: #355d47;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .match svg { width: 12px; height: 12px; flex: none; }
+  .recon-total {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin: 1px 0 9px;
+    color: var(--cash-dark);
+    font-weight: 750;
+  }
+  .recon-total b {
+    color: var(--cash-dark);
+    font-family: var(--number-font);
+    font-size: 45px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+    letter-spacing: -.055em;
+    line-height: 1.2;
+  }
+
+  .recon-table { display: grid; gap: 6px; margin: 0; padding-top: 9px; border-top: 1px solid #e5d9cb; }
+  .recon-table div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .recon-table dt { color: var(--muted); font-size: 13px; }
+  .recon-table dd { margin: 0; color: var(--ink); font-size: 13px; font-weight: 750; white-space: nowrap; }
+  .recon-table dd span { font-family: var(--number-font); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  .data-source {
+    margin: 19px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .data-source strong { margin-right: 8px; color: var(--ink); font-weight: 750; }
+
+  @media (max-width: 1104px) {
+    .scroll-note { display: block; }
+  }
+
+  @media (max-width: 800px) {
+    .masthead, body > main.report { width: calc(100% - 40px); }
+    .comparison { grid-template-columns: minmax(0, 1fr) minmax(214px, .7fr); gap: 14px; }
+  }
+
+  @media (max-width: 600px) {
+    .masthead, body > main.report { width: calc(100% - 28px); }
+    .masthead { min-height: 58px; }
+    .brand { gap: 7px; font-size: 17px; }
+    .brand-mark { width: 29px; height: 29px; }
+    .period { gap: 7px; font-size: 12px; }
+    .period .period-label { padding-left: 7px; }
+    .intro { padding: 26px 0 21px; }
+    .intro h1 { font-size: clamp(33px, 8.7vw, 44px); }
+    .intro p { margin-top: 9px; }
+    .figure-head { flex-wrap: wrap; padding: 17px 16px 14px; gap: 10px 8px; }
+    .figure-head h2 { font-size: 20px; }
+    .track-controls button { min-height: 35px; }
+    .sankey-viewport { margin-inline: 15px; }
+    .scroll-note { margin-inline: 16px; }
+    .report-figure figcaption { padding: 11px 16px; }
+    .comparison { grid-template-columns: minmax(0, 1fr); padding: 0 16px 7px; }
+    .region-chart { --label-gutter: 38px; --value-gutter: 35px; }
+    .bar-row { min-height: 36px; }
+    .reconciliation { padding: 14px 15px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sankey [data-tracks] { transition: none; }
+  }
+
+  @media print {
+    .masthead, body > main.report { width: 100%; }
+    body { background: white; print-color-adjust: exact; }
+    .report-figure { break-inside: avoid; }
+    .track-controls, .scroll-note { display: none; }
+    .sankey-viewport { overflow: visible; }
+    .sankey { min-width: 0; }
+    .sankey [data-tracks] { opacity: 1 !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="masthead">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" d="M3.5 11.5h17M5 11.5a7 7 0 0 0 14 0M9 20.5h6M10 5v3m4-4.5V8"/>
+      </svg>
+      <span>한끼배달</span>
+    </div>
+    <p class="period"><time datetime="2026-11">2026년 11월</time><span class="period-label">월간 정산</span></p>
+  </div>
+  <main class="report">
+    <header class="intro">
+      <h1>결제 <span class="headline-money"><b>52.0</b>억 원</span>의 행방</h1>
+      <p>가게와 라이더에게 <strong>44.2억 원</strong>을 지급했고, 플랫폼 몫 <strong>7.8억 원</strong>은 비용과 영업이익으로 나뉩니다.</p>
+    </header>
+
+    <figure class="report-figure flow-figure" id="flow" aria-labelledby="flow-heading">
+      <div class="figure-head">
+        <div>
+          <h2 id="flow-heading">결제 금액의 흐름</h2>
+          <p>띠의 굵기는 금액에 비례합니다.<span class="guide-divider" aria-hidden="true">·</span>단위 억 원</p>
+        </div>
+        <div class="track-controls" role="group" aria-label="강조할 결제 흐름" hidden>
+          <button type="button" data-option="all" aria-pressed="true" aria-controls="payment-sankey">전체 흐름</button>
+          <button type="button" data-option="store" aria-pressed="false" aria-controls="payment-sankey">가게</button>
+          <button type="button" data-option="rider" aria-pressed="false" aria-controls="payment-sankey">라이더</button>
+          <button type="button" data-option="platform" aria-pressed="false" aria-controls="payment-sankey">플랫폼</button>
+        </div>
+      </div>
+      <div class="sankey-viewport" role="region" aria-label="결제 흐름 차트" tabindex="0">
+        <svg class="sankey" id="payment-sankey" viewBox="0 0 1140 401" role="img" aria-labelledby="sankey-title sankey-desc">
+          <title id="sankey-title">고객 결제 총액 52.0억 원의 흐름</title>
+          <desc id="sankey-desc">전체 52.0억 원은 음식값 42.0억 원과 배달팁 10.0억 원으로 나뉩니다. 음식값은 가게 정산 35.7억 원과 중개 수수료 6.3억 원으로 나뉩니다. 배달팁은 라이더 지급 8.5억 원과 배달 운영비 1.5억 원으로 나뉩니다. 중개 수수료와 배달 운영비를 합한 플랫폼 몫 7.8억 원은 결제 대행 수수료 1.6억 원, 쿠폰·프로모션 비용 2.9억 원, 서버·운영 1.8억 원, 영업이익 1.5억 원으로 나뉩니다.</desc>
+          <g aria-hidden="true">
+            <path class="chart-guide" fill="none" d="M8 32H1132"/>
+            <text class="stage-label" x="8" y="19">고객 결제</text>
+            <text class="stage-label" x="238" y="19">결제 구성</text>
+            <text class="stage-label" x="470" y="19">1차 정산</text>
+            <text class="stage-label" x="709" y="19">플랫폼 합산</text>
+            <text class="stage-label" x="934" y="19">플랫폼 세부 내역</text>
+            <path class="stage-arrow" d="M206 14h15m-4-4 4 4-4 4m222-4h15m-4-4 4 4-4 4m225-4h15m-4-4 4 4-4 4m211-4h15m-4-4 4 4-4 4"/>
+          </g>
+          <g>
+            <path class="ribbon food" data-from="total" data-to="food" data-amount="42.0" data-tracks="store platform" d="M16 113 C120.34 113 133.66 86 238 86 V266.6 C133.66 266.6 120.34 293.6 16 293.6 Z"><title>고객 결제 총액 → 음식값 · 42.0억 원</title></path>
+            <path class="ribbon delivery" data-from="total" data-to="tip" data-amount="10.0" data-tracks="rider platform" d="M16 293.6 C120.34 293.6 133.66 324 238 324 V367 C133.66 367 120.34 336.6 16 336.6 Z"><title>고객 결제 총액 → 배달팁 · 10.0억 원</title></path>
+            <path class="ribbon store" data-from="food" data-to="store" data-amount="35.7" data-tracks="store" d="M246 86 C351.28 86 364.72 75 470 75 V228.51 C364.72 228.51 351.28 239.51 246 239.51 Z"><title>음식값 → 가게 정산 · 35.7억 원</title></path>
+            <path class="ribbon platform" data-from="food" data-to="commission" data-amount="6.3" data-tracks="platform" d="M246 239.51 C351.28 239.51 364.72 255 470 255 V282.09 C364.72 282.09 351.28 266.6 246 266.6 Z"><title>음식값 → 중개 수수료 · 6.3억 원</title></path>
+            <path class="ribbon platform" data-from="tip" data-to="operation" data-amount="1.5" data-tracks="platform" d="M246 324 C351.28 324 364.72 315 470 315 V321.45 C364.72 321.45 351.28 330.45 246 330.45 Z"><title>배달팁 → 배달 운영비 · 1.5억 원</title></path>
+            <path class="ribbon rider" data-from="tip" data-to="rider" data-amount="8.5" data-tracks="rider" d="M246 330.45 C351.28 330.45 364.72 353 470 353 V389.55 C364.72 389.55 351.28 367 246 367 Z"><title>배달팁 → 라이더 지급 · 8.5억 원</title></path>
+            <path class="ribbon platform" data-from="commission" data-to="platform" data-amount="6.3" data-tracks="platform" d="M478 255 C586.57 255 600.43 262 709 262 V289.09 C600.43 289.09 586.57 282.09 478 282.09 Z"><title>중개 수수료 → 플랫폼 몫 · 6.3억 원</title></path>
+            <path class="ribbon platform" data-from="operation" data-to="platform" data-amount="1.5" data-tracks="platform" d="M478 315 C586.57 315 600.43 289.09 709 289.09 V295.54 C600.43 295.54 586.57 321.45 478 321.45 Z"><title>배달 운영비 → 플랫폼 몫 · 1.5억 원</title></path>
+            <path class="ribbon cost" data-from="platform" data-to="processing" data-amount="1.6" data-tracks="platform" d="M717 262 C818.99 262 832.01 113 934 113 V119.88 C832.01 119.88 818.99 268.88 717 268.88 Z"><title>플랫폼 몫 → 결제 대행 수수료 · 1.6억 원</title></path>
+            <path class="ribbon cost" data-from="platform" data-to="promotion" data-amount="2.9" data-tracks="platform" d="M717 268.88 C818.99 268.88 832.01 188 934 188 V200.47 C832.01 200.47 818.99 281.35 717 281.35 Z"><title>플랫폼 몫 → 쿠폰·프로모션 비용 · 2.9억 원</title></path>
+            <path class="ribbon cost" data-from="platform" data-to="servers" data-amount="1.8" data-tracks="platform" d="M717 281.35 C818.99 281.35 832.01 262 934 262 V269.74 C832.01 269.74 818.99 289.09 717 289.09 Z"><title>플랫폼 몫 → 서버·운영 · 1.8억 원</title></path>
+            <path class="ribbon profit" data-from="platform" data-to="profit" data-amount="1.5" data-tracks="platform" d="M717 289.09 C818.99 289.09 832.01 336 934 336 V342.45 C832.01 342.45 818.99 295.54 717 295.54 Z"><title>플랫폼 몫 → 영업이익 · 1.5억 원</title></path>
+          </g>
+          <g>
+            <rect class="node-mark total" data-node="total" data-amount="52.0" x="8" y="113" width="8" height="223.6"/>
+            <rect class="node-mark food" data-node="food" data-amount="42.0" data-tracks="store platform" x="238" y="86" width="8" height="180.6"/>
+            <rect class="node-mark delivery" data-node="tip" data-amount="10.0" data-tracks="rider platform" x="238" y="324" width="8" height="43"/>
+            <rect class="node-mark store" data-node="store" data-amount="35.7" data-tracks="store" x="470" y="75" width="8" height="153.51"/>
+            <rect class="node-mark platform" data-node="commission" data-amount="6.3" data-tracks="platform" x="470" y="255" width="8" height="27.09"/>
+            <rect class="node-mark platform" data-node="operation" data-amount="1.5" data-tracks="platform" x="470" y="315" width="8" height="6.45"/>
+            <rect class="node-mark rider" data-node="rider" data-amount="8.5" data-tracks="rider" x="470" y="353" width="8" height="36.55"/>
+            <rect class="node-mark platform" data-node="platform" data-amount="7.8" data-tracks="platform" x="709" y="262" width="8" height="33.54"/>
+            <rect class="node-mark platform" data-node="processing" data-amount="1.6" data-tracks="platform" x="934" y="113" width="8" height="6.88"/>
+            <rect class="node-mark platform" data-node="promotion" data-amount="2.9" data-tracks="platform" x="934" y="188" width="8" height="12.47"/>
+            <rect class="node-mark platform" data-node="servers" data-amount="1.8" data-tracks="platform" x="934" y="262" width="8" height="7.74"/>
+            <rect class="node-mark profit" data-node="profit" data-amount="1.5" data-tracks="platform" x="934" y="336" width="8" height="6.45"/>
+          </g>
+          <g aria-hidden="true">
+            <path class="transfer-tick" d="M604 309.7v5m109-12.2v19"/>
+            <text class="transfer-value" x="604" y="276">6.3</text>
+            <text class="transfer-value" x="604" y="328">1.5</text>
+            <text class="node-label" x="8" y="101">고객 결제 총액<tspan class="svg-amount" dx="7">52.0</tspan></text>
+            <text class="node-label" x="238" y="74">음식값<tspan class="svg-amount" dx="7">42.0</tspan></text>
+            <text class="node-label" x="238" y="312">배달팁<tspan class="svg-amount" dx="7">10.0</tspan></text>
+            <text class="node-label" x="470" y="63">가게 정산<tspan class="svg-amount" dx="7">35.7</tspan></text>
+            <text class="node-label" x="470" y="243">중개 수수료<tspan class="svg-amount" dx="7">6.3</tspan></text>
+            <text class="node-label" x="470" y="303">배달 운영비<tspan class="svg-amount" dx="7">1.5</tspan></text>
+            <text class="node-label" x="470" y="341">라이더 지급<tspan class="svg-amount" dx="7">8.5</tspan></text>
+            <text class="node-label emphasis" x="709" y="344">플랫폼 몫<tspan class="svg-amount" dx="7">7.8</tspan></text>
+            <text class="node-label" x="956" y="121.44">결제 대행 수수료<tspan class="svg-amount" x="1132" text-anchor="end">1.6</tspan></text>
+            <text class="node-label" x="956" y="199.235">쿠폰·프로모션 비용<tspan class="svg-amount" x="1132" text-anchor="end">2.9</tspan></text>
+            <text class="node-label" x="956" y="270.87">서버·운영<tspan class="svg-amount" x="1132" text-anchor="end">1.8</tspan></text>
+            <text class="node-label emphasis" x="956" y="344.225">영업이익<tspan class="svg-amount" x="1132" text-anchor="end">1.5</tspan></text>
+          </g>
+        </svg>
+      </div>
+      <p class="scroll-note">옆으로 스크롤해 흐름의 끝까지 볼 수 있습니다.</p>
+      <figcaption id="flow-note" aria-live="polite"><strong>가게 정산 35.7억 원</strong>이 최종 항목 중 가장 큽니다.</figcaption>
+    </figure>
+
+    <figure class="report-figure" id="regions" aria-labelledby="regions-heading">
+      <div class="figure-head">
+        <div><h2 id="regions-heading">지역별 고객 결제액</h2></div>
+        <span class="unit-label">단위 억 원</span>
+      </div>
+      <div class="comparison">
+        <div class="region-chart">
+          <div class="bar-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="bar-rows" role="list" aria-label="지역별 고객 결제액, 큰 금액부터">
+              <div class="bar-row is-highest" role="listitem" aria-label="마포 14.2억 원" style="--payment:14.2">
+                <span class="region-name" aria-hidden="true">마포</span>
+                <div class="bar-length" aria-hidden="true"><span class="bar-value">14.2</span></div>
+              </div>
+              <div class="bar-row" role="listitem" aria-label="강남 12.8억 원" style="--payment:12.8">
+                <span class="region-name" aria-hidden="true">강남</span>
+                <div class="bar-length" aria-hidden="true"><span class="bar-value">12.8</span></div>
+              </div>
+              <div class="bar-row" role="listitem" aria-label="송파 9.6억 원" style="--payment:9.6">
+                <span class="region-name" aria-hidden="true">송파</span>
+                <div class="bar-length" aria-hidden="true"><span class="bar-value">9.6</span></div>
+              </div>
+              <div class="bar-row" role="listitem" aria-label="성동 8.1억 원" style="--payment:8.1">
+                <span class="region-name" aria-hidden="true">성동</span>
+                <div class="bar-length" aria-hidden="true"><span class="bar-value">8.1</span></div>
+              </div>
+              <div class="bar-row" role="listitem" aria-label="관악 7.3억 원" style="--payment:7.3">
+                <span class="region-name" aria-hidden="true">관악</span>
+                <div class="bar-length" aria-hidden="true"><span class="bar-value">7.3</span></div>
+              </div>
+          </div>
+          <div class="bar-axis" aria-hidden="true">
+            <span class="bar-tick"><span>0</span></span>
+            <span class="bar-tick"><span>5</span></span>
+            <span class="bar-tick"><span>10</span></span>
+            <span class="bar-tick"><span>15</span></span>
+          </div>
+        </div>
+        <div class="reconciliation">
+          <div class="recon-head">
+            <h3>5개 지역 합계</h3>
+            <span class="match">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m3 8 3 3 7-7"/></svg>
+              일치
+            </span>
+          </div>
+          <p class="recon-total"><b>52.0</b><span>억 원</span></p>
+          <dl class="recon-table">
+            <div><dt>고객 결제 총액</dt><dd><span>52.0</span>억 원</dd></div>
+            <div><dt>차이</dt><dd><span>0.0</span>억 원</dd></div>
+          </dl>
+        </div>
+      </div>
+      <figcaption><strong>마포 14.2억 원</strong>이 5개 지역 중 가장 많습니다.</figcaption>
+    </figure>
+
+    <footer class="data-source"><strong>자료</strong>한끼배달 2026년 11월 가상 정산 데이터</footer>
+  </main>
+  <script>
+    const flowFigure = document.querySelector(".flow-figure");
+    const trackControls = flowFigure.querySelector(".track-controls");
+    const trackButtons = [...trackControls.querySelectorAll("button")];
+    const viewport = flowFigure.querySelector(".sankey-viewport");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const note = document.getElementById("flow-note");
+    const summaries = {
+      all: ["가게 정산 35.7억 원", "이 최종 항목 중 가장 큽니다."],
+      store: ["가게 정산 35.7억 원", "은 음식값 42.0억 원에서 지급됩니다."],
+      rider: ["라이더 지급 8.5억 원", "은 배달팁 10.0억 원에서 지급됩니다."],
+      platform: ["플랫폼 몫 7.8억 원", "은 중개 수수료 6.3억 원과 배달 운영비 1.5억 원을 합한 금액입니다."]
+    };
+
+    trackControls.addEventListener("click", event => {
+      const button = event.target.closest("button[data-option]");
+      if (!button) return;
+
+      const option = button.dataset.option;
+      if (viewport.scrollWidth > viewport.clientWidth) {
+        const marker = viewport.querySelector(`[data-node="${option}"]`);
+        const left = marker ? viewport.scrollLeft + marker.getBoundingClientRect().left - viewport.getBoundingClientRect().left - 15 : 0;
+        viewport.scrollTo({left, behavior: reducedMotion.matches ? "instant" : "smooth"});
+      }
+
+      if (button.getAttribute("aria-pressed") === "true") return;
+      flowFigure.dataset.track = option;
+      for (const item of trackButtons) item.setAttribute("aria-pressed", String(item === button));
+
+      const [amount, detail] = summaries[option];
+      const strong = document.createElement("strong");
+      strong.textContent = amount;
+      note.replaceChildren(strong, detail);
+    });
+
+    trackControls.hidden = false;
+  </script>
+</body>
+</html>

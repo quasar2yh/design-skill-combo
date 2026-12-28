@@ -4,7 +4,13 @@
 
 ## GPT 비교 조건
 
-GPT 파일럿(`--preset gpt-pilot`)은 GPT-6.1 Terra부터 GPT-6.3 Astra까지 5개 모델에서 기존 프롬프트 3개를 비교하는 30회 실행입니다. 2026-12-17에 첫 실행인 GPT-6.1 Terra의 다이어그램 기준선 1회가 끝난 뒤 Codex 사용 한도에 걸려, 남은 29회는 아직 돌리지 않았습니다. 한도로 멈춘 실행은 표와 평가에서 뺐습니다. 그래서 아직 GPT 모델끼리, 또는 GPT와 Claude를 비교해 결론을 내릴 수 없습니다.
+GPT 파일럿(`--preset gpt-pilot-xhigh`)은 GPT-6.2 Sol과 GPT-6.3 Astra에서 다이어그램 · 와이어프레임 · 데이터 차트의 기준선과 지정 스킬을 `xhigh`로 비교합니다. 12회 중 다이어그램 4회, 와이어프레임 4회, 데이터 차트 3회를 마쳤습니다. 데이터 차트의 GPT-6.3 Astra · `visual-explainer`는 사용 한도로 중단됐습니다. 아래 표에는 앞서 실행한 GPT-6.1 Terra `high`와 GPT-6.2 Astra `xhigh` 다이어그램 기준선도 있습니다.
+
+- **다이어그램**: 파일럿 4회의 자동 평가는 80–88점입니다. 두 기준선에서 조작이 동작했고, `diagram-design` 지정 실행에서는 동작이 확인된 조작이 없었습니다. 지정 실행 중 `SKILL.md` 읽기가 로그에서 확인된 것은 GPT-6.3 Astra 1회입니다.
+- **와이어프레임**: 요구 항목은 4회 중 3회가 9/9입니다. GPT-6.3 Astra의 `effective-html-wireframe` 실행은 시안 항목이 자동 검사에서 미충족으로 표시돼 8/9입니다.
+- **데이터 차트**: 완료한 3회는 모두 요구 항목 7/7이고, 자동 평가는 82–89.5점입니다. 두 기준선은 금액 흐름을 생키로 표현했고, GPT-6.2 Sol의 `visual-explainer` 실행에는 가게 · 라이더 · 플랫폼별 강조 버튼이 있습니다.
+
+조건마다 한 번씩 돌린 결과입니다. 모델과 스킬의 성능 차이를 판단하려면 같은 조건의 반복 실행이 필요합니다.
 
 두 CLI는 같은 과제와 고정 스킬 커밋을 쓰고, 각자의 도구와 스킬 실행 환경에서 결과를 생성합니다. `high`는 각 모델이 정한 설정값이라 같은 이름이어도 같은 양의 추론을 뜻하지 않습니다.
 
@@ -13,7 +19,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 238회 · 성공 238회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.
+실행 250회 · 성공 250회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -26,8 +32,12 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [baseline](docs/results/wireframe/wireframe__baseline__opus__max/meta.json) | Opus 5.5 | max | 성공 | – | 86.0 | 9/9 | 39.0분 | $7.68 | 40 | 269.4k | 4 |
 | [baseline](docs/results/wireframe/wireframe__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 91.0 | 9/9 | 6.3분 | $0.90 | 22 | 50.0k | 1 |
 | [baseline](docs/results/wireframe/wireframe__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 73.5† | 8/9 | 5.3분 | $0.07 | 7 | 81.4k | 3 |
+| [baseline](docs/results/wireframe/wireframe__baseline__gpt-6.2-sol__xhigh/meta.json) | gpt-6.2-sol | xhigh | 성공 | – | 89.0 | 9/9 | 11.9분 | – | – | 33.4k | 1 |
+| [baseline](docs/results/wireframe/wireframe__baseline__gpt-6.3-astra__xhigh/meta.json) | gpt-6.3-astra | xhigh | 성공 | – | 79.0 | 9/9 | 17.2분 | – | – | 41.7k | 1 |
 | [auto](docs/results/wireframe/wireframe__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 94.0 | 9/9 | 11.0분 | $2.33 | 30 | 61.7k | 1 |
 | [effective-html-wireframe](docs/results/wireframe/wireframe__effective-html-wireframe__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-wireframe` | 94.0 | 9/9 | 11.4분 | $2.41 | 25 | 70.3k | 1 |
+| [effective-html-wireframe](docs/results/wireframe/wireframe__effective-html-wireframe__gpt-6.2-sol__xhigh/meta.json) | gpt-6.2-sol | xhigh | 성공 | `$html-wireframe` · 읽기 기록 `design-artifact` `html-wireframe` | 83.5 | 9/9 | 9.7분 | – | – | 26.0k | 1 |
+| [effective-html-wireframe](docs/results/wireframe/wireframe__effective-html-wireframe__gpt-6.3-astra__xhigh/meta.json) | gpt-6.3-astra | xhigh | 성공 | `$html-wireframe` · 읽기 기록 `design-artifact` `html-wireframe` | 86.5 | 8/9 | 17.5분 | – | – | 41.8k | 1 |
 | [taste-skill](docs/results/wireframe/wireframe__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 86.5 | 9/9 | 13.3분 | $2.46 | 18 | 71.2k | 1 |
 
 ### diagram — 가상의 음식 배달 플랫폼 "한끼배달"에서 주문 한 건이 처리되는 전체 시스템 아키텍처를 하나의 복잡한 다이어그램으로 그려줘.
@@ -50,6 +60,9 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [baseline #3](docs/results/diagram/diagram__baseline__sonnet__high__r3/meta.json) | Sonnet 5.5 | high | 성공 | – | 91.0 | 10/10 | 3.1분 | $0.54 | 10 | 29.3k | 1 |
 | [baseline](docs/results/diagram/diagram__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 80.0 | 9/10 | 7.1분 | $0.16 | 5 | 98.5k | 1 |
 | [baseline](docs/results/diagram/diagram__baseline__gpt-6.1-terra__high/meta.json) | gpt-6.1-terra | high | 성공 | – | 59.0† | 10/10 | 2.2분 | – | – | 6.9k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__gpt-6.2-sol__xhigh/meta.json) | gpt-6.2-sol | xhigh | 성공 | – | 83.0 | 10/10 | 9.1분 | – | – | 25.4k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__gpt-6.2-astra__xhigh/meta.json) | gpt-6.2-astra | xhigh | 성공 | – | 85.0 | 10/10 | 9.9분 | – | – | 26.4k | 1 |
+| [baseline](docs/results/diagram/diagram__baseline__gpt-6.3-astra__xhigh/meta.json) | gpt-6.3-astra | xhigh | 성공 | – | 88.0 | 10/10 | 17.7분 | – | – | 41.7k | 1 |
 | [auto](docs/results/diagram/diagram__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:diagram-design` | 79.0 | 10/10 | 15.1분 | $3.31 | 18 | 88.8k | 1 |
 | [auto #2](docs/results/diagram/diagram__auto__opus__high__r2/meta.json) | Opus 5.5 | high | 성공 | ↳ `diagram-design:diagram-design` | 80.0 | 10/10 | 10.2분 | $2.49 | 19 | 61.8k | 1 |
 | [effective-html-diagram](docs/results/diagram/diagram__effective-html-diagram__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html-diagram` | 85.0 | 10/10 | 17.5분 | $3.65 | 17 | 109.8k | 1 |
@@ -59,6 +72,8 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [diagram-design](docs/results/diagram/diagram__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 82.0 | 10/10 | 12.8분 | $2.99 | 22 | 73.2k | 1 |
 | [diagram-design #2](docs/results/diagram/diagram__diagram-design__opus__high__r2/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 79.0 | 9/10 | 5.4분 | $1.68 | 13 | 35.3k | 1 |
 | [diagram-design #3](docs/results/diagram/diagram__diagram-design__opus__high__r3/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 91.0 | 10/10 | 5.7분 | $1.78 | 17 | 37.3k | 1 |
+| [diagram-design](docs/results/diagram/diagram__diagram-design__gpt-6.2-sol__xhigh/meta.json) | gpt-6.2-sol | xhigh | 성공 | `$diagram-design` | 80.0 | 8/10 | 8.2분 | – | – | 21.7k | 1 |
+| [diagram-design](docs/results/diagram/diagram__diagram-design__gpt-6.3-astra__xhigh/meta.json) | gpt-6.3-astra | xhigh | 성공 | `$diagram-design` · 읽기 기록 `diagram-design` | 87.0 | 10/10 | 14.4분 | – | – | 30.1k | 1 |
 | [visual-explainer](docs/results/diagram/diagram__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 82.0 | 10/10 | 16.6분 | $2.91 | 14 | 89.2k | 1 |
 | [visual-explainer #2](docs/results/diagram/diagram__visual-explainer__opus__high__r2/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 88.0 | 10/10 | 16.2분 | $3.27 | 18 | 97.9k | 1 |
 
@@ -145,9 +160,12 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [baseline #2](docs/results/data-chart/data-chart__baseline__opus__high__r2/meta.json) | Opus 5.5 | high | 성공 | – | 97.0 | 7/7 | 4.2분 | $0.96 | 13 | 27.2k | 1 |
 | [baseline](docs/results/data-chart/data-chart__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 94.0 | 7/7 | 1.3분 | $0.23 | 4 | 13.1k | 1 |
 | [baseline](docs/results/data-chart/data-chart__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 82.0 | 7/7 | 2.5분 | $0.03 | 10 | 33.2k | 1 |
+| [baseline](docs/results/data-chart/data-chart__baseline__gpt-6.2-sol__xhigh/meta.json) | gpt-6.2-sol | xhigh | 성공 | – | 85.0 | 7/7 | 9.2분 | – | – | 23.8k | 1 |
+| [baseline](docs/results/data-chart/data-chart__baseline__gpt-6.3-astra__xhigh/meta.json) | gpt-6.3-astra | xhigh | 성공 | – | 82.0 | 7/7 | 19.9분 | – | – | 41.1k | 1 |
 | [auto](docs/results/data-chart/data-chart__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `plannotator-effective-html:html` | 94.0 | 7/7 | 6.0분 | $1.34 | 15 | 36.2k | 1 |
 | [diagram-design](docs/results/data-chart/data-chart__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 91.0 | 7/7 | 6.7분 | $1.85 | 17 | 37.3k | 1 |
 | [visual-explainer](docs/results/data-chart/data-chart__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 100.0† | 7/7 | 7.9분 | $1.51 | 16 | 44.2k | 1 |
+| [visual-explainer](docs/results/data-chart/data-chart__visual-explainer__gpt-6.2-sol__xhigh/meta.json) | gpt-6.2-sol | xhigh | 성공 | `$visual-explainer` · 읽기 기록 `visual-explainer` | 89.5 | 7/7 | 9.6분 | – | – | 24.3k | 1 |
 | [effective-html](docs/results/data-chart/data-chart__effective-html__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html` | 94.0 | 7/7 | 5.6분 | $1.18 | 14 | 32.5k | 1 |
 
 ### slides-lesson-brief — 중학교 2학년 과학 수업에서 쓸 "광합성" 슬라이드를 만들어줘. 수업은 45분이고, 목표는 학생들이 광합성의 재료와 결과물을 말하고 빛이 왜 필요한지 설명할 수 있게 되는 거야.
@@ -419,7 +437,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
 다이어그램은 다섯 조건을 3회씩, 나머지 스킬 네 변형을 2회씩 실행했습니다. 와이어프레임을 뺀 다른 여섯 웹 프롬프트는 모델만 쓴 Opus `high`를 2회 실행했습니다. 그 밖에는 모두 1회라, 추천이 아니라 관찰입니다. 프롬프트별 자세한 메모는 [notes/](notes/)와 갤러리의 프롬프트 설명에 있습니다.
 
-- **자동 평가 (2026-12-23 – 28, Opus 5.5 `high`, 웹 페이지 95회 전부)**: 점수와 근거는 갤러리 평가 탭과 위 표의 "평가" 열에 있습니다. 채점 비용은 $17.76입니다. 아래에서 반복한 조건은 평균으로 견줍니다.
+- **GPT `xhigh` 결과를 추가하기 전의 자동 평가 (2026-12-23 – 28, Opus 5.5 `high`, 웹 페이지 95회)**: 채점 비용은 $17.76입니다. 아래 비교에서 반복한 조건은 평균으로 견줍니다. 전체 107회의 점수와 근거는 갤러리 평가 탭과 위 표의 "평가" 열에 있습니다.
   - **반복하면 점수가 크게 흔들립니다.** 다이어그램에서 같은 조건을 3회 돌리면 Opus `low`는 67 · 94 · 90점, diagram-design은 82 · 79 · 91점이었습니다. Opus `high`(91 · 94 · 91)와 Sonnet `high`(88 · 91 · 91)는 비교적 고르게 나왔습니다. 2회 돌린 조건에서는 effective-html-diagram(85 · 94)과 데이터 차트의 Opus `high`(89.5 · 97)가 크게 달랐고, 나머지는 차이가 6점 이하였습니다. 1회 실행끼리 10점 안쪽 차이는 우열로 보기 어렵습니다.
   - **스킬이 모델만 쓴 Opus `high`보다 높았던 곳**: 와이어프레임(effective-html-wireframe · auto +8.5), 데이터 차트(visual-explainer +6.8, 단 이 실행은 100점으로 고정한 기준 예시), 저장소 다이어그램(diagram-design +3, visual-explainer +2), 랜딩의 effective-html(+2.8).
   - **낮았던 곳**: 다이어그램(archify −13.5, auto −12.5, diagram-design −8, visual-explainer −7, effective-html-diagram −2.5), Mermaid(archify −10.5, visual-explainer −14.5), 랜딩(taste-skill −6.8, taste-skill을 고른 auto −11.3), 설명 페이지의 archify(−21).

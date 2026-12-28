@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>한끼배달 · 주문 처리 아키텍처</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192a34;
+      --muted: #53646c;
+      --line: #d3dbd9;
+      --sync: #3d5eaa;
+      --event: #087c6e;
+      --data: #586875;
+      --push: #774f9b;
+      --failure: #a8342a;
+      --sans: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "맑은 고딕", sans-serif;
+      --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eeefea;
+      color: var(--ink);
+      font: 15px/1.55 var(--sans);
+    }
+    main { max-width: 1650px; margin: auto; padding: 24px 32px 23px; }
+    header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 0 0 18px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 750; letter-spacing: -.025em; }
+    .brand-mark { display: block; width: 27px; height: 27px; }
+    h1 { margin: 4px 0 0; font-size: clamp(30px, 3.25vw, 51px); line-height: 1.17; letter-spacing: -.075em; }
+    .reading-guide { margin: 0 0 2px; padding-left: 15px; border-left: 2px solid #86a59c; color: #3e5359; font-size: 13px; line-height: 1.65; word-break: keep-all; }
+    .reading-guide b { color: #164c46; }
+    .reading-guide .failure-text { color: var(--failure); }
+    .board { margin: 0; background: #fcfcf8; border: 1px solid #cbd4d0; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 9px #213b3810; }
+    .toolbar { min-height: 54px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 22px; padding: 8px 15px; border-bottom: 1px solid #dde3df; background: #fff; }
+    .modes { display: flex; align-items: center; gap: 9px; }
+    .toolbar-label { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .mode-buttons { display: flex; gap: 3px; padding: 3px; border: 1px solid #d9e1dd; border-radius: 8px; background: #f3f6f3; }
+    button { border: 0; border-radius: 5px; padding: 4px 10px 5px; background: transparent; color: #3e5158; font: 700 12px/1.4 var(--sans); cursor: pointer; white-space: nowrap; }
+    button:hover { background: #e3ebe6; }
+    button[aria-pressed="true"] { background: #21443f; color: #fff; }
+    button[data-filter="failure"][aria-pressed="true"] { background: #93382f; }
+    :focus-visible { outline: 2px solid #2854ac; outline-offset: 3px; }
+    .legend { display: flex; gap: 5px 17px; align-items: center; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: #3e5158; font-size: 12px; }
+    .legend li { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+    .sample { width: 23px; flex: none; border-top: 2px solid; }
+    .sample.sync { border-color: var(--sync); }
+    .sample.event { border-color: var(--event); border-top-style: dashed; }
+    .sample.data { border-color: var(--data); border-top-style: dotted; }
+    .sample.push { height: 3px; border: 0; background: repeating-linear-gradient(90deg, var(--push) 0 7px, transparent 7px 10px, var(--push) 10px 12px, transparent 12px 16px) left center / 100% 2px no-repeat; }
+    .sample.fail { border-color: var(--failure); }
+    .pan-note { display: none; }
+    .canvas { overflow: auto; }
+    .canvas:focus-visible { outline-offset: -3px; }
+    .chart { display: block; width: 100%; min-width: 1250px; height: auto; }
+    .chart text { font-family: var(--sans); fill: var(--ink); }
+    .chart .mono { font-family: var(--mono); }
+    .zone-title { font-size: 16px; font-weight: 750; letter-spacing: -.045em; }
+    .card { fill: #fff; stroke: #bfcfcd; stroke-width: 1; }
+    .client-card { stroke: #c3cedb; }
+    .partner-card { stroke: #d6c8b5; }
+    .store-card { fill: #f0f4f8; stroke: #bac9d2; }
+    .card-title { font-size: 16px; font-weight: 750; letter-spacing: -.045em; }
+    .chart .minor { fill: #41565f; font-size: 12.5px; letter-spacing: -.025em; }
+    .chart .db-text { fill: #465c65; font-size: 12px; }
+    .chart .edge-label { fill: #315294; font: 600 11.5px var(--mono); }
+    .chart .push-label { fill: #684385; font-size: 12px; font-weight: 700; }
+    .icon { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .client-icon { color: #3c5d98; }
+    .internal-icon { color: #196658; }
+    .partner-icon { color: #855928; }
+    .db-icon { color: #4c6470; }
+    .sync-edge, .event-edge, .data-edge, .push-edge, .fail-edge { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sync-edge { stroke: var(--sync); }
+    .event-edge { stroke: var(--event); stroke-dasharray: 5 4; }
+    .event-on-bus { stroke: #75c6b0; }
+    .data-edge { stroke: var(--data); stroke-dasharray: 1 4; stroke-width: 2; }
+    .push-edge { stroke: var(--push); stroke-dasharray: 7 3 1 3; }
+    .fail-edge { stroke: var(--failure); }
+    .step-dot { fill: #195b50; }
+    .chart .step-number { fill: #fff; font: 700 12px var(--mono); text-anchor: middle; }
+    .chart .phase-title { font-size: 18px; font-weight: 750; letter-spacing: -.05em; }
+    .chart .topic { font: 600 13px var(--mono); fill: #ecf8f3; }
+    .chart .bus-title { font: 700 16px var(--mono); fill: #f2fbf8; }
+    .chart .bus-caption { font-size: 12px; font-weight: 700; fill: #afd5c8; }
+    .branch-tag { fill: #fae7e1; stroke: #d98d80; }
+    .chart .branch-text { fill: #913126; font: 700 12px var(--mono); text-anchor: middle; }
+    .chart .failure-title { fill: #822c24; font-size: 16px; font-weight: 750; letter-spacing: -.025em; }
+    .chart .failure-label { fill: #842e26; font-size: 13px; font-weight: 750; letter-spacing: -.035em; }
+    .chart .failure-detail { fill: #744f49; font-size: 11.5px; letter-spacing: -.035em; }
+    .failure-cell { fill: #fffaf7; stroke: #e4b1a6; }
+    .normal-only, .failure-only { transition: opacity .18s ease; }
+    [data-view="normal"] .failure-only { opacity: .22; }
+    [data-view="failure"] .normal-only { opacity: .24; }
+    @media (prefers-reduced-motion: reduce) {
+      .normal-only, .failure-only { transition: none; }
+    }
+    @media (max-width: 1315px) {
+      .pan-note { display: block; margin: 0; padding: 5px 15px; border-bottom: 1px solid #dde3df; color: var(--muted); font-size: 12px; }
+    }
+    @media (max-width: 760px) {
+      main { padding: 17px 12px; }
+      header { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+      .reading-guide { font-size: 12px; }
+      .toolbar { padding: 8px 11px; }
+      .legend { column-gap: 12px; }
+    }
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+      body { background: white; }
+      main { padding: 0; }
+      header { flex-direction: row; align-items: end; }
+      h1 { font-size: 30px; }
+      .modes, .pan-note { display: none; }
+      .chart { min-width: 0; max-height: 158mm; }
+      .board { box-shadow: none; break-inside: avoid; }
+      .normal-only, .failure-only { opacity: 1 !important; }
+      .board { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+          <rect width="28" height="28" rx="7" fill="#195b50"/>
+          <path d="M6 13h16a8 8 0 0 1-16 0Zm5 9h6M9 10l2-3m2 3 2-4m2 4 2-3" fill="none" stroke="#f2fbf5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        한끼배달
+      </div>
+      <h1 id="page-title">주문 처리 아키텍처</h1>
+    </div>
+    <p class="reading-guide"><b>01–05</b> 순서로 주문 생성부터 배달 완료까지 따라가세요.<br><b class="failure-text">A·B</b> 표식은 하단의 실패 및 보상 흐름으로 이어집니다.</p>
+  </header>
+
+  <figure class="board" data-view="all" aria-labelledby="page-title">
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="강조할 흐름">
+        <span class="toolbar-label" aria-hidden="true">흐름 보기</span>
+        <div class="mode-buttons">
+          <button type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button type="button" data-filter="normal" aria-pressed="false">정상 흐름</button>
+          <button type="button" data-filter="failure" aria-pressed="false">실패 경로</button>
+        </div>
+      </div>
+      <ul class="legend" aria-label="연결선 범례">
+        <li><span class="sample sync"></span>동기 HTTP / gRPC</li>
+        <li><span class="sample event"></span>비동기 Kafka</li>
+        <li><span class="sample data"></span>저장소 접근</li>
+        <li><span class="sample push"></span>푸시 전달</li>
+        <li><span class="sample fail"></span>실패·보상</li>
+      </ul>
+    </div>
+    <p class="pan-note">좌우로 스크롤하여 다이어그램 전체를 볼 수 있습니다.</p>
+    <div class="canvas" role="region" tabindex="0" aria-label="한끼배달 아키텍처 다이어그램">
+      <svg class="chart" viewBox="0 0 1496 811" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
+        <title id="diagram-title">한끼배달 주문 한 건의 전체 시스템 아키텍처</title>
+        <desc id="diagram-desc">퍼블릭 영역의 고객 앱, 가게 사장님 태블릿, 라이더 앱이 내부 VPC의 API Gateway로 접속합니다. Gateway는 인증 서비스에 인증을 요청합니다. 01 주문 서비스가 주문을 생성하고 order.created를 발행합니다. 02 결제 서비스가 이를 구독해 외부 PG 승인을 받고 payment.approved를 발행합니다. 03 가게·메뉴 서비스가 이를 구독하고 가게의 수락을 받아 order.accepted를 발행합니다. 04 배차 서비스가 이를 구독해 위치 추적과 Redis의 최신 GPS를 활용하여 라이더를 배정하고 rider.assigned를 발행합니다. 알림 서비스가 배정 이벤트를 받아 푸시나 SMS로 알립니다. 05 라이더 앱이 Gateway를 통해 완료를 보고하면 배차 서비스가 delivery.completed를 발행합니다. 주문 서비스가 상태를 갱신하고, 알림 서비스가 완료를 알리며, 정산 서비스가 정산 결과를 데이터 웨어하우스에 적재합니다. 각 서비스는 자체 PostgreSQL을 사용합니다. A는 결제 승인 실패 시 보상 트랜잭션으로 주문을 취소하는 경로입니다. B는 라이더 미배정 시 제한 재시도 후 타임아웃되면 PG로 고객 환불을 요청하고, 환불 확정 후 주문을 취소하고 고객에게 알리는 경로입니다.</desc>
+        <defs>
+          <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r=".75" fill="#8fa49a" opacity=".25"/>
+          </pattern>
+          <marker id="arrow-sync" viewBox="0 0 8 8" refX="7.3" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 0 8 4 0 8Z" fill="#3d5eaa"/>
+          </marker>
+          <marker id="arrow-event" viewBox="0 0 8 8" refX="7.3" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 0 8 4 0 8Z" fill="#087c6e"/>
+          </marker>
+          <marker id="arrow-event-light" viewBox="0 0 8 8" refX="7.3" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 0 8 4 0 8Z" fill="#75c6b0"/>
+          </marker>
+          <marker id="arrow-data" viewBox="0 0 8 8" refX="7.3" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 0 8 4 0 8Z" fill="#586875"/>
+          </marker>
+          <marker id="arrow-push" viewBox="0 0 8 8" refX="7.3" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 0 8 4 0 8Z" fill="#774f9b"/>
+          </marker>
+          <marker id="arrow-fail" viewBox="0 0 8 8" refX="7.3" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 0 8 4 0 8Z" fill="#a8342a"/>
+          </marker>
+          <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18h4"/></symbol>
+          <symbol id="tablet" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="M5.5 8h13v8h-13z"/></symbol>
+          <symbol id="bike" viewBox="0 0 24 24"><circle cx="5" cy="16" r="3.3"/><circle cx="19" cy="16" r="3.3"/><path d="m5 16 4-7 4 7H5m8 0 4-8m2 8-3-10h-2M7 9h4"/></symbol>
+          <symbol id="gateway" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M2 12h14m-4-4 4 4-4 4"/></symbol>
+          <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2.5 20 6v5c0 4.3-3 7.9-8 10.5C7 18.9 4 15.3 4 11V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+          <symbol id="pin" viewBox="0 0 24 24"><path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Z"/><circle cx="12" cy="9" r="2.3"/></symbol>
+          <symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v12.8c0 1.7 3.6 3.2 8 3.2s8-1.5 8-3.2V5.5M4 12c0 1.7 3.6 3.1 8 3.1s8-1.4 8-3.1"/></symbol>
+          <symbol id="credit-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M6.5 15h4"/></symbol>
+          <symbol id="message" viewBox="0 0 24 24"><path d="M20 5H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1ZM7 9h10M7 13h6"/></symbol>
+          <symbol id="bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 5.5-2.5 7-2.5 7h17s-2.5-1.5-2.5-7m-8.5 10a2.7 2.7 0 0 0 5 0"/></symbol>
+          <symbol id="receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2.5L12 21l-3.5-2.5L5 21zm3 5h8M8 12h8m-8 4h3"/></symbol>
+          <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+          <symbol id="refresh" viewBox="0 0 24 24"><path d="M19.5 9A8 8 0 0 0 6 6L3.5 9m0-5v5h5m-4 6A8 8 0 0 0 18 18l2.5-3m0 5v-5h-5"/></symbol>
+          <symbol id="fork" viewBox="0 0 24 24"><path d="M4 12h6m0 0 5-6h5m-10 6 5 6h5m-3-15 3 3-3 3m0 6 3 3-3 3"/></symbol>
+        </defs>
+
+        <!-- Network boundaries -->
+        <rect x="13" y="12" width="186" height="786" rx="11" fill="#f0f3f9" stroke="#c8d2df"/>
+        <rect x="216" y="12" width="1061" height="786" rx="11" fill="#f4f8f5" stroke="#b7ccc2"/>
+        <rect x="217" y="13" width="1059" height="784" rx="10" fill="url(#grid)"/>
+        <rect x="1294" y="12" width="189" height="786" rx="11" fill="#f8f3eb" stroke="#ded0be"/>
+        <path d="M14 56h184M217 56h1059M1295 56h187" fill="none" stroke="#182a33" stroke-opacity=".13"/>
+        <circle cx="33" cy="34" r="4" fill="#5270aa"/>
+        <text x="45" y="40" class="zone-title">퍼블릭 영역</text>
+        <circle cx="236" cy="34" r="4" fill="#268471"/>
+        <text x="248" y="40" class="zone-title">내부 VPC</text>
+        <circle cx="1314" cy="34" r="4" fill="#a87540"/>
+        <text x="1326" y="40" class="zone-title">외부 시스템</text>
+
+        <!-- Ingress and synchronous service calls -->
+        <g class="sync-edge">
+          <path d="M183 114H205M183 201H205M183 286H205V111H236" marker-end="url(#arrow-sync)"/>
+          <path d="M512 111H588" marker-end="url(#arrow-sync)"/>
+          <path d="M326 146V163H1131V180M720 163V180"/>
+          <path d="M326 163V224" marker-end="url(#arrow-sync)"/>
+          <path d="M720 188V224" marker-end="url(#arrow-sync)"/>
+          <path d="M1131 188V224" marker-end="url(#arrow-sync)"/>
+          <path d="M1018 163V146" marker-end="url(#arrow-sync)" class="normal-only"/>
+          <path d="M546 224V184H1312" marker-end="url(#arrow-sync)"/>
+          <path d="M873 224V207H914V188M914 180V167" class="normal-only"/>
+          <path d="M914 159V146" marker-end="url(#arrow-sync)" class="normal-only"/>
+          <path d="M1038 76V65H1285V107H1312" marker-end="url(#arrow-sync)" class="normal-only"/>
+          <path d="M744 624V640H1312" marker-end="url(#arrow-sync)"/>
+        </g>
+        <g fill="#3d5eaa">
+          <circle cx="205" cy="114" r="2.5"/><circle cx="205" cy="201" r="2.5"/>
+          <circle cx="326" cy="163" r="2.5"/><circle cx="720" cy="163" r="2.5"/>
+          <circle cx="1018" cy="163" r="2.5" class="normal-only"/>
+        </g>
+        <text x="533" y="104" class="edge-label">gRPC</text>
+        <text x="1152" y="177" class="edge-label">HTTPS</text>
+        <text x="1160" y="634" class="edge-label">HTTPS</text>
+        <path d="M1079 111H1119" class="data-edge normal-only" marker-end="url(#arrow-data)"/>
+        <path d="M1038 586H1074" class="data-edge normal-only" marker-end="url(#arrow-data)"/>
+        <path d="M613 624V640H89V319" class="push-edge" marker-end="url(#arrow-push)"/>
+        <path d="M89 379H21V114H28" class="push-edge" marker-end="url(#arrow-push)"/>
+        <circle cx="89" cy="379" r="2.5" fill="#774f9b"/>
+        <text x="101" y="418" class="push-label">푸시 알림</text>
+
+        <!-- Clients and entry services -->
+        <g>
+          <rect x="28" y="81" width="155" height="66" rx="8" class="card client-card"/>
+          <use href="#phone" x="39" y="94" width="21" height="21" class="icon client-icon"/>
+          <text x="67" y="108" class="card-title">고객 앱</text>
+          <text x="67" y="130" class="minor">주문 · 상태 조회</text>
+
+          <rect x="28" y="167" width="155" height="68" rx="8" class="card client-card"/>
+          <use href="#tablet" x="39" y="181" width="21" height="21" class="icon client-icon"/>
+          <text x="66" y="195" class="card-title" style="font-size:13.5px">가게 사장님 태블릿</text>
+          <text x="66" y="217" class="minor">주문 확인 · 수락</text>
+
+          <rect x="28" y="253" width="155" height="66" rx="8" class="card client-card"/>
+          <use href="#bike" x="39" y="267" width="21" height="21" class="icon client-icon"/>
+          <text x="67" y="282" class="card-title">라이더 앱</text>
+          <text x="67" y="303" class="minor">GPS · 완료 보고</text>
+        </g>
+        <g>
+          <rect x="236" y="76" width="276" height="70" rx="8" class="card"/>
+          <rect x="248" y="89" width="42" height="43" rx="7" fill="#e5f1eb"/>
+          <use href="#gateway" x="257" y="98" width="24" height="24" class="icon internal-icon"/>
+          <text x="302" y="105" class="card-title">API Gateway</text>
+          <text x="302" y="128" class="minor">HTTPS 진입 · 서비스 라우팅</text>
+        </g>
+        <g>
+          <rect x="588" y="76" width="222" height="70" rx="8" class="card"/>
+          <use href="#shield" x="601" y="91" width="23" height="23" class="icon internal-icon"/>
+          <text x="633" y="103" class="card-title">인증 서비스</text>
+          <text x="633" y="126" class="minor">토큰 검증</text>
+          <use href="#db" x="702" y="114" width="13" height="13" class="icon db-icon"/>
+          <text x="719" y="126" class="db-text">PostgreSQL</text>
+        </g>
+        <g class="normal-only">
+          <rect x="884" y="76" width="195" height="70" rx="8" class="card"/>
+          <use href="#pin" x="896" y="89" width="22" height="22" class="icon internal-icon"/>
+          <text x="926" y="103" class="card-title">위치 추적</text>
+          <text x="899" y="127" class="minor">GPS 수신</text>
+          <use href="#db" x="966" y="115" width="13" height="13" class="icon db-icon"/>
+          <text x="983" y="127" class="db-text">PostgreSQL</text>
+          <rect x="1119" y="76" width="137" height="70" rx="8" class="store-card"/>
+          <use href="#layers" x="1130" y="91" width="20" height="20" class="icon db-icon"/>
+          <text x="1159" y="105" class="card-title">Redis</text>
+          <text x="1132" y="128" class="minor">실시간 라이더 위치</text>
+        </g>
+
+        <!-- External systems -->
+        <g class="normal-only">
+          <rect x="1312" y="76" width="151" height="62" rx="8" class="card partner-card"/>
+          <use href="#pin" x="1324" y="89" width="20" height="20" class="icon partner-icon"/>
+          <text x="1352" y="102" class="card-title">지도 API</text>
+          <text x="1352" y="122" class="minor">좌표·경로 조회</text>
+        </g>
+        <g>
+          <rect x="1312" y="153" width="151" height="62" rx="8" class="card partner-card"/>
+          <use href="#credit-card" x="1324" y="166" width="20" height="20" class="icon partner-icon"/>
+          <text x="1352" y="179" class="card-title">PG사</text>
+          <text x="1352" y="199" class="minor">결제 승인 · 환불</text>
+        </g>
+        <g>
+          <rect x="1312" y="609" width="151" height="62" rx="8" class="card partner-card"/>
+          <use href="#message" x="1324" y="622" width="20" height="20" class="icon partner-icon"/>
+          <text x="1352" y="635" class="card-title">SMS 사업자</text>
+          <text x="1352" y="655" class="minor">문자 발송</text>
+        </g>
+
+        <!-- Numbered order lifecycle -->
+        <g>
+          <rect x="236" y="224" width="181" height="119" rx="8" class="card"/>
+          <circle cx="260" cy="252" r="14" class="step-dot"/>
+          <text x="260" y="256" class="step-number">01</text>
+          <text x="283" y="258" class="phase-title">주문</text>
+          <text x="250" y="289" class="minor">주문 생성 · 상태 관리</text>
+          <path d="M237 308h179" stroke="#dce6e0"/>
+          <use href="#db" x="250" y="318" width="15" height="15" class="icon db-icon"/>
+          <text x="272" y="330" class="db-text">PostgreSQL</text>
+        </g>
+        <g>
+          <rect x="440" y="224" width="181" height="119" rx="8" class="card"/>
+          <circle cx="464" cy="252" r="14" class="step-dot"/>
+          <text x="464" y="256" class="step-number">02</text>
+          <text x="487" y="258" class="phase-title">결제</text>
+          <text x="454" y="289" class="minor">PG 승인 요청 · 결과 처리</text>
+          <path d="M441 308h179" stroke="#dce6e0"/>
+          <use href="#db" x="454" y="318" width="15" height="15" class="icon db-icon"/>
+          <text x="476" y="330" class="db-text">PostgreSQL</text>
+        </g>
+        <g class="normal-only">
+          <rect x="644" y="224" width="181" height="119" rx="8" class="card"/>
+          <circle cx="668" cy="252" r="14" class="step-dot"/>
+          <text x="668" y="256" class="step-number">03</text>
+          <text x="691" y="258" class="phase-title">가게·메뉴</text>
+          <text x="658" y="289" class="minor">결제 확인 · 가게 수락</text>
+          <path d="M645 308h179" stroke="#dce6e0"/>
+          <use href="#db" x="658" y="318" width="15" height="15" class="icon db-icon"/>
+          <text x="680" y="330" class="db-text">PostgreSQL</text>
+        </g>
+        <g>
+          <rect x="848" y="224" width="408" height="119" rx="8" class="card"/>
+          <circle cx="872" cy="252" r="14" class="step-dot"/>
+          <text x="872" y="256" class="step-number">04</text>
+          <text x="895" y="258" class="phase-title">배차</text>
+          <text x="862" y="289" class="minor">라이더 매칭 · 배정 확정</text>
+          <path d="M849 308h406" stroke="#dce6e0"/>
+          <use href="#db" x="862" y="318" width="15" height="15" class="icon db-icon"/>
+          <text x="884" y="330" class="db-text">배차 PostgreSQL</text>
+          <g class="normal-only">
+            <path d="M1052 237v58" stroke="#dce6e0"/>
+            <circle cx="1077" cy="252" r="14" class="step-dot"/>
+            <text x="1077" y="256" class="step-number">05</text>
+            <text x="1100" y="258" class="phase-title">배달 완료 처리</text>
+            <text x="1064" y="289" class="minor">라이더의 완료 보고 수신</text>
+            <circle cx="1052" cy="281" r="9" fill="#e6f1eb"/>
+            <path d="M1048.5 281h6m-2.5-2.5 2.5 2.5-2.5 2.5" fill="none" stroke="#195b50" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <g class="failure-only">
+          <title>실패 분기 A · 결제 승인 실패</title>
+          <rect x="588" y="240" width="20" height="21" rx="5" class="branch-tag"/>
+          <text x="598" y="255" class="branch-text">A</text>
+        </g>
+        <g class="failure-only">
+          <title>실패 분기 B · 라이더 미배정</title>
+          <rect x="1018" y="240" width="20" height="21" rx="5" class="branch-tag"/>
+          <text x="1028" y="255" class="branch-text">B</text>
+        </g>
+
+        <!-- Kafka event backbone -->
+        <g class="normal-only">
+          <rect x="236" y="397" width="1020" height="96" rx="9" fill="#163039" stroke="#163039"/>
+          <path d="M309 343V397M515 343V397M725 343V397M935 343V397M1140 343V397" class="event-edge"/>
+          <path d="M309 397V440" class="event-edge event-on-bus" marker-end="url(#arrow-event-light)"/>
+          <path d="M515 397V440" class="event-edge event-on-bus" marker-end="url(#arrow-event-light)"/>
+          <path d="M725 397V440" class="event-edge event-on-bus" marker-end="url(#arrow-event-light)"/>
+          <path d="M935 397V440" class="event-edge event-on-bus" marker-end="url(#arrow-event-light)"/>
+          <path d="M1140 397V440" class="event-edge event-on-bus" marker-end="url(#arrow-event-light)"/>
+          <path d="M382 440V397M584 440V397M790 440V397" class="event-edge event-on-bus"/>
+          <path d="M382 397V368H471V343" class="event-edge" marker-end="url(#arrow-event)"/>
+          <path d="M584 397V368H675V343" class="event-edge" marker-end="url(#arrow-event)"/>
+          <path d="M790 397V368H878V343" class="event-edge" marker-end="url(#arrow-event)"/>
+          <path d="M918 475V493M1186 475V493M427 466V493" class="event-edge event-on-bus"/>
+          <path d="M918 493V507H676V552" class="event-edge" marker-end="url(#arrow-event)"/>
+          <path d="M1186 493V532H765V552" class="event-edge" marker-end="url(#arrow-event)"/>
+          <path d="M941 532V552" class="event-edge" marker-end="url(#arrow-event)"/>
+          <path d="M427 493V552" class="event-edge" marker-end="url(#arrow-event)"/>
+          <circle cx="427" cy="465" r="3" fill="#75c6b0"/>
+          <circle cx="941" cy="532" r="2.8" fill="#087c6e"/>
+
+          <text x="251" y="423" class="bus-title">Kafka</text>
+          <text x="960" y="422" class="bus-caption">비동기 이벤트 버스</text>
+          <g fill="#21474b" stroke="#45736f">
+            <rect x="250" y="440" width="153" height="35" rx="5"/>
+            <rect x="454" y="440" width="153" height="35" rx="5"/>
+            <rect x="658" y="440" width="153" height="35" rx="5"/>
+            <rect x="862" y="440" width="160" height="35" rx="5"/>
+            <rect x="1066" y="440" width="175" height="35" rx="5"/>
+          </g>
+          <g fill="#8cddc3">
+            <circle cx="264" cy="458" r="2.5"/><circle cx="468" cy="458" r="2.5"/>
+            <circle cx="672" cy="458" r="2.5"/><circle cx="876" cy="458" r="2.5"/>
+            <circle cx="1080" cy="458" r="2.5"/>
+          </g>
+          <text x="274" y="462" class="topic">order.created</text>
+          <text x="478" y="462" class="topic">payment.approved</text>
+          <text x="682" y="462" class="topic">order.accepted</text>
+          <text x="886" y="462" class="topic">rider.assigned</text>
+          <text x="1090" y="462" class="topic">delivery.completed</text>
+        </g>
+
+        <!-- Subscribers and storage -->
+        <g class="normal-only">
+          <rect x="236" y="552" width="281" height="72" rx="8" fill="#f4faf6" stroke="#98b8aa" stroke-dasharray="4 3"/>
+          <use href="#refresh" x="250" y="569" width="23" height="23" class="icon internal-icon"/>
+          <text x="283" y="579" class="card-title">주문 서비스 상태 갱신</text>
+          <text x="283" y="602" class="minor">결제 승인 · 수락 · 배차 · 배달 완료 구독</text>
+        </g>
+        <g>
+          <rect x="570" y="552" width="221" height="72" rx="8" class="card"/>
+          <use href="#bell" x="582" y="568" width="23" height="23" class="icon internal-icon"/>
+          <text x="615" y="578" class="card-title">알림</text>
+          <text x="615" y="602" class="minor">푸시 / SMS</text>
+          <use href="#db" x="699" y="590" width="13" height="13" class="icon db-icon"/>
+          <text x="716" y="602" class="db-text">PostgreSQL</text>
+        </g>
+        <g class="normal-only">
+          <rect x="851" y="552" width="187" height="72" rx="8" class="card"/>
+          <use href="#receipt" x="864" y="568" width="23" height="23" class="icon internal-icon"/>
+          <text x="897" y="578" class="card-title">정산</text>
+          <text x="864" y="602" class="minor">정산 계산</text>
+          <use href="#db" x="932" y="590" width="13" height="13" class="icon db-icon"/>
+          <text x="949" y="602" class="db-text">PostgreSQL</text>
+          <rect x="1074" y="552" width="182" height="72" rx="8" class="store-card"/>
+          <use href="#db" x="1086" y="568" width="21" height="21" class="icon db-icon"/>
+          <text x="1114" y="578" class="card-title" style="font-size:14px">데이터 웨어하우스</text>
+          <text x="1114" y="602" class="minor">정산·분석 데이터</text>
+        </g>
+
+        <!-- Compensation branches, keyed to the service cards above -->
+        <g class="failure-only">
+          <rect x="236" y="662" width="1020" height="124" rx="8" fill="#fbefea" stroke="#daa89d"/>
+          <use href="#fork" x="251" y="671" width="19" height="19" class="icon" style="color:#a8342a"/>
+          <text x="277" y="686" class="failure-title">실패 및 보상 흐름</text>
+          <path d="M632 698v74" stroke="#e4b9af"/>
+
+          <rect x="251" y="700" width="20" height="20" rx="5" class="branch-tag"/>
+          <text x="261" y="715" class="branch-text">A</text>
+          <text x="278" y="715" class="failure-label">결제 실패</text>
+
+          <rect x="251" y="729" width="143" height="43" rx="6" class="failure-cell"/>
+          <text x="262" y="747" class="failure-label">PG 승인 실패</text>
+          <text x="262" y="763" class="failure-detail">결제 서비스</text>
+          <path d="M394 750H417" class="fail-edge" marker-end="url(#arrow-fail)"/>
+          <rect x="417" y="729" width="197" height="43" rx="6" class="failure-cell"/>
+          <text x="428" y="747" class="failure-label">보상 트랜잭션 · 주문 취소</text>
+          <text x="428" y="763" class="failure-detail">주문 서비스</text>
+
+          <rect x="649" y="700" width="20" height="20" rx="5" class="branch-tag"/>
+          <text x="659" y="715" class="branch-text">B</text>
+          <text x="676" y="715" class="failure-label">라이더 미배정</text>
+
+          <rect x="649" y="729" width="117" height="43" rx="6" class="failure-cell"/>
+          <text x="659" y="747" class="failure-label">매칭 재시도</text>
+          <text x="659" y="763" class="failure-detail">배차 · 기한 내 반복</text>
+          <path d="M766 750H785" class="fail-edge" marker-end="url(#arrow-fail)"/>
+          <rect x="785" y="729" width="112" height="43" rx="6" class="failure-cell"/>
+          <text x="795" y="747" class="failure-label">타임아웃</text>
+          <text x="795" y="763" class="failure-detail">매칭 종료</text>
+          <path d="M897 750H916" class="fail-edge" marker-end="url(#arrow-fail)"/>
+          <rect x="916" y="729" width="123" height="43" rx="6" class="failure-cell"/>
+          <text x="926" y="747" class="failure-label">고객 환불 요청</text>
+          <text x="926" y="763" class="failure-detail">결제 서비스 → PG</text>
+          <path d="M1039 750H1058" class="fail-edge" marker-end="url(#arrow-fail)"/>
+          <rect x="1058" y="729" width="182" height="43" rx="6" class="failure-cell"/>
+          <text x="1068" y="747" class="failure-label">주문 취소 · 고객 알림</text>
+          <text x="1068" y="763" class="failure-detail">환불 확정 후</text>
+        </g>
+      </svg>
+    </div>
+  </figure>
+</main>
+<script>
+  const board = document.querySelector('.board');
+  const buttons = [...board.querySelectorAll('[data-filter]')];
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      board.dataset.view = button.dataset.filter;
+      for (const mode of buttons) {
+        mode.setAttribute('aria-pressed', String(mode === button));
+      }
+    });
+  }
+</script>
+</body>
+</html>

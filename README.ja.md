@@ -73,9 +73,9 @@
 
 ## 結果のまとめ
 
-Web ページのプロンプト 8 個を 95 回実行した結果です（Claude 94 回、GPT 1 回）。図の 9 条件は 2–3 回ずつ、ワイヤーフレームを除く残り 6 プロンプトのモデルだけの Opus `high` は 2 回ずつ、ほかは 1 回ずつの実行なので、優劣ではなく傾向として見てください。表とプロンプトごとの所見は [RESULTS.md](RESULTS.md) にあります。
+Web ページのプロンプト 8 個を 107 回実行した結果です（Claude 94 回、GPT 13 回）。図の 9 条件は 2–3 回ずつ、ワイヤーフレームを除く残り 6 プロンプトのモデルだけの Opus `high` は 2 回ずつ、ほかは 1 回ずつの実行なので、優劣ではなく傾向として見てください。表とプロンプトごとの所見は [RESULTS.md](RESULTS.md) にあります。
 
-- **自動評価**（Opus 5.5 `high`）で 95 回すべてを採点しました。スキルがモデルだけの Opus `high` を上回ったのはワイヤーフレーム · データチャート · リポジトリ図で、ダイアグラム · Mermaid では下回りました。ランディングはスキルによって分かれました。同じ条件を繰り返しても点数は最大 27 点変わるため、1 回の実行同士の数点差は優劣とは言えません。
+- **自動評価**（Opus 5.5 `high`）で 107 回すべてを採点しました。スキルがモデルだけの Opus `high` を上回ったのはワイヤーフレーム · データチャート · リポジトリ図で、ダイアグラム · Mermaid では下回りました。ランディングはスキルによって分かれました。同じ条件を繰り返しても点数は最大 27 点変わるため、1 回の実行同士の数点差は優劣とは言えません。
 - ほぼすべての実行が要件をすべて満たし、数値を検算したデータチャートと説明ページもすべて正確でした。スキルが変えたのは内容よりも**見せ方**（レイアウト、スタイル、フロー再生やデザイン案の切り替えといった仕掛け）です。
 - `auto` はプロンプトに合うスキルを自分で選びました（図 → diagram-design、Mermaid → import-mermaid、説明ページ → archify、ランディング → taste-skill、その他 → effective-html）。リポジトリ構造図ではどのスキルも呼びませんでした。
 - スキルなしの Sonnet `high` と Opus `low` は、Opus `high` のスキル実行より安く速いうえに、要件もほぼすべて満たしました。同じバージョンで繰り返した図では、diagram-design の費用は Sonnet の 2.9 倍、Opus `low` の 1.9 倍でした。
@@ -188,9 +188,12 @@ npm run bench -- --prompt game-runner-full --variants threejs-graphics --modes f
 
 GPT の試験実行では、GPT-6.1 Terra、GPT-6.1 Sol、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.3 Astra で `diagram`、`wireframe`、`data-chart` のベースラインと指定スキルを `high` effort で比較します。試験は 30 回、既存の 8 プロンプトとスキル構成を含む全体の比較は 190 回です。
 
+`gpt-pilot-xhigh` は、同じ 3 プロンプトで GPT-6.2 Sol と GPT-6.3 Astra のベースラインと指定スキルを extra high effort で比較します。
+
 ```bash
 npm run bench -- --preset gpt-pilot --dry-run
 npm run bench -- --preset gpt-pilot --concurrency 1
+npm run bench -- --preset gpt-pilot-xhigh --concurrency 1
 npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 ```
 

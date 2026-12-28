@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f4">
+  <title>한끼배달 | 2026년 11월 정산 리포트</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f8f7f4;
+      --paper: #fff;
+      --ink: #271f2d;
+      --muted: #635c6a;
+      --line: #e9e4ec;
+      --plum: #542b76;
+      --food: #8655ba;
+      --delivery: #d87b50;
+      --platform: #3c8c80;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); word-break: keep-all; }
+    h1, h2, h3, p { margin: 0; }
+    .number, .amount { font-variant-numeric: tabular-nums lining-nums; }
+    .frame { width: min(1248px, calc(100% - 80px)); margin-inline: auto; }
+
+    .masthead { background: #fdfcfa; border-bottom: 1px solid #e9e5e1; }
+    .masthead .frame { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .identity, .brand { display: flex; align-items: center; }
+    .brand { gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -.07em; white-space: nowrap; }
+    .brand-mark { position: relative; display: block; width: 32px; height: 32px; border-radius: 10px; background: var(--plum); }
+    .brand-mark::before {
+      content: ""; position: absolute; left: 8px; top: 15px; width: 16px; height: 9px;
+      border: 1.5px solid #fff; border-radius: 0 0 8px 8px;
+    }
+    .brand-mark::after {
+      content: ""; position: absolute; left: 12px; top: 7px; width: 2px; height: 6px;
+      border-radius: 4px; background: #f8d2be; box-shadow: 5px 0 #f8d2be; transform: skewX(-16deg);
+    }
+    .report-label { margin-left: 15px; padding-left: 15px; border-left: 1px solid #e4dde8; color: var(--muted); font-size: 13px; }
+    .period {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px;
+      border: 1px solid #e9e2ec; border-radius: 8px; background: #fff; color: #514459;
+      font-size: 13px; font-weight: 650; line-height: 1.25; white-space: nowrap;
+    }
+    .calendar { position: relative; width: 13px; height: 12px; border: 1.3px solid #6f537d; border-radius: 2px; }
+    .calendar::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; border-top: 1px solid #6f537d; }
+    .calendar::after { content: ""; position: absolute; left: 2px; top: -3px; width: 1.3px; height: 4px; background: #6f537d; box-shadow: 5px 0 #6f537d; }
+
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 352px); gap: 36px; align-items: center; padding-block: 31px 27px; }
+    h1 { font-size: clamp(36px, 4.05vw, 59px); font-weight: 850; line-height: 1.08; letter-spacing: -.075em; }
+    h1 span { display: block; color: var(--plum); }
+    .hero-copy p { margin-top: 16px; color: var(--muted); font-size: 15px; line-height: 1.65; letter-spacing: -.02em; }
+    .hero-copy strong { color: var(--plum); font-weight: 800; }
+    .total-card {
+      position: relative; isolation: isolate; overflow: hidden; padding: 20px 23px 19px;
+      border-radius: 19px; color: #fff; background: linear-gradient(115deg, #422257, #5b3179);
+      box-shadow: 0 8px 18px #4928611a;
+    }
+    .total-card::after {
+      content: ""; position: absolute; z-index: -1; pointer-events: none; right: -70px; top: -67px;
+      width: 192px; height: 192px; border: 1px solid #ffffff22; border-radius: 50%;
+      box-shadow: 0 0 0 17px #ffffff0b, 0 0 0 36px #ffffff0b, 0 0 0 56px #ffffff0a;
+    }
+    .total-label { color: #f1e8f7; font-size: 13px; font-weight: 650; }
+    .total-number { display: flex; align-items: baseline; gap: 7px; margin-block: 1px 11px; }
+    .total-number strong { font-size: 54px; line-height: 1; letter-spacing: -.06em; font-weight: 750; }
+    .total-number span { color: #f4e9fa; font-size: 16px; font-weight: 600; }
+    .total-track { display: flex; height: 6px; gap: 3px; overflow: hidden; border-radius: 5px; }
+    .total-track span:first-child { background: #d7b9fa; }
+    .total-track span:last-child { background: #f5ad87; }
+    .total-parts { display: flex; justify-content: space-between; gap: 10px; margin-top: 9px; color: #f4edf8; font-size: 12px; }
+    .total-parts b { margin-left: 3px; color: #fff; }
+
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 2px 4px #33213d06; }
+    .flow-panel { padding: 21px 25px 19px; container-type: inline-size; }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .panel-heading h2 { font-size: 25px; line-height: 1.28; font-weight: 800; letter-spacing: -.06em; }
+    .panel-heading p { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.55; letter-spacing: -.02em; }
+    .chart-key { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 9px 15px; margin-top: 8px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #554c5b; white-space: nowrap; }
+    .swatch { width: 8px; height: 8px; border-radius: 3px; background: var(--item-color); }
+    .chart-unit { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .chart-key .chart-unit { padding-left: 13px; border-left: 1px solid #e7e0e9; }
+
+    .flow-canvas { position: relative; margin-top: 14px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #c9b6d7 #f7f3f8; }
+    .flow-canvas:focus-visible { outline: 2px solid var(--food); outline-offset: 3px; border-radius: 5px; }
+    .flow-graphic { position: relative; min-width: 980px; }
+    .flow-graphic svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .stage { fill: #6b6072; font-size: 12px; font-weight: 700; letter-spacing: -.02em; }
+    .stage-rule { stroke: #ece7ef; }
+    .ribbon { transition: opacity .15s ease, filter .15s ease; cursor: default; }
+    .ribbon:hover, .ribbon:focus-visible { filter: saturate(1.28); stroke: #42324c; stroke-width: 1; outline: none; }
+    .node, .sankey-text { pointer-events: none; }
+    .sankey-text { fill: #362d3d; font-size: 14px; font-weight: 650; letter-spacing: -.03em; }
+    .sankey-text .amount, .sankey-text.amount { font-size: 17px; font-weight: 750; }
+    .sankey-text .large-amount, .sankey-text.large-amount { font-size: 26px; letter-spacing: -.055em; font-weight: 770; }
+    .sankey-text.food-label { fill: #4d2a72; }
+    .sankey-text.delivery-label { fill: #713c23; }
+    .sankey-text.platform-label { fill: #205f55; }
+    .sankey-text.profit-label { fill: #1d5b51; font-weight: 780; }
+    .scroll-hint { display: none; margin-top: 9px; color: var(--muted); font-size: 12px; }
+    .tooltip {
+      position: absolute; z-index: 1; padding: 8px 10px; pointer-events: none; white-space: nowrap;
+      border-radius: 7px; color: #fff; background: #382443; box-shadow: 0 3px 10px #38244330;
+      font-size: 12px; line-height: 1.4;
+    }
+
+    .flow-summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 14px; border-radius: 9px; background: #edf6f2; color: #305d54;
+      font-size: 13px; line-height: 1.55;
+    }
+    .flow-summary strong { color: #20574e; }
+    .profit-share { flex-shrink: 0; font-size: 12px; white-space: nowrap; }
+
+    .region-panel { margin-top: 19px; padding: 21px 25px 22px; }
+    .region-panel .chart-unit { margin-top: 8px; }
+    .region-layout { display: grid; grid-template-columns: minmax(0, 1fr) 307px; gap: 37px; align-items: center; margin-top: 17px; }
+    .region-chart { position: relative; padding-bottom: 23px; }
+    .region-chart ol { position: relative; display: grid; gap: 4px; list-style: none; padding: 0; margin: 0; }
+    .region-chart li { display: grid; grid-template-columns: 48px minmax(0, 1fr) 47px; column-gap: 8px; align-items: center; min-height: 27px; }
+    .region-name { color: #494052; font-size: 14px; font-weight: 650; }
+    .bar-space { position: relative; height: 17px; }
+    .bar-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #ad8ace; }
+    .region-chart li:first-child .bar-fill { background: #7a48a9; }
+    .region-value { justify-self: end; color: #493453; font-size: 15px; font-weight: 750; }
+    .chart-grid { position: absolute; inset: 0 55px 23px 56px; display: flex; justify-content: space-between; pointer-events: none; }
+    .chart-grid i { width: 1px; background: #ede8f0; }
+    .chart-grid i:first-child { background: #d9cde0; }
+    .chart-axis { position: absolute; inset: auto 55px 0 56px; color: #746b7b; font-size: 11px; line-height: 15px; }
+    .chart-axis span { position: absolute; transform: translateX(-50%); bottom: 0; white-space: nowrap; }
+
+    .reconcile { padding: 16px 17px 13px; border: 1px solid #eae1ef; border-radius: 12px; background: #f8f4fa; }
+    .reconcile-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .reconcile h3 { font-size: 14px; font-weight: 800; letter-spacing: -.025em; }
+    .match-status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 750; color: #236250; }
+    .match-status.is-mismatch { color: #a33e24; }
+    .match-icon { width: 15px; height: 15px; border-radius: 50%; background: #deeee6; text-align: center; font-size: 11px; line-height: 15px; }
+    .match-status.is-mismatch .match-icon { background: #f9e3db; }
+    .equation { display: grid; grid-template-columns: 1fr auto 1fr; gap: 9px; align-items: center; margin: 12px 0; text-align: center; }
+    .equation-label { display: block; margin-bottom: 3px; font-size: 11px; color: #675a70; }
+    .equation strong { font-size: 32px; line-height: 1; letter-spacing: -.06em; font-weight: 760; color: var(--plum); }
+    .equation-symbol { padding-top: 9px; color: #7f6b8a; font-size: 18px; font-weight: 650; }
+    .reconcile-delta { border-top: 1px solid #e9dfed; padding-top: 9px; color: #675a70; text-align: center; font-size: 12px; }
+    .reconcile-delta strong { color: #493257; }
+    footer { padding-block: 18px 25px; color: #6d6473; font-size: 12px; line-height: 1.5; }
+
+    @container (width < 980px) {
+      .scroll-hint { display: block; }
+      .flow-canvas { padding-bottom: 11px; margin-top: 9px; }
+    }
+    @media (max-width: 850px) {
+      .frame { width: calc(100% - 40px); }
+      .hero { gap: 22px; grid-template-columns: 1fr minmax(230px, 290px); }
+      .region-layout { gap: 20px; grid-template-columns: minmax(0, 1fr) 240px; }
+    }
+    @media (max-width: 640px) {
+      .frame { width: calc(100% - 28px); }
+      .masthead .frame { min-height: 58px; }
+      .brand { font-size: 17px; gap: 8px; }
+      .report-label { margin-left: 10px; padding-left: 10px; font-size: 11px; }
+      .period { font-size: 11px; padding: 6px 7px; gap: 6px; }
+      .hero { grid-template-columns: 1fr; gap: 17px; padding-block: 24px 20px; }
+      .hero-copy p { font-size: 14px; margin-top: 12px; }
+      .total-card { padding: 16px 18px; }
+      .total-number strong { font-size: 44px; }
+      .flow-panel, .region-panel { padding: 16px 14px; border-radius: 15px; }
+      .flow-panel .panel-heading { display: block; }
+      .panel-heading h2 { font-size: 22px; }
+      .chart-key { justify-content: flex-start; gap: 8px 11px; margin-top: 11px; }
+      .chart-key .chart-unit { padding-left: 9px; }
+      .flow-summary { align-items: flex-start; flex-direction: column; gap: 2px; padding: 9px 10px; }
+      .region-panel { margin-top: 15px; }
+      .region-layout { grid-template-columns: 1fr; gap: 17px; }
+      .region-chart li { grid-template-columns: 36px minmax(0, 1fr) 37px; }
+      .chart-grid, .chart-axis { left: 44px; right: 45px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ribbon { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame">
+      <div class="identity">
+        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>한끼배달</span>
+        <span class="report-label">정산 리포트</span>
+      </div>
+      <time class="period" datetime="2026-11"><span class="calendar" aria-hidden="true"></span>2026년 11월</time>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">고객이 낸 돈은 <span>어디로 갈까요?</span></h1>
+        <p>고객 결제액의 <strong id="direct-share" class="number"></strong>가 가게와 라이더에게 지급됐습니다.</p>
+      </div>
+      <div class="total-card" aria-label="고객 결제 총액과 구성">
+        <p class="total-label">고객 결제 총액</p>
+        <p class="total-number"><strong id="hero-total" class="number"></strong><span>억 원</span></p>
+        <div class="total-track" aria-hidden="true"><span id="food-share"></span><span id="tip-share"></span></div>
+        <div class="total-parts">
+          <span>음식값 <b id="hero-food" class="number"></b></span>
+          <span>배달팁 <b id="hero-tip" class="number"></b></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel flow-panel" aria-labelledby="flow-title">
+      <header class="panel-heading">
+        <div>
+          <h2 id="flow-title">결제 금액의 흐름</h2>
+          <p>흐름이 굵을수록 더 큰 금액입니다.</p>
+        </div>
+        <div class="chart-key" aria-label="범례">
+          <span class="legend-item"><i class="swatch" style="--item-color: var(--food)" aria-hidden="true"></i>음식값</span>
+          <span class="legend-item"><i class="swatch" style="--item-color: var(--delivery)" aria-hidden="true"></i>배달팁</span>
+          <span class="legend-item"><i class="swatch" style="--item-color: var(--platform)" aria-hidden="true"></i>플랫폼 몫</span>
+          <span class="chart-unit">단위 억 원</span>
+        </div>
+      </header>
+      <p class="scroll-hint">가로로 밀어 전체 흐름을 확인할 수 있습니다.</p>
+      <div class="flow-canvas" tabindex="0" role="region" aria-label="고객 결제액 흐름 차트">
+        <div class="flow-graphic">
+          <svg id="flow-chart" viewBox="0 0 1160 350" role="group" aria-labelledby="sankey-title sankey-description">
+            <title id="sankey-title">한끼배달 고객 결제액의 흐름</title>
+            <desc id="sankey-description">왼쪽 고객 결제 총액에서 오른쪽 최종 사용처로 이어집니다. 각 흐름의 두께는 억 원 단위의 금액에 비례합니다.</desc>
+            <defs>
+              <linearGradient id="food-ribbon"><stop stop-color="#d4b8ed"/><stop offset="1" stop-color="#dfcaf1"/></linearGradient>
+              <linearGradient id="tip-ribbon"><stop stop-color="#f2bf9f"/><stop offset="1" stop-color="#f8d7c2"/></linearGradient>
+              <linearGradient id="food-merge"><stop stop-color="#d5b9ea"/><stop offset="1" stop-color="#a9d3c8"/></linearGradient>
+              <linearGradient id="tip-merge"><stop stop-color="#efb28e"/><stop offset="1" stop-color="#9acbbf"/></linearGradient>
+              <linearGradient id="platform-ribbon"><stop stop-color="#97cabb"/><stop offset="1" stop-color="#badfd3"/></linearGradient>
+              <linearGradient id="profit-ribbon"><stop stop-color="#8ac1b0"/><stop offset="1" stop-color="#83bcac"/></linearGradient>
+            </defs>
+          </svg>
+          <div class="tooltip" id="flow-tooltip" aria-hidden="true" hidden></div>
+        </div>
+      </div>
+      <div class="flow-summary">
+        <p>플랫폼 몫 <strong id="platform-total" class="number"></strong> 중 <strong id="platform-profit" class="number"></strong>이 영업이익으로 남았습니다.</p>
+        <p class="profit-share">전체 결제액의 <strong id="profit-share" class="number"></strong></p>
+      </div>
+    </section>
+
+    <section class="panel region-panel" aria-labelledby="region-title">
+      <header class="panel-heading">
+        <h2 id="region-title">지역별 결제 총액</h2>
+        <span class="chart-unit">단위 억 원</span>
+      </header>
+      <div class="region-layout">
+        <div class="region-chart" role="group" aria-label="지역별 결제액 막대 차트">
+          <div class="chart-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <ol id="region-bars"></ol>
+          <div class="chart-axis number" aria-hidden="true" id="region-axis"></div>
+        </div>
+        <div class="reconcile" role="group" aria-labelledby="reconcile-title">
+          <div class="reconcile-heading">
+            <h3 id="reconcile-title">합계 검산</h3>
+            <div class="match-status" id="match-status"><span class="match-icon" aria-hidden="true"></span><span></span></div>
+          </div>
+          <div class="equation number">
+            <div><span class="equation-label">지역별 합계</span><strong id="region-total"></strong></div>
+            <span class="equation-symbol" id="match-symbol"></span>
+            <div><span class="equation-label">전체 결제액</span><strong id="check-total"></strong></div>
+          </div>
+          <p class="reconcile-delta">차이 <strong id="region-delta" class="number"></strong></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="frame">한끼배달은 가상의 음식 배달 플랫폼입니다. 이 리포트는 예시 정산 데이터를 사용합니다.</footer>
+
+  <script>
+    // 금액은 0.1억 원 단위의 정수로 저장해 합계와 차이를 정확히 계산합니다.
+    const amounts = {
+      total: 520, food: 420, tip: 100, store: 357, commission: 63,
+      rider: 85, deliveryOps: 15, platform: 78, processing: 16,
+      promotion: 29, infrastructure: 18, profit: 15,
+    };
+    const regions = [
+      { name: '마포', amount: 142 }, { name: '강남', amount: 128 },
+      { name: '송파', amount: 96 }, { name: '성동', amount: 81 }, { name: '관악', amount: 73 },
+    ];
+
+    const money = value => (value / 10).toFixed(1);
+    const percent = value => `${(value / amounts.total * 100).toFixed(1)}%`;
+    const setText = (id, text) => { document.getElementById(id).textContent = text; };
+
+    setText('hero-total', money(amounts.total));
+    setText('hero-food', money(amounts.food));
+    setText('hero-tip', money(amounts.tip));
+    setText('direct-share', percent(amounts.store + amounts.rider));
+    setText('platform-total', `${money(amounts.platform)}억 원`);
+    setText('platform-profit', `${money(amounts.profit)}억 원`);
+    setText('profit-share', percent(amounts.profit));
+    document.getElementById('food-share').style.flexGrow = amounts.food;
+    document.getElementById('tip-share').style.flexGrow = amounts.tip;
+
+    const diagramNodes = {
+      total:          { name: '고객 결제 총액', x: 112, y: 79, color: '#5b3278' },
+      food:           { name: '음식값', x: 315, y: 54, color: '#8655ba' },
+      tip:            { name: '배달팁', x: 315, y: 267, color: '#d87b50' },
+      store:          { name: '가게 정산', x: 545, y: 49, color: '#8655ba' },
+      commission:     { name: '중개 수수료', x: 545, y: 214, color: '#a377ce' },
+      rider:          { name: '라이더 지급', x: 545, y: 259, color: '#d87b50' },
+      deliveryOps:    { name: '배달 운영비', x: 545, y: 319, color: '#d87b50' },
+      platform:       { name: '플랫폼 몫', x: 778, y: 239, color: '#3c8c80' },
+      processing:     { name: '결제 대행 수수료', x: 976, y: 168, color: '#559c8e' },
+      promotion:      { name: '쿠폰·프로모션 비용', x: 976, y: 211, color: '#559c8e' },
+      infrastructure: { name: '서버·운영', x: 976, y: 257, color: '#559c8e' },
+      profit:         { name: '영업이익', x: 976, y: 300, color: '#327d70' },
+    };
+    const links = [
+      { from: 'total', to: 'food', value: amounts.food, fill: 'food-ribbon' },
+      { from: 'total', to: 'tip', value: amounts.tip, fill: 'tip-ribbon' },
+      { from: 'food', to: 'store', value: amounts.store, fill: 'food-ribbon' },
+      { from: 'food', to: 'commission', value: amounts.commission, fill: 'food-ribbon' },
+      { from: 'tip', to: 'rider', value: amounts.rider, fill: 'tip-ribbon' },
+      { from: 'tip', to: 'deliveryOps', value: amounts.deliveryOps, fill: 'tip-ribbon' },
+      { from: 'commission', to: 'platform', value: amounts.commission, fill: 'food-merge' },
+      { from: 'deliveryOps', to: 'platform', value: amounts.deliveryOps, fill: 'tip-merge' },
+      { from: 'platform', to: 'processing', value: amounts.processing, fill: 'platform-ribbon' },
+      { from: 'platform', to: 'promotion', value: amounts.promotion, fill: 'platform-ribbon' },
+      { from: 'platform', to: 'infrastructure', value: amounts.infrastructure, fill: 'platform-ribbon' },
+      { from: 'platform', to: 'profit', value: amounts.profit, fill: 'profit-ribbon' },
+    ];
+
+    const chart = document.getElementById('flow-chart');
+    const svg = (tag, attrs, content = '') => {
+      const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value);
+      element.textContent = content;
+      return element;
+    };
+    const svgText = (x, y, className, text) => svg('text', { x, y, class: className, 'aria-hidden': 'true' }, text);
+    const scale = 0.42;
+    const nodeWidth = 9;
+
+    const stages = [
+      [11, '전체 결제'], [315, '결제 구성'], [545, '1차 정산'], [778, '플랫폼 합산'], [976, '플랫폼 배분'],
+    ];
+    chart.append(svg('line', { x1: 11, x2: 1150, y1: 31, y2: 31, class: 'stage-rule', 'aria-hidden': 'true' }));
+    for (const [x, name] of stages) chart.append(svgText(x, 18, 'stage', name));
+
+    const tooltip = document.getElementById('flow-tooltip');
+    const graphic = tooltip.parentElement;
+    const scrollArea = graphic.parentElement;
+    function showTooltip(label, clientX, clientY) {
+      const chartBounds = graphic.getBoundingClientRect();
+      tooltip.textContent = label;
+      tooltip.hidden = false;
+      const left = clientX - chartBounds.left + 12;
+      const top = clientY - chartBounds.top - tooltip.offsetHeight - 10;
+      const maxLeft = scrollArea.scrollLeft + scrollArea.clientWidth - tooltip.offsetWidth - 4;
+      tooltip.style.left = `${Math.max(scrollArea.scrollLeft + 4, Math.min(left, maxLeft))}px`;
+      tooltip.style.top = `${Math.max(0, top)}px`;
+    }
+
+    const outgoing = {};
+    const incoming = {};
+    for (const link of links) {
+      const source = diagramNodes[link.from];
+      const target = diagramNodes[link.to];
+      const x1 = source.x + nodeWidth;
+      const x2 = target.x;
+      const y1 = source.y + (outgoing[link.from] ?? 0) * scale;
+      const y2 = target.y + (incoming[link.to] ?? 0) * scale;
+      const height = link.value * scale;
+      const middle = (x1 + x2) / 2;
+      const path = [
+        `M ${x1} ${y1}`,
+        `C ${middle} ${y1} ${middle} ${y2} ${x2} ${y2}`,
+        `V ${y2 + height}`,
+        `C ${middle} ${y2 + height} ${middle} ${y1 + height} ${x1} ${y1 + height}`,
+        'Z',
+      ].join(' ');
+      const label = `${source.name} → ${target.name} · ${money(link.value)}억 원`;
+      const ribbon = svg('path', { d: path, class: 'ribbon', fill: `url(#${link.fill})`, tabindex: '0', role: 'img', 'aria-label': label });
+      ribbon.addEventListener('pointermove', event => showTooltip(label, event.clientX, event.clientY));
+      ribbon.addEventListener('pointerleave', () => { tooltip.hidden = true; });
+      ribbon.addEventListener('focus', () => {
+        const bounds = ribbon.getBoundingClientRect();
+        showTooltip(label, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+      });
+      ribbon.addEventListener('blur', () => { tooltip.hidden = true; });
+      chart.append(ribbon);
+      outgoing[link.from] = (outgoing[link.from] ?? 0) + link.value;
+      incoming[link.to] = (incoming[link.to] ?? 0) + link.value;
+    }
+
+    for (const [key, node] of Object.entries(diagramNodes)) {
+      chart.append(svg('rect', {
+        x: node.x, y: node.y, width: nodeWidth, height: amounts[key] * scale,
+        rx: 2, fill: node.color, class: 'node', 'aria-hidden': 'true',
+      }));
+    }
+
+    function labelPair(key, x, y, labelClass = '') {
+      const label = svgText(x, y, `sankey-text ${labelClass}`, diagramNodes[key].name);
+      label.append(svg('tspan', { dx: 8, class: 'amount' }, money(amounts[key])));
+      chart.append(label);
+    }
+    chart.append(svgText(11, 173, 'sankey-text', diagramNodes.total.name));
+    chart.append(svgText(11, 202, 'sankey-text amount large-amount', money(amounts.total)));
+    labelPair('food', 339, 139, 'food-label');
+    labelPair('tip', 339, 294, 'delivery-label');
+    labelPair('store', 568, 129);
+    labelPair('commission', 568, 208);
+    labelPair('rider', 568, 282);
+    labelPair('deliveryOps', 568, 337);
+    chart.append(svgText(773, 200, 'sankey-text platform-label', diagramNodes.platform.name));
+    chart.append(svgText(773, 226, 'sankey-text amount large-amount platform-label', money(amounts.platform)));
+
+    for (const key of ['processing', 'promotion', 'infrastructure', 'profit']) {
+      const y = diagramNodes[key].y + amounts[key] * scale / 2 + 5;
+      const labelClass = key === 'profit' ? 'profit-label' : '';
+      chart.append(svgText(996, y, `sankey-text ${labelClass}`, diagramNodes[key].name));
+      const value = svgText(1150, y, `sankey-text amount ${labelClass}`, money(amounts[key]));
+      value.setAttribute('text-anchor', 'end');
+      chart.append(value);
+    }
+
+    const axisMaximum = 150;
+    const bars = document.getElementById('region-bars');
+    for (const region of regions) {
+      const row = document.createElement('li');
+      const name = document.createElement('span');
+      const track = document.createElement('span');
+      const fill = document.createElement('span');
+      const value = document.createElement('strong');
+      name.className = 'region-name';
+      name.textContent = region.name;
+      track.className = 'bar-space';
+      track.setAttribute('aria-hidden', 'true');
+      fill.className = 'bar-fill';
+      fill.style.width = `${region.amount / axisMaximum * 100}%`;
+      track.append(fill);
+      value.className = 'region-value number';
+      value.textContent = money(region.amount);
+      value.setAttribute('aria-label', `${money(region.amount)}억 원`);
+      row.append(name, track, value);
+      bars.append(row);
+    }
+
+    for (const tick of [0, 50, 100, axisMaximum]) {
+      const mark = document.createElement('span');
+      mark.style.left = `${tick / axisMaximum * 100}%`;
+      mark.textContent = tick / 10;
+      document.getElementById('region-axis').append(mark);
+    }
+
+    const regionalSum = regions.reduce((sum, region) => sum + region.amount, 0);
+    const delta = Math.abs(regionalSum - amounts.total);
+    const matches = delta === 0;
+    setText('region-total', money(regionalSum));
+    setText('check-total', money(amounts.total));
+    setText('region-delta', `${money(delta)}억 원`);
+    setText('match-symbol', matches ? '=' : '≠');
+    const status = document.getElementById('match-status');
+    status.classList.toggle('is-mismatch', !matches);
+    status.children[0].textContent = matches ? '✓' : '!';
+    status.children[1].textContent = matches ? '일치' : '불일치';
+  </script>
+</body>
+</html>

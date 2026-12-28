@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>모음 · 모바일 웹 와이어프레임</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202020;
+      --muted: #555;
+      --rule: #bcbcbc;
+      --wash: #ebebeb;
+      --paper: #fff;
+      --desk: #f5f5f5;
+      font-family: system-ui, "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background: var(--desk);
+      font-synthesis: none;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    button, input, textarea { border-radius: 2px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    h1, h2, h3, h4 { text-wrap: balance; line-height: 1.25; }
+    a { color: inherit; }
+    b, strong { font-weight: 750; }
+    small { font-size: inherit; }
+    .wrap { width: min(calc(100% - 64px), 1500px); margin-inline: auto; }
+    .skip { position: absolute; left: 12px; top: 12px; transform: translateY(-200%); padding: 10px; background: var(--paper); z-index: 5; }
+    .skip:focus { transform: none; }
+    .masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--rule); background: var(--paper); }
+    .mast-inner { padding-block: 25px 22px; display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px 30px; }
+    .mast-copy { display: grid; gap: 7px; }
+    .eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; }
+    h1 { font-size: clamp(39px, 4vw, 57px); line-height: 1.08; letter-spacing: -.08em; }
+    h1 span { font-size: .4em; font-weight: 650; letter-spacing: -.025em; color: var(--muted); margin-inline-start: .35em; }
+    .mast-copy p:not(.eyebrow) { font-size: 14px; }
+    .scenario { border-left: 1px solid var(--rule); padding-left: 15px; display: grid; gap: 3px; font-size: 13px; }
+    .scenario span, .muted, .small { color: var(--muted); }
+    main { display: grid; gap: 22px; padding-block: 18px 34px; }
+    .directions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .direction {
+      border: 1px solid var(--rule); background: var(--paper); text-align: left; min-height: 60px;
+      display: grid; grid-template-columns: auto minmax(0,1fr); column-gap: 12px; align-items: center; padding: 9px 13px;
+    }
+    .direction[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+    .direction .key { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid currentColor; font-size: 13px; }
+    .direction .mode-name { display: block; font-size: 15px; }
+    .direction small { display: block; font-size: 11px; color: var(--muted); }
+    .direction[aria-pressed="true"] small { color: #e4e4e4; }
+    .review { display: grid; gap: 13px; }
+    .review-head { display: flex; justify-content: space-between; align-items: end; gap: 8px 20px; flex-wrap: wrap; }
+    .review-copy { display: grid; gap: 3px; }
+    .review h2, .compare h2 { font-size: 23px; letter-spacing: -.048em; }
+    .review-copy p, .fixture-date { font-size: 12px; color: var(--muted); }
+    .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .jump { display: none; }
+    .station { display: grid; grid-template-rows: auto 1fr; gap: 6px; min-width: 0; scroll-margin-top: 10px; }
+    .station-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 750; min-height: 23px; }
+    .station-label span { border: 1px solid var(--rule); color: var(--muted); width: 24px; height: 22px; display: grid; place-items: center; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .frame {
+      background: var(--paper); border: 1px solid var(--rule); min-height: 602px;
+      display: flex; flex-direction: column; min-width: 0; font-size: 13px;
+    }
+    .station.is-active .frame { border-color: var(--ink); }
+    .station.is-active .station-label span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .appbar {
+      background: var(--wash); min-height: 43px; padding: 5px 11px; border-bottom: 1px solid var(--rule);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px;
+    }
+    .appbar .wordmark { font-size: 17px; letter-spacing: -.09em; }
+    .appbar button { border: 0; background: transparent; padding: 0 3px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
+    .appbar .local { color: var(--muted); }
+    .surface { display: flex; flex-direction: column; gap: 14px; padding: 14px 13px; flex: 1; min-width: 0; }
+    .surface > * { min-width: 0; }
+    .stack { display: grid; gap: 7px; }
+    .compact { display: grid; gap: 3px; }
+    .spread { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .surface h3 { font-size: 22px; letter-spacing: -.065em; }
+    .surface h4 { font-size: 14px; letter-spacing: -.025em; }
+    .small { font-size: 11px; }
+    .body-small { font-size: 12px; }
+    .section-rule { border-top: 1px solid var(--rule); padding-top: 11px; }
+    .numerals { font-variant-numeric: tabular-nums; }
+    .cta, .secondary {
+      min-height: 40px; border: 1px solid var(--ink); padding: 7px 8px; font-size: 13px; font-weight: 750;
+    }
+    .cta { color: var(--paper); background: var(--ink); }
+    .cta:disabled { color: #555; background: var(--wash); border-color: var(--rule); }
+    .secondary { background: var(--paper); }
+    .dock { margin-top: auto; display: grid; border-top: 1px solid var(--rule); padding: 8px 12px; gap: 6px; }
+    .docknav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 0; }
+    .docknav button { min-height: 42px; border: 0; background: var(--paper); font-size: 12px; }
+    .docknav button + button { border-left: 1px solid var(--rule); }
+    .docknav [aria-current="page"] { background: var(--wash); font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
+    .placeholder {
+      position: relative; isolation: isolate; display: grid; min-width: 0; min-height: 55px; overflow: hidden; place-items: center;
+      background: var(--wash); border: 1px solid var(--rule); font-size: 10px; text-align: center; color: var(--muted);
+    }
+    .placeholder::before, .placeholder::after {
+      content: ""; position: absolute; inset: 0; background: #c6c6c6; z-index: -1;
+      clip-path: polygon(0 0, 1% 0, 100% 99%, 100% 100%, 99% 100%, 0 1%);
+    }
+    .placeholder::after { transform: scaleX(-1); }
+    .placeholder span { padding: 1px 4px; background: var(--wash); }
+    .placeholder.hero { height: 139px; }
+    .placeholder.short { height: 83px; }
+    .placeholder.tiny { min-height: 52px; }
+    .search { display: flex; gap: 5px; }
+    input:not([type="hidden"]), textarea {
+      min-width: 0; width: 100%; border: 1px solid var(--rule); background: var(--paper); padding: 7px; min-height: 38px;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+    .search button { flex: none; border: 1px solid var(--rule); background: var(--wash); padding: 0 8px; }
+    .filters { display: flex; gap: 4px; flex-wrap: wrap; }
+    .filters button { flex: 1 0 auto; min-height: 32px; background: var(--paper); border: 1px solid var(--rule); padding: 4px 7px; font-size: 11px; }
+    .filters [aria-pressed="true"] { color: var(--paper); border-color: var(--ink); background: var(--ink); font-weight: 700; }
+    .catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .catalog li, .catalog-item { min-width: 0; }
+    .catalog-item {
+      width: 100%; height: 100%; display: grid; align-content: start; gap: 5px; padding: 5px; text-align: left;
+      background: var(--paper); border: 1px solid var(--rule); font-size: 11px;
+    }
+    .catalog-item strong { font-size: 12px; line-height: 1.35; }
+    .catalog-item:hover, .list-item:hover { background: var(--desk); border-color: var(--ink); }
+    .box { padding: 9px; border: 1px solid var(--rule); background: var(--desk); }
+    .soft { padding: 9px; background: var(--wash); }
+    .price { font-size: 16px; }
+    .list { display: grid; gap: 4px; }
+    .list-item {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 6px;
+      width: 100%; background: var(--paper); text-align: left; padding: 7px;
+      border: 1px solid var(--rule); min-height: 42px; font-size: 12px;
+    }
+    .list-item.has-thumb { grid-template-columns: 52px minmax(0, 1fr) auto; }
+    .list-item .arrow { font-size: 16px; color: var(--muted); }
+    .cal { border: 1px solid var(--rule); padding: 7px; display: grid; gap: 4px; }
+    .cal table { table-layout: fixed; border-collapse: collapse; width: 100%; text-align: center; }
+    .cal td, .cal th { padding: 1px; font-size: 11px; }
+    .cal th { color: var(--muted); font-weight: 600; }
+    .cal button { width: 100%; min-height: 27px; border: 1px solid transparent; background: var(--paper); padding: 0; font-size: 11px; }
+    .cal button:not(:disabled):hover { border-color: var(--ink); }
+    .cal button:disabled { color: #777; background: var(--desk); }
+    .cal button.in-range { background: var(--wash); font-weight: 750; }
+    .cal button.edge { color: var(--paper); background: var(--ink); }
+    .cal-selection { border-top: 1px solid var(--rule); padding-top: 5px; display: grid; gap: 2px; }
+    .places { display: grid; gap: 6px; }
+    .place { border: 1px solid var(--rule); }
+    .place[open] { border-color: var(--ink); }
+    summary { cursor: pointer; font-weight: 700; padding: 6px 7px; }
+    .place summary { min-height: 49px; padding: 9px; }
+    .place summary .small { font-weight: 500; }
+    .place .list { padding: 0 7px 7px; }
+    .place .list-item .muted { font-size: 11px; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 11px; }
+    .steps li { border-bottom: 2px solid var(--rule); color: var(--muted); padding: 4px 0; }
+    .steps li[aria-current="step"] { border-color: var(--ink); color: var(--ink); font-weight: 750; }
+    .item-summary { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 8px; align-items: center; }
+    .dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; border: 0; margin: 0; padding: 0; min-width: 0; }
+    .dates legend { margin-bottom: 5px; padding: 0; font-size: 14px; font-weight: 750; }
+    .dates label { display: grid; gap: 2px; min-width: 0; font-size: 11px; }
+    .dates input { padding-inline: 4px; font-size: 11px; }
+    .charges { display: grid; gap: 4px; font-size: 12px; }
+    .charges .total { border-top: 1px solid var(--rule); padding-top: 5px; margin-top: 2px; }
+    .charges .total dd { font-size: 18px; font-weight: 750; }
+    .charges dd { white-space: nowrap; text-align: right; }
+    .action-link { border: 0; padding: 2px 0; background: transparent; font-size: 11px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+    .error { padding: 6px; border: 1px dashed var(--ink); font-size: 12px; }
+    .roles { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); border: 1px solid var(--rule); }
+    .roles button { min-height: 38px; background: var(--paper); border: 0; font-weight: 650; }
+    .roles button + button { border-left: 1px solid var(--rule); }
+    .roles [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .activity { display: grid; gap: 6px; }
+    .transaction { border: 1px solid var(--rule); padding: 8px; display: grid; gap: 4px; }
+    .transaction h4 { min-width: 0; }
+    .state { color: var(--ink); border: 1px solid var(--rule); padding: 1px 4px; font-size: 10px; flex-shrink: 0; }
+    .status-group { display: grid; gap: 4px; }
+    .status-group > h4 { font-size: 12px; padding-bottom: 3px; border-bottom: 1px solid var(--rule); }
+    .agenda .transaction { border-width: 0 0 1px; padding: 5px 0; }
+    .todo .transaction[data-next="true"] { border-left: 3px solid var(--ink); }
+    .details-form { border-top: 1px solid var(--rule); padding-top: 3px; }
+    .details-form summary { padding-inline: 0; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+    .details-form form { display: grid; gap: 6px; padding-bottom: 3px; }
+    .details-form label { display: grid; gap: 2px; font-size: 11px; }
+    .details-form input, .details-form textarea { font-size: 12px; }
+    .details-form .secondary { min-height: 34px; font-size: 12px; }
+    .compare { border-top: 2px solid var(--ink); padding-top: 13px; display: grid; gap: 11px; }
+    .compare-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .compare article { background: var(--paper); border: 1px solid var(--rule); padding: 12px; display: grid; gap: 8px; }
+    .compare h3 { font-size: 15px; }
+    .compare dl { display: grid; gap: 5px; font-size: 12px; }
+    .compare dl > div { display: grid; grid-template-columns: 57px minmax(0,1fr); gap: 7px; }
+    .compare dt { font-weight: 750; }
+    .compare dd { color: var(--muted); }
+    .footnote { color: var(--muted); font-size: 11px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    @media (max-width: 1150px) {
+      .wrap { width: min(calc(100% - 44px), 850px); }
+      .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 660px) {
+      .wrap { width: min(calc(100% - 26px), 430px); }
+      .mast-inner { padding-block: 14px; }
+      .scenario { padding-left: 8px; font-size: 11px; }
+      main { gap: 16px; padding-block: 12px 22px; }
+      .directions { gap: 4px; }
+      .direction { padding: 5px 3px; gap: 3px; justify-content: center; min-height: 43px; }
+      .direction .key { width: 17px; height: 19px; font-size: 10px; }
+      .direction .mode-name { font-size: 11px; letter-spacing: -.045em; }
+      .direction small { display: none; }
+      .review { gap: 8px; }
+      .jump { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 3px; }
+      .jump button { min-height: 36px; padding: 3px 1px; font-size: 11px; border: 1px solid var(--rule); background: var(--paper); }
+      .jump [aria-current="step"] { background: var(--wash); border-color: var(--ink); font-weight: 750; }
+      .board, .compare-grid { grid-template-columns: 1fr; }
+      .station:not(.is-active) { display: none; }
+      .frame { min-height: 530px; }
+      .surface { gap: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">와이어프레임으로 건너뛰기</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <div class="mast-copy">
+        <p class="eyebrow">모바일 웹 와이어프레임</p>
+        <h1>모음 <span lang="en">Moeum</span></h1>
+        <p>필요한 물건은 빌리고, 가끔 쓰는 물건은 동네 이웃에게 빌려줘요.</p>
+      </div>
+      <p class="scenario"><span>공통 비교 사례</span><strong>망원동에서 주말에 전동드릴 빌리기</strong></p>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <nav class="directions" aria-label="와이어프레임 시안">
+      <button class="direction" type="button" data-mode="catalog" aria-pressed="true">
+        <span class="key">A</span><span><strong class="mode-name">물건부터</strong><small>목록에서 고르기</small></span>
+      </button>
+      <button class="direction" type="button" data-mode="calendar" aria-pressed="false">
+        <span class="key">B</span><span><strong class="mode-name">날짜부터</strong><small>빌릴 수 있는 물건 찾기</small></span>
+      </button>
+      <button class="direction" type="button" data-mode="places" aria-pressed="false">
+        <span class="key">C</span><span><strong class="mode-name">장소부터</strong><small>직거래 장소에서 시작하기</small></span>
+      </button>
+    </nav>
+    <section class="review" aria-labelledby="review-title">
+      <div class="review-head">
+        <div class="review-copy">
+          <h2 id="review-title">A. 물건부터</h2>
+          <p id="review-note">사진과 하루 요금을 비교한 뒤, 상세에서 날짜 선택으로 이동해요.</p>
+        </div>
+        <p class="fixture-date">예시 기준일 2027. 1. 11.</p>
+      </div>
+      <nav class="jump" aria-label="시안 화면 바로가기">
+        <button type="button" data-go="home" aria-current="step">탐색</button>
+        <button type="button" data-go="detail">상세</button>
+        <button type="button" data-go="request">요청</button>
+        <button type="button" data-go="status">대여 현황</button>
+      </nav>
+      <p id="announcement" class="sr-only" role="status"></p>
+      <div id="board" class="board">
+        <section id="screen-home" class="station is-active" aria-labelledby="label-home">
+          <h3 id="label-home" class="station-label"><span>01</span> 홈 / 탐색</h3>
+          <div id="home-frame" class="frame"></div>
+        </section>
+        <section id="screen-detail" class="station" aria-labelledby="label-detail">
+          <h3 id="label-detail" class="station-label"><span>02</span> 물건 상세</h3>
+          <div id="detail-frame" class="frame"></div>
+        </section>
+        <section id="screen-request" class="station" aria-labelledby="label-request">
+          <h3 id="label-request" class="station-label"><span>03</span> 대여 요청</h3>
+          <div id="request-frame" class="frame"></div>
+        </section>
+        <section id="screen-status" class="station" aria-labelledby="label-status">
+          <h3 id="label-status" class="station-label"><span>04</span> 내 대여 현황</h3>
+          <div id="status-frame" class="frame"></div>
+        </section>
+      </div>
+    </section>
+    <section class="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">세 시안 비교</h2>
+      <div class="compare-grid">
+        <article>
+          <h3>A. 물건부터</h3>
+          <dl>
+            <div><dt>의도</dt><dd>물건의 종류와 하루 요금부터 비교해요.</dd></div>
+            <div><dt>장점</dt><dd>검색과 품목 필터로 후보를 빠르게 좁혀요.</dd></div>
+            <div><dt>단점</dt><dd>원하는 날에 빌릴 수 있는지는 날짜를 골라야 알아요.</dd></div>
+            <div><dt>추천 대상</dt><dd>품목이 확실하고 날짜에 여유가 있는 사람</dd></div>
+          </dl>
+        </article>
+        <article>
+          <h3>B. 날짜부터</h3>
+          <dl>
+            <div><dt>의도</dt><dd>일정을 먼저 정해 빌릴 수 있는 물건을 추려요.</dd></div>
+            <div><dt>장점</dt><dd>대여 가능한 물건만 보이고 날짜가 요청서에 이어져요.</dd></div>
+            <div><dt>단점</dt><dd>날짜를 바꿔야 다른 날의 물건을 볼 수 있어요.</dd></div>
+            <div><dt>추천 대상</dt><dd>캠핑이나 이사 날짜가 정해진 사람</dd></div>
+          </dl>
+        </article>
+        <article>
+          <h3>C. 장소부터</h3>
+          <dl>
+            <div><dt>의도</dt><dd>수령과 반납이 편한 장소를 먼저 골라요.</dd></div>
+            <div><dt>장점</dt><dd>오가기 편한 장소에 어떤 물건이 있는지 바로 보여요.</dd></div>
+            <div><dt>단점</dt><dd>장소를 하나씩 펼쳐야 여러 곳의 가격을 비교할 수 있어요.</dd></div>
+            <div><dt>추천 대상</dt><dd>도보로 직거래하거나 부피 큰 물건을 옮기는 사람</dd></div>
+          </dl>
+        </article>
+      </div>
+      <p class="footnote">예시에서는 수령일과 반납일을 모두 대여일로 계산합니다. 상태 변경과 입력 내용은 이 페이지를 열어 둔 동안 반영됩니다.</p>
+    </section>
+  </main>
+  <script>
+    const modes = {
+      catalog: ["A. 물건부터", "사진과 하루 요금을 비교한 뒤, 상세에서 날짜 선택으로 이동해요."],
+      calendar: ["B. 날짜부터", "대여 날짜에 맞춰 목록을 좁히고, 선택한 일정을 요청서에 가져와요."],
+      places: ["C. 장소부터", "직거래 장소를 골라 물건을 보고, 날짜와 비용을 차례로 확인해요."]
+    };
+    const locations = {
+      station: ["망원역 2번 출구 앞", "지하철역에서 수령·반납"],
+      market: ["망원시장 북문", "시장 입구 안내판 앞에서 수령·반납"],
+      worldcup: ["월드컵시장 입구", "시장 입구 앞에서 수령·반납"]
+    };
+    const items = {
+      drill: {
+        name: "보쉬 18V 전동드릴", photo: "전동드릴 사진", category: "공구", price: 6000, deposit: 30000,
+        place: "station", owner: "망원집수리", rating: "4.9", count: 12, blocked: [19, 20],
+        description: "선반 조립이나 나사 작업에 쓸 수 있는 무선 드릴이에요. 콘크리트 벽 작업용은 아니에요.",
+        includes: "배터리 1개 · 충전기 · 드릴 비트 6개",
+        review: "비트가 종류별로 들어 있어서 선반을 바로 조립했어요."
+      },
+      tent: {
+        name: "2인용 돔 텐트", photo: "텐트 사진", category: "캠핑", price: 10000, deposit: 50000,
+        place: "market", owner: "망원캠퍼", rating: "4.8", count: 8, blocked: [16, 17],
+        description: "두 사람이 잘 수 있는 자립형 텐트예요. 접으면 승용차 트렁크에 들어가요.",
+        includes: "텐트 본체 · 플라이 · 폴대 · 팩 8개",
+        review: "둘이 치기에 어렵지 않았고 팩도 모두 들어 있었어요."
+      },
+      stroller: {
+        name: "휴대용 유아차", photo: "유아차 사진", category: "육아", price: 8000, deposit: 40000,
+        place: "station", owner: "망원산책", rating: "5.0", count: 6, blocked: [23, 24],
+        description: "한 손으로 접을 수 있는 휴대용 유아차예요. 15kg 이하 아이에게 맞아요.",
+        includes: "유아차 본체 · 차양 · 보관 가방",
+        review: "지하철에 들고 타기 편했고 반납할 때도 쉽게 접었어요."
+      },
+      chair: {
+        name: "접이식 캠핑 의자", photo: "캠핑 의자 사진", category: "캠핑", price: 4000, deposit: 15000,
+        place: "worldcup", owner: "한강오후", rating: "4.9", count: 9, blocked: [12, 13, 16, 17],
+        description: "접어서 어깨에 메고 갈 수 있는 의자예요. 컵 홀더가 달려 있어요.",
+        includes: "캠핑 의자 1개 · 휴대 가방",
+        review: "가방이 있어서 한강까지 걸어서 가져가기 편했어요."
+      }
+    };
+    const sampleTransactions = {
+      borrow: [
+        { id: "b-now", name: "접이식 캠핑 의자", status: "반납 예정", when: "1. 12.(화) 19:00", place: "월드컵시장 입구", next: "19시까지 의자를 돌려주세요.", group: "schedule" },
+        { id: "b-wait", name: "2인용 돔 텐트", status: "응답 대기", when: "1. 23.(토)~1. 24.(일)", place: "망원시장 북문", next: "이웃이 대여 요청을 확인 중이에요.", group: "waiting" },
+        { id: "b-done", name: "휴대용 유아차", status: "반납 완료", when: "1. 9.(토)", place: "망원역 2번 출구 앞", next: "반납을 확인해 보증금 40,000원이 반환됐어요.", group: "past" }
+      ],
+      lend: [
+        { id: "l-now", name: "미니 빔프로젝터", status: "전달 예정", when: "1. 14.(목) 18:30", place: "망원역 2번 출구 앞", next: "18시 30분에 이웃에게 물건을 건네요.", group: "schedule", income: 14000 },
+        { id: "l-wait", name: "타프 세트", status: "요청 받음", when: "1. 23.(토)~1. 24.(일)", place: "망원시장 북문", next: "이웃이 대여를 요청했어요.", group: "waiting", income: 18000 },
+        { id: "l-done", name: "접이식 테이블", status: "반납 완료", when: "1. 8.(금)", place: "망원시장 북문", next: "반납을 확인했어요.", group: "past", income: 10000 }
+      ]
+    };
+    const firstDate = "2027-01-11";
+    const lastDate = "2027-01-31";
+    const state = {
+      mode: "catalog", screen: "home", item: "drill", category: "전체", search: "",
+      start: "2027-01-16", end: "2027-01-17", calendarAnchor: null, openPlace: "station",
+      editingDates: false, requestStep: 1, role: "borrow", requests: [],
+      reviews: {}, listings: [], notice: ""
+    };
+    const board = document.querySelector("#board");
+    const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+    const won = (number) => number.toLocaleString("ko-KR") + "원";
+    const dayISO = (day) => "2027-01-" + String(day).padStart(2, "0");
+    const dayNumber = (date) => Number(date.slice(-2));
+    const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (letter) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[letter]));
+    const departure = (date) => "1. " + dayNumber(date) + ".(" + weekdays[new Date(date).getUTCDay()] + ")";
+
+    function rangeText() {
+      return departure(state.start) + " ~ " + departure(state.end);
+    }
+
+    function availability(item, start = state.start, end = state.end) {
+      if (!start || !end || start < firstDate || end > lastDate) return "1월 11일부터 31일 사이에서 골라 주세요.";
+      if (end < start) return "반납일은 수령일과 같거나 이후여야 해요.";
+      const blockedDay = item.blocked.find((day) => day >= dayNumber(start) && day <= dayNumber(end));
+      return blockedDay ? departure(dayISO(blockedDay)) + "에는 빌릴 수 없어요. 다른 날짜를 골라 주세요." : "";
+    }
+
+    function duration() {
+      return dayNumber(state.end) - dayNumber(state.start) + 1;
+    }
+
+    function photo(item, size = "") {
+      return `<span class="placeholder ${size}" role="img" aria-label="${item.photo} 자리"><span aria-hidden="true">${item.photo}</span></span>`;
+    }
+
+    function appbar(back, title) {
+      return `<header class="appbar">
+        ${back ? `<button type="button" data-go="${back === "물건 상세" ? "detail" : "home"}" aria-label="${back}로 돌아가기">← ${back}</button>` : '<strong class="wordmark">모음</strong>'}
+        <span class="local">${title}</span>
+      </header>`;
+    }
+
+    function dock(active) {
+      const homeLabel = { catalog: "물건 찾기", calendar: "날짜로 찾기", places: "장소로 찾기" }[state.mode];
+      return `<nav class="dock docknav" aria-label="모음 메뉴">
+        <button type="button" data-go="home" ${active === "home" ? 'aria-current="page"' : ""}>${homeLabel}</button>
+        <button type="button" data-go="status" ${active === "status" ? 'aria-current="page"' : ""}>내 대여</button>
+      </nav>`;
+    }
+
+    function itemRow(key, item, thumbnail = false) {
+      return `<li><button type="button" class="list-item ${thumbnail ? "has-thumb" : ""}" data-item="${key}">
+        ${thumbnail ? photo(item, "tiny") : ""}
+        <span class="compact"><strong>${item.name}</strong><span class="muted">${won(item.price)}/일 · ${thumbnail ? locations[item.place][0] : item.category}</span></span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </button></li>`;
+    }
+
+    function calendar() {
+      const offset = new Date("2027-01-01").getUTCDay();
+      const cells = Array.from({ length: 42 }, (_, index) => {
+        const day = index - offset + 1;
+        if (day < 1 || day > 31) return "<td></td>";
+        const iso = dayISO(day);
+        const selected = iso >= state.start && iso <= state.end;
+        const edge = iso === state.start || iso === state.end;
+        return `<td><button type="button" data-day="${day}" class="${edge ? "edge" : selected ? "in-range" : ""}"
+          aria-label="${departure(iso)}" aria-pressed="${selected}" ${iso < firstDate ? "disabled" : ""}>${day}</button></td>`;
+      });
+      return `<div class="cal numerals">
+        <div class="spread"><strong>2027년 1월</strong><span class="small">${state.calendarAnchor ? "반납일 선택" : "수령일 선택"}</span></div>
+        <table aria-label="1월 대여 달력"><thead><tr>${weekdays.map((day) => `<th scope="col">${day}</th>`).join("")}</tr></thead>
+          <tbody>${Array.from({ length: 6 }, (_, week) => "<tr>" + cells.slice(week * 7, week * 7 + 7).join("") + "</tr>").join("")}</tbody>
+        </table>
+        <div class="cal-selection">
+          <strong>${state.calendarAnchor ? departure(state.start) + " 수령" : rangeText() + " · " + duration() + "일"}</strong>
+          ${state.calendarAnchor ? '<span class="small">하루만 빌리려면 같은 날짜를 골라 주세요.</span>' : ""}
+        </div>
+      </div>`;
+    }
+
+    function renderHome() {
+      const entries = Object.entries(items);
+      let content;
+      if (state.mode === "catalog") {
+        const filtered = entries.filter(([, item]) =>
+          (state.category === "전체" || state.category === item.category) &&
+          (item.name + " " + item.category).toLowerCase().includes(state.search.toLowerCase())
+        );
+        content = `<h3 tabindex="-1">망원동에서 빌려요</h3>
+          <div class="stack">
+            <form class="search" role="search" data-form="search">
+              <label class="sr-only" for="catalog-search">빌릴 물건 검색</label>
+              <input id="catalog-search" type="search" name="query" placeholder="예: 전동드릴" value="${escapeHTML(state.search)}">
+              <button type="submit">검색</button>
+            </form>
+            <div class="filters" aria-label="품목 필터">${["전체", "공구", "캠핑", "육아"].map((category) =>
+              `<button type="button" data-category="${category}" aria-pressed="${state.category === category}">${category}</button>`).join("")}
+            </div>
+          </div>
+          <div class="stack">
+            <div class="spread"><h4>${state.search ? "검색 결과" : "동네 물건"}</h4><span class="small">${filtered.length}개</span></div>
+            ${filtered.length ? `<ul class="catalog">${filtered.map(([key, item]) => `<li>
+              <button type="button" class="catalog-item" data-item="${key}">
+                ${photo(item)}<strong>${item.name}</strong><span>${won(item.price)}/일</span><span class="small">${locations[item.place][0]}</span>
+              </button>
+            </li>`).join("")}</ul>` : '<p class="box">검색어 또는 품목을 바꿔 보세요.</p>'}
+          </div>`;
+      } else if (state.mode === "calendar") {
+        const filtered = entries.filter(([, item]) => !availability(item));
+        content = `<h3 tabindex="-1">언제 필요하세요?</h3>
+          ${calendar()}
+          <div class="stack">
+            <div class="spread"><h4>이 날짜에 빌릴 수 있어요</h4><span class="small">${filtered.length}개</span></div>
+            ${state.calendarAnchor ? '<p class="small">수령일 기준으로 보여요.</p>' : ""}
+            ${filtered.length ? `<ul class="list">${filtered.map(([key, item]) => itemRow(key, item, true)).join("")}</ul>` : '<p class="box">빌릴 수 있는 물건이 없어요. 기간을 바꿔 보세요.</p>'}
+          </div>`;
+      } else {
+        content = `<div class="compact"><h3 tabindex="-1">어디서 받을까요?</h3><p class="small">망원동 직거래 장소 ${Object.keys(locations).length}곳</p></div>
+          <div class="places">${Object.entries(locations).map(([key, place]) => {
+            const atPlace = entries.filter(([, item]) => item.place === key);
+            return `<details class="place" name="pickup" data-place="${key}" ${state.openPlace === key ? "open" : ""}>
+              <summary>${place[0]} <span class="small">· ${atPlace.length}개</span><br><span class="small">${place[1]}</span></summary>
+              <ul class="list">${atPlace.map(([id, item]) => itemRow(id, item)).join("")}</ul>
+            </details>`;
+          }).join("")}</div>`;
+      }
+      document.querySelector("#home-frame").innerHTML = appbar(null, "서울 마포구 망원동") + `<div class="surface">${content}</div>` + dock("home");
+    }
+
+    function renderDetail() {
+      const item = items[state.item];
+      const issue = availability(item);
+      const info = `<div class="compact"><h3 tabindex="-1">${item.name}</h3>
+        <p class="price numerals"><strong>${won(item.price)}</strong><span class="body-small"> / 일</span></p><p class="small">보증금 ${won(item.deposit)}</p></div>`;
+      const pickup = `<div class="compact ${state.mode === "places" ? "box" : "section-rule"}">
+        <h4>${state.mode === "places" ? "여기서 받고 돌려줘요" : "직거래 장소"}</h4>
+        <p><strong>${locations[item.place][0]}</strong></p><p class="small">요청을 수락하면 이웃과 수령·반납 시간을 정해요.</p>
+      </div>`;
+      const borrowerNote = `<div class="compact section-rule"><h4>물건 설명</h4><p class="body-small">${item.description}</p><p class="small">${item.includes}</p></div>`;
+      const owner = `<div class="stack section-rule"><div class="spread"><h4>${item.owner}</h4><span class="small">평점 ${item.rating} · 후기 ${item.count}개</span></div>
+        <details class="details-form"><summary>이웃 후기 보기</summary><p class="body-small">“${item.review}”</p></details></div>`;
+      let content;
+      if (state.mode === "calendar") {
+        content = info + `<div class="box compact"><div class="spread"><h4>선택한 대여 일정</h4><button class="action-link" type="button" data-go="home">날짜 변경</button></div>
+          <p class="numerals">${rangeText()} · ${duration()}일</p><p class="small">${issue || "이 날짜에 빌릴 수 있어요."}</p></div>` + pickup + photo(item, "short") + borrowerNote + owner;
+      } else if (state.mode === "places") {
+        content = info + pickup + owner + photo(item, "short") + borrowerNote;
+      } else {
+        content = photo(item, "hero") + info + borrowerNote + pickup + owner;
+      }
+      document.querySelector("#detail-frame").innerHTML = appbar("탐색", "물건 상세") +
+        `<div class="surface">${content}</div><div class="dock"><button class="cta" type="button" data-go="request">
+          ${state.mode === "calendar" && !issue ? "이 날짜로 요청하기" : "대여 날짜 선택"}
+        </button></div>`;
+    }
+
+    function dateFields() {
+      return `<fieldset class="dates">
+        <legend>날짜 선택</legend>
+        <label for="start-date">수령일<input id="start-date" name="start" type="date" value="${state.start}" min="${firstDate}" max="${lastDate}" required></label>
+        <label for="end-date">반납일<input id="end-date" name="end" type="date" value="${state.end}" min="${state.start || firstDate}" max="${lastDate}" required></label>
+      </fieldset>`;
+    }
+
+    function bill(item) {
+      const days = duration();
+      const rent = days * item.price;
+      return `<div class="stack section-rule">
+        <h4>예상 결제 금액</h4>
+        <dl class="charges numerals">
+          <div class="spread"><dt>대여료 · ${won(item.price)} × ${days}일</dt><dd>${won(rent)}</dd></div>
+          <div class="spread"><dt>보증금</dt><dd>${won(item.deposit)}</dd></div>
+          <div class="spread total"><dt><strong>총 결제 예정 금액</strong></dt><dd>${won(rent + item.deposit)}</dd></div>
+        </dl>
+      </div>`;
+    }
+
+    function renderRequest() {
+      const item = items[state.item];
+      const issue = availability(item);
+      const isPlaces = state.mode === "places";
+      const stepTwo = isPlaces && state.requestStep === 2;
+      const editable = state.mode === "catalog" || (isPlaces && !stepTwo) || (state.mode === "calendar" && (state.editingDates || issue));
+      const dateSummary = `<div class="box compact"><div class="spread"><h4>대여 일정</h4><button type="button" class="action-link" data-edit-dates>날짜 변경</button></div><p class="numerals">${rangeText()} · ${duration()}일</p></div>`;
+      const cost = issue ? `<p id="date-issue" class="error" role="status">${issue}</p>` : bill(item);
+      const stages = `<ol class="steps" aria-label="대여 요청 단계"><li ${stepTwo ? "" : 'aria-current="step"'}>1. 날짜 선택</li><li ${stepTwo ? 'aria-current="step"' : ""}>2. 비용 확인</li></ol>`;
+      document.querySelector("#request-frame").innerHTML = appbar("물건 상세", "대여 요청") +
+        `<form class="surface" id="request-form" data-form="request">
+          <div class="compact"><h3 tabindex="-1">${stepTwo ? "비용 확인" : "대여 요청"}</h3>${isPlaces ? stages : ""}</div>
+          <div class="item-summary box">${photo(item, "tiny")}<div class="compact"><strong>${item.name}</strong><span class="small">${locations[item.place][0]}</span></div></div>
+          ${editable ? dateFields() : dateSummary}
+          ${editable ? '<p class="small">수령일과 반납일을 모두 대여일에 포함해요.</p>' : ""}
+          <div id="cost" class="stack" aria-live="polite">${cost}</div>
+          <p class="small">${isPlaces && !stepTwo ? "수령과 반납은 같은 곳에서 해요." : "이웃이 수락하면 결제해요. 물건을 돌려주고 확인이 끝나면 보증금을 돌려받아요."}</p>
+        </form><div class="dock"><button type="submit" form="request-form" class="cta" ${issue ? "disabled" : ""}>${isPlaces && !stepTwo ? "비용 확인" : "대여 요청 보내기"}</button></div>`;
+    }
+
+    function transaction(entry) {
+      const review = state.reviews[entry.id];
+      const canReview = entry.group === "past" && !review;
+      return `<li class="transaction" data-next="${entry.group === "schedule"}">
+        <div class="spread"><h4>${entry.name}</h4><span class="state">${entry.status}</span></div>
+        <p class="small numerals">${entry.when} · ${entry.place}</p>
+        <p class="body-small">${entry.next}</p>
+        ${entry.income ? `<p class="small">${entry.group === "past" ? "대여 수익" : "예상 대여 수익"} ${won(entry.income)}</p>` : ""}
+        ${review ? `<p class="small">내 후기 · ${escapeHTML(review)}</p>` : ""}
+        ${canReview ? `<details class="details-form"><summary>후기 남기기</summary>
+          <form data-form="review" data-entry="${entry.id}">
+            <label>거래 후기<textarea name="review" rows="2" maxlength="120" required></textarea></label>
+            <button class="secondary" type="submit">후기 저장</button>
+          </form></details>` : ""}
+      </li>`;
+    }
+
+    function statusGroup(title, entries) {
+      return `<div class="status-group"><h4>${title}</h4><ul class="activity">${entries.map(transaction).join("")}</ul></div>`;
+    }
+
+    function listingPanel() {
+      return `<div class="box stack">
+        <h4>등록한 물건 <span class="small">${3 + state.listings.length}개</span></h4>
+        ${state.listings.length ? `<ul class="list small">${state.listings.map((listing) =>
+          `<li class="compact"><strong>${escapeHTML(listing.name)} · 대여 가능</strong>
+            <span>${won(listing.price)}/일 · 보증금 ${won(listing.deposit)}</span><span>${escapeHTML(listing.place)}</span>
+          </li>`).join("")}</ul>` : ""}
+        <details class="details-form"><summary>물건 등록</summary>
+          <form data-form="listing">
+            <label>물건 이름<input name="name" maxlength="35" required></label>
+            <label>하루 대여료 (원)<input name="price" type="number" min="1000" max="1000000" step="500" required></label>
+            <label>보증금 (원)<input name="deposit" type="number" min="0" max="5000000" step="500" required></label>
+            <label>직거래 장소<input name="place" maxlength="40" required></label>
+            <button class="secondary" type="submit">등록하기</button>
+          </form>
+        </details>
+      </div>`;
+    }
+
+    function renderStatus() {
+      const base = sampleTransactions[state.role];
+      const entries = state.role === "borrow" ? [...state.requests, ...base] : base;
+      let groups;
+      if (state.mode === "calendar") {
+        groups = statusGroup("다가오는 일정", entries.filter((entry) => entry.group === "schedule")) +
+          statusGroup(state.role === "borrow" ? "응답을 기다리는 일정" : "확인할 요청", entries.filter((entry) => entry.group === "waiting")) +
+          statusGroup("지난 대여", entries.filter((entry) => entry.group === "past"));
+      } else if (state.mode === "places") {
+        groups = statusGroup("다음 직거래", entries.filter((entry) => entry.group === "schedule")) +
+          statusGroup("거래 기록", entries.filter((entry) => entry.group !== "schedule"));
+      } else {
+        groups = `<ul class="activity">${entries.map(transaction).join("")}</ul>`;
+      }
+      document.querySelector("#status-frame").innerHTML = appbar(null, "내 대여") +
+        `<div class="surface ${state.mode === "calendar" ? "agenda" : state.mode === "places" ? "todo" : ""}">
+          <h3 tabindex="-1">내 대여 현황</h3>
+          <div class="roles" role="group" aria-label="대여 역할">
+            <button type="button" data-role="borrow" aria-pressed="${state.role === "borrow"}">빌린 것</button>
+            <button type="button" data-role="lend" aria-pressed="${state.role === "lend"}">빌려준 것</button>
+          </div>
+          ${state.notice ? `<p class="box body-small" role="status">${state.notice}</p>` : ""}
+          ${groups}
+          ${state.role === "lend" ? listingPanel() : ""}
+        </div>` + dock("status");
+    }
+
+    function setScreen(screen, focus = true) {
+      state.screen = screen;
+      document.querySelectorAll(".station").forEach((station) => station.classList.toggle("is-active", station.id === "screen-" + screen));
+      document.querySelectorAll(".jump button").forEach((button) => {
+        if (button.dataset.go === screen) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      });
+      if (focus) document.querySelector("#" + screen + "-frame h3").focus();
+    }
+
+    function announce(message) {
+      document.querySelector("#announcement").textContent = message;
+    }
+
+    function renderAll() {
+      renderHome();
+      renderDetail();
+      renderRequest();
+      renderStatus();
+    }
+
+    document.querySelector(".directions").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-mode]");
+      if (!button || state.mode === button.dataset.mode) return;
+      state.mode = button.dataset.mode;
+      state.calendarAnchor = null;
+      state.editingDates = false;
+      state.requestStep = 1;
+      document.querySelectorAll("[data-mode]").forEach((choice) => choice.setAttribute("aria-pressed", choice === button));
+      const [title, note] = modes[state.mode];
+      document.querySelector("#review-title").textContent = title;
+      document.querySelector("#review-note").textContent = note;
+      renderAll();
+      announce(title + " 시안을 표시했어요.");
+    });
+
+    document.querySelector(".review").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.go) {
+        setScreen(button.dataset.go);
+      } else if (button.dataset.item) {
+        state.item = button.dataset.item;
+        state.editingDates = false;
+        state.requestStep = 1;
+        renderDetail();
+        renderRequest();
+        setScreen("detail");
+      } else if (button.dataset.category) {
+        state.category = button.dataset.category;
+        renderHome();
+        board.querySelector(`[data-category="${state.category}"]`).focus();
+        announce("품목 필터를 적용했어요.");
+      } else if (button.dataset.day) {
+        const picked = dayISO(Number(button.dataset.day));
+        if (state.calendarAnchor) {
+          state.start = picked < state.calendarAnchor ? picked : state.calendarAnchor;
+          state.end = picked < state.calendarAnchor ? state.calendarAnchor : picked;
+          state.calendarAnchor = null;
+        } else {
+          state.start = picked;
+          state.end = picked;
+          state.calendarAnchor = picked;
+        }
+        state.requestStep = 1;
+        renderHome();
+        renderDetail();
+        renderRequest();
+        board.querySelector(`[data-day="${button.dataset.day}"]`).focus();
+        announce(state.calendarAnchor ? departure(picked) + " 수령. 반납일을 골라 주세요." : rangeText() + "을 선택했어요.");
+      } else if (button.dataset.role) {
+        state.role = button.dataset.role;
+        state.notice = "";
+        renderStatus();
+        board.querySelector(`[data-role="${state.role}"]`).focus();
+      } else if (button.hasAttribute("data-edit-dates")) {
+        state.editingDates = true;
+        state.requestStep = 1;
+        renderRequest();
+        board.querySelector("#start-date").focus();
+      }
+    });
+
+    board.addEventListener("toggle", (event) => {
+      const place = event.target;
+      if (!place.matches("[data-place]")) return;
+      if (place.open) state.openPlace = place.dataset.place;
+      else if (state.openPlace === place.dataset.place) state.openPlace = null;
+    }, true);
+
+    function syncDates(form) {
+      const end = form.elements.end;
+      if (!end) return "";
+      const start = form.elements.start.value;
+      end.min = start || firstDate;
+      const issue = availability(items[state.item], start, end.value);
+      const cost = board.querySelector("#cost");
+      const submit = board.querySelector('[form="request-form"]');
+      submit.disabled = Boolean(issue);
+      if (issue) {
+        cost.innerHTML = `<p class="error">${issue}</p>`;
+      } else {
+        state.start = start;
+        state.end = end.value;
+        state.calendarAnchor = null;
+        cost.innerHTML = bill(items[state.item]);
+        renderDetail();
+        if (state.mode === "calendar") renderHome();
+      }
+      return issue;
+    }
+
+    board.addEventListener("change", (event) => {
+      if (event.target.type === "date") syncDates(event.target.form);
+    });
+
+    board.addEventListener("submit", (event) => {
+      const form = event.target;
+      event.preventDefault();
+      const fields = new FormData(form);
+      if (form.dataset.form === "search") {
+        state.search = fields.get("query").trim();
+        renderHome();
+        board.querySelector("#catalog-search").focus();
+        announce("검색 결과를 표시했어요.");
+        return;
+      }
+      if (form.dataset.form === "review") {
+        const review = fields.get("review").trim();
+        if (!review) return form.elements.review.focus();
+        state.reviews[form.dataset.entry] = review;
+        state.notice = "후기를 저장했어요.";
+        renderStatus();
+        setScreen("status");
+        return;
+      }
+      if (form.dataset.form === "listing") {
+        const name = fields.get("name").trim();
+        const place = fields.get("place").trim();
+        if (!name || !place) return form.elements[name ? "place" : "name"].focus();
+        state.listings.push({ name, place, price: Number(fields.get("price")), deposit: Number(fields.get("deposit")) });
+        state.notice = "물건을 등록했어요.";
+        renderStatus();
+        setScreen("status");
+        return;
+      }
+      if (syncDates(form) || availability(items[state.item])) return;
+      if (state.mode === "places" && state.requestStep === 1) {
+        state.requestStep = 2;
+        renderRequest();
+        setScreen("request");
+        return;
+      }
+      const alreadyRequested = state.requests.some((entry) => entry.item === state.item && state.start <= entry.end && state.end >= entry.start);
+      if (!alreadyRequested) {
+        const item = items[state.item];
+        state.requests.unshift({
+          id: "request-" + state.requests.length, item: state.item, start: state.start, end: state.end,
+          name: item.name, status: "응답 대기", when: rangeText(),
+          place: locations[item.place][0], next: "요청을 보냈어요. 이웃이 수락하면 결제할 수 있어요.", group: "waiting"
+        });
+      }
+      state.role = "borrow";
+      state.notice = alreadyRequested ? "겹치는 날짜로 보낸 요청이 이미 있어요." : "대여 요청을 보냈어요.";
+      state.requestStep = 1;
+      renderRequest();
+      renderStatus();
+      setScreen("status");
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

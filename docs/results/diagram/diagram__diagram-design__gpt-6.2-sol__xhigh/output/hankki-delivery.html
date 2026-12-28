@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>한끼배달 | 주문 한 건의 처리 흐름</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --paper: #f7f4ec;
+      --ink: #202c26;
+      --muted: #46574f;
+      --rule: #c8d0c4;
+      --panel: #fbf9f3;
+      --card: #fffdf7;
+      --link: #24557a;
+      --event: #176854;
+      --fail: #a33b31;
+      --data: #646955;
+      --sans: "Geist", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      --serif: "Instrument Serif", "Noto Serif KR", "NanumMyeongjo", "Batang", "Songti SC", serif;
+      --mono: "Geist Mono", "Cascadia Mono", ui-monospace, monospace;
+    }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    main { width: min(100%, 1320px); margin: 0 auto; padding: 36px 0 20px; }
+    header { padding: 0 clamp(20px, 3.2vw, 42px) 20px; }
+    .masthead { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
+    .brand { background: var(--ink); color: var(--paper); border-radius: 4px; padding: 4px 9px 5px; font-weight: 700; font-size: 13px; }
+    .context { color: var(--muted); font-size: 13px; font-weight: 600; }
+    h1 { margin: 0; font-family: var(--serif); font-size: clamp(31px, 4.1vw, 52px); line-height: 1.12; letter-spacing: -.05em; font-weight: 500; }
+    .intro { margin: 14px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .scroll-hint { display: none; color: var(--link); font-size: 13px; margin: 12px 0 0; }
+    .diagram-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+    .diagram-container:focus-visible { outline: 2px solid var(--link); outline-offset: -3px; }
+    svg { display: block; width: 100%; min-width: 1240px; font-family: var(--sans); }
+    svg text { fill: var(--ink); }
+    .paper { fill: var(--paper); }
+    .private { fill: var(--panel); }
+    .public { fill: #f1eee3; }
+    .external { fill: #f3efe4; }
+    .boundary { stroke: #9ba99b; stroke-width: 1.15; stroke-dasharray: 6 4; }
+    .zone-name { fill: var(--muted); font-size: 14px; font-weight: 700; }
+    .kafka-lane { fill: #e9f0e8; stroke: #b7cab9; }
+    .kafka-title { fill: var(--event); font-size: 15px; font-weight: 700; }
+    .topic { fill: #f8fcf5; stroke: #83aa99; }
+    .topic-name { fill: #124c3d; font-family: var(--mono); font-size: 14px; font-weight: 600; }
+    .topic-detail { fill: #375b50; font-size: 12px; }
+    .client, .service, .external-node { fill: var(--card); stroke: #aebbb0; }
+    .client, .external-node { stroke: #bcb9a8; }
+    .gateway { fill: var(--ink); }
+    .gateway-name, .gateway-detail { fill: #fffdf7; }
+    .gateway-name, .node-name { font-size: 18px; font-weight: 700; }
+    .gateway-detail { font-size: 12px; }
+    .client-name { font-size: 15px; font-weight: 700; }
+    .node-detail { fill: var(--muted); font-size: 13px; }
+    .action { font-size: 14px; font-weight: 600; }
+    .order { fill: #fff4e9; stroke: #bb6344; stroke-width: 1.35; }
+    .step-box { fill: #29443a; }
+    .order ~ .step-box { fill: #a44931; }
+    .step-text, .failure-letter { fill: #fffdf7; font: 600 12px var(--mono); }
+    .db-badge { fill: #eeefe5; }
+    .db-text { fill: #3e4e3e; font: 500 11px var(--mono); }
+    .warehouse { fill: #eeefe5; stroke: #a3aa96; }
+    .failure { fill: #fbeee7; stroke: #c77a6c; stroke-width: 1.25; }
+    .failure-key { fill: var(--fail); }
+    .failure-title { fill: #852f27; font-size: 14px; font-weight: 700; }
+    .failure-detail { fill: #683a31; font-size: 13px; }
+    .rule { fill: none; stroke: var(--rule); }
+    .fail-rule { fill: none; stroke: #e2b8ab; }
+    .edge { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .link { stroke: var(--link); }
+    .event { stroke: var(--event); stroke-dasharray: 6 4; }
+    .fail { stroke: var(--fail); stroke-dasharray: 9 4 2 4; stroke-width: 2; }
+    .data { stroke: var(--data); stroke-dasharray: 1 4; }
+    .hop-mask { fill: none; stroke: var(--panel); stroke-width: 5; }
+    .edge-label { font-size: 12px; font-weight: 600; }
+    .link-text { fill: var(--link); }
+    .fail-text { fill: var(--fail); }
+    .legend-label { fill: var(--muted); font-size: 13px; }
+    .device-glyph, .external-glyph, .service-glyph, .event-glyph, .gateway-glyph, .db-glyph, .warehouse-glyph, .legend-glyph {
+      fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .gateway-glyph { stroke: #f4ead7; }
+    .event-glyph { stroke: var(--event); }
+    .db-glyph { stroke-width: 1.1; }
+    @media (max-width: 1239px) { .scroll-hint { display: block; } }
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      main { width: 100%; padding: 0; }
+      header { padding: 0 3.2% 8px; }
+      h1 { font-size: 30px; }
+      .masthead { margin-bottom: 8px; }
+      .scroll-hint { display: none; }
+      .diagram-container { overflow: visible; break-inside: avoid; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="masthead"><span class="brand">한끼배달</span><span class="context">시스템 아키텍처</span></p>
+      <h1>주문 한 건의 처리 흐름</h1>
+      <p class="intro">01 주문 생성부터 06 배달 완료까지 번호순으로 읽으세요. A와 B는 각각 결제 실패와 배차 실패 시의 처리 흐름입니다.</p>
+      <p class="scroll-hint">다이어그램을 가로로 스크롤해 외부 연동까지 볼 수 있습니다.</p>
+    </header>
+    <div class="diagram-container" role="region" aria-label="주문 처리 아키텍처 다이어그램" tabindex="0">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1256" role="img" aria-labelledby="hankki-delivery-title hankki-delivery-desc">
+        <title id="hankki-delivery-title">한끼배달 주문 처리 아키텍처</title>
+        <desc id="hankki-delivery-desc">고객 주문이 API Gateway와 인증을 거쳐 결제 승인, 가게 수락, 라이더 배차, 위치 추적, 배달 완료로 이어지며 Kafka 이벤트가 서비스에 상태를 전달하고 결제 실패 시 주문 취소, 배차 시간 초과 시 주문 취소와 고객 환불을 수행합니다.</desc>
+        <defs>
+          <marker id="hankki-delivery-link" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0.6 L 8 4 L 0 7.4 Z" fill="#24557a"/></marker>
+        <marker id="hankki-delivery-event" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0.6 L 8 4 L 0 7.4 Z" fill="#176854"/></marker>
+        <marker id="hankki-delivery-fail" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0.6 L 8 4 L 0 7.4 Z" fill="#a33b31"/></marker>
+        <marker id="hankki-delivery-data" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0.6 L 8 4 L 0 7.4 Z" fill="#646955"/></marker>
+        <g id="hankki-delivery-phone"><path d="M5 1h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z M8 16h4"/></g>
+        <g id="hankki-delivery-tablet"><path d="M3 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M16 9v2"/></g>
+        <g id="hankki-delivery-rider"><path d="M1 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z M12 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z M5 14l4-8 4 8h3l-3-10h3 M7 6h4"/></g>
+        <g id="hankki-delivery-gateway"><path d="M4 18V2h12v16 M1 10h17 m-3-3 3 3-3 3"/></g>
+        <g id="hankki-delivery-card"><path d="M3 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M1 8h18 M4 12h4"/></g>
+        <g id="hankki-delivery-pin"><path d="M16.5 8c0 4.3-6.5 10-6.5 10S3.5 12.3 3.5 8a6.5 6.5 0 0 1 13 0Z M12 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></g>
+        <g id="hankki-delivery-message"><path d="M3 3h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8l-4 3v-3H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M5 7h10 M5 11h7"/></g>
+        <g id="hankki-delivery-ledger"><path d="M4 2h13v16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M6 2v16 M9 7h5 M9 11h5"/></g>
+        <g id="hankki-delivery-stream"><path d="M2 4h8 m-2-2 2 2-2 2 M8 10h9 m-2-2 2 2-2 2 M2 16h8 m-2-2 2 2-2 2"/></g>
+        <g id="hankki-delivery-database"><ellipse cx="7" cy="3" rx="5.5" ry="2"/><path d="M 1.5 3 V 11 C 1.5 14 12.5 14 12.5 11 V 3 M 1.5 7 C 1.5 10 12.5 10 12.5 7"/></g>
+        </defs>
+        <rect x="0" y="0" width="1240" height="1256" rx="0" class="paper"/>
+        <rect x="40" y="28" width="952" height="204" rx="8" class="boundary public"/>
+        <rect x="40" y="256" width="952" height="912" rx="8" class="boundary private"/>
+        <rect x="1016" y="256" width="184" height="912" rx="8" class="boundary external"/>
+        <text x="60" y="54" class="zone-name" text-anchor="start">퍼블릭 영역</text>
+        <text x="60" y="282" class="zone-name" text-anchor="start">내부 VPC</text>
+        <text x="1036" y="282" class="zone-name" text-anchor="start">외부 시스템</text>
+        <rect x="64" y="392" width="248" height="656" rx="6" class="kafka-lane"/>
+        <use href="#hankki-delivery-stream" x="80" y="400" class="event-glyph"/>
+        <text x="104" y="414" class="kafka-title" text-anchor="start">Kafka 이벤트 버스</text>
+        <path class="edge link" d="M 254 128 L 254 138 Q 254 146 262 146 L 448 146 Q 456 146 456 154 L 456 164" marker-end="url(#hankki-delivery-link)"><title>고객 앱 → API Gateway</title></path>
+        <path class="edge link" d="M 516 128 L 516 164" marker-end="url(#hankki-delivery-link)"><title>가게 사장님 태블릿 → API Gateway</title></path>
+        <path class="edge link" d="M 778 128 L 778 138 Q 778 146 770 146 L 584 146 Q 576 146 576 154 L 576 164" marker-end="url(#hankki-delivery-link)"><title>라이더 앱 → API Gateway</title></path>
+        <path class="edge link" d="M 448 216 L 448 236 Q 448 244 440 244 L 184 244 Q 176 244 176 252 L 176 304" marker-end="url(#hankki-delivery-link)"><title>API Gateway → 인증 서비스</title></path>
+        <path class="edge link" d="M 516 216 L 516 320" marker-end="url(#hankki-delivery-link)"><title>API Gateway → 주문 서비스</title></path>
+        <path class="edge event" d="M 368 384 L 276 384 Q 268 384 268 392 L 268 428" marker-end="url(#hankki-delivery-event)"><title>주문 서비스가 order.created 발행</title></path>
+        <path class="edge event" d="M 292 456 L 320 456 Q 328 456 328 464 L 328 468 Q 328 476 336 476 L 368 476" marker-end="url(#hankki-delivery-event)"><title>결제 서비스가 order.created 구독</title></path>
+        <path class="edge event" d="M 368 512 L 276 512 Q 268 512 268 520 L 268 540" marker-end="url(#hankki-delivery-event)"><title>결제 서비스가 payment.approved 발행</title></path>
+        <path class="edge event" d="M 292 568 L 320 568 Q 328 568 328 576 L 328 592 Q 328 600 336 600 L 368 600" marker-end="url(#hankki-delivery-event)"><title>가게/메뉴 서비스가 payment.approved 구독</title></path>
+        <path class="edge event" d="M 368 640 L 276 640 Q 268 640 268 648 L 268 668" marker-end="url(#hankki-delivery-event)"><title>가게/메뉴 서비스가 order.accepted 발행</title></path>
+        <path class="edge event" d="M 292 696 L 320 696 Q 328 696 328 704 L 328 724 Q 328 732 336 732 L 368 732" marker-end="url(#hankki-delivery-event)"><title>배차 서비스가 order.accepted 구독</title></path>
+        <path class="edge event" d="M 368 768 L 276 768 Q 268 768 268 776 L 268 796" marker-end="url(#hankki-delivery-event)"><title>배차 서비스가 rider.assigned 발행</title></path>
+        <path class="edge event" d="M 292 824 L 320 824 Q 328 824 328 832 L 328 848 Q 328 856 336 856 L 368 856" marker-end="url(#hankki-delivery-event)"><title>위치 추적 서비스가 rider.assigned 구독</title></path>
+        <path class="edge event" d="M 368 944 L 276 944 Q 268 944 268 952 L 268 968" marker-end="url(#hankki-delivery-event)"><title>위치 추적 서비스가 delivery.completed 발행</title></path>
+        <path class="edge event" d="M 292 992 L 704 992" marker-end="url(#hankki-delivery-event)"><title>알림 서비스가 delivery.completed 구독</title></path>
+        <path class="edge event" d="M 292 1016 L 320 1016 Q 328 1016 328 1024 L 328 1072 Q 328 1080 336 1080 L 368 1080" marker-end="url(#hankki-delivery-event)"><title>정산 서비스가 delivery.completed 구독</title></path>
+        <path class="edge link" d="M 664 468 L 1036 468" marker-end="url(#hankki-delivery-link)"><title>결제 서비스 → PG사 승인 API</title></path>
+        <path class="edge link" d="M 664 732 L 1036 732" marker-end="url(#hankki-delivery-link)"><title>배차 서비스 → 지도 API</title></path>
+        <path class="edge link" d="M 612 792 L 612 832" marker-end="url(#hankki-delivery-link)"><title>배차 서비스 → 위치 추적 서비스로 가용 라이더 위치 조회</title></path>
+        <path class="edge link" d="M 968 1012 L 1036 1012" marker-end="url(#hankki-delivery-link)"><title>알림 서비스 → SMS 사업자</title></path>
+        <path class="edge data" d="M 664 1112 L 704 1112" marker-end="url(#hankki-delivery-data)"><title>정산 서비스 → 데이터 웨어하우스</title></path>
+        <path class="edge fail" d="M 664 520 L 704 520" marker-end="url(#hankki-delivery-fail)"><title>결제 승인 실패 시 주문 취소 보상</title></path>
+        <path class="hop-mask" d="M 744 476 a 8 8 0 0 0 0 -16"/>
+        <path class="edge fail" d="M 744 504 V 476 a 8 8 0 0 0 0 -16 V 372 Q 744 364 736 364 H 664" marker-end="url(#hankki-delivery-fail)"><title>보상 트랜잭션으로 주문 서비스가 주문 취소</title></path>
+        <path class="edge fail" d="M 664 772 L 676 772 Q 684 772 684 780 L 684 792 Q 684 800 692 800 L 704 800" marker-end="url(#hankki-delivery-fail)"><title>라이더가 미배정되면 재시도</title></path>
+        <path class="edge fail" d="M 756 776 L 756 760 Q 756 752 748 752 L 664 752" marker-end="url(#hankki-delivery-fail)"><title>재시도는 배차 서비스에서 수행</title></path>
+        <rect x="188" y="266" width="76" height="20" rx="3" class="label-bg private"/>
+        <text x="226.0" y="280" class="edge-label link-text" text-anchor="middle">토큰 검증</text>
+        <rect x="528" y="266" width="76" height="20" rx="3" class="label-bg private"/>
+        <text x="566.0" y="280" class="edge-label link-text" text-anchor="middle">주문 요청</text>
+        <rect x="796" y="440" width="92" height="20" rx="3" class="label-bg private"/>
+        <text x="842.0" y="454" class="edge-label link-text" text-anchor="middle">결제 승인</text>
+        <rect x="796" y="704" width="104" height="20" rx="3" class="label-bg private"/>
+        <text x="848.0" y="718" class="edge-label link-text" text-anchor="middle">경로·소요 시간</text>
+        <rect x="496" y="802" width="104" height="20" rx="3" class="label-bg private"/>
+        <text x="548.0" y="816" class="edge-label link-text" text-anchor="middle">라이더 위치 조회</text>
+        <rect x="756" y="394" width="76" height="20" rx="3" class="label-bg private"/>
+        <text x="794.0" y="408" class="edge-label fail-text" text-anchor="middle">주문 취소</text>
+        <rect x="768" y="752" width="58" height="20" rx="3" class="label-bg private"/>
+        <text x="797.0" y="766" class="edge-label fail-text" text-anchor="middle">재시도</text>
+        <g class=""><title>고객 앱</title>
+        <rect x="156" y="72" width="196" height="56" rx="6" class="client"/>
+        <use href="#hankki-delivery-phone" x="172" y="90" class="device-glyph"/>
+        <text x="204" y="96" class="client-name" text-anchor="start">고객 앱</text>
+        <text x="204" y="115" class="node-detail" text-anchor="start">주문 요청 · 상태 조회</text>
+        </g>
+        <g class=""><title>가게 사장님 태블릿</title>
+        <rect x="418" y="72" width="196" height="56" rx="6" class="client"/>
+        <use href="#hankki-delivery-tablet" x="434" y="90" class="device-glyph"/>
+        <text x="466" y="96" class="client-name" text-anchor="start">가게 사장님 태블릿</text>
+        <text x="466" y="115" class="node-detail" text-anchor="start">결제된 주문 확인 · 수락</text>
+        </g>
+        <g class=""><title>라이더 앱</title>
+        <rect x="680" y="72" width="196" height="56" rx="6" class="client"/>
+        <use href="#hankki-delivery-rider" x="696" y="90" class="device-glyph"/>
+        <text x="728" y="96" class="client-name" text-anchor="start">라이더 앱</text>
+        <text x="728" y="115" class="node-detail" text-anchor="start">배차 응답 · GPS · 완료</text>
+        </g>
+        <g class=""><title>API Gateway</title>
+        <rect x="404" y="164" width="224" height="52" rx="6" class="gateway"/>
+        <use href="#hankki-delivery-gateway" x="420" y="178" class="gateway-glyph"/>
+        <text x="452" y="186" class="gateway-name" text-anchor="start">API Gateway</text>
+        <text x="452" y="205" class="gateway-detail" text-anchor="start">인증 확인 후 앱 요청 라우팅</text>
+        </g>
+        <g class=""><title>인증 서비스</title>
+        <rect x="64" y="304" width="224" height="72" rx="6" class="service auth"/>
+        <text x="80" y="332" class="client-name" text-anchor="start">인증 서비스</text>
+        <rect x="172" y="316" width="104" height="24" rx="4" class="db-badge"/>
+        <use href="#hankki-delivery-database" x="179" y="321" class="db-glyph"/>
+        <text x="197" y="332" class="db-text" text-anchor="start">PostgreSQL</text>
+        <text x="80" y="356" class="node-detail" text-anchor="start">액세스 토큰·사용자 권한 검증</text>
+        </g>
+        <g class=""><title>01 주문 · 주문 생성 · 결제 대기로 저장</title>
+        <rect x="368" y="320" width="296" height="88" rx="6" class="service order"/>
+        <rect x="384" y="332" width="26" height="24" rx="4" class="step-box"/>
+        <text x="397" y="348" class="step-text" text-anchor="middle">01</text>
+        <text x="420" y="350" class="node-name" text-anchor="start">주문</text>
+        <rect x="544" y="332" width="104" height="24" rx="4" class="db-badge"/>
+        <use href="#hankki-delivery-database" x="551" y="337" class="db-glyph"/>
+        <text x="569" y="348" class="db-text" text-anchor="start">PostgreSQL</text>
+        <text x="384" y="376" class="action" text-anchor="start">주문 생성 · 결제 대기로 저장</text>
+        <text x="384" y="395" class="node-detail" text-anchor="start">이후 Kafka 이벤트로 주문 상태 갱신</text>
+        </g>
+        <g class=""><title>02 결제 · 외부 PG에서 결제 승인</title>
+        <rect x="368" y="448" width="296" height="88" rx="6" class="service "/>
+        <rect x="384" y="460" width="26" height="24" rx="4" class="step-box"/>
+        <text x="397" y="476" class="step-text" text-anchor="middle">02</text>
+        <text x="420" y="478" class="node-name" text-anchor="start">결제</text>
+        <rect x="544" y="460" width="104" height="24" rx="4" class="db-badge"/>
+        <use href="#hankki-delivery-database" x="551" y="465" class="db-glyph"/>
+        <text x="569" y="476" class="db-text" text-anchor="start">PostgreSQL</text>
+        <text x="384" y="504" class="action" text-anchor="start">외부 PG에서 결제 승인</text>
+        <text x="384" y="523" class="node-detail" text-anchor="start">승인 결과를 저장하고 발행</text>
+        </g>
+        <g class=""><title>03 가게/메뉴 · 가게에서 주문 수락</title>
+        <rect x="368" y="576" width="296" height="88" rx="6" class="service "/>
+        <rect x="384" y="588" width="26" height="24" rx="4" class="step-box"/>
+        <text x="397" y="604" class="step-text" text-anchor="middle">03</text>
+        <text x="420" y="606" class="node-name" text-anchor="start">가게/메뉴</text>
+        <rect x="544" y="588" width="104" height="24" rx="4" class="db-badge"/>
+        <use href="#hankki-delivery-database" x="551" y="593" class="db-glyph"/>
+        <text x="569" y="604" class="db-text" text-anchor="start">PostgreSQL</text>
+        <text x="384" y="632" class="action" text-anchor="start">가게에서 주문 수락</text>
+        <text x="384" y="651" class="node-detail" text-anchor="start">결제된 주문을 태블릿에 표시</text>
+        </g>
+        <g class=""><title>04 배차 · 가용 라이더 매칭 · 배차 확정</title>
+        <rect x="368" y="704" width="296" height="88" rx="6" class="service "/>
+        <rect x="384" y="716" width="26" height="24" rx="4" class="step-box"/>
+        <text x="397" y="732" class="step-text" text-anchor="middle">04</text>
+        <text x="420" y="734" class="node-name" text-anchor="start">배차</text>
+        <rect x="544" y="716" width="104" height="24" rx="4" class="db-badge"/>
+        <use href="#hankki-delivery-database" x="551" y="721" class="db-glyph"/>
+        <text x="569" y="732" class="db-text" text-anchor="start">PostgreSQL</text>
+        <text x="384" y="760" class="action" text-anchor="start">가용 라이더 매칭 · 배차 확정</text>
+        <text x="384" y="779" class="node-detail" text-anchor="start">라이더 앱의 배차 수락을 확인</text>
+        </g>
+        <g class=""><title>05 위치 추적 · 06 배달 완료</title>
+        <rect x="368" y="832" width="296" height="132" rx="6" class="service"/>
+        <rect x="384" y="844" width="26" height="24" rx="4" class="step-box"/>
+        <text x="397" y="860" class="step-text" text-anchor="middle">05</text>
+        <text x="420" y="862" class="node-name" text-anchor="start">위치 추적</text>
+        <rect x="544" y="844" width="104" height="24" rx="4" class="db-badge"/>
+        <use href="#hankki-delivery-database" x="551" y="849" class="db-glyph"/>
+        <text x="569" y="860" class="db-text" text-anchor="start">PostgreSQL</text>
+        <text x="384" y="887" class="node-detail" text-anchor="start">라이더 GPS 기록 · 고객 앱 조회</text>
+        <rect x="580" y="872" width="68" height="24" rx="4" class="db-badge"/>
+        <use href="#hankki-delivery-database" x="587" y="877" class="db-glyph"/>
+        <text x="605" y="888" class="db-text" text-anchor="start">Redis</text>
+        <path class="rule" d="M 384 904 H 648"/>
+        <rect x="384" y="914" width="26" height="24" rx="4" class="step-box"/>
+        <text x="397" y="930" class="step-text" text-anchor="middle">06</text>
+        <text x="420" y="930" class="node-name" text-anchor="start">배달 완료</text>
+        <text x="384" y="953" class="node-detail" text-anchor="start">라이더의 완료 보고를 받고 이벤트 발행</text>
+        </g>
+        <g class=""><title>order.created</title>
+        <rect x="84" y="428" width="208" height="52" rx="5" class="topic"/>
+        <text x="100" y="450" class="topic-name" text-anchor="start">order.created</text>
+        <text x="100" y="469" class="topic-detail" text-anchor="start">결제 서비스가 승인 시작</text>
+        </g>
+        <g class=""><title>payment.approved</title>
+        <rect x="84" y="540" width="208" height="52" rx="5" class="topic"/>
+        <text x="100" y="562" class="topic-name" text-anchor="start">payment.approved</text>
+        <text x="100" y="581" class="topic-detail" text-anchor="start">가게에 주문 전달 · 주문 결제 확정</text>
+        </g>
+        <g class=""><title>order.accepted</title>
+        <rect x="84" y="668" width="208" height="52" rx="5" class="topic"/>
+        <text x="100" y="690" class="topic-name" text-anchor="start">order.accepted</text>
+        <text x="100" y="709" class="topic-detail" text-anchor="start">배차 시작 · 주문 수락 상태 반영</text>
+        </g>
+        <g class=""><title>rider.assigned</title>
+        <rect x="84" y="796" width="208" height="52" rx="5" class="topic"/>
+        <text x="100" y="818" class="topic-name" text-anchor="start">rider.assigned</text>
+        <text x="100" y="837" class="topic-detail" text-anchor="start">주문별 추적 시작 · 배차 상태 반영</text>
+        </g>
+        <g class=""><title>delivery.completed</title>
+        <rect x="84" y="968" width="208" height="64" rx="5" class="topic"/>
+        <text x="100" y="990" class="topic-name" text-anchor="start">delivery.completed</text>
+        <text x="100" y="1009" class="topic-detail" text-anchor="start">주문 상태를 배달 완료로 갱신</text>
+        </g>
+        <g class=""><title>실패 A · 결제 승인 실패</title>
+        <rect x="704" y="504" width="264" height="88" rx="6" class="failure"/>
+        <rect x="716" y="516" width="24" height="22" rx="4" class="failure-key"/>
+        <text x="728" y="531" class="failure-letter" text-anchor="middle">A</text>
+        <text x="752" y="532" class="failure-title" text-anchor="start">결제 승인 실패</text>
+        <text x="716" y="553" class="failure-detail" text-anchor="start">결제 서비스가 보상 트랜잭션 요청</text>
+        <text x="716" y="573" class="failure-detail" text-anchor="start">주문 서비스가 취소 상태 저장</text>
+        </g>
+        <g class=""><title>실패 B · 라이더 미배정</title>
+        <rect x="704" y="776" width="264" height="144" rx="6" class="failure"/>
+        <rect x="716" y="788" width="24" height="22" rx="4" class="failure-key"/>
+        <text x="728" y="803" class="failure-letter" text-anchor="middle">B</text>
+        <text x="752" y="804" class="failure-title" text-anchor="start">라이더 미배정</text>
+        <text x="716" y="826" class="failure-detail" text-anchor="start">제한 시간까지 재시도</text>
+        <path class="fail-rule" d="M 716 838 H 956"/>
+        <text x="716" y="859" class="failure-title" text-anchor="start">시간 초과 → 주문 취소</text>
+        <text x="716" y="881" class="failure-detail" text-anchor="start">결제 서비스가 PG에 고객 환불 요청</text>
+        <text x="716" y="901" class="failure-detail" text-anchor="start">환불 완료 시 알림 서비스가 고객 통지</text>
+        </g>
+        <g class=""><title>PG사</title>
+        <rect x="1036" y="436" width="144" height="64" rx="6" class="external-node"/>
+        <use href="#hankki-delivery-card" x="1048" y="449" class="external-glyph"/>
+        <text x="1076" y="463" class="client-name" text-anchor="start">PG사</text>
+        <text x="1048" y="485" class="node-detail" text-anchor="start">결제 승인 · 환불</text>
+        </g>
+        <g class=""><title>지도 API</title>
+        <rect x="1036" y="700" width="144" height="64" rx="6" class="external-node"/>
+        <use href="#hankki-delivery-pin" x="1048" y="713" class="external-glyph"/>
+        <text x="1076" y="727" class="client-name" text-anchor="start">지도 API</text>
+        <text x="1048" y="749" class="node-detail" text-anchor="start">경로 · 예상 소요 시간</text>
+        </g>
+        <g class=""><title>SMS 사업자</title>
+        <rect x="1036" y="976" width="144" height="64" rx="6" class="external-node"/>
+        <use href="#hankki-delivery-message" x="1048" y="989" class="external-glyph"/>
+        <text x="1076" y="1003" class="client-name" text-anchor="start">SMS 사업자</text>
+        <text x="1048" y="1025" class="node-detail" text-anchor="start">문자 발송</text>
+        </g>
+        <g class=""><title>알림 서비스</title>
+        <rect x="704" y="968" width="264" height="88" rx="6" class="service"/>
+        <use href="#hankki-delivery-message" x="720" y="987" class="service-glyph"/>
+        <text x="748" y="998" class="node-name" text-anchor="start">알림</text>
+        <rect x="848" y="980" width="104" height="24" rx="4" class="db-badge"/>
+        <use href="#hankki-delivery-database" x="855" y="985" class="db-glyph"/>
+        <text x="873" y="996" class="db-text" text-anchor="start">PostgreSQL</text>
+        <text x="720" y="1024" class="node-detail" text-anchor="start">완료·환불 결과를 고객 앱에 푸시</text>
+        <text x="720" y="1044" class="node-detail" text-anchor="start">필요 시 SMS 발송</text>
+        </g>
+        <g class=""><title>정산 서비스</title>
+        <rect x="368" y="1056" width="296" height="88" rx="6" class="service"/>
+        <use href="#hankki-delivery-ledger" x="384" y="1074" class="service-glyph"/>
+        <text x="412" y="1086" class="node-name" text-anchor="start">정산</text>
+        <rect x="544" y="1068" width="104" height="24" rx="4" class="db-badge"/>
+        <use href="#hankki-delivery-database" x="551" y="1073" class="db-glyph"/>
+        <text x="569" y="1084" class="db-text" text-anchor="start">PostgreSQL</text>
+        <text x="384" y="1112" class="node-detail" text-anchor="start">배달 완료 건의 수수료·지급액 계산</text>
+        <text x="384" y="1132" class="node-detail" text-anchor="start">정산 원장 저장 · 웨어하우스 적재</text>
+        </g>
+        <g class=""><title>정산·분석용 데이터 웨어하우스</title>
+        <rect x="704" y="1080" width="264" height="64" rx="6" class="warehouse"/>
+        <use href="#hankki-delivery-database" x="720" y="1092" class="warehouse-glyph"/>
+        <text x="752" y="1106" class="client-name" text-anchor="start">데이터 웨어하우스</text>
+        <text x="752" y="1128" class="node-detail" text-anchor="start">정산 집계 · 운영 분석</text>
+        </g>
+        <path class="rule" d="M 40 1190 H 1200"/>
+        <text x="40" y="1222" class="zone-name" text-anchor="start">범례</text>
+        <path class="edge link" d="M 108 1217 H 140" marker-end="url(#hankki-delivery-link)"/>
+        <text x="154" y="1222" class="legend-label" text-anchor="start">동기 호출 (HTTP/gRPC)</text>
+        <path class="edge event" d="M 338 1217 H 370" marker-end="url(#hankki-delivery-event)"/>
+        <text x="384" y="1222" class="legend-label" text-anchor="start">Kafka 발행·구독</text>
+        <path class="edge fail" d="M 536 1217 H 568" marker-end="url(#hankki-delivery-fail)"/>
+        <text x="582" y="1222" class="legend-label" text-anchor="start">실패·보상 흐름</text>
+        <path class="edge data" d="M 716 1217 H 748" marker-end="url(#hankki-delivery-data)"/>
+        <text x="762" y="1222" class="legend-label" text-anchor="start">데이터 적재</text>
+        <use href="#hankki-delivery-database" x="884" y="1208" class="legend-glyph"/>
+        <text x="908" y="1222" class="legend-label" text-anchor="start">서비스 전용 저장소 · Redis는 실시간 위치</text>
+      </svg>
+    </div>
+  </main>
+</body>
+</html>

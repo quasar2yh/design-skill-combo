@@ -73,9 +73,9 @@
 
 ## 结果摘要
 
-以下是 8 个网页提示词共 95 次运行的结果（Claude 94 次，GPT 1 次）。图表的九个条件各运行了 2–3 次，除线框图外其余六个提示词的只用模型的 Opus `high` 各运行了 2 次，其他条件各运行 1 次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
+以下是 8 个网页提示词共 107 次运行的结果（Claude 94 次，GPT 13 次）。图表的九个条件各运行了 2–3 次，除线框图外其余六个提示词的只用模型的 Opus `high` 各运行了 2 次，其他条件各运行 1 次，请把结果看作趋势而非排名。表格和各提示词的观察记录见 [RESULTS.md](RESULTS.md)。
 
-- 用**自动评估**（Opus 5.5 `high`）给全部 95 次运行打了分。技能在线框图、数据图表和代码仓库图上高于只用模型的 Opus `high`，在设计图和 Mermaid 上则更低，落地页则因技能而异。同一条件重复运行，分数最多相差 27 分，所以单次运行之间几分的差距不能当作优劣。
+- 用**自动评估**（Opus 5.5 `high`）给全部 107 次运行打了分。技能在线框图、数据图表和代码仓库图上高于只用模型的 Opus `high`，在设计图和 Mermaid 上则更低，落地页则因技能而异。同一条件重复运行，分数最多相差 27 分，所以单次运行之间几分的差距不能当作优劣。
 - 几乎所有运行都满足了全部需求项；我们重新验算过数字的数据图表和说明页也全部正确。技能改变的与其说是内容，不如说是**呈现方式**（布局、风格，以及流程播放器、方案切换之类的设计）。
 - `auto` 会自己挑选合适的技能（图表 → diagram-design，Mermaid → import-mermaid，说明页 → archify，落地页 → taste-skill，其余 → effective-html）。在仓库结构图上它没有调用任何技能。
 - 不用技能的 Sonnet `high` 和 Opus `low` 比 Opus `high` 的技能运行更便宜、更快，同时几乎满足了全部需求项。在用同一版本重复运行的图表中，diagram-design 的费用是 Sonnet 的 2.9 倍、Opus `low` 的 1.9 倍。
@@ -188,9 +188,12 @@ npm run bench -- --prompt game-runner-full --variants threejs-graphics --modes f
 
 GPT 试运行使用 GPT-6.1 Terra、GPT-6.1 Sol、GPT-6.2 Sol、GPT-6.2 Astra 和 GPT-6.3 Astra，以 `high` effort 比较 `diagram`、`wireframe` 和 `data-chart` 的基线和指定技能，共 30 次运行。完整矩阵覆盖已有的 8 个提示词及其技能变体，共 190 次运行。
 
+`gpt-pilot-xhigh` 在相同的三个提示词上以 extra high effort 比较 GPT-6.2 Sol 和 GPT-6.3 Astra 的基线和指定技能。
+
 ```bash
 npm run bench -- --preset gpt-pilot --dry-run
 npm run bench -- --preset gpt-pilot --concurrency 1
+npm run bench -- --preset gpt-pilot-xhigh --concurrency 1
 npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 ```
 

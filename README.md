@@ -72,9 +72,9 @@
 
 ## 결과 요약
 
-웹 페이지 프롬프트 8개를 95회 실행한 결과입니다 (Claude 94회 · GPT 1회). 다이어그램 아홉 조건은 2–3회씩, 와이어프레임을 뺀 나머지 여섯 프롬프트의 모델만 쓴 Opus `high`는 2회씩, 그 밖은 1회씩 실행했으니 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
+웹 페이지 프롬프트 8개를 107회 실행한 결과입니다 (Claude 94회 · GPT 13회). 다이어그램 아홉 조건은 2–3회씩, 와이어프레임을 뺀 나머지 여섯 프롬프트의 모델만 쓴 Opus `high`는 2회씩, 그 밖은 1회씩 실행했으니 우열보다는 경향으로 봐 주세요. 표와 프롬프트별 관찰은 [RESULTS.md](RESULTS.md)에 있습니다.
 
-- **자동 평가**(Opus 5.5 `high`)로 95회를 모두 채점했습니다. 스킬이 모델만 쓴 Opus `high`보다 높았던 곳은 와이어프레임 · 데이터 차트 · 저장소 다이어그램이고, 다이어그램 · Mermaid에서는 낮았습니다. 랜딩은 스킬에 따라 갈렸습니다. 같은 조건을 반복해도 점수가 최대 27점 달라져, 1회 실행끼리 몇 점 차이는 우열로 보기 어렵습니다.
+- **자동 평가**(Opus 5.5 `high`)로 107회를 모두 채점했습니다. 스킬이 모델만 쓴 Opus `high`보다 높았던 곳은 와이어프레임 · 데이터 차트 · 저장소 다이어그램이고, 다이어그램 · Mermaid에서는 낮았습니다. 랜딩은 스킬에 따라 갈렸습니다. 같은 조건을 반복해도 점수가 최대 27점 달라져, 1회 실행끼리 몇 점 차이는 우열로 보기 어렵습니다.
 - 요구 항목은 거의 모든 실행이 다 채웠고, 숫자를 다시 계산해 본 데이터 차트·설명 페이지도 모두 정확했습니다. 스킬이 바꾼 것은 내용보다 **표현 방식**(배치, 스타일, 흐름 재생기·시안 전환 같은 장치)입니다.
 - `auto`는 프롬프트에 맞는 스킬을 스스로 골랐습니다 (다이어그램 → diagram-design, Mermaid → import-mermaid, 설명 페이지 → archify, 랜딩 → taste-skill, 그 외 → effective-html). 저장소 다이어그램에서는 아무 스킬도 부르지 않았습니다.
 - 모델만 쓴 Sonnet `high`와 Opus `low`가 Opus `high` 스킬 실행보다 싸고 빠르면서 요구 항목은 거의 다 채웠습니다. 같은 버전으로 반복한 다이어그램에서는 diagram-design이 Sonnet의 2.9배, Opus `low`의 1.9배 비용이 들었습니다.
@@ -187,9 +187,12 @@ npm run bench -- --prompt game-runner-full --variants threejs-graphics --modes f
 
 GPT 파일럿은 GPT-6.1 Terra, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra에서 `diagram`, `wireframe`, `data-chart`의 기준선과 지정 스킬을 `high`로 비교하는 30회 실행입니다. 전체 프리셋은 기존 프롬프트 8개와 스킬 변형을 포함한 190회 실행입니다.
 
+두 모델의 extra high 비교에는 `gpt-pilot-xhigh`를 씁니다. GPT-6.2 Sol과 GPT-6.3 Astra에서 같은 세 프롬프트의 기준선과 지정 스킬을 비교합니다.
+
 ```bash
 npm run bench -- --preset gpt-pilot --dry-run
 npm run bench -- --preset gpt-pilot --concurrency 1
+npm run bench -- --preset gpt-pilot-xhigh --concurrency 1
 npm run bench -- --preset skills,prototype,features --models gpt --concurrency 1
 ```
 
