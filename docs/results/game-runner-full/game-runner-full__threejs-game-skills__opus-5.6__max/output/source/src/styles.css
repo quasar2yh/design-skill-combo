@@ -1,0 +1,999 @@
+@import './fonts.css';
+
+:root {
+  --night: #1b2a4a;
+  --forest: #0f1d1a;
+  --moon: #cfe3ff;
+  --firefly: #ffd86b;
+  --hurt: #ff6a5c;
+  --ink: 11 19 38;
+  --edge: clamp(14px, 2.6vw, 34px);
+  --serif: 'Gowun Batang', 'Nanum Myeongjo', 'AppleMyungjo', 'Batang', serif;
+  --plain: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--plain);
+  color: var(--moon);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+
+ul {
+  list-style: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  opacity: 1;
+  transition: opacity 0.9s ease;
+}
+
+[data-screen='loading'] #game-canvas {
+  opacity: 0;
+}
+
+[data-screen='loading'] .screen,
+[data-screen='loading'] .corner {
+  visibility: hidden;
+}
+
+/* 금방 열리면 보이지 않는다. 느린 기기에서만 잠시 뒤에 떠오른다. */
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 20px;
+  pointer-events: none;
+  animation: arrive 0.6s ease 0.7s both;
+}
+
+#stage:not([data-screen='loading']) .loading,
+.notice:not([hidden]) + .loading {
+  display: none;
+}
+
+.defs {
+  position: absolute;
+}
+
+.layer,
+.screen {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--edge) + env(safe-area-inset-top)) calc(var(--edge) + env(safe-area-inset-right)) calc(var(--edge) + env(safe-area-inset-bottom))
+    calc(var(--edge) + env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.screen button {
+  pointer-events: auto;
+}
+
+[data-input='touch'] .for-keys,
+[data-input='keys'] .for-touch {
+  display: none !important;
+}
+
+/* 달리는 동안 ------------------------------------------------ */
+
+#hud,
+#cues {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+[data-screen='play'] #hud,
+[data-screen='pause'] #hud,
+[data-screen='play'] #cues {
+  opacity: 1;
+}
+
+#hud::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 150px;
+  background: linear-gradient(rgb(var(--ink) / 0.5), transparent);
+}
+
+.hud-left {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  width: max-content;
+  text-shadow: 0 1px 10px rgb(var(--ink) / 0.8);
+}
+
+.score {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  color: #f1f6ff;
+}
+
+.best {
+  margin-top: 6px;
+  font-size: clamp(13px, 1.25vw, 16px);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.86;
+}
+
+.combo {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: clamp(10px, 1.6vh, 18px);
+  padding-bottom: 7px;
+  color: var(--firefly);
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.combo.on {
+  opacity: 1;
+  transform: none;
+}
+
+.combo-times {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(28px, 3.3vw, 40px);
+  line-height: 1;
+  /* 커질 때 옆의 "콤보" 글자를 덮지 않게 왼쪽으로 부푼다 */
+  transform-origin: 100% 70%;
+}
+
+.combo-word {
+  font-size: 14px;
+}
+
+.combo-left {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--firefly);
+  transform-origin: 0 50%;
+}
+
+.hud-right {
+  position: absolute;
+  top: calc(var(--edge) + env(safe-area-inset-top));
+  right: calc(var(--edge) + env(safe-area-inset-right));
+  display: grid;
+  justify-items: end;
+  gap: 14px;
+}
+
+.lives {
+  display: flex;
+  gap: 7px;
+  height: 44px;
+  margin-right: 108px;
+  align-items: center;
+}
+
+.life {
+  width: clamp(27px, 2.5vw, 33px);
+  height: auto;
+  overflow: visible;
+  fill: var(--firefly);
+  stroke: rgb(var(--ink) / 0.55);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 7px rgb(255 216 107 / 0.4));
+  transition:
+    fill 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.fox-eyes {
+  fill: none;
+  stroke: rgb(var(--ink));
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.life.lost {
+  fill: rgb(var(--ink) / 0.5);
+  stroke: var(--moon);
+  opacity: 0.6;
+  filter: none;
+}
+
+.moon {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 9px;
+  row-gap: 8px;
+  width: clamp(190px, 18vw, 236px);
+  color: #eef5ff;
+  text-shadow: 0 1px 10px rgb(var(--ink) / 0.9);
+  opacity: 0;
+  transform: translateX(12px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.moon.on {
+  opacity: 1;
+  transform: none;
+}
+
+.moon.ending {
+  animation: moon-blink 0.25s steps(2, jump-none) infinite;
+}
+
+.moon-mark {
+  width: 24px;
+  fill: var(--moon);
+  filter: drop-shadow(0 0 8px rgb(207 227 255 / 0.8));
+}
+
+.moon-word {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.moon-time {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.moon-left {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(var(--ink) / 0.62);
+  overflow: hidden;
+}
+
+.moon-left b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--moon);
+  transform-origin: 0 50%;
+}
+
+.corner {
+  position: absolute;
+  top: calc(var(--edge) + env(safe-area-inset-top));
+  right: calc(var(--edge) + env(safe-area-inset-right));
+  display: flex;
+  gap: 4px;
+  z-index: 4;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--moon);
+  background: rgb(var(--ink) / 0.34);
+  cursor: pointer;
+}
+
+.icon:hover {
+  background: rgb(var(--ink) / 0.6);
+}
+
+.icon:active {
+  transform: scale(0.94);
+}
+
+.icon svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon .speaker,
+.icon .go {
+  fill: currentColor;
+}
+
+/* 멈춘 동안 일시정지 버튼은 계속 버튼이 된다 */
+[data-screen='pause'] .bars,
+#stage:not([data-screen='pause']) .go {
+  display: none;
+}
+
+.sound-off,
+.muted .sound-on {
+  display: none;
+}
+
+.muted .sound-off {
+  display: inline;
+}
+
+[data-screen='title'] #pause-button,
+[data-screen='over'] #pause-button {
+  display: none;
+}
+
+/* 순간 알림 -------------------------------------------------- */
+
+.pop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--firefly);
+  text-shadow: 0 1px 6px rgb(var(--ink) / 0.9);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* 눈이 머무는 길 끝 바로 위에 띄운다. 여우와 다가오는 장애물은 가리지 않는다. */
+.notes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 23%;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.toast {
+  min-height: 1.4em;
+  padding: 0 12px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(22px, 2.6vw, 32px);
+  text-align: center;
+  white-space: nowrap;
+  color: #f1f6ff;
+  text-shadow:
+    0 0 18px rgb(var(--ink) / 0.95),
+    0 1px 5px rgb(var(--ink) / 0.9);
+  opacity: 0;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 10px 12px;
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.66);
+  font-size: 20px;
+  white-space: nowrap;
+  color: #f1f6ff;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.hint.on {
+  opacity: 1;
+  transform: none;
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1.5px solid rgb(207 227 255 / 0.6);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: rgb(var(--ink) / 0.5);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1;
+  color: #f1f6ff;
+}
+
+.swipe {
+  position: relative;
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+}
+
+.swipe::before,
+.swipe::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.swipe::before {
+  width: 22px;
+  height: 2px;
+  margin: -1px 0 0 -11px;
+  background: var(--moon);
+}
+
+.swipe::after {
+  width: 9px;
+  height: 9px;
+  margin: -5px 0 0 1px;
+  border: solid var(--moon);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+
+.swipe.up {
+  rotate: -90deg;
+}
+
+.swipe.down {
+  rotate: 90deg;
+}
+
+.swipe.side {
+  width: 44px;
+}
+
+.swipe.side::before {
+  width: 32px;
+  margin-left: -16px;
+}
+
+.swipe.side::after {
+  margin-left: 6px;
+}
+
+/* 시작 화면 -------------------------------------------------- */
+
+.title {
+  display: grid;
+  transition: opacity 0.45s ease;
+}
+
+.title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(var(--ink) / 0.6), transparent 36%),
+    radial-gradient(92% 76% at 88% 108%, rgb(var(--ink) / 0.92), rgb(var(--ink) / 0.62) 46%, transparent 76%);
+}
+
+.title.leaving {
+  opacity: 0;
+}
+
+.title-mark {
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.8vw, 24px);
+  align-self: start;
+  justify-self: start;
+  margin: clamp(0px, 2.4vh, 32px) 0 0 clamp(0px, 3vw, 56px);
+  /* 옛 책 표지처럼 세로로 쓰되, 줄은 지금 읽는 순서대로 왼쪽에서 오른쪽으로 놓는다 */
+  writing-mode: vertical-lr;
+}
+
+.title-mark h1 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(56px, min(12.4vh, 10vw), 124px);
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: #f4f8ff;
+  text-shadow:
+    0 0 34px rgb(207 227 255 / 0.34),
+    0 2px 14px rgb(var(--ink) / 0.8);
+}
+
+.title-mark p {
+  margin-block-start: 0.5em;
+  padding-top: clamp(4px, 1vh, 12px);
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(16px, min(2.5vh, 2vw), 23px);
+  line-height: 1.75;
+  letter-spacing: 0.04em;
+  color: var(--moon);
+  text-shadow: 0 1px 8px rgb(var(--ink) / 0.95);
+}
+
+/* 여우는 왼쪽에 앉아 있다. 안내는 비어 있는 오른쪽 길 위에 놓는다. */
+.title-foot {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: end;
+  display: grid;
+  gap: clamp(12px, 2.2vh, 20px);
+  width: min(45vw, 600px);
+  margin: 0 clamp(0px, 1.6vw, 40px) clamp(0px, 1.6vh, 22px) 0;
+}
+
+.start {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(22px, 2.5vw, 33px);
+  color: var(--firefly);
+  text-shadow:
+    0 0 22px rgb(255 216 107 / 0.45),
+    0 1px 8px rgb(var(--ink) / 0.9);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px clamp(16px, 2vw, 28px);
+  font-size: 16px;
+}
+
+.controls li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.controls span {
+  margin-left: 5px;
+}
+
+/* 손가락 방향 셋을 나란히 */
+.controls.for-touch {
+  flex-wrap: nowrap;
+  gap: 20px;
+}
+
+.controls.for-touch li {
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.controls.for-touch span {
+  width: 5.7em;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.aside {
+  font-size: 14px;
+  line-height: 1.6;
+  opacity: 0.84;
+}
+
+.title-best {
+  font-size: 15px;
+}
+
+.title-best span {
+  font-variant-numeric: tabular-nums;
+  color: var(--firefly);
+}
+
+/* 멈춤과 끝 -------------------------------------------------- */
+
+.pause,
+.over {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 46%, rgb(var(--ink) / 0.82), rgb(var(--ink) / 0.5) 62%, rgb(var(--ink) / 0.72));
+  animation: arrive 0.28s ease both;
+}
+
+.pause h2,
+.over h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(32px, 4.4vw, 50px);
+  line-height: 1.2;
+  color: #f4f8ff;
+}
+
+.pause-line {
+  margin-top: 8px;
+  font-size: 17px;
+}
+
+.choices {
+  display: grid;
+  gap: 12px;
+  margin: 30px 0 22px;
+  width: min(280px, 78vw);
+}
+
+.primary,
+.quiet {
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 8px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 19px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.primary {
+  border: 0;
+  background: var(--firefly);
+  color: #1b2440;
+}
+
+.primary:hover {
+  background: #ffe596;
+}
+
+.quiet {
+  border: 1.5px solid rgb(207 227 255 / 0.55);
+  background: rgb(var(--ink) / 0.35);
+  color: var(--moon);
+}
+
+.quiet:hover {
+  background: rgb(207 227 255 / 0.14);
+}
+
+.primary:active,
+.quiet:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--moon);
+  outline-offset: 3px;
+}
+
+.over-cause {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* 한 문장이 중간에서 잘리지 않고 통째로 다음 줄로 넘어간다 */
+.over-cause span {
+  display: inline-block;
+}
+
+.over-score {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: clamp(16px, 3.4vh, 34px) 0 clamp(14px, 2.6vh, 26px);
+}
+
+.over-score strong {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(66px, 10vw, 118px);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: #f4f8ff;
+}
+
+.over-record {
+  visibility: hidden;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(22px, 2.6vw, 30px);
+  color: var(--firefly);
+  text-shadow: 0 0 22px rgb(255 216 107 / 0.6);
+}
+
+.over.record .over-record {
+  visibility: visible;
+  animation: record 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) 0.25s both;
+}
+
+.over.record .over-score strong {
+  color: var(--firefly);
+}
+
+.over-best {
+  font-size: 17px;
+}
+
+.over-best b,
+.over-detail b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: #f4f8ff;
+}
+
+.over-detail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 26px;
+  margin-bottom: clamp(20px, 3.6vh, 34px);
+  font-size: 16px;
+}
+
+.over-detail b {
+  margin-left: 6px;
+}
+
+.over .primary {
+  min-width: 220px;
+  margin-bottom: 14px;
+}
+
+.notice {
+  position: absolute;
+  inset: auto 0 50%;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes record {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes moon-blink {
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* 큰 모니터 -------------------------------------------------- */
+
+/* 글자와 버튼도 화면을 따라 커진다. 점수가 떠오르는 자리(.pop)는 화면 좌표를 그대로 쓰므로 뺀다. */
+@media (min-width: 1680px) and (min-height: 860px) {
+  #hud,
+  .notes,
+  .corner,
+  .screen {
+    zoom: 1.25;
+  }
+}
+
+@media (min-width: 2400px) and (min-height: 1240px) {
+  #hud,
+  .notes,
+  .corner,
+  .screen {
+    zoom: 1.6;
+  }
+}
+
+/* 세로 화면과 작은 화면 --------------------------------------- */
+
+@media (min-width: 721px) and (min-aspect-ratio: 1) {
+  /* 조작 안내 세 가지가 한 줄에 들어가는 너비 */
+  [data-input='keys'] .title-foot {
+    width: clamp(420px, 45vw, 600px);
+  }
+}
+
+@media (max-width: 720px), (max-aspect-ratio: 1) {
+  .title-foot {
+    justify-self: center;
+    justify-items: center;
+    width: auto;
+    margin: 0;
+    text-align: center;
+  }
+
+  .controls {
+    justify-content: center;
+  }
+
+  .hud-right {
+    top: calc(var(--edge) + env(safe-area-inset-top) + 52px);
+    gap: 10px;
+  }
+
+  .lives {
+    height: 30px;
+    margin-right: 4px;
+    gap: 5px;
+  }
+
+  .moon {
+    width: 148px;
+    column-gap: 7px;
+  }
+
+  .moon-mark {
+    width: 20px;
+  }
+
+  .moon-word {
+    font-size: 16px;
+  }
+
+  .moon-time {
+    font-size: 15px;
+  }
+
+  .controls {
+    gap: 10px 18px;
+    font-size: 15px;
+  }
+
+  .over-cause {
+    font-size: 16px;
+  }
+
+  .title::before {
+    background:
+      linear-gradient(180deg, rgb(var(--ink) / 0.35), transparent 40%),
+      linear-gradient(0deg, rgb(var(--ink) / 0.84), transparent 40%);
+  }
+
+  .title-mark {
+    margin: 0;
+  }
+
+  .title-mark h1 {
+    font-size: clamp(52px, min(11vh, 17vw), 96px);
+  }
+
+  .over-detail {
+    display: grid;
+    gap: 6px;
+  }
+}
+
+/* 휴대폰을 눕혔을 때 */
+@media (max-height: 480px) {
+  .title-mark h1 {
+    font-size: 15vh;
+  }
+
+  .title-mark p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .title .aside,
+  .title-best {
+    display: none;
+  }
+
+  .title-foot {
+    gap: 8px;
+  }
+
+  .over-score {
+    margin: 4px 0 6px;
+  }
+
+  .over-score strong {
+    font-size: 54px;
+  }
+
+  .over h2,
+  .pause h2 {
+    font-size: 26px;
+  }
+
+  .over-cause {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+
+  .over-detail {
+    display: flex;
+    margin-bottom: 12px;
+  }
+
+  .over .aside,
+  .pause .aside {
+    display: none;
+  }
+
+  .primary,
+  .quiet {
+    min-height: 44px;
+  }
+
+  .choices {
+    margin: 16px 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start,
+  .moon.ending,
+  .over.record .over-record,
+  .pause,
+  .over {
+    animation: none;
+  }
+
+  .moon.ending {
+    opacity: 0.55;
+  }
+}

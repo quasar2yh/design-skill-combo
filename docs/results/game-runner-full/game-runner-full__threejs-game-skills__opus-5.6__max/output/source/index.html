@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b2a4a" />
+    <meta name="description" content="달빛 숲의 수호 정령인 여우가 꺼져 가는 반딧불을 모으며 끝없는 숲길을 달리는 3D 러너" />
+    <title>달빛 여우</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2a4a'/%3E%3Cpath d='M21 5a11.5 11.5 0 1 0 5.6 16.6A9.6 9.6 0 0 1 21 5Z' fill='%23ffd86b'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main id="stage" data-screen="loading" data-input="keys">
+      <canvas id="game-canvas" aria-label="달빛 숲길을 달리는 여우"></canvas>
+
+      <!-- 달리는 동안의 정보 -->
+      <div id="hud" class="layer" aria-hidden="true">
+        <div class="hud-left">
+          <div class="score" id="score">0</div>
+          <div class="best">최고 <span id="best">0</span></div>
+          <div class="combo" id="combo">
+            <span class="combo-times" id="combo-times">×2</span>
+            <span class="combo-word">콤보</span>
+            <i class="combo-left" id="combo-left"></i>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="lives" id="lives">
+            <svg class="life" viewBox="0 0 40 36"><use href="#fox-face" /></svg>
+            <svg class="life" viewBox="0 0 40 36"><use href="#fox-face" /></svg>
+            <svg class="life" viewBox="0 0 40 36"><use href="#fox-face" /></svg>
+          </div>
+          <div class="moon" id="moon">
+            <svg class="moon-mark" viewBox="0 0 32 32"><path d="M20 3a13.4 13.4 0 1 0 8.6 18.8A11 11 0 0 1 20 3Z" /></svg>
+            <span class="moon-word">달의 가호</span>
+            <span class="moon-time" id="moon-time">5.0초</span>
+            <i class="moon-left"><b id="moon-left"></b></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- 순간순간의 알림 -->
+      <div id="cues" class="layer" aria-hidden="true">
+        <div class="pop" id="pop"></div>
+        <div class="notes">
+          <div class="toast" id="toast"></div>
+          <div class="hint" id="hint"></div>
+        </div>
+      </div>
+
+      <div class="corner" id="corner">
+        <button type="button" class="icon" id="mute" aria-label="소리 끄기 (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="speaker" d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5Z" />
+            <path class="sound-on" d="M15 9a4.2 4.2 0 0 1 0 6M17.4 6.4a7.8 7.8 0 0 1 0 11.2" />
+            <path class="sound-off" d="m15.4 9.4 5.2 5.2m0-5.2-5.2 5.2" />
+          </svg>
+        </button>
+        <button type="button" class="icon" id="pause-button" aria-label="일시정지 (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="bars" d="M8.6 5.5v13M15.4 5.5v13" />
+            <path class="go" d="M8 5.4v13.2L18.6 12Z" />
+          </svg>
+        </button>
+      </div>
+
+      <section id="title" class="screen title" aria-labelledby="title-name">
+        <div class="title-mark">
+          <h1 id="title-name">달빛 여우</h1>
+          <p>꺼져 가는 반딧불을 모으며<br />끝없는 숲길을 달린다</p>
+        </div>
+        <div class="title-foot">
+          <p class="start">
+            <span class="for-keys">스페이스 또는 클릭으로 시작</span>
+            <span class="for-touch">화면을 눌러 시작</span>
+          </p>
+          <ul class="controls for-keys">
+            <li><kbd>←</kbd><kbd>→</kbd><span>차선 이동</span></li>
+            <li><kbd class="wide">스페이스</kbd><span>점프</span></li>
+            <li><kbd>↓</kbd><span>슬라이드</span></li>
+          </ul>
+          <ul class="controls for-keys">
+            <li><kbd>P</kbd><span>일시정지</span></li>
+            <li><kbd>M</kbd><span>음소거</span></li>
+          </ul>
+          <p class="aside for-keys">A D · W · S 키로도 움직이고, 마우스를 누른 채 밀어도 됩니다.</p>
+          <ul class="controls for-touch">
+            <li><i class="swipe side"></i><span>좌우로 밀어 차선 이동</span></li>
+            <li><i class="swipe up"></i><span>위로 밀어 점프</span></li>
+            <li><i class="swipe down"></i><span>아래로 밀어 슬라이드</span></li>
+          </ul>
+          <p class="title-best" id="title-best" hidden>최고 점수 <span></span></p>
+        </div>
+      </section>
+
+      <section id="pause" class="screen pause" aria-labelledby="pause-name" hidden>
+        <h2 id="pause-name">일시정지</h2>
+        <p class="pause-line">여우가 숨을 고르고 있습니다</p>
+        <div class="choices">
+          <button type="button" class="primary" id="resume">계속 달리기</button>
+          <button type="button" class="quiet" id="pause-restart">처음부터 다시</button>
+        </div>
+        <p class="aside for-keys">P 또는 Esc로 계속, R로 처음부터</p>
+      </section>
+
+      <section id="over" class="screen over" aria-labelledby="over-name" hidden>
+        <h2 id="over-name">게임 오버</h2>
+        <p class="over-cause"><span id="over-what"></span> <span id="over-how"></span></p>
+        <div class="over-score">
+          <span class="over-record" id="over-record">새 기록!</span>
+          <strong id="over-score">0</strong>
+          <span class="over-best">최고 점수 <b id="over-best">0</b></span>
+        </div>
+        <ul class="over-detail">
+          <li>달린 거리 <b id="over-distance">0m</b></li>
+          <li>반딧불 <b id="over-fireflies">0마리</b></li>
+          <li>최고 콤보 <b id="over-streak">0</b></li>
+        </ul>
+        <button type="button" class="primary" id="restart">다시 달리기</button>
+        <p class="aside for-keys">R 또는 스페이스로도 바로 시작합니다</p>
+      </section>
+
+      <p class="notice" id="notice" role="alert" hidden></p>
+      <p class="loading" role="status">숲길을 여는 중</p>
+
+      <svg width="0" height="0" class="defs" aria-hidden="true">
+        <symbol id="fox-face" viewBox="0 0 40 36">
+          <path d="M4 2 14 9q6-1.600 12 0L36 2q1.500 10-1.500 17L38 21l-7 4.500L20 34 9 25.500 2 21l3.500-2Q2.500 12 4 2Z" />
+          <path class="fox-eyes" d="M10.600 17.800q2.700 2.900 5.400 0m8 0q2.700 2.900 5.400 0" />
+        </symbol>
+      </svg>
+    </main>
+  </body>
+</html>
