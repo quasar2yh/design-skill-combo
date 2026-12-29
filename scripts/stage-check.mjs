@@ -62,7 +62,9 @@ function koreanInCode(dir, files) {
     .replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, " ")
     // Messages for developers are never on screen.
     .replace(/(console\.\w+|Error)\((?:[^()]|\([^()]*\))*\)/g, " ").replace(/(^|[\s;{}(),])\/\/.*$/gm, "$1")
-    .match(/[^"'`<>\n]*[가-힣][^"'`<>\n]*/g)?.join(" ") ?? "").join(" ");
+    // Split first: one pattern for the whole piece slows down with the square of its length, and a page can keep a model as
+    // one line of a million characters.
+    .split(/["'`<>\n]/).filter((t) => /[가-힣]/.test(t)).join(" ")).join(" ");
 }
 
 /** The server path of a run's folder, when docs/results is served: "/<prompt>/<run>/". */
