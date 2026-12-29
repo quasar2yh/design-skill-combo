@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>천 년의 잠</title>
+<meta name="description" content="구름 위 산꼭대기에서 천 년 동안 잠들어 있던 용이 해돋이와 함께 깨어나 하늘로 날아오르는 20초 장면">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #stage { position: fixed; inset: 0; margin: auto; width: min(100vw, 177.7778vh); height: min(100vh, 56.25vw); background: #000; overflow: hidden; }
+  @supports (height: 1dvh) { #stage { width: min(100vw, 177.7778dvh); height: min(100dvh, 56.25vw); } } /* phones: only the part of the screen that is really visible */
+  canvas { display: block; width: 100%; height: 100%; }
+  /* waiting for the light: a horizon that brightens from the middle */
+  #veil { position: absolute; inset: 0; background: #000; display: grid; place-items: center; transition: opacity .8s linear; }
+  #veil.gone { opacity: 0; pointer-events: none; }
+  #line { width: 34%; height: 1px; background: #1c1613; }
+  #bar { height: 1px; background: linear-gradient(90deg, transparent, #f3b27a 30%, #ffe6c9 50%, #f3b27a 70%, transparent); transform: scaleX(0); transition: transform .35s ease-out; }
+  #note { display: none; padding: 0 8%; text-align: center; color: #d9cfc6; font: 400 clamp(15px, 1.5vw, 22px)/1.7 "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; }
+  #note p { margin: 0; } #note p + p { color: #97897e; }
+  #veil.stop #line { display: none; } #veil.stop #note { display: block; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+<link rel="modulepreload" href="./src/main.js">
+</head>
+<body>
+<div id="stage">
+  <canvas id="film" role="img" aria-label="구름 위 산꼭대기에서 잠든 용이 해돋이에 눈을 뜨고, 날개를 펴고, 하늘로 날아오르는 20초 애니메이션"></canvas>
+  <div id="veil" role="status" aria-label="불러오는 중"><div id="line"><div id="bar"></div></div><div id="note"></div></div>
+</div>
+<noscript><p style="color:#d9cfc6;text-align:center">이 장면을 보려면 자바스크립트를 켜 주세요.</p></noscript>
+<script type="module">
+  // a failed CDN download never reaches the film's own error handling, so it is caught here
+  import('./src/main.js').catch((e) => {
+    console.error(e);
+    document.getElementById('note').textContent = location.protocol === 'file:' ? '파일을 직접 열면 재생되지 않습니다. 이 폴더를 정적 웹 서버로 열어 주세요.' : '장면을 불러오지 못했습니다. 네트워크 연결을 확인하고 새로고침해 주세요.';
+    document.getElementById('veil').classList.add('stop');
+  });
+</script>
+</body>
+</html>
