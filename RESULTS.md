@@ -12,7 +12,7 @@ GPT 파일럿(`--preset gpt-pilot-xhigh`)은 GPT-6.2 Sol과 GPT-6.3 Astra에서 
 
 조건마다 한 번씩 돌린 결과입니다. 모델과 스킬의 성능 차이를 판단하려면 같은 조건의 반복 실행이 필요합니다.
 
-랜딩 페이지의 GPT-6.2 Sol `xhigh` 기준선은 요구 항목 9/10, 자동 평가 82점입니다. 첫 화면에 생성한 동네 대여 사진을 배치했고, 빌려주는 사람의 한 달 대여료 예시는 자동 검사에서 미충족으로 표시됐습니다.
+랜딩 페이지의 `xhigh` 기준선은 GPT-6.2 Sol 82점, GPT-6.3 Astra 86점입니다. Sol은 생성한 동네 대여 사진을 첫 화면에 배치했고 요구 항목은 9/10입니다. Astra는 일러스트를 쓰고 인기 물건의 대여료·보증금과 빌려주는 사람의 수익 계산기를 제공해 10/10입니다.
 
 두 CLI는 같은 과제와 고정 스킬 커밋을 쓰고, 각자의 도구와 스킬 실행 환경에서 결과를 생성합니다. `high`는 각 모델이 정한 설정값이라 같은 이름이어도 같은 양의 추론을 뜻하지 않습니다.
 
@@ -21,7 +21,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 252회 · 성공 252회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.
+실행 253회 · 성공 253회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -104,6 +104,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [baseline](docs/results/landing/landing__baseline__sonnet__high/meta.json) | Sonnet 5.5 | high | 성공 | – | 93.5† | 10/10 | 4.2분 | $0.74 | 29 | 40.9k | 1 |
 | [baseline](docs/results/landing/landing__baseline__haiku__high/meta.json) | Haiku 5.5 | high | 성공 | – | 86.0 | 10/10 | 2.7분 | $0.03 | 5 | 41.6k | 1 |
 | [baseline](docs/results/landing/landing__baseline__gpt-6.2-sol__xhigh/meta.json) | gpt-6.2-sol | xhigh | 성공 | – | 82.0 | 9/10 | 13.5분 | – | – | 31.5k | 1 |
+| [baseline](docs/results/landing/landing__baseline__gpt-6.3-astra__xhigh/meta.json) | gpt-6.3-astra | xhigh | 성공 | – | 86.0 | 10/10 | 21.8분 | – | – | 38.6k | 2 |
 | [auto](docs/results/landing/landing__auto__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `taste-skill:taste-skill` | 79.5 | 10/10 | 57.3분 | $8.42 | 109 | 105.4k | 4 |
 | [taste-skill](docs/results/landing/landing__taste-skill__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/taste-skill:taste-skill` | 84.0 | 10/10 | 96.5분 | $12.63 | 189 | 144.2k | 2 |
 | [effective-html](docs/results/landing/landing__effective-html__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html` | 93.5 | 10/10 | 15.4분 | $2.95 | 41 | 73.3k | 1 |
@@ -441,7 +442,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
 다이어그램은 다섯 조건을 3회씩, 나머지 스킬 네 변형을 2회씩 실행했습니다. 와이어프레임을 뺀 다른 여섯 웹 프롬프트는 모델만 쓴 Opus `high`를 2회 실행했습니다. 그 밖에는 모두 1회라, 추천이 아니라 관찰입니다. 프롬프트별 자세한 메모는 [notes/](notes/)와 갤러리의 프롬프트 설명에 있습니다.
 
-- **GPT `xhigh` 결과를 추가하기 전의 자동 평가 (2026-12-23 – 28, Opus 5.5 `high`, 웹 페이지 95회)**: 채점 비용은 $17.76입니다. 아래 비교에서 반복한 조건은 평균으로 견줍니다. 전체 108회의 점수와 근거는 갤러리 평가 탭과 위 표의 "평가" 열에 있습니다.
+- **GPT `xhigh` 결과를 추가하기 전의 자동 평가 (2026-12-23 – 28, Opus 5.5 `high`, 웹 페이지 95회)**: 채점 비용은 $17.76입니다. 아래 비교에서 반복한 조건은 평균으로 견줍니다. 전체 109회의 점수와 근거는 갤러리 평가 탭과 위 표의 "평가" 열에 있습니다.
   - **반복하면 점수가 크게 흔들립니다.** 다이어그램에서 같은 조건을 3회 돌리면 Opus `low`는 67 · 94 · 90점, diagram-design은 82 · 79 · 91점이었습니다. Opus `high`(91 · 94 · 91)와 Sonnet `high`(88 · 91 · 91)는 비교적 고르게 나왔습니다. 2회 돌린 조건에서는 effective-html-diagram(85 · 94)과 데이터 차트의 Opus `high`(89.5 · 97)가 크게 달랐고, 나머지는 차이가 6점 이하였습니다. 1회 실행끼리 10점 안쪽 차이는 우열로 보기 어렵습니다.
   - **스킬이 모델만 쓴 Opus `high`보다 높았던 곳**: 와이어프레임(effective-html-wireframe · auto +8.5), 데이터 차트(visual-explainer +6.8, 단 이 실행은 100점으로 고정한 기준 예시), 저장소 다이어그램(diagram-design +3, visual-explainer +2), 랜딩의 effective-html(+2.8).
   - **낮았던 곳**: 다이어그램(archify −13.5, auto −12.5, diagram-design −8, visual-explainer −7, effective-html-diagram −2.5), Mermaid(archify −10.5, visual-explainer −14.5), 랜딩(taste-skill −6.8, taste-skill을 고른 auto −11.3), 설명 페이지의 archify(−21).

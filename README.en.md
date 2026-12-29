@@ -73,9 +73,9 @@ Each tile is the first screen (1440px) of a result's HTML, with time, cost and t
 
 ## Summary of results
 
-These are the results of 108 runs of the 8 web page prompts (94 Claude, 14 GPT). Nine diagram conditions ran two or three times, Opus `high` with no skill ran twice on the other six prompts apart from the wireframe, and everything else ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
+These are the results of 109 runs of the 8 web page prompts (94 Claude, 15 GPT). Nine diagram conditions ran two or three times, Opus `high` with no skill ran twice on the other six prompts apart from the wireframe, and everything else ran once, so read this as a tendency rather than a ranking. Tables and per-prompt notes are in [RESULTS.md](RESULTS.md).
 
-- **Automatic evaluation** (Opus 5.5 `high`) scored all 108 runs. Skills beat the model-only Opus `high` run on the wireframe, the data chart and the repository diagram, and scored lower on the diagram and Mermaid. On the landing page it depended on the skill. Repeating the same condition moved the score by up to 27 points, so a few points between single runs is not a ranking.
+- **Automatic evaluation** (Opus 5.5 `high`) scored all 109 runs. Skills beat the model-only Opus `high` run on the wireframe, the data chart and the repository diagram, and scored lower on the diagram and Mermaid. On the landing page it depended on the skill. Repeating the same condition moved the score by up to 27 points, so a few points between single runs is not a ranking.
 - Nearly every run met all of its requirements, and the data chart and explainer pages, whose numbers we recalculated, were all correct. What the skills changed was less the content than **the presentation**: layout, style, and devices such as flow players and direction switchers.
 - `auto` picked a fitting skill by itself (diagram → diagram-design, Mermaid → import-mermaid, explainer → archify, landing page → taste-skill, everything else → effective-html). For the repository diagram it called no skill at all.
 - Sonnet `high` and Opus `low` with no skill were cheaper and faster than Opus `high` skill runs, and still met nearly every requirement. In the diagram runs repeated on one version, diagram-design cost 2.9 times as much as Sonnet and 1.9 times as much as Opus `low`.
