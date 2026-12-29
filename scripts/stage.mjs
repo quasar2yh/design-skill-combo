@@ -5,7 +5,8 @@
 // The page's Date, performance.now, timers, requestAnimationFrame, CSS animations and Math.random are replaced before
 // any of its scripts run. Its time stands still until the walk moves it on, one 60 fps frame after another, and it
 // waits while a file is still loading or a WebGL shader program is compiling, so a slow computer or a busy one captures
-// the same moment. A page that keeps time some other way (Web Audio's currentTime, a clock in a worker) is not covered,
+// the same moment. The one exception is a task that runs for more than 3 real seconds and keeps reading the clock: it is
+// taken to be waiting for time to pass, and moves the clock itself. A page that keeps time some other way (Web Audio's currentTime, a clock in a worker) is not covered,
 // nor is WebGPU's asynchronous compiling.
 
 const GAME_VIEWPORT = { width: 1440, height: 900 };
@@ -49,14 +50,25 @@ function installClock() {
   const timers = new Map();
   const frames = new Map();
   const failed = (e) => real.setTimeout(() => { throw e; }); // reported as an uncaught error, as the browser would
-  const call = (fn, ...args) => { try { fn(...args); } catch (e) { failed(e); } };
+  let reads = 0; // of the clock, by the task that is running
+  const call = (fn, ...args) => { reads = 0; try { fn(...args); } catch (e) { failed(e); } };
+
+  // A page may draw again and again until some milliseconds have passed, to learn how fast the computer is, and on a
+  // clock that stands still it would never stop. Once one task has gone on for 3 real seconds and read the clock 100 times,
+  // each further read moves it 1 ms. A long task that only computes or compiles reads it far less often.
+  let taskBegan = 0;
+  const readClock = () => {
+    if (!reads++) { taskBegan = real.now(); real.setTimeout(() => { reads = 0; }); }
+    if (reads > 100 && real.now() - taskBegan > 3000) now++;
+    return now;
+  };
 
   class FakeDate extends real.Date {
-    constructor(...a) { if (a.length) super(...a); else super(epoch + now); }
-    static now() { return Math.floor(epoch + now); }
+    constructor(...a) { if (a.length) super(...a); else super(epoch + readClock()); }
+    static now() { return Math.floor(epoch + readClock()); }
   }
   window.Date = new Proxy(FakeDate, { apply: () => new FakeDate().toString() });
-  Object.defineProperty(performance, "now", { value: () => now, configurable: true });
+  Object.defineProperty(performance, "now", { value: readClock, configurable: true });
 
   const later = (fn, ms, args, every) => {
     const id = seq++;
@@ -131,7 +143,7 @@ function installClock() {
       t.run();
       await null; // promises it settled run before the next timer, as in a browser
     }
-    now = to;
+    now = Math.max(now, to);
     moveAnimations();
     const due = [...frames.values()];
     frames.clear();
@@ -151,7 +163,7 @@ function installClock() {
 /**
  * Open `url` with its clock at 0. Returns the page's driver:
  *   run(seconds)  move the page's time on
- *   time()        the page's time, in seconds
+ *   time()        the page's time, in seconds, without what a waiting page added to it (installClock)
  *   errors        uncaught errors and console errors so far
  *   requests      files of the page's own server it asked for, and `missing` those that were not there
  */
