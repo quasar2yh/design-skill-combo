@@ -21,7 +21,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 253회 · 성공 253회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.
+실행 254회 · 성공 254회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -314,6 +314,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [baseline](docs/results/game-shooter-full/game-shooter-full__baseline__opus__high/meta.json) | Opus 5.5 | high | 성공 | – | 14/14 | 29.8분 | $4.37 | 63 | 123.7k | 1 |
 | [threejs-skills](docs/results/game-shooter-full/game-shooter-full__threejs-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | ↳ `threejs-skills:threejs-fundamentals` | 14/14 | 38.4분 | $5.31 | 69 | 123.4k | 1 |
 | [threejs-graphics](docs/results/game-shooter-full/game-shooter-full__threejs-graphics__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-vfx` | 14/14 | 43.1분 | $8.41 | 104 | 203.2k | 1 |
+| [threejs-graphics](docs/results/game-shooter-full/game-shooter-full__threejs-graphics__opus-5.6__max/meta.json) | Opus 5.6 | max | 성공 | `/threejs-graphics:threejs-skill-router` ↳ `threejs-graphics:threejs-procedural-geometry` ↳ `threejs-graphics:threejs-procedural-vfx` ↳ `threejs-graphics:threejs-camera-direction` ↳ `threejs-graphics:threejs-lighting-and-gi` ↳ `threejs-graphics:threejs-bloom` ↳ `threejs-graphics:threejs-exposure-color-grading` ↳ `threejs-graphics:threejs-image-pipeline` ↳ `threejs-graphics:threejs-procedural-materials` ↳ `threejs-graphics:threejs-procedural-animation` ↳ `threejs-graphics:threejs-visual-validation` ↳ `threejs-graphics:threejs-shadow-systems` | 14/14 | 162.0분 | $41.97 | 494 | 704.1k | 1 |
 | [threejs-game-skills](docs/results/game-shooter-full/game-shooter-full__threejs-game-skills__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/threejs-game-skills:threejs-game-director` | 14/14 | 43.9분 | $8.88 | 90 | 190.2k | 2 |
 | [awesome-gamedev](docs/results/game-shooter-full/game-shooter-full__awesome-gamedev__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/gamedev:game-loop` | 14/14 | 32.2분 | $6.42 | 64 | 153.8k | 1 |
 
@@ -450,10 +451,10 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
   - **effort를 올려서 점수가 뚜렷이 오른 것은 `low`에서 `medium`으로 갈 때뿐입니다.** 아래 여섯 프롬프트를 같은 버전으로 돌린 평균은 Opus `low` 80.9, `medium` 89.0, `high` 91.7점입니다. 같은 버전으로 반복한 다이어그램에서는 그 차이도 없었습니다(`low` 94 · 90, `medium` 94 · 94, `high` 94 · 91). `high` 위로는 와이어프레임이 `high` 85.5, `xhigh` 90, `max` 86점이고, 다이어그램 `max`는 81점으로 `high`(평균 92)보다 낮았습니다.
   - **비용 대비**: 모델만 쓴 Sonnet `high`는 UX/UI 평균 91.2점을 실행당 평균 $0.80에, 데이터 차트 94점을 $0.23에 냈습니다. Haiku는 설명 페이지 93점을 $0.03에 냈습니다.
 
-- **게임 · 애니메이션 장면 (2026-12-25 – 28, 60회)**: 59회는 Opus 5.5 `high`이고 1회는 Opus 5.6 `max`입니다. 조건마다 한 번씩 돌렸습니다. 두 매체는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)). 아래에는 시간 · 비용 · 측정값과 직접 열어 확인한 것만 적습니다. 어느 결과가 나은지는 갤러리에서 실제로 열어 보거나 토너먼트로 골라 보세요.
+- **게임 · 애니메이션 장면 (2026-12-25 – 29, 61회)**: 59회는 Opus 5.5 `high`이고 2회는 Opus 5.6 `max`입니다. 조건마다 한 번씩 돌렸습니다. 두 매체는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)). 아래에는 시간 · 비용 · 측정값과 직접 열어 확인한 것만 적습니다. 어느 결과가 나은지는 갤러리에서 실제로 열어 보거나 토너먼트로 골라 보세요.
   - **스킬을 쓰면 대체로 더 오래 걸리고 비용도 더 듭니다.** 게임 여섯 프롬프트의 평균 비용은 기준선 $4.47, awesome-gamedev $5.85, threejs-graphics $7.00입니다. 장르 폭의 간단한 요청에서는 차이가 작고, threejs-skills는 기준선보다 적게 썼습니다.
-  - **게임 25회는 요구 항목을 모두 채웠습니다.** 모두 평균 59fps 이상이고, 콘솔 오류와 빈 화면이 없습니다.
-  - **첫 Opus 5.6 `max` 실행은 같은 조합의 Opus 5.5 `high`보다 시간 6.1배 · 비용 8.8배가 들었습니다.** 러너 · 간단의 threejs-graphics로, 5.5 `high`는 19.9분 · $4.47, 5.6 `max`는 122.0분 · $39.44입니다. 5.6은 나뭇잎 · 풀 · 자갈길까지 그렸고, 5.5와 달리 시작을 누른 뒤 눈에 띄게 멈추지 않습니다(5.5는 약 0.5초). 다만 5.5는 처음에 부른 라우터 스킬만 쓰고 하위 스킬을 열지 않았고, 5.6은 하위 스킬 14개를 불렀습니다. 모델 · effort · 스킬을 쓴 정도가 함께 달라서 어느 것 때문인지는 가릴 수 없습니다. 자세한 관찰은 [notes/game-runner-brief.md](notes/game-runner-brief.md)에 있습니다.
+  - **게임 26회는 요구 항목을 모두 채웠습니다.** 모두 평균 59fps 이상이고, 콘솔 오류와 빈 화면이 없습니다.
+  - **Opus 5.6 `max` 실행 2회는 같은 조합의 Opus 5.5 `high`보다 시간 3.8–6.1배 · 비용 5.0–8.8배가 들었습니다.** 둘 다 threejs-graphics입니다. 러너 · 간단은 5.5 `high`가 19.9분 · $4.47, 5.6 `max`가 122.0분 · $39.44이고, 드론 슈터 · 구체적은 43.1분 · $8.41과 162.0분 · $41.97입니다. 두 게임 모두 5.6이 화면을 더 촘촘하게 그렸습니다. 러너는 나뭇잎 · 풀 · 자갈길까지, 슈터는 갑판의 구역 표시와 상자마다 다른 이름까지 있습니다. 러너의 5.5는 시작을 누른 뒤 약 0.5초 멈추지만 5.6은 눈에 띄게 멈추지 않습니다. 다만 5.5는 하위 스킬을 0개와 1개, 5.6은 14개와 11개 불렀습니다. 모델 · effort · 스킬을 쓴 정도가 함께 달라서 어느 것 때문인지는 가릴 수 없습니다. 자세한 관찰은 [notes/game-runner-brief.md](notes/game-runner-brief.md)와 [notes/game-shooter-full.md](notes/game-shooter-full.md)에 있습니다.
   - **하위 스킬을 차례로 부른 첫 FSS 실행은 기본 실행보다 시간 3.8배 · 비용 4.9배가 들었습니다.** 러너 · 구체적의 threejs-game-skills로, 기본은 58.8분 · $9.02, FSS는 7단계에 225.1분 · $44.21입니다. 두 실행이 59분 동안 함께 돌아 시간은 대략입니다. FSS 쪽은 첫 충돌에서 프레임이 끊기지 않고(기본은 0.15초), 첫 장애물마다 조작 안내가 나옵니다. 다만 FSS의 첫 단계가 끝났을 때 화면이 이미 최종 결과와 비슷했으므로, 그림의 차이를 모두 뒤쪽 단계 덕으로 볼 수는 없습니다. 자세한 관찰은 [notes/game-runner-full.md](notes/game-runner-full.md)에 있습니다.
   - **장면 35회는 모두 클릭 없이 재생되고 20초 뒤 처음으로 돌아갑니다.** 콘솔 오류는 없습니다. 네 실행만 50fps보다 낮습니다: 사원 · 간단의 threejs-graphics 35.2, 네온의 threejs-cinematic 41.2, 사원 · 간단의 threejs-cinematic 44.6, 용 · 간단의 threejs-cinematic 46.4. fps는 내장 Intel GPU로 쟀습니다. 이 컴퓨터에는 RTX 5090도 있지만 화면 없는 Chrome은 내장 GPU를 씁니다.
   - **네온 골목의 threejs-graphics에는 결함이 있습니다.** 2초 뒤부터 커다란 검은 면이 화면을 거의 다 가립니다. 캡처 도구 없이 실시간으로 열어도, RTX 5090으로 열어도 똑같습니다.
@@ -461,7 +462,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
   - **사원 콘티에는 함께 지킬 수 없는 조건이 있습니다.** 카메라가 다가가면서 시야각을 70°에서 30°로 좁히면 돌문이 몇 배로 커집니다. 네 변형 모두 시야각을 거꾸로 바꿔 돌문 크기를 지키고, 마지막 답변에 까닭을 적었습니다.
   - **찍은 화면에는 중요한 순간이 빠질 수 있습니다.** 공성전 여섯 실행은 정해진 입력으로 쏜 돌이 모두 빗나가 탑이 무너지는 모습이 없습니다. 칠석 · 구체적은 15초와 17초가 한 사람의 등 뒤라 손을 맞잡는 모습이 보이지 않지만, 실제 페이지에서는 16초에 또렷이 보입니다. 이어폰의 세 스킬 실행은 숏 사이의 암전이 한 장씩 찍혔습니다.
 
-  실행 한 번의 평균 시간과 비용입니다. 괄호 안은 실행 횟수이고, 횟수가 다르면 돌린 프롬프트도 다릅니다. FSS 1회와 Opus 5.6 `max` 1회는 넣지 않았습니다.
+  실행 한 번의 평균 시간과 비용입니다. 괄호 안은 실행 횟수이고, 횟수가 다르면 돌린 프롬프트도 다릅니다. FSS 1회와 Opus 5.6 `max` 2회는 넣지 않았습니다.
 
   | 변형 | 게임 | 장면 (용 · 칠석 · 사원) | 장면 (장르 폭) |
   |---|---|---|---|
