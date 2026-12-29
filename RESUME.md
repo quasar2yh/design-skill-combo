@@ -2,9 +2,9 @@
 
 이 파일에는 현재 상태와 할 일만 둡니다. 끝난 일은 [notes/history.md](notes/history.md)로 옮깁니다. 프롬프트별 관찰은 `notes/<프롬프트>.md`, 용어는 [GLOSSARY.md](GLOSSARY.md), 되돌리기 어려운 결정은 [docs/adr/](docs/adr/), 조사한 내용은 [notes/research/](notes/research/README.md)에 있습니다.
 
-## 현재 상태 (2026-12-28)
+## 현재 상태 (2026-12-29)
 
-- 갤러리에 프롬프트 32개, 실행 251회(Claude 238 · GPT 13)가 있습니다. 웹 페이지 107회와 슬라이드 84회에는 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시는 쓰지 않습니다([ADR 0012](docs/adr/0012-slides-judged-without-anchors.md)). 게임과 애니메이션 장면 60회는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)).
+- 갤러리에 프롬프트 32개, 실행 252회(Claude 238 · GPT 14)가 있습니다. 웹 페이지 108회와 슬라이드 84회에는 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시는 쓰지 않습니다([ADR 0012](docs/adr/0012-slides-judged-without-anchors.md)). 게임과 애니메이션 장면 60회는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)).
 - 갤러리는 시작 페이지(`docs/index.html`)와 매체 페이지(웹 페이지 `docs/web/`, 슬라이드 `docs/slides/`, 게임 `docs/games/`, 애니메이션 장면 `docs/scenes/`)로 나뉩니다([ADR 0004](docs/adr/0004-gallery-medium-pages.md)). 게임 25회는 2단계까지의 22회, 러너 · 구체의 threejs-game-skills 2회(기본 · FSS), 러너 · 간단의 threejs-graphics Opus 5.6 `max` 1회이고, 애니메이션 장면 35회는 파일럿 8회와 2단계 27회입니다. 매체 페이지의 탭은 갤러리 · 나란히 비교 · 평가 · 토너먼트이고, 게임과 장면에는 평가 탭이 없습니다. 좋아요와 우승작은 `bench.config.json`의 `site.votesEndpoint`가 비어 있어 아직 각 브라우저에만 남습니다.
 - 반복 실행은 앞으로 조건당 2개(#1, #2)까지입니다. 이미 있는 다이어그램의 `#3`은 그대로 둡니다. 영상은 토큰과 저장 용량이 많이 들어 반복 실행을 하지 않습니다.
 - three.js 스킬 묶음 다섯 개를 FSS 방식([GLOSSARY.md](GLOSSARY.md))으로 돌릴 수 있습니다. 시험 6회 가운데 3회가 끝났습니다. 첫 1회와 견줄 기본 실행은 갤러리에 있고, 두 회는 아직 `work/wt`에만 있습니다(할 일 8번).
@@ -26,6 +26,7 @@
 3. **GPT 파일럿**: GPT-6.2 Sol과 GPT-6.3 Astra의 `xhigh` 12회 가운데 11회를 채점해 갤러리에 반영했습니다. 앞서 완료한 GPT-6.2 Astra 다이어그램 기준선도 있습니다. 자세한 결과는 [RESULTS.md](RESULTS.md)에 있습니다.
    - **남은 실행**: 데이터 차트의 visual-explainer × GPT-6.3 Astra 1회입니다. 2026-12-27 23:32 KST에 사용 한도로 멈췄고, 이 컴퓨터의 `work/gpt`에서 아래 명령으로 이어 갑니다. 로그인된 Codex CLI 0.176.0 이상이 필요합니다.
    - **갤러리 반영**: 이어서 끝낸 실행을 최신 `main`에 합친 뒤 `npm run update`와 `npm run compare`를 돌립니다.
+   - **랜딩 추가 비교** (2026-12-29): GPT-6.2 Sol과 GPT-6.3 Astra `xhigh`의 기준선과 `taste-skill`을 한 번에 하나씩 실행하고, 완료할 때마다 `main`에 올립니다. Sol 기준선을 완료했고, Astra 기준선 · Sol `taste-skill` · Astra `taste-skill` 순으로 남았습니다. 각 실행 전에 Codex의 5시간 한도와 주간 한도를 확인합니다. 데이터 차트 기준선은 두 모델 모두 게시돼 있습니다.
 
    ```sh
    # work/gpt 폴더에서
@@ -33,7 +34,7 @@
    npm run bench -- --preset gpt-pilot-xhigh --concurrency 1
    ```
 
-4. **웹페이지 평가 흔들림 재기**: 슬라이드는 같은 자료를 다시 채점하면 12개 중 5개가 1.5–3.5점 달라져 3번 채점으로 바꿨습니다. 웹페이지 107회 가운데 기준 예시를 뺀 97회도 `node scripts/judge.mjs --trial work/web-trial --only diagram,mermaid-redraw,explainer__,data-chart,wireframe,prototype,landing`로 한 번 더 채점해(약 $18) 흔들림을 재고, 3번 채점을 넓힐지 정합니다. 다른 실행과 5시간 한도를 나눠 쓰지 않을 때 돌립니다. `--dry-run`을 붙이면 대상 97회가 보입니다.
+4. **웹페이지 평가 흔들림 재기**: 슬라이드는 같은 자료를 다시 채점하면 12개 중 5개가 1.5–3.5점 달라져 3번 채점으로 바꿨습니다. 웹페이지 108회 가운데 기준 예시를 뺀 98회도 `node scripts/judge.mjs --trial work/web-trial --only diagram,mermaid-redraw,explainer__,data-chart,wireframe,prototype,landing`로 한 번 더 채점해(약 $18) 흔들림을 재고, 3번 채점을 넓힐지 정합니다. 다른 실행과 5시간 한도를 나눠 쓰지 않을 때 돌립니다. `--dry-run`을 붙이면 대상 98회가 보입니다.
 5. **게임 · 애니메이션 장면 벤치마크**: 아래 "게임 · 애니메이션 장면 벤치마크 계획"을 따릅니다. 구조 · 프롬프트 · 스킬 · 파일럿 규모는 2026-12-25에 승인됐습니다. 순서 2의 하네스 준비(2026-12-25)와 순서 3의 파일럿 18회(2026-12-26)는 끝나 `main`에 있습니다. 순서 4의 2단계도 2026-12-27에 끝났습니다(39회 성공, 하나는 시간 상한). 채점은 2026-12-27에 그만두었습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)). 다음 실행은 7번입니다.
 6. **영상 벤치마크**: 아래 "영상 벤치마크 계획"을 따릅니다. 구조 · 저장 · 프롬프트 · 스킬 · 파일럿 규모는 2026-12-25에 승인됐습니다. 다음은 순서 2의 하네스 준비입니다. 게임 · 장면과 같이 쓰는 부분은 `main`에 있으므로, 영상 준비는 그 위에서 합니다. 무엇을 쓰면 되는지는 5번 계획의 순서 2에 적었습니다.
 7. **5.6 모델 · effort `max`로 결과 만들기** (2026-12-27 사용자 요청, 54회 가운데 1회 끝남): 게임과 애니메이션 장면을 Opus 5.6 · effort `max`로 돌려 갤러리에 더합니다. 순서 4의 3단계입니다.
