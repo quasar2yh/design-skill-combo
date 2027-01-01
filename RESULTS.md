@@ -4,11 +4,11 @@
 
 ## GPT 비교 조건
 
-GPT 파일럿(`--preset gpt-pilot-xhigh`)은 GPT-6.2 Sol과 GPT-6.3 Astra에서 다이어그램 · 와이어프레임 · 데이터 차트의 기준선과 지정 스킬을 `xhigh`로 비교합니다. 12회 중 다이어그램 4회, 와이어프레임 4회, 데이터 차트 3회를 마쳤습니다. 데이터 차트의 GPT-6.3 Astra · `visual-explainer`는 사용 한도로 중단됐습니다. 아래 표에는 앞서 실행한 GPT-6.1 Terra `high`와 GPT-6.2 Astra `xhigh` 다이어그램 기준선도 있습니다.
+GPT 파일럿(`--preset gpt-pilot-xhigh`)은 GPT-6.2 Sol과 GPT-6.3 Astra에서 다이어그램 · 와이어프레임 · 데이터 차트의 기준선과 지정 스킬을 `xhigh`로 비교합니다. 프롬프트마다 4회씩 12회를 모두 마쳤습니다. 데이터 차트의 GPT-6.3 Astra · `visual-explainer`는 사용 한도로 멈췄다가 이어서 끝낸 실행입니다. 앞부분은 Codex CLI 0.178.0, 나머지는 0.180.0-alpha.5.1로 돌았습니다. 아래 표에는 앞서 실행한 GPT-6.1 Terra `high`와 GPT-6.2 Astra `xhigh` 다이어그램 기준선도 있습니다.
 
 - **다이어그램**: 파일럿 4회의 자동 평가는 80–88점입니다. 두 기준선에서 조작이 동작했고, `diagram-design` 지정 실행에서는 동작이 확인된 조작이 없었습니다. 지정 실행 중 `SKILL.md` 읽기가 로그에서 확인된 것은 GPT-6.3 Astra 1회입니다.
 - **와이어프레임**: 요구 항목은 4회 중 3회가 9/9입니다. GPT-6.3 Astra의 `effective-html-wireframe` 실행은 시안 항목이 자동 검사에서 미충족으로 표시돼 8/9입니다.
-- **데이터 차트**: 완료한 3회는 모두 요구 항목 7/7이고, 자동 평가는 82–89.5점입니다. 두 기준선은 금액 흐름을 생키로 표현했고, GPT-6.2 Sol의 `visual-explainer` 실행에는 가게 · 라이더 · 플랫폼별 강조 버튼이 있습니다.
+- **데이터 차트**: 4회 모두 요구 항목 7/7이고, 자동 평가는 82–89.5점입니다. `visual-explainer`를 지정한 두 실행이 모두 89.5점으로, 기준선(Sol 85점, Astra 82점)보다 높습니다. 조건마다 1회라 경향으로만 봅니다. 두 기준선은 금액 흐름을 생키로 표현했고, GPT-6.2 Sol의 `visual-explainer` 실행에는 가게 · 라이더 · 플랫폼별 강조 버튼이, GPT-6.3 Astra의 실행에는 금액 · 비중 전환과 CSV 다운로드가 있습니다.
 
 조건마다 한 번씩 돌린 결과입니다. 모델과 스킬의 성능 차이를 판단하려면 같은 조건의 반복 실행이 필요합니다.
 
@@ -21,7 +21,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 <!-- RESULTS:START -->
 ## 실행 결과 표
 
-실행 261회 · 성공 261회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.
+실행 262회 · 성공 262회 · Claude Code 2.1.337, 2.1.351, 2.1.334, 2.1.341 · Codex CLI 0.178.0, 0.180.0-alpha.5.1. 각 행에서 해당 실행의 메타데이터를 볼 수 있습니다. 비용은 토큰을 API 단가로 환산한 참고값입니다. 평가는 카테고리 기준표로 매긴 100점 만점 점수이고, †는 점수를 고정한 기준 예시, 대기는 아직 채점하지 않은 실행입니다. 게임과 애니메이션 장면은 채점하지 않아 평가 열이 없습니다.
 
 ### wireframe — 가상의 서비스 "모음(Moeum)"의 모바일 웹 와이어프레임 시안 3개를 만들어줘.
 
@@ -170,6 +170,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 | [diagram-design](docs/results/data-chart/data-chart__diagram-design__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/diagram-design:diagram-design` | 91.0 | 7/7 | 6.7분 | $1.85 | 17 | 37.3k | 1 |
 | [visual-explainer](docs/results/data-chart/data-chart__visual-explainer__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/visual-explainer:visual-explainer` | 100.0† | 7/7 | 7.9분 | $1.51 | 16 | 44.2k | 1 |
 | [visual-explainer](docs/results/data-chart/data-chart__visual-explainer__gpt-6.2-sol__xhigh/meta.json) | gpt-6.2-sol | xhigh | 성공 | `$visual-explainer` · 읽기 기록 `visual-explainer` | 89.5 | 7/7 | 9.6분 | – | – | 24.3k | 1 |
+| [visual-explainer](docs/results/data-chart/data-chart__visual-explainer__gpt-6.3-astra__xhigh/meta.json) | gpt-6.3-astra | xhigh | 성공 | `$visual-explainer` · 읽기 기록 `visual-explainer` | 89.5 | 7/7 | 16.2분 | – | – | 32.3k | 1 |
 | [effective-html](docs/results/data-chart/data-chart__effective-html__opus__high/meta.json) | Opus 5.5 | high | 성공 | `/plannotator-effective-html:html` | 94.0 | 7/7 | 5.6분 | $1.18 | 14 | 32.5k | 1 |
 
 ### slides-lesson-brief — 중학교 2학년 과학 수업에서 쓸 "광합성" 슬라이드를 만들어줘. 수업은 45분이고, 목표는 학생들이 광합성의 재료와 결과물을 말하고 빛이 왜 필요한지 설명할 수 있게 되는 거야.
@@ -450,7 +451,7 @@ Codex의 `auto`는 설치한 스킬 중 필요한 것을 모델이 고릅니다.
 
 다이어그램은 다섯 조건을 3회씩, 나머지 스킬 네 변형을 2회씩 실행했습니다. 와이어프레임을 뺀 다른 여섯 웹 프롬프트는 모델만 쓴 Opus `high`를 2회 실행했습니다. 그 밖에는 모두 1회라, 추천이 아니라 관찰입니다. 프롬프트별 자세한 메모는 [notes/](notes/)와 갤러리의 프롬프트 설명에 있습니다.
 
-- **GPT `xhigh` 결과를 추가하기 전의 자동 평가 (2026-12-23 – 28, Opus 5.5 `high`, 웹 페이지 95회)**: 채점 비용은 $17.76입니다. 아래 비교에서 반복한 조건은 평균으로 견줍니다. 전체 109회의 점수와 근거는 갤러리 평가 탭과 위 표의 "평가" 열에 있습니다.
+- **GPT `xhigh` 결과를 추가하기 전의 자동 평가 (2026-12-23 – 28, Opus 5.5 `high`, 웹 페이지 95회)**: 채점 비용은 $17.76입니다. 아래 비교에서 반복한 조건은 평균으로 견줍니다. 전체 110회의 점수와 근거는 갤러리 평가 탭과 위 표의 "평가" 열에 있습니다.
   - **반복하면 점수가 크게 흔들립니다.** 다이어그램에서 같은 조건을 3회 돌리면 Opus `low`는 67 · 94 · 90점, diagram-design은 82 · 79 · 91점이었습니다. Opus `high`(91 · 94 · 91)와 Sonnet `high`(88 · 91 · 91)는 비교적 고르게 나왔습니다. 2회 돌린 조건에서는 effective-html-diagram(85 · 94)과 데이터 차트의 Opus `high`(89.5 · 97)가 크게 달랐고, 나머지는 차이가 6점 이하였습니다. 1회 실행끼리 10점 안쪽 차이는 우열로 보기 어렵습니다.
   - **스킬이 모델만 쓴 Opus `high`보다 높았던 곳**: 와이어프레임(effective-html-wireframe · auto +8.5), 데이터 차트(visual-explainer +6.8, 단 이 실행은 100점으로 고정한 기준 예시), 저장소 다이어그램(diagram-design +3, visual-explainer +2), 랜딩의 effective-html(+2.8).
   - **낮았던 곳**: 다이어그램(archify −13.5, auto −12.5, diagram-design −8, visual-explainer −7, effective-html-diagram −2.5), Mermaid(archify −10.5, visual-explainer −14.5), 랜딩(taste-skill −6.8, taste-skill을 고른 auto −11.3), 설명 페이지의 archify(−21).

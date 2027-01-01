@@ -2,40 +2,31 @@
 
 이 파일에는 현재 상태와 할 일만 둡니다. 끝난 일은 [notes/history.md](notes/history.md)로 옮깁니다. 프롬프트별 관찰은 `notes/<프롬프트>.md`, 용어는 [GLOSSARY.md](GLOSSARY.md), 되돌리기 어려운 결정은 [docs/adr/](docs/adr/), 조사한 내용은 [notes/research/](notes/research/README.md)에 있습니다.
 
-## 현재 상태 (2026-12-30)
+## 현재 상태 (2027-01-01)
 
-- 갤러리에 프롬프트 32개, 실행 261회(Claude 246 · GPT 15)가 있습니다. 웹 페이지 109회와 슬라이드 84회에는 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시는 쓰지 않습니다([ADR 0012](docs/adr/0012-slides-judged-without-anchors.md)). 게임과 애니메이션 장면 68회는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)).
+- 갤러리에 프롬프트 32개, 실행 262회(Claude 246 · GPT 16)가 있습니다. 웹 페이지 110회와 슬라이드 84회에는 모두 현재 평가(Opus 5.5 `high`)가 있습니다. 슬라이드는 실행마다 3번 채점한 기준별 중앙값이고, 기준 예시는 쓰지 않습니다([ADR 0012](docs/adr/0012-slides-judged-without-anchors.md)). 게임과 애니메이션 장면 68회는 채점하지 않습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)).
 - 갤러리는 시작 페이지(`docs/index.html`)와 매체 페이지(웹 페이지 `docs/web/`, 슬라이드 `docs/slides/`, 게임 `docs/games/`, 애니메이션 장면 `docs/scenes/`)로 나뉩니다([ADR 0004](docs/adr/0004-gallery-medium-pages.md)). 게임 28회는 2단계까지의 22회, 러너 · 구체의 threejs-game-skills 2회(기본 · FSS), Opus 5.6 `max` 4회(threejs-graphics의 러너 · 간단과 드론 슈터 · 구체적, threejs-game-skills의 드론 슈터 · 구체적과 러너 · 구체적)이고, 애니메이션 장면 40회는 파일럿 8회, 2단계 27회, Opus 5.6 `max` 5회(용 · 간단과 용 · 구체적의 기준선과 threejs-cinematic, 칠석 · 간단의 기준선)입니다. 매체 페이지의 탭은 갤러리 · 나란히 비교 · 평가 · 토너먼트이고, 게임과 장면에는 평가 탭이 없습니다. 좋아요와 우승작은 `bench.config.json`의 `site.votesEndpoint`가 비어 있어 아직 각 브라우저에만 남습니다.
 - 반복 실행은 앞으로 조건당 2개(#1, #2)까지입니다. 이미 있는 다이어그램의 `#3`은 그대로 둡니다. 영상은 토큰과 저장 용량이 많이 들어 반복 실행을 하지 않습니다.
 - three.js 스킬 묶음 다섯 개를 FSS 방식([GLOSSARY.md](GLOSSARY.md))으로 돌릴 수 있습니다. 시험 6회 가운데 3회가 끝났습니다. 첫 1회와 견줄 기본 실행은 갤러리에 있고, 두 회는 아직 `work/wt`에만 있습니다(할 일 8번).
-- 사용 한도로 멈춘 실행은 같은 명령으로 이어서 끝냅니다([ADR 0011](docs/adr/0011-keep-runs-stopped-by-a-limit.md)). 와이어프레임 기준선 GPT-6.3 Astra 1회를 이어서 끝냈고 `meta.json`에 중단 기록 1건과 실행 시간 17.2분이 있습니다. Claude 실행도 이어서 끝낼 수 있고, 합친 시간 · 비용이 맞는 것을 2026-12-30에 확인했습니다.
+- 사용 한도로 멈춘 실행은 같은 명령으로 이어서 끝냅니다([ADR 0011](docs/adr/0011-keep-runs-stopped-by-a-limit.md)). GPT-6.3 Astra의 와이어프레임 기준선과 데이터 차트 visual-explainer 2회를 이어서 끝냈고, `meta.json`에 중단 기록이 1건씩 있습니다. Claude 실행도 이어서 끝낼 수 있고, 합친 시간 · 비용이 맞는 것을 2026-12-30에 확인했습니다.
 - 같은 Claude Code 버전(2.1.351)으로 시간 · 비용을 비교할 수 있는 웹 페이지 조건은 다이어그램의 스킬 다섯 변형과, 와이어프레임을 뺀 일곱 프롬프트의 모델만 쓴 실행(Opus `low` · `medium` · `high`, Sonnet `high`, 다이어그램을 뺀 여섯은 Haiku `high`도)입니다. 나머지 프롬프트의 스킬 실행은 2.1.334 · 2.1.337의 첫 실행뿐입니다.
 - **이 컴퓨터에만 있는 작업** (2026-12-28): 아래 작업 폴더에 실행 결과나 재개 상태가 있습니다. 다른 컴퓨터에서 같은 조합을 돌리기 전에 확인합니다.
   - `work/wt`(브랜치 `game-scene-harness`): FSS 시험 2회와 `scripts/lib.mjs` 수정(할 일 8번)
-  - `work/gpt`(브랜치 `codex-gpt-pilot`): 남은 GPT 실행 1회의 재개 상태가 이 컴퓨터에 있습니다(할 일 3번).
 
 ## 할 일
 
 **어디서 시작할까** (2026-12-30 기준)
 
 - 진행 중: 7번의 26회 가운데 남은 18회입니다. 칠석 · 간단의 threejs-cinematic을 2026-12-30 10:04에 시작했습니다. 주간 한도가 95%일 때 시작해서, 도중에 멈추면 한도가 풀리는 2026-12-31 20:00 뒤에 이어 갑니다. 한 번에 하나씩 돌리므로, 이어 하기 전에 돌고 있는 실행이 없는지 확인합니다.
-- 확인 없이 할 수 있는 일, 이 순서대로: 8번의 끝난 2회를 갤러리에 올리기 → 3번의 멈춘 1회를 이어서 끝내고 합치기 → 2번의 문서 → 4번 → 6번의 하네스 준비. 8번과 3번을 시작하기 전에 그 폴더를 쓰는 다른 세션이 없는지 확인합니다.
+- 확인 없이 할 수 있는 일, 이 순서대로: 8번의 끝난 2회를 갤러리에 올리기 → 2번의 문서 → 4번 → 6번의 하네스 준비. 8번을 시작하기 전에 그 폴더를 쓰는 다른 세션이 없는지 확인합니다.
 - 사용자를 기다리는 일: 1번(Apps Script 주소), 슬라이드에 기준 예시를 쓰지 않기로 한 것 확인([ADR 0012](docs/adr/0012-slides-judged-without-anchors.md)), 7번(26회 뒤의 나머지 조합, Sonnet 5.6 여부), 8번의 남은 3회, 5번의 "2단계 뒤에 정할 것".
 
 1. **좋아요 · 우승작 연결**: 사용자가 [votes/SETUP.md](votes/SETUP.md) 순서대로 Apps Script를 배포하고 주소(…/exec)를 주면 `site.votesEndpoint`에 넣고 `npm run site`를 돌립니다.
 2. **슬라이드 벤치마크 문서**: 1–3단계 84회의 실행과 평가는 모두 끝났습니다. 아래 "슬라이드 벤치마크 계획"에서 남은 것은 순서 7의 문서뿐입니다. `notes/slides-*.md`는 아직 하나도 없고, [RESULTS.md](RESULTS.md)의 관찰과 README(네 언어)의 결과 요약에도 슬라이드가 없습니다. 재료는 아래 "파일럿 결과" · "2단계 결과" · "3단계 결과"입니다.
-3. **GPT 파일럿**: GPT-6.2 Sol과 GPT-6.3 Astra의 `xhigh` 12회 가운데 11회를 채점해 갤러리에 반영했습니다. 앞서 완료한 GPT-6.2 Astra 다이어그램 기준선도 있습니다. 자세한 결과는 [RESULTS.md](RESULTS.md)에 있습니다.
-   - **남은 실행**: 데이터 차트의 visual-explainer × GPT-6.3 Astra 1회입니다. 2026-12-27 23:32 KST에 사용 한도로 멈췄고, 이 컴퓨터의 `work/gpt`에서 아래 명령으로 이어 갑니다. 로그인된 Codex CLI 0.176.0 이상이 필요합니다.
-   - **갤러리 반영**: 이어서 끝낸 실행을 최신 `main`에 합친 뒤 `npm run update`와 `npm run compare`를 돌립니다.
+3. **GPT 파일럿**: GPT-6.2 Sol과 GPT-6.3 Astra의 `xhigh` 12회를 모두 채점해 갤러리에 반영했습니다. 앞서 완료한 GPT-6.2 Astra 다이어그램 기준선도 있습니다. 자세한 결과는 [RESULTS.md](RESULTS.md)에 있습니다.
    - **랜딩 추가 비교** (2026-12-29): GPT-6.2 Sol과 GPT-6.3 Astra `xhigh`의 기준선 두 회를 완료했습니다. Sol `taste-skill`, Astra `taste-skill` 순으로 남았습니다. 한 번에 하나씩 실행하고 완료할 때마다 `main`에 올립니다. 각 실행 전에 Codex의 5시간 한도와 주간 한도를 확인합니다. 데이터 차트 기준선은 두 모델 모두 게시돼 있습니다.
 
-   ```sh
-   # work/gpt 폴더에서
-   npm run bench -- --preset gpt-pilot-xhigh --dry-run   # 1 to do, continues
-   npm run bench -- --preset gpt-pilot-xhigh --concurrency 1
-   ```
-
-4. **웹페이지 평가 흔들림 재기**: 슬라이드는 같은 자료를 다시 채점하면 12개 중 5개가 1.5–3.5점 달라져 3번 채점으로 바꿨습니다. 웹페이지 109회 가운데 기준 예시를 뺀 99회도 `node scripts/judge.mjs --trial work/web-trial --only diagram,mermaid-redraw,explainer__,data-chart,wireframe,prototype,landing`로 한 번 더 채점해(약 $18) 흔들림을 재고, 3번 채점을 넓힐지 정합니다. 다른 실행과 5시간 한도를 나눠 쓰지 않을 때 돌립니다. `--dry-run`을 붙이면 대상 99회가 보입니다.
+4. **웹페이지 평가 흔들림 재기**: 슬라이드는 같은 자료를 다시 채점하면 12개 중 5개가 1.5–3.5점 달라져 3번 채점으로 바꿨습니다. 웹페이지 110회 가운데 기준 예시를 뺀 100회도 `node scripts/judge.mjs --trial work/web-trial --only diagram,mermaid-redraw,explainer__,data-chart,wireframe,prototype,landing`로 한 번 더 채점해(약 $18) 흔들림을 재고, 3번 채점을 넓힐지 정합니다. 다른 실행과 5시간 한도를 나눠 쓰지 않을 때 돌립니다. `--dry-run`을 붙이면 대상 100회가 보입니다.
 5. **게임 · 애니메이션 장면 벤치마크**: 아래 "게임 · 애니메이션 장면 벤치마크 계획"을 따릅니다. 구조 · 프롬프트 · 스킬 · 파일럿 규모는 2026-12-25에 승인됐습니다. 순서 2의 하네스 준비(2026-12-25)와 순서 3의 파일럿 18회(2026-12-26)는 끝나 `main`에 있습니다. 순서 4의 2단계도 2026-12-27에 끝났습니다(39회 성공, 하나는 시간 상한). 채점은 2026-12-27에 그만두었습니다([ADR 0009](docs/adr/0009-games-and-scenes-are-not-scored.md)). 다음 실행은 7번입니다.
 6. **영상 벤치마크**: 아래 "영상 벤치마크 계획"을 따릅니다. 구조 · 저장 · 프롬프트 · 스킬 · 파일럿 규모는 2026-12-25에 승인됐습니다. 다음은 순서 2의 하네스 준비입니다. 게임 · 장면과 같이 쓰는 부분은 `main`에 있으므로, 영상 준비는 그 위에서 합니다. 무엇을 쓰면 되는지는 5번 계획의 순서 2에 적었습니다.
 7. **5.6 모델 · effort `max`로 결과 만들기** (2026-12-27 사용자 요청, 9회 끝남. 2026-12-29에 정한 26회 가운데 8회가 끝났고 나머지를 진행 중): 게임과 애니메이션 장면을 Opus 5.6 · effort `max`로 돌려 갤러리에 더합니다. 순서 4의 3단계입니다.
