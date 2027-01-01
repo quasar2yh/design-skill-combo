@@ -1,5 +1,5 @@
 {
- "generatedAt": "2027-01-01T20:00:54.462Z",
+ "generatedAt": "2027-01-01T21:25:30.649Z",
  "repoUrl": "https://github.com/quasar2yh/design-skill-combo",
  "pagesUrl": "https://quasar2yh.github.io/design-skill-combo/",
  "sharePages": true,
@@ -456,7 +456,7 @@
    "id": "scene-temple-brief",
    "title": "밀림 속 고대 신전 입구에서 안쪽 보물실까지 카메라가 한 번도 끊기지 않고 들어가는 원테이크 장면을 만들어줘. 긴장감 있게 들어가다가 보물을 비추며 끝나. 카메라와 연출은 알아서 정해줘.",
    "text": "밀림 속 고대 신전 입구에서 안쪽 보물실까지 카메라가 한 번도 끊기지 않고 들어가는 원테이크 장면을 만들어줘. 긴장감 있게 들어가다가 보물을 비추며 끝나. 카메라와 연출은 알아서 정해줘.\n\n요구사항:\n- three.js로 만든 20초 길이의 3D 애니메이션 장면으로 만들어줘. 화면 비율은 16:9야.\n- 페이지를 열면 클릭 없이 바로 재생되고, 20초가 끝나면 처음부터 다시 반복해야 해. 소리는 없어도 돼.\n- 결과물 폴더를 정적 웹 서버로 열면 바로 재생되어야 해. 빌드 도구를 쓴다면 상대 경로로 빌드한 결과까지 남겨줘.\n- 라이브러리와 에셋은 버전을 고정한 CDN 주소나 npm 패키지로 불러와줘. 작업 폴더에 남기는 결과물은 node_modules를 빼고 5MB 이하로 해줘. 외부 에셋을 썼다면 출처와 라이선스를 마지막 답변에 적어줘.\n- 서버나 로그인 없이 브라우저만으로 돌아가야 해. 화면 글자가 있다면 한국어로 해줘.",
-   "notes": null,
+   "notes": "**잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-26 – 2027-01-02). 애니메이션 장면은 채점하지 않습니다.\n\n네 실행(Opus 5.5 `high`의 기준선 · threejs-graphics · threejs-cinematic, Opus 5.6 `max`의 기준선) 모두 클릭 없이 재생되고 20초 뒤 처음으로 돌아가며, 콘솔 오류가 없습니다. 아래는 기준선(스킬 없이 모델만)을 두 모델로 돌린 결과를 견준 것입니다. 직접 열어 본 것이고, 모델의 답변에서 옮긴 것은 따로 밝혔습니다.\n\n**기준선, Opus 5.5 `high`와 Opus 5.6 `max`**\n\n- **시간과 비용**: 5.5 `high`는 22.8분 · $4.17, 5.6 `max`는 82.6분 · $24.60입니다. 시간은 3.6배, 비용은 5.9배입니다.\n- **이야기**: 둘 다 밀림에서 신전으로 들어가 횃불이 켜진 복도와 낮은 틈을 지나, 천장에서 빛이 떨어지는 보물실의 황금상 앞에서 끝납니다.\n- **긴장감**: 5.5는 중간에 천장이 흔들리며 돌가루가 떨어집니다. 5.6은 입구를 지나면 완전히 어두워졌다가 횃불이 붙으며 눈이 빛나는 수호상이 드러나고, 내려오는 석문 밑을 빠져나갑니다. 보물실도 어둠에서 시작해 빛기둥이 떨어지며 밝아집니다.\n- **그림**: 5.5의 신전은 벽돌 무늬를 입힌 평평한 벽이고, 나무와 황금 우상은 단순한 도형입니다. 5.6은 신전 문이 이빨 달린 돌 얼굴의 입이고, 벽의 해골 부조, 젖은 바닥의 반사, 초록 보석이 박힌 황금 가면까지 있습니다.\n- **밝기**: 5.5는 복도부터 계단까지 계속 어둡습니다. 5.6은 7초와 15초 무렵이 거의 검은 화면인데, 일부러 둔 어둠입니다(모델의 답변).\n- **화면 글자**: 5.5는 처음에 제목 \"잊혀진 신전\"을 띄웁니다. 5.6은 글자가 없습니다.\n- **fps**: 갤러리의 값은 둘 다 60입니다. 다만 5.6은 내장 그래픽에서 초당 30장 정도로 그리도록 스스로 조절합니다(모델의 답변). 실제로 그린 프레임은 따로 세지 않았습니다.\n- **만든 방식**: 둘 다 외부 모델과 그림을 쓰지 않고 코드로 만들었습니다. 5.5는 약 0.1MB이고 three.js를 CDN에서 불러옵니다. 5.6은 3.4MB이고 three.js까지 함께 묶었습니다.\n- 모델과 effort가 함께 달라서, 차이가 어느 것 때문인지는 이 두 실행으로 가릴 수 없습니다.",
    "medium": "scenes"
   },
   {
@@ -46377,6 +46377,338 @@
    },
    "eval": null,
    "base": "results/scene-temple-brief/scene-temple-brief__baseline__opus__high/"
+  },
+  {
+   "id": "scene-temple-brief__baseline__opus-5.6__max",
+   "prompt": "scene-temple-brief",
+   "variant": "baseline",
+   "variantLabel": "모델만 (스킬 없음)",
+   "mode": "basic",
+   "invoke": null,
+   "model": "opus-5.6",
+   "modelId": "claude-opus-5-6",
+   "effort": "max",
+   "rep": 1,
+   "plugins": [],
+   "runner": "claude",
+   "caps": {
+    "timeoutMinutes": null,
+    "maxBudgetUsd": null
+   },
+   "startedAt": "2027-01-01T19:59:09.256Z",
+   "skillsAvailable": [],
+   "skillCalls": [],
+   "toolCounts": {
+    "PowerShell": 2,
+    "Bash": 92,
+    "ToolSearch": 1,
+    "TodoWrite": 5,
+    "Write": 3,
+    "Read": 44
+   },
+   "subagents": 0,
+   "rateLimited": false,
+   "claudeVersion": "2.1.351",
+   "modelResolved": "claude-opus-5-6",
+   "pluginsLoaded": [],
+   "limitWarning": {
+    "type": "seven_day",
+    "utilization": 0.86
+   },
+   "durationMs": 4957076,
+   "durationApiMs": 3486993,
+   "numTurns": 152,
+   "costUsd": 24.599446199999992,
+   "usage": {
+    "input": 249,
+    "output": 445665,
+    "cacheRead": 51426991,
+    "cacheWrite": 674969
+   },
+   "modelUsage": {
+    "claude-opus-5-6": {
+     "inputTokens": 249,
+     "outputTokens": 445665,
+     "cacheReadInputTokens": 51426991,
+     "cacheCreationInputTokens": 674969,
+     "webSearchRequests": 0,
+     "costUSD": 24.599446199999992,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 185373,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 674969,
+     "canonicalModel": "claude-opus-5-6",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "resultSubtype": "success",
+   "finishedAt": "2027-01-01T21:21:46.869Z",
+   "wallMs": 4957610,
+   "exitCode": 0,
+   "status": "ok",
+   "files": [
+    {
+     "path": "output/assets/app.js",
+     "original": "assets/app.js",
+     "bytes": 733718
+    },
+    {
+     "path": "output/assets/gi.bin",
+     "original": "assets/gi.bin",
+     "bytes": 273268
+    },
+    {
+     "path": "output/assets/sculpt.bin",
+     "original": "assets/sculpt.bin",
+     "bytes": 2151544
+    },
+    {
+     "path": "output/index.html",
+     "original": "index.html",
+     "bytes": 2154
+    },
+    {
+     "path": "output/README.md",
+     "original": "README.md",
+     "bytes": 2692
+    },
+    {
+     "path": "output/source/build.mjs",
+     "original": "source/build.mjs",
+     "bytes": 860
+    },
+    {
+     "path": "output/source/package-lock.json",
+     "original": "source/package-lock.json",
+     "bytes": 15609
+    },
+    {
+     "path": "output/source/package.json",
+     "original": "source/package.json",
+     "bytes": 451
+    },
+    {
+     "path": "output/source/src/build-chamber.js",
+     "original": "source/src/build-chamber.js",
+     "bytes": 8964
+    },
+    {
+     "path": "output/source/src/build-corridor.js",
+     "original": "source/src/build-corridor.js",
+     "bytes": 11463
+    },
+    {
+     "path": "output/source/src/fire.js",
+     "original": "source/src/fire.js",
+     "bytes": 5848
+    },
+    {
+     "path": "output/source/src/geo.js",
+     "original": "source/src/geo.js",
+     "bytes": 11463
+    },
+    {
+     "path": "output/source/src/gi.js",
+     "original": "source/src/gi.js",
+     "bytes": 3326
+    },
+    {
+     "path": "output/source/src/gl.js",
+     "original": "source/src/gl.js",
+     "bytes": 1807
+    },
+    {
+     "path": "output/source/src/interior.js",
+     "original": "source/src/interior.js",
+     "bytes": 12892
+    },
+    {
+     "path": "output/source/src/jungle.js",
+     "original": "source/src/jungle.js",
+     "bytes": 30686
+    },
+    {
+     "path": "output/source/src/layout.js",
+     "original": "source/src/layout.js",
+     "bytes": 939
+    },
+    {
+     "path": "output/source/src/load.js",
+     "original": "source/src/load.js",
+     "bytes": 2358
+    },
+    {
+     "path": "output/source/src/main.js",
+     "original": "source/src/main.js",
+     "bytes": 7726
+    },
+    {
+     "path": "output/source/src/math.js",
+     "original": "source/src/math.js",
+     "bytes": 1812
+    },
+    {
+     "path": "output/source/src/particles.js",
+     "original": "source/src/particles.js",
+     "bytes": 12462
+    },
+    {
+     "path": "output/source/src/pipeline.js",
+     "original": "source/src/pipeline.js",
+     "bytes": 20734
+    },
+    {
+     "path": "output/source/src/shading.js",
+     "original": "source/src/shading.js",
+     "bytes": 19647
+    },
+    {
+     "path": "output/source/src/shadows.js",
+     "original": "source/src/shadows.js",
+     "bytes": 4155
+    },
+    {
+     "path": "output/source/src/show.js",
+     "original": "source/src/show.js",
+     "bytes": 10368
+    },
+    {
+     "path": "output/source/src/textures.js",
+     "original": "source/src/textures.js",
+     "bytes": 19506
+    },
+    {
+     "path": "output/source/src/timeline.js",
+     "original": "source/src/timeline.js",
+     "bytes": 9739
+    },
+    {
+     "path": "output/source/src/treasure.js",
+     "original": "source/src/treasure.js",
+     "bytes": 21944
+    },
+    {
+     "path": "output/source/tools/bake-gi.mjs",
+     "original": "source/tools/bake-gi.mjs",
+     "bytes": 11842
+    },
+    {
+     "path": "output/source/tools/sculpt.mjs",
+     "original": "source/tools/sculpt.mjs",
+     "bytes": 19172
+    },
+    {
+     "path": "output/source/tools/sdf-kit.mjs",
+     "original": "source/tools/sdf-kit.mjs",
+     "bytes": 13352
+    }
+   ],
+   "primary": "output/index.html",
+   "shots": [
+    {
+     "file": "output/index.html",
+     "thumb": "shots/0.jpg",
+     "full": "shots/0.full.jpg",
+     "height": 814,
+     "errors": [],
+     "stage": {
+      "width": 1440,
+      "height": 810,
+      "frames": [
+       "2초",
+       "7초",
+       "9초",
+       "11초",
+       "13초",
+       "15초",
+       "17초",
+       "19초"
+      ],
+      "cover": 4
+     }
+    }
+   ],
+   "checks": {
+    "hash": "no-list",
+    "file": "output/index.html",
+    "passed": 0,
+    "total": 0,
+    "items": [],
+    "jsErrors": [],
+    "stage": {
+     "fps": 60,
+     "slowest": 59,
+     "p95ms": 16.8,
+     "seconds": 20,
+     "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007D67) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "canvases": 1,
+     "blank": 0,
+     "frames": [
+      {
+       "label": "2초",
+       "text": ""
+      },
+      {
+       "label": "7초",
+       "text": ""
+      },
+      {
+       "label": "9초",
+       "text": ""
+      },
+      {
+       "label": "11초",
+       "text": ""
+      },
+      {
+       "label": "13초",
+       "text": ""
+      },
+      {
+       "label": "15초",
+       "text": ""
+      },
+      {
+       "label": "17초",
+       "text": ""
+      },
+      {
+       "label": "19초",
+       "text": ""
+      }
+     ],
+     "moved": [
+      78,
+      43.5,
+      20.9,
+      20.5,
+      37.6,
+      54,
+      29.4
+     ],
+     "errorCount": 0,
+     "missing": [],
+     "autoplay": true,
+     "still": 0,
+     "loop": true,
+     "loopDiffs": [
+      0.2,
+      0.2
+     ],
+     "typicalDiffs": [
+      49.6,
+      43.5
+     ]
+    }
+   },
+   "public": {
+    "bytes": 3442501,
+    "movedBytes": 0
+   },
+   "eval": null,
+   "base": "results/scene-temple-brief/scene-temple-brief__baseline__opus-5.6__max/"
   },
   {
    "id": "scene-temple-brief__threejs-cinematic__opus__high",
