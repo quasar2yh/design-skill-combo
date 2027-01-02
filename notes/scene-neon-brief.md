@@ -1,6 +1,6 @@
 **잠정 관찰** — 조건마다 1회 실행한 결과입니다 (2026-12-26 – 2027-01-02). 애니메이션 장면은 채점하지 않습니다.
 
-다섯 실행(Opus 5.5 `high`의 기준선 · threejs-skills · threejs-graphics · threejs-cinematic, Opus 5.6 `max`의 기준선 · threejs-cinematic) 모두 클릭 없이 재생되고 20초 뒤 처음으로 돌아가며, 콘솔 오류가 없습니다. 아래에서는 기준선(스킬 없이 모델만)과 threejs-cinematic을 각각 두 모델로 견줍니다. 직접 열어 본 것이고, 모델의 답변에서 옮긴 것은 따로 밝혔습니다.
+여섯 실행(Opus 5.5 `high`의 기준선 · threejs-skills · threejs-graphics · threejs-cinematic, Opus 5.6 `max`의 기준선 · threejs-cinematic) 모두 클릭 없이 재생되고 20초 뒤 처음으로 돌아가며, 콘솔 오류가 없습니다. 아래에서는 기준선(스킬 없이 모델만)과 threejs-cinematic을 각각 두 모델로 견줍니다. 직접 열어 본 것이고, 모델의 답변에서 옮긴 것은 따로 밝혔습니다.
 
 **기준선, Opus 5.5 `high`와 Opus 5.6 `max`**
 
