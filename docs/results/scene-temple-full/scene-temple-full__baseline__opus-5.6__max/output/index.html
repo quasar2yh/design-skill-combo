@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신전, 20초 원테이크</title>
+<meta name="description" content="밀림 속 신전 입구에서 보물실까지, 카메라가 한 번도 끊기지 않고 들어가는 20초짜리 실시간 3D 장면">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+  body { display: grid; place-items: center; }
+  #stage { position: relative; width: min(100vw, 100vh * 16 / 9); aspect-ratio: 16 / 9; overflow: hidden; background: #000; container-type: size; }
+  @supports (height: 100dvh) { #stage { width: min(100vw, 100dvh * 16 / 9); } }
+  #film { display: block; width: 100%; height: 100%; }
+
+  /* 불러오는 화면. 장면의 첫 장이 흰빛이라 같은 색에서 시작해 이어진다 */
+  #veil { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1.1em; background: #fffdf6; color: #2f3b2c; transition: opacity .5s ease; }
+  #veil p { margin: 0; padding: 0 1.5em; max-width: 30em; font-size: clamp(15px, 2.1cqh + 6px, 22px); line-height: 1.65; text-align: center; word-break: keep-all; }
+  #veil span { display: block; width: clamp(120px, 16cqw, 240px); height: 2px; background: #d9dccb; }
+  #bar { display: block; height: 100%; background: #6d8a4a; transform: scaleX(0); transform-origin: left; transition: transform .35s ease-out; }
+  #veil.gone { opacity: 0; pointer-events: none; }
+  #veil.gone p, #veil.gone span { visibility: hidden; }
+  #veil.fail span { display: none; }
+
+  /* 촬영 정보(H 키) */
+  #hud { position: absolute; inset: 0; color: #f6efe0; font-size: clamp(12px, 1.5cqh + 2px, 17px); line-height: 1.55; pointer-events: none; font-variant-numeric: tabular-nums; }
+  #hud[hidden], #hud [hidden] { display: none; }
+  #hud dl { position: absolute; left: 2.2%; top: 3.4%; margin: 0; padding: .7em 1em; display: grid; grid-template-columns: auto auto; column-gap: 1.1em; background: rgb(12 10 7 / .72); white-space: pre; }
+  #hud dt { color: #c9b68f; } #hud dd { margin: 0; }
+  #hud .line { position: absolute; left: 0; right: 0; bottom: 0; height: 2.2em; display: grid; grid-template-columns: repeat(5, 1fr); background: rgb(12 10 7 / .72); }
+  #hud .line span { padding: .3em .8em; box-shadow: inset 1px 0 rgb(246 239 224 / .28); }
+  #hud .line b { position: absolute; top: 0; width: 2px; height: .34em; margin-left: -1px; background: #ff9a3c; }
+  #hud .line u { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; }
+  #hud .door i { position: absolute; left: 50%; width: 46%; height: 1px; margin-left: -23%; background: #7fe0cf; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="film" role="img" aria-label="밀림 속 신전 입구에서 횃불 복도와 돌문, 원형 홀을 지나 황금 태양까지 한 번에 들어가는 20초짜리 3D 장면"></canvas>
+  <div id="veil" role="status"><p id="msg">신전으로 가는 길을 여는 중</p><span><i id="bar"></i></span></div>
+</main>
+<noscript><style>#veil { display: none }</style><p style="color:#fff;padding:2em">이 장면은 자바스크립트로 그립니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+<script src="./dist/temple.js"></script>
+</body>
+</html>
