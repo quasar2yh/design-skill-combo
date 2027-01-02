@@ -285,7 +285,7 @@ docs/
     eval.json                        자동 평가 점수와 근거 (npm run judge)
     command.txt                      실행한 CLI 명령
     response.md                      모델의 마지막 응답
-    transcript.jsonl                 전체 스트림 (로컬 경로·사용자명 익명화)
+    transcript.jsonl                 전체 스트림 (로컬 경로·사용자명·Claude 계정 이메일 익명화)
     output/…                         모델이 만든 파일 그대로 (게임 · 장면은 페이지가 쓰는 파일과 소스 코드만)
     shots/<n>.jpg, <n>.full.jpg      스크린샷 (첫 화면, 전체 페이지. 게임 · 장면은 대표 화면과 시간별 화면)
 ```

@@ -247,14 +247,43 @@ const REPLACEMENTS = [
   [mangle(HOME), mangle(join(dirname(HOME), "user"))],
 ].sort((a, b) => b[0].length - a[0].length);
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Claude Code tells the model the address of the signed-in account, and the summary it writes when a long run fills the
+// context can repeat it. Only the addresses of accounts that made the run are replaced: a page may show made-up ones.
+function accountEmail() {
+  try {
+    const file = join(process.env.CLAUDE_CONFIG_DIR || HOME, ".claude.json");
+    return JSON.parse(readFileSync(file, "utf8")).oauthAccount?.emailAddress || null;
+  } catch { return null; } // signed in with an API key, or not at all
+}
+const accounts = new Set();
+/** Notes who is signed in now. The run keeps the list, because it may be continued after the user changes accounts. */
+function noteAccount(run) {
+  for (const email of [...(run.accounts ?? []), accountEmail()]) if (email) accounts.add(email);
+  run.accounts = [...accounts];
+}
+
+// No word boundaries: in a transcript an address can follow the letter of an escape, as in "\\nme@example.com".
 function scrub(text) {
   let out = text;
   for (const [from, to] of REPLACEMENTS) out = out.split(from).join(to);
+  for (const email of accounts) out = out.replace(new RegExp(escapeRe(email).replace("@", "(@|%40)"), "gi"), "[email]");
   return out.replace(new RegExp(`([\\\\/])${escapeRe(HOME.split(sep).pop())}([\\\\/])`, "g"), "$1user$2");
 }
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The model may also search its files for the name alone, without the digits at its end. */
+function scrubTranscript(text) {
+  let out = scrub(text);
+  for (const email of accounts) {
+    const name = email.split("@")[0].replace(/\d+$/, "");
+    if (name.length < 8) continue; // could be a word
+    // The same name on GitHub is not an address, and links to this repository contain it.
+    out = out.replace(new RegExp(`(?<!github\\.com[/:])${escapeRe(name)}(?!\\d*\\.github\\.io)\\d*`, "gi"), "[email]");
+  }
+  return out;
+}
 
-const TEXT_EXT = new Set([".html", ".htm", ".md", ".json", ".css", ".js", ".mjs", ".svg", ".txt", ".csv", ".yaml", ".yml"]);
+const TEXT_EXT = new Set([".html", ".htm", ".md", ".json", ".css", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".glsl", ".py", ".sh", ".svg", ".txt", ".csv", ".yaml", ".yml"]);
 const SKIP_DIRS = new Set([".claude", ".agents", ".codex", "node_modules", ".git"]);
 // taste-skill's QA loop keeps a Chrome profile and pools of downloaded candidate photos (~200 MB a run) that the page
 // never uses; its reports and screenshots next to them are kept.
@@ -530,6 +559,7 @@ async function runCell(cell) {
     writeFileSync(pausedFile(cell), JSON.stringify({ ...now, pid: process.pid }, null, 2));
   }
   const run = cell.paused ?? newRun(cell);
+  noteAccount(run);
   const { work } = run;
   const rawFile = `${work}.raw.jsonl`;
 
@@ -616,6 +646,7 @@ async function runCell(cell) {
   }
 
   const end = await (isCodex ? codexProcesses : claudeProcess)(Boolean(cell.paused));
+  noteAccount(run); // the account can change while a long run is going
   const at = track.at();
   const ok = end.ok && at === messages.length - 1;
   m.finishedAt = new Date().toISOString();
@@ -663,7 +694,7 @@ async function runCell(cell) {
       return ev && JSON.stringify(ev);
     } catch { return null; }
   }).filter(Boolean).join("\n");
-  writeFileSync(join(resDir, "transcript.jsonl"), scrub(cleaned) + "\n");
+  writeFileSync(join(resDir, "transcript.jsonl"), scrubTranscript(cleaned) + "\n");
   const commandArgs = run.command.map((arg) => arg.startsWith("skills.config=") ? "skills.config=[…]" : arg);
   const command = [cell.runner, ...commandArgs.map((x) => (/[\s"']/.test(x) ? JSON.stringify(x) : x))].join(" ");
   const said = messages.map((msg) => (isCodex ? codexText(msg, skills, work) : claudeText(msg)));

@@ -286,7 +286,7 @@ docs/
     eval.json                        自動評価の点数と根拠（npm run judge）
     command.txt                      実行した CLI コマンド
     response.md                      モデルの最後の応答
-    transcript.jsonl                 全ストリーム（ローカルパスとユーザー名は匿名化）
+    transcript.jsonl                 全ストリーム（ローカルパス、ユーザー名、Claude アカウントのメールアドレスは匿名化）
     output/…                         モデルが作ったファイルそのまま（ゲームとシーンは、ページが使うファイルとソースコードだけ）
     shots/<n>.jpg, <n>.full.jpg      スクリーンショット（ファーストビュー、ページ全体。ゲームとシーンは代表画面と時刻ごとの画面）
 ```

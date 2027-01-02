@@ -286,7 +286,7 @@ docs/
     eval.json                        自动评估分数和理由（npm run judge）
     command.txt                      实际执行的 CLI 命令
     response.md                      模型的最后一条回复
-    transcript.jsonl                 完整的流记录（本地路径和用户名已匿名化）
+    transcript.jsonl                 完整的流记录（本地路径、用户名和 Claude 账户邮箱已匿名化）
     output/…                         模型生成的原始文件（游戏和场景只保留页面用到的文件和源代码）
     shots/<n>.jpg, <n>.full.jpg      截图（首屏、整页；游戏和场景为代表画面和各时刻画面）
 ```

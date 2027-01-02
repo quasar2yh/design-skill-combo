@@ -286,7 +286,7 @@ docs/
     eval.json                        evaluation scores and reasons (npm run judge)
     command.txt                      the CLI command that ran
     response.md                      the model's last reply
-    transcript.jsonl                 the full stream (local paths and user name anonymised)
+    transcript.jsonl                 the full stream (local paths, user name and Claude account email anonymised)
     output/…                         the files the model wrote, as they are (games and scenes: only what the page uses, and the source code)
     shots/<n>.jpg, <n>.full.jpg      screenshots (first screen, full page; games and scenes: the cover frame and the timed frames)
 ```
